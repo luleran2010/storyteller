@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Vue frontend
+node_modules/
+web/dist/
+*.log
+
+# Local data, stores and caches
+*.sqlite
+*.sqlite3
+*.db
+.cache/
+data/
+workspaces/
+
+# Run outputs (keep the results table)
+runs/*
+!runs/README.md
+
+# Environment and secrets
+.env
+.env.*
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json
