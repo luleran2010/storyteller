@@ -1,0 +1,25 @@
+# Storyteller runtime settings. No company data here: companies live in profiles/<id>/.
+# Relative paths are resolved against the repository root.
+workspaces:
+  wartsilli:
+    corpus_path: ../wartsilli-corpus/corpus   # override with STORYTELLER_CORPUS_WARTSILLI
+    profile: profiles/wartsilli
+    data_dir: workspaces/wartsilli            # SQLite stores, embedding cache, traces (git-ignored)
+default_workspace: wartsilli
+
+ollama:
+  host: http://localhost:11434                # overridden by OLLAMA_HOST
+  chat_model: gemma4:12b
+  embed_model: nomic-embed-text
+  temperature: 0.2
+  num_ctx: 16384
+  think: false
+  timeout_s: 900
+
+retrieval:
+  chunk_chars: 1200
+  chunk_overlap: 200
+  top_k: 8
+
+runs_dir: runs
+eval_results_dir: ../wartsilli-corpus/eval/results   # scoring runs are written here (plan section 4)

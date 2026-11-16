@@ -1,0 +1,162 @@
+{
+  "id": "reg-2023-1805-annex-ii-original",
+  "source": "Regulation (EU) 2023/1805, Annex II (OJ L 234, 22.9.2023, p. 89-95)",
+  "transcription_notes": [
+    "Hand-transcribed from the Official Journal PDF. Verify against the source before relying on results.",
+    "Cell markers: 'TBM' = to be measured, 'N/A' = not available, '-' = not applicable, 'E' = established under Directive (EU) 2018/2001 (certified value required), 'RED' = value set out in / by reference to Directive (EU) 2018/2001 (certified value required).",
+    "e-LPG and e-DME rows are mostly N/A in the source; LCV and WtT must be supplied as certified values."
+  ],
+  "gwp100": {
+    "source": "Directive (EU) 2018/2001, Annex V, Part C, point 4",
+    "co2": "1",
+    "ch4": "25",
+    "n2o": "298"
+  },
+  "pathways": [
+    {
+      "id": "HFO", "fuel_class": "fossil", "name": "HFO (ISO 8217 grades RME to RMK)",
+      "lcv": "0.0405", "wtt": "13.5",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "3.114", "cf_ch4": "0.00005", "cf_n2o": "0.00018", "c_slip": "-"}]
+    },
+    {
+      "id": "LFO", "fuel_class": "fossil", "name": "LFO (ISO 8217 grades RMA to RMD)",
+      "lcv": "0.041", "wtt": "13.2",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "3.151", "cf_ch4": "0.00005", "cf_n2o": "0.00018", "c_slip": "-"}]
+    },
+    {
+      "id": "MDO_MGO", "fuel_class": "fossil", "name": "MDO / MGO (ISO 8217 grades DMX to DMB)",
+      "lcv": "0.0427", "wtt": "14.4",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "3.206", "cf_ch4": "0.00005", "cf_n2o": "0.00018", "c_slip": "-"}]
+    },
+    {
+      "id": "LNG", "fuel_class": "fossil", "name": "LNG",
+      "lcv": "0.0491", "wtt": "18.5",
+      "consumers": [
+        {"consumer": "LNG_OTTO_MS", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "3.1"},
+        {"consumer": "LNG_OTTO_SS", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "1.7"},
+        {"consumer": "LNG_DIESEL_SS", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "0.2"},
+        {"consumer": "LBSI", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "2.6"}
+      ]
+    },
+    {
+      "id": "LPG_BUTANE", "fuel_class": "fossil", "name": "LPG (butane)",
+      "lcv": "0.046", "wtt": "7.8",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "3.030", "cf_ch4": "TBM", "cf_n2o": "TBM", "c_slip": "N/A"}]
+    },
+    {
+      "id": "LPG_PROPANE", "fuel_class": "fossil", "name": "LPG (propane)",
+      "lcv": "0.046", "wtt": "7.8",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "3.000", "cf_ch4": "TBM", "cf_n2o": "TBM", "c_slip": "N/A"}]
+    },
+    {
+      "id": "H2_NG", "fuel_class": "fossil", "name": "H2 (natural gas)",
+      "lcv": "0.12", "wtt": "132",
+      "consumers": [
+        {"consumer": "FUEL_CELL", "cf_co2": "0", "cf_ch4": "0", "cf_n2o": "-", "c_slip": "-"},
+        {"consumer": "ICE", "cf_co2": "0", "cf_ch4": "0", "cf_n2o": "TBM", "c_slip": "-"}
+      ]
+    },
+    {
+      "id": "NH3_NG", "fuel_class": "fossil", "name": "NH3 (natural gas)",
+      "lcv": "0.0186", "wtt": "121",
+      "consumers": [
+        {"consumer": "FUEL_CELL", "cf_co2": "0", "cf_ch4": "N/A", "cf_n2o": "TBM", "c_slip": "N/A"},
+        {"consumer": "ICE", "cf_co2": "0", "cf_ch4": "N/A", "cf_n2o": "TBM", "c_slip": "N/A"}
+      ]
+    },
+    {
+      "id": "METHANOL_NG", "fuel_class": "fossil", "name": "Methanol (natural gas)",
+      "lcv": "0.0199", "wtt": "31.3",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "1.375", "cf_ch4": "TBM", "cf_n2o": "TBM", "c_slip": "-"}]
+    },
+    {
+      "id": "BIO_ETHANOL", "fuel_class": "biofuel", "name": "Ethanol (production pathways of Directive (EU) 2018/2001)",
+      "lcv": "RED", "wtt": "E",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "1.913", "cf_ch4": "TBM", "cf_n2o": "TBM", "c_slip": "-"}]
+    },
+    {
+      "id": "BIO_DIESEL", "fuel_class": "biofuel", "name": "Bio-diesel (production pathways of Directive (EU) 2018/2001)",
+      "lcv": "RED", "wtt": "E",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "2.834", "cf_ch4": "TBM", "cf_n2o": "TBM", "c_slip": "-"}]
+    },
+    {
+      "id": "HVO", "fuel_class": "biofuel", "name": "Hydrotreated Vegetable Oil (production pathways of Directive (EU) 2018/2001)",
+      "lcv": "RED", "wtt": "E",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "3.115", "cf_ch4": "0.00005", "cf_n2o": "0.00018", "c_slip": "-"}]
+    },
+    {
+      "id": "BIO_LNG", "fuel_class": "biofuel", "name": "Liquefied bio-methane (Bio-LNG)",
+      "lcv": "RED", "wtt": "E",
+      "consumers": [
+        {"consumer": "LNG_OTTO_MS", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "3.1"},
+        {"consumer": "LNG_OTTO_SS", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "1.7"},
+        {"consumer": "LNG_DIESEL_SS", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "0.2"},
+        {"consumer": "LBSI", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "2.6"}
+      ]
+    },
+    {
+      "id": "BIO_METHANOL", "fuel_class": "biofuel", "name": "Bio-methanol (production pathways of Directive (EU) 2018/2001)",
+      "lcv": "RED", "wtt": "E",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "1.375", "cf_ch4": "TBM", "cf_n2o": "TBM", "c_slip": "-"}]
+    },
+    {
+      "id": "BIO_OTHER", "fuel_class": "biofuel", "name": "Other biofuels (production pathways of Directive (EU) 2018/2001)",
+      "lcv": "RED", "wtt": "E",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "3.115", "cf_ch4": "0.00005", "cf_n2o": "0.00018", "c_slip": "-"}]
+    },
+    {
+      "id": "BIO_H2", "fuel_class": "biofuel", "name": "Bio-H2 (production pathways of Directive (EU) 2018/2001)",
+      "lcv": "RED", "wtt": "E",
+      "consumers": [
+        {"consumer": "FUEL_CELL", "cf_co2": "0", "cf_ch4": "0", "cf_n2o": "0", "c_slip": "-"},
+        {"consumer": "ICE", "cf_co2": "0", "cf_ch4": "0", "cf_n2o": "TBM", "c_slip": "-"}
+      ]
+    },
+    {
+      "id": "E_DIESEL", "fuel_class": "rfnbo", "name": "e-diesel",
+      "lcv": "0.0427", "wtt": "RED",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "3.206", "cf_ch4": "0.00005", "cf_n2o": "0.00018", "c_slip": "-"}]
+    },
+    {
+      "id": "E_METHANOL", "fuel_class": "rfnbo", "name": "e-methanol",
+      "lcv": "0.0199", "wtt": "RED",
+      "consumers": [{"consumer": "ALL_ICE", "cf_co2": "1.375", "cf_ch4": "TBM", "cf_n2o": "TBM", "c_slip": "-"}]
+    },
+    {
+      "id": "E_LNG", "fuel_class": "rfnbo", "name": "e-LNG",
+      "lcv": "0.0491", "wtt": "RED",
+      "consumers": [
+        {"consumer": "LNG_OTTO_MS", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "3.1"},
+        {"consumer": "LNG_OTTO_SS", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "1.7"},
+        {"consumer": "LNG_DIESEL_SS", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "0.2"},
+        {"consumer": "LBSI", "cf_co2": "2.750", "cf_ch4": "0", "cf_n2o": "0.00011", "c_slip": "2.6"}
+      ]
+    },
+    {
+      "id": "E_H2", "fuel_class": "rfnbo", "name": "e-H2",
+      "lcv": "0.12", "wtt": "RED",
+      "consumers": [
+        {"consumer": "FUEL_CELL", "cf_co2": "0", "cf_ch4": "0", "cf_n2o": "0", "c_slip": "-"},
+        {"consumer": "ICE", "cf_co2": "0", "cf_ch4": "0", "cf_n2o": "TBM", "c_slip": "-"}
+      ]
+    },
+    {
+      "id": "E_NH3", "fuel_class": "rfnbo", "name": "e-NH3",
+      "lcv": "0.0186", "wtt": "RED",
+      "consumers": [
+        {"consumer": "FUEL_CELL", "cf_co2": "0", "cf_ch4": "N/A", "cf_n2o": "TBM", "c_slip": "N/A"},
+        {"consumer": "ICE", "cf_co2": "0", "cf_ch4": "N/A", "cf_n2o": "TBM", "c_slip": "N/A"}
+      ]
+    },
+    {
+      "id": "E_LPG", "fuel_class": "rfnbo", "name": "e-LPG",
+      "lcv": "N/A", "wtt": "N/A",
+      "consumers": [{"consumer": "ICE", "cf_co2": "N/A", "cf_ch4": "N/A", "cf_n2o": "N/A", "c_slip": "N/A"}]
+    },
+    {
+      "id": "E_DME", "fuel_class": "rfnbo", "name": "e-DME",
+      "lcv": "N/A", "wtt": "N/A",
+      "consumers": [{"consumer": "ICE", "cf_co2": "N/A", "cf_ch4": "N/A", "cf_n2o": "N/A", "c_slip": "-"}]
+    }
+  ]
+}

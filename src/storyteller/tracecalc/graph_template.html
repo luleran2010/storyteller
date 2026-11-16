@@ -1,0 +1,473 @@
+<title>{{TITLE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: an audit desk in three panes — step index | lineage graph (inputs flow left to the result on the right) | step dossier */
+:root {
+  --paper: #f3f6f7;
+  --panel: #ffffff;
+  --ink: #15222c;
+  --muted: #5a6a76;
+  --rule: #d6dee3;
+  --edge: #b8c5cd;
+  --accent: #0d6b88;
+  --accent-soft: #e1f0f5;
+  --k-input: #1f5fcc;
+  --k-factor: #8a5a00;
+  --k-constant: #5f6b77;
+  --k-calculated: #0d6b88;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --s-1: 11px; --s-2: 12.5px; --s-3: 14px; --s-4: 17px; --s-5: 22px; --s-6: 28px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0d1418; --panel: #131d23; --ink: #e2eaee; --muted: #93a3ae; --rule: #25333c; --edge: #344650;
+    --accent: #52b6d3; --accent-soft: #15303a;
+    --k-input: #7aa9ff; --k-factor: #e2a845; --k-constant: #9aa6b1; --k-calculated: #52b6d3;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0d1418; --panel: #131d23; --ink: #e2eaee; --muted: #93a3ae; --rule: #25333c; --edge: #344650;
+  --accent: #52b6d3; --accent-soft: #15303a;
+  --k-input: #7aa9ff; --k-factor: #e2a845; --k-constant: #9aa6b1; --k-calculated: #52b6d3;
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--s-3)/1.5 var(--f-sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { height: 100%; display: flex; flex-direction: column; gap: 14px; padding-block: 18px 16px; box-sizing: border-box; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* header */
+.top { display: grid; gap: 10px; }
+.eyebrow { font: 500 var(--s-1)/1.2 var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font: 600 var(--s-6)/1.1 var(--f-display); letter-spacing: -.01em; text-wrap: balance; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; font-size: var(--s-2); }
+.meta div { display: flex; gap: 6px; }
+.meta dt { color: var(--muted); }
+.meta dd { margin: 0; font-family: var(--f-mono); }
+.headline { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.figure {
+  display: grid; gap: 2px; text-align: left; padding: 10px 12px; background: var(--panel); border: 1px solid var(--rule);
+  border-radius: 6px; cursor: pointer;
+}
+.figure:hover { border-color: var(--accent); }
+.figure[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.figure .lbl { font-size: var(--s-1); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.figure .val { font: 600 var(--s-5)/1.15 var(--f-mono); font-variant-numeric: tabular-nums; }
+.figure .val small { font: 400 var(--s-2) var(--f-sans); color: var(--muted); margin-left: 4px; }
+.figure .ref { font-size: var(--s-1); color: var(--muted); }
+
+/* desk */
+.desk { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr) 330px; gap: 12px; }
+.pane { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.pane-head { padding: 10px 12px; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.pane-title { font: 600 var(--s-1)/1 var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* index */
+#search {
+  width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--paper); color: var(--ink); font: var(--s-2) var(--f-sans);
+}
+.list { overflow: auto; flex: 1; padding: 4px 0 8px; }
+.group { padding: 10px 12px 4px; font: 600 var(--s-1)/1 var(--f-mono); color: var(--muted); }
+.item {
+  display: grid; gap: 1px; width: 100%; text-align: left; padding: 6px 12px; border: 0; background: none; cursor: pointer;
+  border-left: 2px solid transparent;
+}
+.item:hover { background: var(--accent-soft); }
+.item.on { border-left-color: var(--accent); background: var(--accent-soft); }
+.item .t { font-size: var(--s-2); line-height: 1.3; }
+.item .v { font: var(--s-1) var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* canvas */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--s-2); min-width: 0; flex: 1; }
+.crumbs b { font-weight: 600; overflow-wrap: anywhere; }
+.ctl { display: flex; align-items: center; gap: 4px; font-size: var(--s-2); }
+.btn {
+  border: 1px solid var(--rule); background: var(--panel); border-radius: 4px; padding: 3px 9px; cursor: pointer; line-height: 1.4;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.on { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.depth { font-family: var(--f-mono); min-width: 5.5ch; text-align: center; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--s-1); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.scroll { flex: 1; overflow: auto; min-height: 0; background:
+  radial-gradient(circle, var(--rule) 1px, transparent 1.2px) 0 0 / 18px 18px; }
+svg { display: block; }
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.2; }
+.edge.hot { stroke: var(--accent); stroke-width: 2; }
+.node { cursor: pointer; }
+.node rect.box { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+.node:hover rect.box { stroke: var(--accent); }
+.node.root rect.box { fill: var(--accent-soft); stroke: var(--accent); }
+.node.sel rect.box { stroke: var(--accent); stroke-width: 2.2; }
+.node.dim { opacity: .38; }
+.node:focus { outline: none; }
+.node:focus-visible rect.box { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 4 2; }
+.node .kind { font: 600 9.5px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
+.node .lab { font: 500 12px var(--f-sans); fill: var(--ink); }
+.node .num { font: 600 12px var(--f-mono); fill: var(--ink); }
+.node .unit { font: 400 11px var(--f-sans); fill: var(--muted); }
+.node .more { font: 500 10px var(--f-mono); fill: var(--muted); }
+.k-input { fill: var(--k-input); } .k-factor { fill: var(--k-factor); }
+.k-constant { fill: var(--k-constant); } .k-calculated { fill: var(--k-calculated); }
+
+/* dossier */
+.dossier-body { overflow: auto; flex: 1; padding: 14px 14px 18px; display: grid; gap: 14px; align-content: start; }
+.chip { justify-self: start; font: 600 var(--s-1)/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 4px 7px; border-radius: 3px; border: 1px solid currentColor; }
+.c-input { color: var(--k-input); } .c-factor { color: var(--k-factor); } .c-constant { color: var(--k-constant); } .c-calculated { color: var(--k-calculated); }
+.dossier-body h2 { margin: 0; font: 600 var(--s-4)/1.25 var(--f-sans); text-wrap: balance; }
+.big { font: 600 var(--s-5)/1.2 var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.big small { font: 400 var(--s-3) var(--f-sans); color: var(--muted); margin-left: 6px; }
+.exact { font: var(--s-1) var(--f-mono); color: var(--muted); overflow-wrap: anywhere; margin-top: 2px; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 0; font-size: var(--s-2); }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: var(--f-mono); }
+.formula { margin: 0; padding: 9px 10px; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px;
+  font: var(--s-2)/1.5 var(--f-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.notes { margin: 0; padding-left: 18px; font-size: var(--s-2); display: grid; gap: 4px; }
+.sub { font: 600 var(--s-1)/1 var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.links { display: grid; border: 1px solid var(--rule); border-radius: 4px; }
+.link { display: grid; grid-template-columns: 1fr auto; gap: 8px; text-align: left; padding: 6px 9px; border: 0; border-top: 1px solid var(--rule); background: none; cursor: pointer; font-size: var(--s-2); }
+.link:first-child { border-top: 0; }
+.link:hover { background: var(--accent-soft); }
+.link .v { font-family: var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.empty { color: var(--muted); font-size: var(--s-2); }
+.primary { justify-self: start; border: 1px solid var(--accent); color: var(--accent); background: none; border-radius: 4px; padding: 6px 12px; cursor: pointer; font-weight: 500; }
+.primary:hover { background: var(--accent); color: var(--panel); }
+
+@media (max-width: 1050px) {
+  html, body { height: auto; }
+  .app { height: auto; }
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .canvas { order: 1; } .dossier { order: 2; } .index { order: 3; }
+  .scroll { height: 520px; flex: none; }
+  .list { max-height: 360px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .edge, .node rect.box { transition: stroke .15s, stroke-width .15s; }
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="eyebrow" id="subtitle"></div>
+    <h1 id="title"></h1>
+    <dl class="meta" id="meta"></dl>
+    <div class="headline" id="headline" aria-label="Headline figures"></div>
+  </header>
+  <main class="desk">
+    <aside class="pane index" aria-label="All steps">
+      <div class="pane-head">
+        <label class="pane-title" for="search">Steps</label>
+        <input id="search" type="search" placeholder="Filter by name, id, article or source" autocomplete="off">
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
+    <section class="pane canvas" aria-label="Dependency graph">
+      <div class="pane-head">
+        <div class="crumbs"><button class="btn" id="back" type="button" disabled>Back</button><span id="dirWord">Inputs to</span><b id="rootName"></b></div>
+        <div class="ctl" role="group" aria-label="Direction">
+          <button class="btn" id="dirUp" type="button" title="What this value is calculated from">Inputs</button>
+          <button class="btn" id="dirDown" type="button" title="What this value feeds into">Effects</button>
+        </div>
+        <div class="ctl" role="group" aria-label="Depth">
+          <button class="btn" id="less" type="button" aria-label="Show fewer levels">−</button>
+          <span class="depth" id="depth"></span>
+          <button class="btn" id="more" type="button" aria-label="Show more levels">+</button>
+          <button class="btn" id="all" type="button">All</button>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--k-input)"></i>Input</span>
+          <span><i style="background:var(--k-factor)"></i>Factor</span>
+          <span><i style="background:var(--k-constant)"></i>Constant</span>
+          <span><i style="background:var(--k-calculated)"></i>Calculated</span>
+        </div>
+      </div>
+      <div class="scroll" id="scroll"><svg id="graph" role="img" aria-label="Calculation dependency graph"></svg></div>
+    </section>
+    <aside class="pane dossier" aria-label="Selected step">
+      <div class="pane-head"><span class="pane-title">Step details</span></div>
+      <div class="dossier-body" id="dossier"></div>
+    </aside>
+  </main>
+</div>
+
+<script>
+const DATA = /*{{TRACE_DATA}}*/null;
+(function () {
+  const steps = DATA.steps;
+  const byId = Object.fromEntries(steps.map((s, i) => [s.id, s]));
+  const index = Object.fromEntries(steps.map((s, i) => [s.id, i]));
+  const usedBy = {};
+  steps.forEach(s => s.depends_on.forEach(d => (usedBy[d] = usedBy[d] || []).push(s.id)));
+
+  const W = 228, H = 60, CG = 60, RG = 12, PAD = 20;
+  const state = { root: DATA.root, sel: DATA.root, depth: 3, dir: "up", history: [] };
+  const fwd = id => (state.dir === "up" ? byId[id].depends_on : usedBy[id] || []);
+  const back = id => (state.dir === "up" ? usedBy[id] || [] : byId[id].depends_on);
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, text) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const sv = (tag, attrs = {}, text) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    return e;
+  };
+
+  const nf0 = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
+  const nf4 = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
+  const nfs = new Intl.NumberFormat("en", { maximumSignificantDigits: 4 });
+  function fmt(str) {
+    const n = Number(str);
+    if (!isFinite(n)) return String(str);
+    const a = Math.abs(n);
+    if (a >= 1e4) return nf0.format(n);
+    if (a >= 1 || a === 0) return nf4.format(n);
+    return nfs.format(n);
+  }
+  const unit = u => (u === "-" ? "" : u);
+  const trunc = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+
+  // ---- header ----
+  $("title").textContent = DATA.title;
+  $("subtitle").textContent = DATA.subtitle || "Calculation trace";
+  for (const [k, v] of Object.entries(DATA.meta || {})) {
+    const d = el("div"); d.append(el("dt", {}, k), el("dd", {}, v)); $("meta").append(d);
+  }
+  const meta = $("meta");
+  { const d = el("div"); d.append(el("dt", {}, "Steps"), el("dd", {}, String(steps.length))); meta.append(d); }
+
+  function renderHeadline() {
+    const box = $("headline"); box.replaceChildren();
+    (DATA.headline || []).forEach(id => {
+      const s = byId[id]; if (!s) return;
+      const b = el("button", { class: "figure", type: "button", "aria-pressed": String(state.root === id) });
+      const v = el("span", { class: "val" }, fmt(s.value)); v.append(el("small", {}, unit(s.unit)));
+      b.append(el("span", { class: "lbl" }, s.label), v, el("span", { class: "ref" }, s.legal_ref || s.id));
+      b.addEventListener("click", () => setRoot(id));
+      box.append(b);
+    });
+  }
+
+  // ---- index ----
+  const groupOf = id => id.split(/[.\[]/)[0];
+  function renderList() {
+    const q = $("search").value.trim().toLowerCase();
+    const list = $("list"); list.replaceChildren();
+    let last = null, shown = 0;
+    steps.forEach(s => {
+      const hay = [s.id, s.label, s.legal_ref, s.source, s.unit].join(" ").toLowerCase();
+      if (q && !hay.includes(q)) return;
+      const g = groupOf(s.id);
+      if (g !== last) { list.append(el("div", { class: "group" }, g)); last = g; }
+      const b = el("button", { class: "item" + (s.id === state.sel ? " on" : ""), type: "button", "data-id": s.id });
+      b.append(el("span", { class: "t" }, s.label), el("span", { class: "v" }, `${fmt(s.value)} ${unit(s.unit)}`.trim()));
+      b.addEventListener("click", () => { setRoot(s.id); });
+      list.append(b); shown++;
+    });
+    if (!shown) list.append(el("p", { class: "empty", style: "padding:0 12px" }, "No step matches this filter. Clear it to see all steps."));
+  }
+  $("search").addEventListener("input", renderList);
+
+  // ---- layout ----
+  function layout(rootId, maxDepth) {
+    const dist = new Map([[rootId, 0]]);
+    let frontier = [rootId];
+    while (frontier.length) {
+      const nxt = [];
+      for (const id of frontier) {
+        const d = dist.get(id);
+        if (d >= maxDepth) continue;
+        for (const dep of fwd(id)) if (!dist.has(dep)) { dist.set(dep, d + 1); nxt.push(dep); }
+      }
+      frontier = nxt;
+    }
+    const up = state.dir === "up";
+    const nodes = [...dist.keys()].sort((a, b) => index[a] - index[b]);
+    const col = new Map(nodes.map(id => [id, 0]));
+    // Longest path from the root; trace order is topological, so walk it from the root's side.
+    for (const id of up ? [...nodes].reverse() : nodes)
+      for (const nb of fwd(id)) if (col.has(nb)) col.set(nb, Math.max(col.get(nb), col.get(id) + 1));
+    const maxCol = Math.max(...col.values());
+    const cols = Array.from({ length: maxCol + 1 }, () => []);
+    nodes.forEach(id => cols[col.get(id)].push(id));
+    const pos = new Map();
+    const setPos = () => cols.forEach(c => c.forEach((id, i) => pos.set(id, (i + 0.5) / c.length)));
+    setPos();
+    const mean = ids => { const v = ids.filter(x => pos.has(x)).map(x => pos.get(x)); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
+    for (let it = 0; it < 6; it++) {
+      for (let c = 1; c <= maxCol; c++) {           // away from the root: follow neighbours nearer the root
+        const key = id => mean(back(id).filter(x => col.has(x)));
+        cols[c].sort((a, b) => (key(a) ?? pos.get(a)) - (key(b) ?? pos.get(b))); setPos();
+      }
+      for (let c = maxCol - 1; c >= 0; c--) {      // toward the root: follow neighbours further out
+        const key = id => mean(fwd(id).filter(x => col.has(x)));
+        cols[c].sort((a, b) => (key(a) ?? pos.get(a)) - (key(b) ?? pos.get(b))); setPos();
+      }
+    }
+    const rows = Math.max(...cols.map(c => c.length));
+    const xy = new Map();
+    cols.forEach((c, ci) => {
+      const off = (rows - c.length) * (H + RG) / 2;
+      const x = PAD + (up ? maxCol - ci : ci) * (W + CG);
+      c.forEach((id, i) => xy.set(id, { x, y: PAD + off + i * (H + RG) }));
+    });
+    return { nodes, xy, width: PAD * 2 + (maxCol + 1) * W + maxCol * CG, height: PAD * 2 + rows * (H + RG) - RG, hidden: id => fwd(id).filter(d => !dist.has(d)).length };
+  }
+
+  // ---- graph ----
+  let current = null;
+  function renderGraph(keepScroll) {
+    const g = $("graph"); g.replaceChildren();
+    const L = layout(state.root, state.depth);
+    current = L;
+    g.setAttribute("width", L.width); g.setAttribute("height", L.height);
+    g.setAttribute("viewBox", `0 0 ${L.width} ${L.height}`);
+    const edges = sv("g"), nodes = sv("g");
+    g.append(edges, nodes);
+    const inSet = new Set(L.nodes);
+    L.nodes.forEach(id => byId[id].depends_on.forEach(dep => {
+      if (!inSet.has(dep)) return;
+      const a = L.xy.get(dep), b = L.xy.get(id);
+      const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, mx = (x1 + x2) / 2;
+      edges.append(sv("path", { class: "edge", d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, "data-from": dep, "data-to": id }));
+    }));
+    L.nodes.forEach(id => {
+      const s = byId[id], p = L.xy.get(id);
+      const n = sv("g", { class: "node" + (id === state.root ? " root" : ""), transform: `translate(${p.x},${p.y})`, tabindex: "0", role: "button", "data-id": id, "aria-label": `${s.label}: ${fmt(s.value)} ${unit(s.unit)}` });
+      n.append(sv("title", {}, `${s.label}\n${s.id}${s.legal_ref ? "\n" + s.legal_ref : ""}`));
+      n.append(sv("rect", { class: "box", width: W, height: H, rx: 4 }));
+      n.append(sv("rect", { class: "k-" + s.kind, x: 10, y: 9, width: 7, height: 7, rx: 1.5 }));
+      n.append(sv("text", { class: "kind k-" + s.kind, x: 22, y: 16 }, s.kind));
+      const hid = L.hidden(id);
+      if (hid) n.append(sv("text", { class: "more", x: W - 10, y: 16, "text-anchor": "end" },
+        state.dir === "up" ? `+${hid} input${hid > 1 ? "s" : ""}` : `+${hid} use${hid > 1 ? "s" : ""}`));
+      n.append(sv("text", { class: "lab", x: 10, y: 34 }, trunc(s.label, 33)));
+      const t = sv("text", { class: "num", x: 10, y: 51 }, fmt(s.value));
+      const u = sv("tspan", { class: "unit", dx: 5 }, unit(s.unit)); t.append(u);
+      n.append(t);
+      n.addEventListener("click", () => select(id));
+      n.addEventListener("dblclick", () => setRoot(id));
+      n.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.shiftKey ? setRoot(id) : select(id); }
+      });
+      nodes.append(n);
+    });
+    $("rootName").textContent = byId[state.root].label;
+    $("dirWord").textContent = state.dir === "up" ? "Inputs to" : "Effects of";
+    $("dirUp").classList.toggle("on", state.dir === "up");
+    $("dirDown").classList.toggle("on", state.dir === "down");
+    $("dirUp").disabled = !byId[state.root].depends_on.length;
+    $("dirDown").disabled = !(usedBy[state.root] || []).length;
+    $("depth").textContent = state.depth === Infinity ? "all" : `${state.depth} lvl`;
+    $("less").disabled = state.depth !== Infinity && state.depth <= 1;
+    $("all").classList.toggle("on", state.depth === Infinity);
+    $("back").disabled = !state.history.length;
+    highlight();
+    if (!keepScroll) {
+      const sc = $("scroll"), r = L.xy.get(state.root);
+      sc.scrollLeft = state.dir === "up" ? sc.scrollWidth : 0;
+      sc.scrollTop = Math.max(0, r.y - sc.clientHeight / 2 + H / 2);
+    }
+  }
+
+  function highlight() {
+    const sel = state.sel;
+    const near = new Set([sel, ...(byId[sel]?.depends_on || []), ...(usedBy[sel] || [])]);
+    document.querySelectorAll(".edge").forEach(e => e.classList.toggle("hot", e.dataset.from === sel || e.dataset.to === sel));
+    document.querySelectorAll(".node").forEach(n => {
+      n.classList.toggle("sel", n.dataset.id === sel);
+      n.classList.toggle("dim", sel !== state.root && !near.has(n.dataset.id));
+    });
+    document.querySelectorAll(".item").forEach(i => i.classList.toggle("on", i.dataset.id === sel));
+  }
+
+  // ---- dossier ----
+  function linkRows(ids, emptyText) {
+    if (!ids.length) return el("p", { class: "empty" }, emptyText);
+    const box = el("div", { class: "links" });
+    ids.forEach(id => {
+      const s = byId[id];
+      const b = el("button", { class: "link", type: "button" });
+      b.append(el("span", {}, s.label), el("span", { class: "v" }, `${fmt(s.value)} ${unit(s.unit)}`.trim()));
+      b.addEventListener("click", () => (current && current.xy.has(id) ? select(id) : setRoot(id)));
+      box.append(b);
+    });
+    return box;
+  }
+  function renderDossier() {
+    const s = byId[state.sel], d = $("dossier"); d.replaceChildren();
+    d.append(el("span", { class: "chip c-" + s.kind }, s.kind));
+    d.append(el("h2", {}, s.label));
+    const valBox = el("div");
+    const big = el("div", { class: "big" }, fmt(s.value)); big.append(el("small", {}, unit(s.unit)));
+    valBox.append(big);
+    if (fmt(s.value) !== String(s.value)) valBox.append(el("div", { class: "exact" }, `exact: ${s.value}`));
+    d.append(valBox);
+    const facts = el("dl", { class: "facts" });
+    const fact = (k, v, cls) => { if (!v) return; facts.append(el("dt", {}, k), el("dd", cls ? { class: cls } : {}, v)); };
+    fact("Legal basis", s.legal_ref);
+    fact("Source", s.source);
+    fact("Step id", s.id, "mono");
+    d.append(facts);
+    if (s.formula) { const w = el("div"); w.append(el("div", { class: "sub" }, "Formula"), el("pre", { class: "formula" }, s.formula)); d.append(w); }
+    if (s.notes && s.notes.length) {
+      const w = el("div"); w.append(el("div", { class: "sub" }, "Notes"));
+      const ul = el("ul", { class: "notes" }); s.notes.forEach(n => ul.append(el("li", {}, n))); w.append(ul); d.append(w);
+    }
+    const inW = el("div"); inW.append(el("div", { class: "sub" }, `Inputs (${s.depends_on.length})`), linkRows(s.depends_on, "None. This value enters the calculation here.")); d.append(inW);
+    const ub = usedBy[s.id] || [];
+    const outW = el("div"); outW.append(el("div", { class: "sub" }, `Used by (${ub.length})`), linkRows(ub, "Nothing. This is a final result.")); d.append(outW);
+    const acts = el("div", { class: "ctl" });
+    if (s.depends_on.length && !(s.id === state.root && state.dir === "up")) {
+      const b = el("button", { class: "primary", type: "button" }, "Show its inputs");
+      b.addEventListener("click", () => setRoot(s.id, "up")); acts.append(b);
+    }
+    if (ub.length && !(s.id === state.root && state.dir === "down")) {
+      const b = el("button", { class: "primary", type: "button" }, "Show what it affects");
+      b.addEventListener("click", () => setRoot(s.id, "down")); acts.append(b);
+    }
+    if (acts.childElementCount) d.append(acts);
+  }
+
+  // ---- actions ----
+  function select(id) { state.sel = id; highlight(); renderDossier(); }
+  function setRoot(id, dir, fromHistory) {
+    if (!fromHistory && (id !== state.root || (dir && dir !== state.dir))) state.history.push({ root: state.root, dir: state.dir });
+    const hasIn = byId[id].depends_on.length, hasOut = (usedBy[id] || []).length;
+    state.dir = dir || (!hasIn ? "down" : !hasOut ? "up" : state.dir);
+    state.root = id; state.sel = id;
+    renderGraph(); renderDossier(); renderHeadline(); highlight();
+    const item = document.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
+    if (item) item.scrollIntoView({ block: "nearest" });
+  }
+  $("back").addEventListener("click", () => { const h = state.history.pop(); if (h) setRoot(h.root, h.dir, true); });
+  $("dirUp").addEventListener("click", () => setRoot(state.root, "up"));
+  $("dirDown").addEventListener("click", () => setRoot(state.root, "down"));
+  $("less").addEventListener("click", () => { state.depth = state.depth === Infinity ? 4 : Math.max(1, state.depth - 1); renderGraph(); });
+  $("more").addEventListener("click", () => { if (state.depth !== Infinity) state.depth += 1; renderGraph(); });
+  $("all").addEventListener("click", () => { state.depth = state.depth === Infinity ? 3 : Infinity; renderGraph(); });
+
+  renderHeadline(); renderList(); renderGraph(); renderDossier();
+})();
+</script>
