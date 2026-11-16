@@ -11,6 +11,8 @@ ollama:
   host: http://localhost:11434                # overridden by OLLAMA_HOST
   chat_model: gemma4:12b
   embed_model: nomic-embed-text
+  embed_doc_prefix: "search_document: "     # task prefixes nomic-embed-text was trained with
+  embed_query_prefix: "search_query: "
   temperature: 0.2
   num_ctx: 16384
   think: false

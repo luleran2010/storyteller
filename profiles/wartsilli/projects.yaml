@@ -1,0 +1,63 @@
+# Projects: categories over any objects (plan 5.9). Membership origin: rule | derived | manual | suggested | excluded.
+#
+# rules.paths:      corpus-relative globs
+# rules.entities:   entity ids (members themselves); documents linked to them become members.
+#                   A plain id links documents whose main entity it is or that mention it; {id, link: main}
+#                   restricts to documents whose main entity it is.
+# rules.doc_types:  shared material pulled into the project (current documents only)
+- id: T1
+  name: "Tender T1: NordShip feeder newbuilding"
+  kind: tender
+  aliases: ["T1 tender", "NordShip tender"]
+  period: {from: 2025-11-10, to: 2026-01-31}
+  status: active
+  rules:
+    paths: ["sales/*NordShip*", "meetings/*NordShip*"]
+    entities: [K1, {id: W-32DF, link: main}]
+    doc_types: [methodology_note]
+  assumption_sources: [tender_request]
+
+- id: T2
+  name: "Tender T2: Aurora cruise ship"
+  kind: tender
+  aliases: ["T2 tender", "Aurora tender"]
+  period: {from: 2025-11-01, to: 2026-02-27}
+  status: active
+  rules:
+    paths: ["sales/*Aurora*", "meetings/*Aurora*"]
+    entities: [K3, {id: W-34DF, link: main}]
+    doc_types: [methodology_note]
+  assumption_sources: [tender_request]
+
+- id: T3
+  name: "Tender T3: Kvarken ro-pax"
+  kind: tender
+  aliases: ["T3 tender", "Kvarken tender"]
+  period: {from: 2025-12-01, to: 2026-03-13}
+  status: active
+  rules:
+    paths: ["sales/*Kvarken*", "meetings/*Kvarken*"]
+    entities: [K4, {id: W-31, link: main}]
+    doc_types: [methodology_note]
+  assumption_sources: [tender_request]
+
+- id: AR2025
+  name: "Annual report 2025"
+  kind: reporting
+  aliases: ["annual report", "annual reporting 2025"]
+  period: {from: 2025-01-01, to: 2025-12-31}
+  status: active
+  rules:
+    paths: ["sustainability/**", "facilities/**"]
+  assumption_sources: []          # reporting projects never override assumptions
+
+- id: FUELEU
+  name: "Customer FuelEU story"
+  kind: customer_engagement
+  aliases: ["FuelEU story", "customer FuelEU"]
+  status: active
+  rules:
+    paths: ["fleet/voyage_reports/**"]
+    entities: [{id: V01, link: main}, {id: V02, link: main}, {id: V04, link: main},
+               {id: V09, link: main}, {id: V10, link: main}, {id: V13, link: main}]
+  assumption_sources: []

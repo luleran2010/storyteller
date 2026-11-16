@@ -1,0 +1,17 @@
+# Source precedence per attribute (plan 5.4). Full resolution arrives in phase 4; in phase 2 the answer
+# writer shows these rules to the model as company policy, next to the status-labelled evidence.
+supplier.pcf:
+  precedence: [epd, questionnaire, supplier_email]
+  require_status: current           # expired/superseded sources lose regardless of type
+  note: "Agreed in supplier data review 2025-10-15: EPD preferred, questionnaire only where no EPD exists"
+  project_override: false
+assumption.*:
+  precedence: [methodology_note]
+  prefer: highest_version
+  project_override: true
+claim.*:
+  authority: claim_register         # only claims with status approved may be used in output
+default:
+  precedence: [methodology_note, epd, fat_report, testbed_data, telemetry, management_update, meeting_notes,
+               questionnaire, service_report, supplier_email, customer_email]
+  project_override: false

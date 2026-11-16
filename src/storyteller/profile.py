@@ -1,0 +1,144 @@
+"""Company profile (profiles/<company>/*.yaml) as typed models. Nothing company-specific lives in code."""
+
+from __future__ import annotations
+
+from datetime import date
+from fnmatch import fnmatchcase
+from pathlib import Path
+from typing import Any, Literal
+
+import yaml
+from pydantic import BaseModel, Field
+
+
+class DocType(BaseModel):
+    id: str
+    label: str = ""
+    match: list[str] = []
+    keywords: list[str] = []
+    table: bool = False
+    main_entity: str | None = None
+    header: list[str] = []
+    supersession: Literal["entity", "series", "none"] = "none"
+    fields: list[str] = []
+
+    def matches(self, rel_path: str) -> bool:
+        return any(glob_match(rel_path, g) for g in self.match)
+
+
+class DiscoveryRule(BaseModel):
+    doc_type: str
+    mode: Literal["rows", "key_value", "file"]
+    type: str
+    id: str | None = None
+    names: list[str] = []
+    attrs: dict[str, str] = {}
+    relations: dict[str, str] = {}
+    id_from_alias: bool = False
+    id_from_file: bool = False
+
+
+class EntitySeed(BaseModel):
+    id: str
+    type: str
+    name: str | None = None
+    aliases: list[str] = []
+
+
+class EntityConfig(BaseModel):
+    types: list[str]
+    strip_suffixes: list[str] = []
+    discover: list[DiscoveryRule] = []
+    people_from_author: bool = True
+    seeds: list[EntitySeed] = []
+
+
+class EntityRuleRef(BaseModel):
+    id: str
+    link: Literal["any", "main"] = "any"
+
+
+class ProjectRules(BaseModel):
+    paths: list[str] = []
+    entities: list[EntityRuleRef] = []
+    doc_types: list[str] = []
+
+
+class ProjectAssumption(BaseModel):
+    key: str
+    value: Any
+    unit: str | None = None
+    reason: str
+
+
+class ProjectDef(BaseModel):
+    id: str
+    name: str
+    kind: str | None = None
+    aliases: list[str] = []
+    period: dict[str, date] | None = None
+    status: Literal["active", "archived"] = "active"
+    rules: ProjectRules = ProjectRules()
+    assumption_sources: list[str] = []
+    assumptions: list[ProjectAssumption] = []
+
+    @classmethod
+    def from_yaml(cls, raw: dict) -> ProjectDef:
+        rules = dict(raw.get("rules") or {})
+        rules["entities"] = [e if isinstance(e, dict) else {"id": e} for e in rules.get("entities", [])]
+        return cls.model_validate({**raw, "rules": rules})
+
+
+class Profile(BaseModel):
+    id: str
+    company: str
+    language: str = "en"
+    reporting_year: int
+    reporting_date: date
+    archive_folders: list[str] = ["archive"]
+    root: Path
+    doc_types: list[DocType] = []
+    entities: EntityConfig
+    projects: list[ProjectDef] = []
+    source_rules: dict[str, dict[str, Any]] = Field(default_factory=dict)
+
+    def doc_type(self, id: str) -> DocType:
+        for t in self.doc_types:
+            if t.id == id:
+                return t
+        raise KeyError(id)
+
+    def project(self, id: str) -> ProjectDef:
+        for p in self.projects:
+            if p.id == id:
+                return p
+        raise KeyError(id)
+
+
+def glob_match(rel_path: str, pattern: str) -> bool:
+    """Glob on '/'-separated paths: '*' stays within one folder, '**/' spans any number of folders."""
+    rel_path = rel_path.replace("\\", "/")
+    if "**" not in pattern:
+        return fnmatchcase(rel_path, pattern) and rel_path.count("/") == pattern.count("/")
+    if pattern.endswith("/**"):
+        return rel_path.startswith(pattern[:-3] + "/")
+    head, _, tail = pattern.partition("**/")
+    if not rel_path.startswith(head):
+        return False
+    rest = rel_path[len(head):].split("/")
+    return any(glob_match("/".join(rest[i:]), tail) for i in range(len(rest)))
+
+
+def _yaml(path: Path) -> Any:
+    return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def load_profile(root: Path) -> Profile:
+    base = _yaml(root / "profile.yaml") or {}
+    types = (_yaml(root / "document_types.yaml") or {}).get("types", [])
+    ents = _yaml(root / "entities.yaml") or {"types": []}
+    projects = [ProjectDef.from_yaml(p) for p in (_yaml(root / "projects.yaml") or [])]
+    rules = _yaml(root / "source_rules.yaml") or {}
+    return Profile.model_validate(
+        {**base, "root": root, "doc_types": types, "entities": ents, "projects": projects, "source_rules": rules}
+    )

@@ -1,0 +1,142 @@
+# How to recognise each document type (plan 5.2).
+#
+# match:        path globs (corpus-relative, '**' = any folders); first matching type wins, in file order
+# keywords:     optional words in the first lines, used when no glob matches (before the LLM fallback)
+# table:        true for CSV/XLSX sources (go to the structured store in phase 3; a text rendering is kept for retrieval)
+# main_entity:  regex on the file name; named group 'id' (canonical id) or 'name' (resolved through aliases)
+# header:       which header fields to parse from the text (author, date, version, valid_until)
+# supersession: how a newer document of the same type replaces an older one:
+#               entity = same main entity; series = same title without its version; none = never
+# fields:       attributes this type can contain (used by fact extraction, phase 4)
+types:
+  - id: epd
+    label: EPD summary
+    match: ["procurement/**/EPD_summary_*.md"]
+    main_entity: 'EPD_summary_(?P<id>S\d+)'
+    header: [author, date, valid_until]
+    supersession: entity
+    fields: [supplier.pcf, supplier.pcf_a1, supplier.valid_until]
+
+  - id: supplier_email
+    label: Supplier email
+    match: ["procurement/email_*.eml"]
+    main_entity: 'email_(?P<id>S\d+)_'
+    header: [author, date]
+    supersession: none
+    fields: [supplier.pcf]
+
+  - id: questionnaire
+    label: Supplier carbon questionnaire
+    match: ["procurement/questionnaires/*.xlsx"]
+    table: true
+    main_entity: '(?P<id>S\d+)_carbon_questionnaire'
+    supersession: entity
+    fields: [supplier.pcf]
+
+  - id: vendor_spend
+    label: Vendor spend
+    match: ["procurement/vendor_spend_*.xlsx"]
+    table: true
+    supersession: none
+
+  - id: fat_report
+    label: Factory acceptance test report
+    match: ["rnd/FAT_report_*.md"]
+    main_entity: 'FAT_report_(?P<id>W-\w+?)\.md$'
+    header: [author, date]
+    supersession: entity
+    fields: [product.rated_mw, product.sfoc_curve, product.methane_slip]
+
+  - id: testbed_data
+    label: Test-bench export
+    match: ["rnd/testbed_*.csv"]
+    table: true
+    main_entity: 'testbed_(?P<id>W-\w+?)_FAT'
+    supersession: entity
+
+  - id: methodology_note
+    label: Methodology note
+    match: ["sustainability/**/methodology_note_*.md"]
+    header: [author, date, version]
+    supersession: series
+    fields: [assumption.*, emission_factor.*, gwp_ch4]
+
+  - id: management_update
+    label: Management update
+    match: ["sustainability/Q*_sustainability_update.md", "sustainability/FY*_sustainability_summary.md"]
+    header: [author, date]
+    supersession: none
+
+  - id: claim_register
+    label: Claim register
+    match: ["sustainability/claim_register.xlsx"]
+    table: true
+    supersession: none
+
+  - id: meeting_notes
+    label: Meeting notes
+    match: ["meetings/*.txt"]
+    header: [author, date]
+    supersession: none
+
+  - id: tender_request
+    label: Tender request
+    match: ["sales/tender_request_*.md"]
+    main_entity: 'tender_request_(?P<name>\w+)\.md$'
+    header: [author, date]
+    supersession: entity
+    fields: [assumption.*]
+
+  - id: tender_answer
+    label: Tender answer (draft)
+    match: ["sales/tender_answer_*.md"]
+    main_entity: 'tender_answer_(?P<name>[A-Za-z]+)_'
+    header: [author, date]
+    supersession: entity
+
+  - id: customer_email
+    label: Customer email
+    match: ["sales/email_customer_*.eml"]
+    main_entity: 'email_customer_(?P<id>K\d+)_'
+    header: [author, date]
+    supersession: none
+
+  - id: deliveries
+    label: Deliveries
+    match: ["sales/deliveries_*.xlsx"]
+    table: true
+    supersession: none
+
+  - id: service_report
+    label: Service report
+    match: ["fleet/service_reports/*.md"]
+    main_entity: '(?P<id>V\d+)_service_report'
+    header: [author, date]
+    supersession: entity
+
+  - id: telemetry
+    label: Vessel telemetry
+    match: ["fleet/telemetry/*.csv"]
+    table: true
+    main_entity: '(?P<id>V\d+)_'
+    supersession: entity
+
+  - id: voyage_report
+    label: Voyage report
+    match: ["fleet/voyage_reports/*.csv"]
+    table: true
+    main_entity: '(?P<id>V\d+)_'
+    supersession: entity
+
+  - id: facility_energy
+    label: Facility energy data
+    match: ["facilities/energy_*.xlsx"]
+    table: true
+    main_entity: 'energy_(?P<id>F\d+)_'
+    supersession: entity
+
+  - id: other
+    label: Other document
+    match: []
+    header: [author, date]
+    supersession: none

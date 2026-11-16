@@ -17,6 +17,8 @@ class OllamaSettings(BaseModel):
     host: str = "http://localhost:11434"
     chat_model: str = "gemma4:12b"
     embed_model: str = "nomic-embed-text"
+    embed_doc_prefix: str = ""      # nomic-embed-text expects task prefixes
+    embed_query_prefix: str = ""
     temperature: float = 0.2
     num_ctx: int = 16384
     think: bool | None = False

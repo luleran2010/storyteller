@@ -1,0 +1,37 @@
+# Entity types, discovery rules and seed aliases (plan 5.3). Most entities are discovered from structured sources.
+types: [product, supplier, vessel, facility, person, claim, segment, customer]
+
+# Alias variants generated for every name: these legal-form suffixes are also matched without the suffix
+# ("Supplier E Oy" -> "Supplier E").
+strip_suffixes: [" Oy", " Oyj", " AS", " AB", " Ltd", " GmbH", " S.A."]
+
+# Discovery from structured sources (doc types from document_types.yaml).
+#   rows:       one entity per table row; id/name/attrs are column headers
+#   key_value:  a two-column question/answer sheet; id/name are row labels
+#   file:       one entity per file; id from main_entity, name from a column or key-value row
+discover:
+  - {doc_type: vendor_spend, mode: rows, type: supplier, id: "Vendor ID", names: ["Vendor"], attrs: {commodity: "Commodity"}}
+  - {doc_type: questionnaire, mode: key_value, type: supplier, id: "Supplier ID", names: ["Supplier"], attrs: {commodity: "Product category"}}
+  - {doc_type: deliveries, mode: rows, type: product, id: "Product"}
+  - {doc_type: deliveries, mode: rows, type: segment, id_from_alias: true, names: ["Segment"]}
+  - {doc_type: telemetry, mode: file, type: vessel, names: ["Vessel"], relations: {engine_type: "EngineType"}}
+  - {doc_type: testbed_data, mode: file, type: product}
+  - {doc_type: fat_report, mode: file, type: product}
+  - {doc_type: facility_energy, mode: key_value, type: facility, id_from_file: true, names: ["Site"], attrs: {country: "Country"}}
+  - {doc_type: claim_register, mode: rows, type: claim, id: "id", names: ["text"], attrs: {status: "status"}}
+people_from_author: true          # "Author: Anna Virtanen, Sustainability Analyst" -> person
+
+# Seeds: entities that no table lists, and aliases that differ between departments.
+seeds:
+  - {id: K1, type: customer, name: "NordShip AS", aliases: ["NordShip"]}
+  - {id: K2, type: customer, name: "BalticGrid S.A.", aliases: ["BalticGrid"]}
+  - {id: K3, type: customer, name: "Aurora Cruises Oy", aliases: ["Aurora Cruises", "Aurora"]}
+  - {id: K4, type: customer, name: "Kvarken Line AB", aliases: ["Kvarken Line", "Kvarken"]}
+  - {id: K5, type: customer, name: "Celtic Ferries Ltd", aliases: ["Celtic Ferries"]}
+  - {id: K6, type: customer, name: "Hanse Container GmbH", aliases: ["Hanse Container"]}
+  # Sales and sustainability use different segment names ("Merchant - Container" vs "container vessels").
+  - {id: container, type: segment, name: "container", aliases: ["Merchant - Container", "container vessels", "container vessel", "container feeder", "container feeders"]}
+  - {id: cruise, type: segment, name: "cruise", aliases: ["Cruise & Ferry", "cruise ships", "cruise vessels", "ferries"]}
+  - {id: power_plant, type: segment, name: "power plant", aliases: ["Energy - Baseload", "Power Plant", "power plants", "stationary power plants"]}
+  # Claims: short phrases sales and customers actually use
+  - {id: C02, type: claim, aliases: ["zero-emission ready"]}

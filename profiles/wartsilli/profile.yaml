@@ -1,0 +1,7 @@
+# Company profile: Wartsilli Oyj (synthetic). Everything company-specific lives in this folder (rule 4).
+id: wartsilli
+company: Wartsilli Oyj
+language: en
+reporting_year: 2025
+reporting_date: 2025-12-31        # used to derive document status (expired = valid_until < reporting_date); decision 9.2-4
+archive_folders: [archive]        # a path part that hints at archived material (a hint, not proof)

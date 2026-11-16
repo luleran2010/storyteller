@@ -1,0 +1,125 @@
+"""Answer writer v0 (plan 5.6 step 4): status-labelled evidence in, cited answer out.
+
+Post-checks in code: cited paths must exist in the catalog (others are reported), and numbers not
+found in the evidence are reported as unverified. The full number/sentence checks replace this
+with the shared Kompass-based code in phases 5 and 8.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from string import Template
+
+from storyteller.entities.index import EntityIndex
+from storyteller.orchestrator.retrieval import Hit, RetrievalResult
+from storyteller.profile import Profile
+from storyteller.settings import REPO_ROOT
+
+PROMPTS = REPO_ROOT / "prompts"
+_CITE = re.compile(r"\[([^\[\]\n]+?\.(?:md|txt|eml|csv|xlsx))(?:#[^\]]*)?\]")
+_NUM = re.compile(r"(?<![\w.])\d{1,3}(?:[ ,]\d{3})+(?:\.\d+)?|(?<![\w.])\d+(?:\.\d+)?")
+_DATE = re.compile(r"\b\d{4}-\d{2}(?:-\d{2})?\b")   # dates and months are not values
+# Numbers that are not values: years, single digits
+_IGNORE_NUM = re.compile(r"^(19|20)\d\d$|^\d$")
+
+
+@dataclass
+class Answer:
+    question: str
+    answer: str
+    retrieved: list[dict]                       # [{file, score}] in the scoring format
+    cited: list[str]
+    bad_citations: list[str] = field(default_factory=list)
+    unverified_numbers: list[str] = field(default_factory=list)
+    entities: list[str] = field(default_factory=list)
+    project: str | None = None
+
+
+def load_prompt(name: str) -> Template:
+    return Template((PROMPTS / name).read_text(encoding="utf-8"))
+
+
+def format_source_rules(profile: Profile) -> str:
+    lines = []
+    for attr, rule in profile.source_rules.items():
+        bits = []
+        if rule.get("precedence"):
+            bits.append("precedence " + " > ".join(rule["precedence"]))
+        if rule.get("require_status"):
+            bits.append(f"only {rule['require_status']} sources")
+        if rule.get("prefer"):
+            bits.append(f"prefer {rule['prefer'].replace('_', ' ')}")
+        if rule.get("authority"):
+            bits.append(f"authority: {rule['authority']} (only approved claims may be used)")
+        line = f"- {attr}: {'; '.join(bits)}"
+        if rule.get("note"):
+            line += f". {rule['note']}"
+        lines.append(line)
+    return "\n".join(lines) or "(none)"
+
+
+def format_entities(result: RetrievalResult, index: EntityIndex, retr_docs: dict) -> str:
+    if not result.entities:
+        return "(none detected)"
+    lines = []
+    for eid in result.entities:
+        e = index.entities.get(eid)
+        if not e:
+            continue
+        others = sorted(a for a in e.aliases if a not in (e.id, e.name))
+        line = f"- {e.id} ({e.type}): {e.name}"
+        if others:
+            line += f"; also called {', '.join(others[:6])}"
+        docs = sorted(d for d, role in result.entity_docs.get(eid, {}).items() if role == "main")
+        if docs:
+            line += "; documents about it: " + ", ".join(f"[{d}] ({retr_docs[d]['status']})" for d in docs)
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def format_evidence(hits: list[Hit]) -> str:
+    blocks = []
+    for h in hits:
+        meta = f"{h.doc_type_label}; status: {h.status} ({h.status_reason})"
+        if h.in_project is False:
+            meta += "; not in project"
+        head = f"--- Source [{h.doc_id}]\n{meta}"
+        if h.heading and not h.is_table:
+            head += f"\nSection: {h.heading}"
+        blocks.append(f"{head}\n{h.text.strip()}")
+    return "\n\n".join(blocks)
+
+
+def check_answer(text: str, hits: list[Hit], known_docs: set[str]) -> tuple[list[str], list[str], list[str]]:
+    cited = list(dict.fromkeys(m.group(1).strip().replace("\\", "/") for m in _CITE.finditer(text)))
+    bad = [c for c in cited if c not in known_docs]
+    evidence_text = " ".join(h.text for h in hits)
+    evidence_nums = {_norm(n) for n in _NUM.findall(_DATE.sub(" ", evidence_text))}
+    unverified = []
+    for n in _NUM.findall(_DATE.sub(" ", _CITE.sub("", text))):
+        if _IGNORE_NUM.match(n) or _norm(n) in evidence_nums:
+            continue
+        unverified.append(n)
+    return [c for c in cited if c in known_docs], bad, list(dict.fromkeys(unverified))
+
+
+def _norm(n: str) -> str:
+    n = n.replace(",", "").replace(" ", "")
+    return n.rstrip("0").rstrip(".") if "." in n else n
+
+
+def write_answer(llm, question: str, result: RetrievalResult, index: EntityIndex, profile: Profile,
+                 docs_meta: dict, prompt_file: Path | str = "answer.md") -> Answer:
+    prompt = load_prompt(str(prompt_file)).substitute(
+        company=profile.company,
+        source_rules=format_source_rules(profile),
+        entities=format_entities(result, index, docs_meta),
+        evidence=format_evidence(result.hits),
+        question=question,
+    )
+    text = llm.chat([{"role": "user", "content": prompt}])
+    cited, bad, unverified = check_answer(text, result.hits, set(docs_meta))
+    retrieved = [{"file": h.doc_id, "score": round(h.score, 3)} for h in result.hits]
+    return Answer(question, text, retrieved, cited, bad, unverified, result.entities, result.project)
