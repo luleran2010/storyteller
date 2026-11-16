@@ -1,0 +1,90 @@
+"""Route a question and plan tool calls (plan 5.6 steps 1-3) as one schema-constrained JSON answer.
+
+The local 12B model is not reliable at native tool calling, so the plan's fallback is used: the
+model returns a JSON plan whose enums come from the profile (module ids, products, segments, sites,
+vessels with a time series), and code executes it.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Literal
+
+from pydantic import BaseModel, create_model
+
+from storyteller.llm import LLMError, chat_json
+from storyteller.writer.answer import load_prompt
+
+if TYPE_CHECKING:
+    from storyteller.workspace import Workspace
+
+ROUTES = ("lookup", "reconcile", "calculate", "coverage", "claim_check", "narrative")
+MAX_CALLS = 4
+
+
+class PlanResult(BaseModel):
+    route: str
+    calculations: list[dict] = []
+    coverage: list[dict] = []
+    error: str | None = None
+
+
+def _lit(values: list[str]):
+    return Literal[tuple(values)] if values else str  # type: ignore[valid-type]
+
+
+def plan_schema(ws: Workspace) -> type[BaseModel]:
+    idx = ws.entity_index
+    def by_type(t: str) -> list[str]:
+        return sorted(e.id for e in idx.entities.values() if e.type == t)
+
+    series_entities = sorted({r[0] for r in ws.store.execute("SELECT entity_id FROM completeness")})
+    series_names = sorted({r[0] for r in ws.store.execute("SELECT series FROM completeness")})
+    calc = create_model(
+        "CalcRequest",
+        module=(_lit(sorted(ws.profile.calc_modules)), ...),
+        product=(_lit(by_type("product")) | None, None),
+        segment=(_lit(by_type("segment")) | None, None),
+        sites=(list[_lit(by_type("facility"))] | None, None),
+        scenario=(Literal["baseline", "transition"] | None, None),
+        units=(int | None, None),
+    )
+    cov = create_model("CoverageRequest", entity=(_lit(series_entities), ...),
+                       series=(_lit(series_names) | None, None))
+    return create_model("Plan", route=(Literal[ROUTES], ...), calculations=(list[calc], []),
+                        coverage=(list[cov], []))
+
+
+def describe_modules(ws: Workspace) -> str:
+    from storyteller.calc.registry import get_module
+
+    lines = []
+    for mid, cfg in ws.profile.calc_modules.items():
+        spec = get_module(mid).spec
+        params = ", ".join(f"{k} ({v.get('entity_type') or ('/'.join(v['choices']) if v.get('choices') else 'number')}"
+                           f"{', optional' if 'default' in v or v.get('list') else ''})"
+                           for k, v in cfg.get("params", {}).items())
+        lines.append(f"- {mid}: {spec.name}, per {spec.reference_document} ({spec.reference_version}). "
+                     f"Parameters: {params}. Outputs: {', '.join(spec.outputs)}.")
+    return "\n".join(lines)
+
+
+def make_plan(ws: Workspace, question: str, entities: list[str]) -> PlanResult:
+    idx = ws.entity_index
+    ent_lines = "\n".join(f"- {e} ({idx.entities[e].type}): {idx.entities[e].name}" for e in entities
+                          if e in idx.entities) or "(none detected)"
+    prompt = load_prompt("plan.md").substitute(
+        company=ws.profile.company, modules=describe_modules(ws), entities=ent_lines, question=question,
+    )
+    try:
+        plan = chat_json(ws.llm, [{"role": "user", "content": prompt}], plan_schema(ws))
+    except LLMError as e:
+        return PlanResult(route="lookup", error=str(e))
+    data = plan.model_dump()
+    route = data["route"]
+    # Code decides which parts of the plan apply: the model fills unused fields with plausible-looking
+    # requests, so calculations run only for calculate/narrative and coverage checks only for coverage.
+    calcs = [{k: v for k, v in c.items() if v is not None} for c in data["calculations"]] \
+        if route in ("calculate", "narrative") else []
+    cov = data["coverage"] if route == "coverage" else []
+    calcs = calcs[:MAX_CALLS]
+    return PlanResult(route=route, calculations=calcs, coverage=cov[: MAX_CALLS - len(calcs)])

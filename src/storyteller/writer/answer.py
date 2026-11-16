@@ -9,16 +9,22 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from string import Template
+from typing import TYPE_CHECKING
 
 from storyteller.entities.index import EntityIndex
 from storyteller.orchestrator.retrieval import Hit, RetrievalResult
 from storyteller.profile import Profile
 from storyteller.settings import REPO_ROOT
 
+if TYPE_CHECKING:
+    from storyteller.orchestrator.tools import ToolResult
+
 PROMPTS = REPO_ROOT / "prompts"
-_CITE = re.compile(r"\[([^\[\]\n]+?\.(?:md|txt|eml|csv|xlsx))(?:#[^\]]*)?\]")
+_BRACKET = re.compile(r"\[([^\[\]\n]+)\]")
+_EXT = re.compile(r"\.(md|txt|eml|csv|xlsx)$", re.IGNORECASE)
 _NUM = re.compile(r"(?<![\w.])\d{1,3}(?:[ ,]\d{3})+(?:\.\d+)?|(?<![\w.])\d+(?:\.\d+)?")
 _DATE = re.compile(r"\b\d{4}-\d{2}(?:-\d{2})?\b")   # dates and months are not values
 # Numbers that are not values: years, single digits
@@ -35,6 +41,9 @@ class Answer:
     unverified_numbers: list[str] = field(default_factory=list)
     entities: list[str] = field(default_factory=list)
     project: str | None = None
+    traces: list[str] = field(default_factory=list)   # trace ids of every calculation the answer relies on
+    route: str | None = None
+    tool_calls: list[dict] = field(default_factory=list)
 
 
 def load_prompt(name: str) -> Template:
@@ -92,14 +101,26 @@ def format_evidence(hits: list[Hit]) -> str:
     return "\n\n".join(blocks)
 
 
-def check_answer(text: str, hits: list[Hit], known_docs: set[str]) -> tuple[list[str], list[str], list[str]]:
-    cited = list(dict.fromkeys(m.group(1).strip().replace("\\", "/") for m in _CITE.finditer(text)))
+def cited_paths(text: str) -> list[str]:
+    """Paths in square brackets; one bracket may hold several, separated by commas or semicolons."""
+    out = []
+    for m in _BRACKET.finditer(text):
+        for part in re.split(r"[;,]\s*", m.group(1)):
+            part = part.strip().split("#")[0].replace("\\", "/")
+            if _EXT.search(part):
+                out.append(part)
+    return list(dict.fromkeys(out))
+
+
+def check_answer(text: str, hits: list[Hit], known_docs: set[str], computed: list[Decimal] | None = None,
+                 tool_text: str = "") -> tuple[list[str], list[str], list[str]]:
+    cited = cited_paths(text)
     bad = [c for c in cited if c not in known_docs]
-    evidence_text = " ".join(h.text for h in hits)
+    evidence_text = " ".join(h.text for h in hits) + " " + tool_text
     evidence_nums = {_norm(n) for n in _NUM.findall(_DATE.sub(" ", evidence_text))}
     unverified = []
-    for n in _NUM.findall(_DATE.sub(" ", _CITE.sub("", text))):
-        if _IGNORE_NUM.match(n) or _norm(n) in evidence_nums:
+    for n in _NUM.findall(_DATE.sub(" ", _BRACKET.sub("", text))):
+        if _IGNORE_NUM.match(n) or _norm(n) in evidence_nums or _matches_computed(n, computed or []):
             continue
         unverified.append(n)
     return [c for c in cited if c in known_docs], bad, list(dict.fromkeys(unverified))
@@ -110,16 +131,42 @@ def _norm(n: str) -> str:
     return n.rstrip("0").rstrip(".") if "." in n else n
 
 
+def _matches_computed(n: str, computed: list[Decimal]) -> bool:
+    """A number written with d decimals matches a computed value that rounds to it (display rounding)."""
+    try:
+        x = Decimal(n.replace(",", "").replace(" ", ""))
+    except InvalidOperation:
+        return False
+    decimals = len(n.split(".")[1]) if "." in n else 0
+    half = Decimal(5) * Decimal(10) ** (-decimals - 1)
+    return any(abs(v - x) <= half for v in computed)
+
+
+def format_tools(tool_results: list[ToolResult]) -> str:
+    if not tool_results:
+        return "(none)"
+    return "\n\n".join(f"--- {t.tool}{'' if t.ok else ' (failed)'}\n{t.text}" for t in tool_results)
+
+
 def write_answer(llm, question: str, result: RetrievalResult, index: EntityIndex, profile: Profile,
-                 docs_meta: dict, prompt_file: Path | str = "answer.md") -> Answer:
+                 docs_meta: dict, prompt_file: Path | str = "answer.md",
+                 tool_results: list[ToolResult] | None = None) -> Answer:
+    tool_results = tool_results or []
     prompt = load_prompt(str(prompt_file)).substitute(
         company=profile.company,
         source_rules=format_source_rules(profile),
         entities=format_entities(result, index, docs_meta),
+        tools=format_tools(tool_results),
         evidence=format_evidence(result.hits),
         question=question,
     )
     text = llm.chat([{"role": "user", "content": prompt}])
-    cited, bad, unverified = check_answer(text, result.hits, set(docs_meta))
-    retrieved = [{"file": h.doc_id, "score": round(h.score, 3)} for h in result.hits]
-    return Answer(question, text, retrieved, cited, bad, unverified, result.entities, result.project)
+    computed = [s.value for t in tool_results if t.tool == "run_calc" and t.ok for s in t.data.trace]
+    cited, bad, unverified = check_answer(text, result.hits, set(docs_meta), computed,
+                                          " ".join(t.text for t in tool_results if t.tool != "run_calc"))
+    # retrieved = every evidence source used: tool sources first, then retrieved chunks
+    retrieved = [{"file": s, "score": 1.0} for t in tool_results for s in t.sources]
+    retrieved += [{"file": h.doc_id, "score": round(h.score, 3)} for h in result.hits]
+    traces = [tid for t in tool_results for tid in t.trace_ids]
+    return Answer(question, text, retrieved, cited, bad, unverified, result.entities, result.project,
+                  traces=traces)

@@ -8,6 +8,16 @@
 # supersession: how a newer document of the same type replaces an older one:
 #               entity = same main entity; series = same title without its version; none = never
 # fields:       attributes this type can contain (used by fact extraction, phase 4)
+# series:       time-series tables: entity column/period column/frequency, for completeness checks (plan 5.5)
+# extract:      deterministic fact extraction rules (phase 3; LLM extraction of prose follows in phase 4).
+#   kind md_table: Markdown tables whose header matches every regex in header_has
+#   kind rows:     CSV/XLSX rows;   kind kv: two-column label/value sheets;   kind pattern: regex on the text
+#   row:  key column (column: index, or header: regex) and how its cell becomes a key:
+#         entity_type (resolved through aliases), key: number|lower, map: {regex: template}.
+#         With {doc_entity}, rows naming another entity of the same type are skipped (comparison tables).
+#   attribute templates: {row}, {doc_entity} (the document's main entity), {cell_entity} (entity named in the cell)
+#   unit: canonical unit, or 'cell' to take the unit written after the number in the cell
+#   qualifiers: scope, method ("cat11 v{version}"), basis; when_title: regex the document title must match
 types:
   - id: epd
     label: EPD summary
@@ -46,6 +56,23 @@ types:
     header: [author, date]
     supersession: entity
     fields: [product.rated_mw, product.sfoc_curve, product.methane_slip]
+    extract:
+      - kind: md_table
+        header_has: ['^\s*(engine )?load', 'SFC|specific fuel consumption']
+        row: {header: '^\s*(engine )?load', key: number}
+        columns:
+          - {header: 'SFC|specific fuel consumption', attribute: "product.{doc_entity}.sfoc@{row}", unit: g/kWh}
+        qualifiers: {basis: reported}
+      - kind: pattern
+        pattern: 'rated (?:power|output) of (?P<value>\d+(?:\.\d+)?) MW'
+        attribute: "product.{doc_entity}.rated_mw"
+        unit: MW
+        qualifiers: {basis: reported}
+      - kind: pattern
+        pattern: 'methane slip[^.]{0,80}?(?P<value>\d+(?:\.\d+)?) ?g ?CH4/kWh'
+        attribute: "product.{doc_entity}.methane_slip"
+        unit: g CH4/kWh
+        qualifiers: {basis: reported}
 
   - id: testbed_data
     label: Test-bench export
@@ -53,6 +80,12 @@ types:
     table: true
     main_entity: 'testbed_(?P<id>W-\w+?)_FAT'
     supersession: entity
+    extract:
+      - kind: rows
+        row: {column: 'Load_%MCR', key: number}
+        columns:
+          - {header: '^SFOC', attribute: "product.{doc_entity}.sfoc@{row}", unit: g/kWh}
+        qualifiers: {basis: reported}
 
   - id: methodology_note
     label: Methodology note
@@ -60,6 +93,55 @@ types:
     header: [author, date, version]
     supersession: series
     fields: [assumption.*, emission_factor.*, gwp_ch4]
+    extract:
+      # Scope 3 Category 11 note (v2, v3)
+      - kind: md_table
+        when_title: 'Category 11'
+        header_has: ['product segment', 'running hours']
+        row: {column: 0, entity_type: segment}
+        columns:
+          - {header: 'running hours', attribute: "assumption.{row}.hours", unit: h/yr}
+          - {header: 'average load', attribute: "assumption.{row}.load", unit: "%"}
+          - {header: 'lifetime', attribute: "assumption.{row}.lifetime", unit: yr}
+        qualifiers: {scope: cat11, method: "cat11 v{version}", basis: assumption}
+      - kind: md_table
+        when_title: 'Category 11'
+        header_has: ['product model', 'power']
+        row: {column: 0, entity_type: product}
+        columns:
+          - {header: 'power', attribute: "product.{row}.rated_mw", unit: MW}
+          - {header: 'fuel type', attribute: "product.{row}.fuel_type", text: true}
+          - {header: 'quantity delivered', attribute: "product.{row}.units_delivered", unit: units}
+        qualifiers: {scope: cat11, method: "cat11 v{version}"}
+      - kind: md_table
+        when_title: 'Category 11'
+        header_has: ['fuel type', 'emission factor']
+        row: {column: 0, map: {'MGO|marine gas oil': mgo, 'LNG|liquefied natural gas': lng}}
+        columns:
+          - {header: 'emission factor', attribute: "emission_factor.{row}", unit: tCO2/t}
+          - {header: 'methane slip', attribute: "product.{cell_entity}.methane_slip", unit: g CH4/kWh}
+          - {header: 'GWP100', attribute: "gwp_ch4", unit: "-"}
+        qualifiers: {scope: cat11, method: "cat11 v{version}", basis: default_factor}
+      - kind: pattern
+        when_title: 'Category 11'
+        pattern: 'Baseline Scenario:\**\s*Assumes an? (?P<value>\d+(?:\.\d+)?)% LNG share'
+        attribute: assumption.lng_share.baseline
+        unit: "%"
+        qualifiers: {scope: cat11, method: "cat11 v{version}", basis: assumption}
+      - kind: pattern
+        when_title: 'Category 11'
+        pattern: 'Transition Scenario:\**\s*Assumes an? (?P<value>\d+(?:\.\d+)?)% LNG share'
+        attribute: assumption.lng_share.transition
+        unit: "%"
+        qualifiers: {scope: cat11, method: "cat11 v{version}", basis: assumption}
+      # Scope 1 and 2 note
+      - kind: md_table
+        when_title: 'Scope 1 and Scope 2'
+        header_has: ['emission source', 'emission factor']
+        row: {column: 0, map: {'^natural gas': natural_gas, 'MGO': mgo, '\((?P<k>[A-Z]{2})\) grid': "grid_{k}"}}
+        columns:
+          - {header: 'emission factor', attribute: "emission_factor.{row}", unit: cell}
+        qualifiers: {scope: scope12, method: "scope12 v{version}", basis: default_factor}
 
   - id: management_update
     label: Management update
@@ -120,6 +202,7 @@ types:
     table: true
     main_entity: '(?P<id>V\d+)_'
     supersession: entity
+    series: {period_column: Month, frequency: monthly, name: telemetry, fact: "vessel.{entity}.telemetry_months"}
 
   - id: voyage_report
     label: Voyage report
@@ -134,6 +217,16 @@ types:
     table: true
     main_entity: 'energy_(?P<id>F\d+)_'
     supersession: entity
+    extract:
+      - kind: kv
+        rows:
+          - {label: '^electricity purchased', attribute: "facility.{doc_entity}.electricity_mwh", unit: MWh}
+          - {label: 'renewable', attribute: "facility.{doc_entity}.renewable_pct", unit: "%"}
+          - {label: '^natural gas', attribute: "facility.{doc_entity}.natural_gas_mwh", unit: MWh}
+          - {label: 'test-bed fuel', attribute: "facility.{doc_entity}.testbed_mgo_t", unit: t}
+          - {label: '^country', attribute: "facility.{doc_entity}.country", text: true}
+        period_from: '^year'
+        qualifiers: {scope: scope12, basis: reported}
 
   - id: other
     label: Other document

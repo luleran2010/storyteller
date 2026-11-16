@@ -20,6 +20,7 @@ from storyteller.settings import OllamaSettings
 T = TypeVar("T", bound=BaseModel)
 _THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
+STRUCTURED_MAX_TOKENS = 1024
 
 
 class LLMError(RuntimeError):
@@ -58,6 +59,8 @@ class OllamaClient:
             body["think"] = self.cfg.think
         if fmt is not None:
             body["format"] = fmt
+            # schema-constrained generation can run away (endless whitespace) up to num_ctx; cap it
+            body["options"]["num_predict"] = STRUCTURED_MAX_TOKENS
         return _THINK.sub("", self._post("/api/chat", body)["message"]["content"]).strip()
 
     def embed(self, texts: list[str]) -> list[list[float]]:

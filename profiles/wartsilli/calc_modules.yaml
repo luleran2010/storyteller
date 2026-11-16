@@ -1,0 +1,46 @@
+# Active calculation modules and their input bindings (plan 5.5). A module never searches documents:
+# every input is a fact key resolved through the fact store (with a project: in project scope).
+#
+# params:   request parameters; {name} in templates is replaced by the parameter value
+# inputs:   module input -> fact key; '@*' collects a curve (sfoc@25, sfoc@50, ...);
+#           '|scope=cat11' keeps only facts with that qualifier
+# optional: inputs that may be missing
+# foreach:  repeat the inputs block for every value of a list parameter (default: all entities of a type)
+cat11_use_phase:
+  params:
+    product: {entity_type: product}
+    segment: {entity_type: segment}
+    scenario: {choices: [baseline, transition], default: baseline}
+    units: {number: true, default: 1}
+  period: "{reporting_year}"
+  entity: "{product}"
+  inputs:
+    rated_power_mw: "product.{product}.rated_mw"
+    fuel_type: "product.{product}.fuel_type"
+    sfoc_curve: "product.{product}.sfoc@*"
+    avg_load_pct: "assumption.{segment}.load"
+    hours_per_year: "assumption.{segment}.hours"
+    lifetime_years: "assumption.{segment}.lifetime"
+    ef_mgo: "emission_factor.mgo|scope=cat11"
+    ef_lng: "emission_factor.lng|scope=cat11"
+    lng_share: "assumption.lng_share.{scenario}"
+    methane_slip: "product.{product}.methane_slip"
+    gwp_ch4: "gwp_ch4|scope=cat11"
+  optional: [ef_lng, lng_share, methane_slip, gwp_ch4]
+
+scope12_operations:
+  params:
+    sites: {entity_type: facility, list: true}
+  period: "{reporting_year}"
+  foreach:
+    param: sites
+    inputs:
+      electricity_mwh: "facility.{site}.electricity_mwh"
+      renewable_pct: "facility.{site}.renewable_pct"
+      natural_gas_mwh: "facility.{site}.natural_gas_mwh"
+      testbed_mgo_t: "facility.{site}.testbed_mgo_t"
+      country: "facility.{site}.country"
+  inputs:
+    ef_natural_gas: "emission_factor.natural_gas|scope=scope12"
+    ef_mgo: "emission_factor.mgo|scope=scope12"
+    grid_factor: "emission_factor.grid_*|scope=scope12"

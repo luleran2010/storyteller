@@ -22,6 +22,8 @@ class IngestStats:
     entities: int
     by_status: dict[str, int]
     by_type: dict[str, int]
+    facts: int = 0
+    stale_traces: int = 0
 
 
 def embed_text(doc: CatalogDoc, heading: str | None, text: str) -> str:
