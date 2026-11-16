@@ -5,14 +5,23 @@ from __future__ import annotations
 from functools import cached_property
 
 from storyteller.calc.runner import CalcRunner
-from storyteller.db import CATALOG_SCHEMA, connect
+from storyteller.db import CATALOG_SCHEMA, connect, ensure_columns
 from storyteller.entities.index import EntityIndex
 from storyteller.facts.extract import extract_facts
+from storyteller.facts.issues import (
+    ISSUES_SCHEMA,
+    claim_usage_issues,
+    compute_issues,
+    missing_context_issues,
+    sync_issues,
+)
+from storyteller.facts.llm_extract import LLMExtractor
 from storyteller.facts.store import FACTS_SCHEMA, FactStore, save_facts
 from storyteller.ingest.pipeline import IngestStats, build_catalog
-from storyteller.llm import LLM, OllamaClient
+from storyteller.llm import LLM, FakeLLM, OllamaClient
 from storyteller.orchestrator.retrieval import Retriever
 from storyteller.profile import Profile, load_profile
+from storyteller.projects.assumptions import derive_memberships, split_project_facts
 from storyteller.settings import Settings, WorkspaceSettings, get_settings
 from storyteller.store.structured import STORE_SCHEMA, build_store
 from storyteller.store.traces import TRACES_SCHEMA, TraceStore
@@ -34,7 +43,10 @@ class Workspace:
 
     @cached_property
     def catalog(self):
-        return connect(self.ws.catalog_db, CATALOG_SCHEMA + FACTS_SCHEMA)
+        con = connect(self.ws.catalog_db)
+        ensure_columns(con, "facts", {"added_by": "TEXT", "added_at": "TEXT"})   # pre-phase-4 workspaces
+        con.executescript(CATALOG_SCHEMA + FACTS_SCHEMA + ISSUES_SCHEMA)
+        return con
 
     @cached_property
     def store(self):
@@ -51,7 +63,9 @@ class Workspace:
         return self._embedder or self.llm
 
     # -- build ------------------------------------------------------------------------------------
-    def ingest(self, progress=None) -> IngestStats:
+    def ingest(self, progress=None, *, extract_with_llm: bool | None = None) -> IngestStats:
+        """Build catalog, entities, facts, store, issues and memberships. ``extract_with_llm`` defaults to
+        True with a real model and False with the test stand-in."""
         say = progress or (lambda m: None)
         r = self.settings.retrieval
         docs, idx, stats = build_catalog(
@@ -62,10 +76,31 @@ class Workspace:
         say("extracting facts and building the structured store")
         facts = [f for d in docs for f in extract_facts(d, self.profile, idx)]
         facts += build_store(self.store, docs, self.profile)
+        if extract_with_llm is None:
+            extract_with_llm = not isinstance(self.llm, FakeLLM)
+        if extract_with_llm:
+            ex = LLMExtractor(self.llm, self.profile, idx, self.ws.cache_dir, self.settings.ollama.chat_model)
+            todo = [d for d in docs if self.profile.doc_type(d.doc_type).llm_extract]
+            say(f"LLM extraction from {len(todo)} documents")
+            for d in todo:
+                facts += ex.extract(d)
+            ex.save()
+            stats.llm_rejected = len(ex.rejected)
+        doc_projects: dict[str, set[str]] = {}
+        for pid, oid in self.catalog.execute("SELECT project_id, object_id FROM project_members WHERE "
+                                             "object_kind='document' AND origin NOT IN ('excluded','suggested')"):
+            doc_projects.setdefault(oid, set()).add(pid)
+        facts = split_project_facts(self.profile, facts, {d.id: d.doc_type for d in docs}, doc_projects,
+                                    FactStore(self.catalog, self.profile))
         with self.catalog:
             save_facts(self.catalog, facts)
         for name in _DERIVED:
             self.__dict__.pop(name, None)
+        say("detecting issues")
+        issues = compute_issues(self.facts, list(self.store.execute("SELECT * FROM completeness")))
+        issues += missing_context_issues(self.store) + claim_usage_issues(self.catalog, self.profile, idx)
+        stats.issues = sync_issues(self.catalog, issues)
+        derive_memberships(self.catalog, self.facts, issues)
         stale = self.traces.mark_stale(self.runner.current_hash)
         stats.facts = len(facts)
         stats.stale_traces = len(stale)

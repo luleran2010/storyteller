@@ -18,6 +18,10 @@
 #   attribute templates: {row}, {doc_entity} (the document's main entity), {cell_entity} (entity named in the cell)
 #   unit: canonical unit, or 'cell' to take the unit written after the number in the cell
 #   qualifiers: scope, method ("cat11 v{version}"), basis; when_title: regex the document title must match
+#   columns: header regex or index; kv rows may take their unit from another row (unit_from)
+# llm_extract:  attributes the language model may read from prose (phase 4); every value must appear verbatim
+#   in a quoted sentence of the document, or it is rejected. entity: doc_entity | an entity type
+# aggregates:   facts computed from a series table at load time (e.g. a weighted mean)
 types:
   - id: epd
     label: EPD summary
@@ -26,6 +30,13 @@ types:
     header: [author, date, valid_until]
     supersession: entity
     fields: [supplier.pcf, supplier.pcf_a1, supplier.valid_until]
+    extract:
+      - kind: md_table
+        header_has: ['stage', 'tCO2e/t|global warming|impact']
+        row: {column: 0, map: {'^total': pcf, '^A1\b': pcf_a1}}
+        columns:
+          - {header: 'tCO2e/t|global warming|impact', attribute: "supplier.{doc_entity}.{row}", unit: tCO2e/t}
+        qualifiers: {scope: cat1, basis: reported}
 
   - id: supplier_email
     label: Supplier email
@@ -34,6 +45,11 @@ types:
     header: [author, date]
     supersession: none
     fields: [supplier.pcf]
+    llm_extract:
+      entity: doc_entity
+      attributes:
+        - {attribute: "supplier.{entity}.pcf", label: "cradle-to-gate carbon footprint of the supplied product", unit: tCO2e/t}
+      qualifiers: {scope: cat1, basis: reported}
 
   - id: questionnaire
     label: Supplier carbon questionnaire
@@ -42,6 +58,12 @@ types:
     main_entity: '(?P<id>S\d+)_carbon_questionnaire'
     supersession: entity
     fields: [supplier.pcf]
+    extract:
+      - kind: kv
+        rows:
+          - {label: '^carbon footprint', attribute: "supplier.{doc_entity}.pcf", unit_from: '^unit$'}
+        period_from: '^reporting year'
+        qualifiers: {scope: cat1, basis: reported}
 
   - id: vendor_spend
     label: Vendor spend
@@ -182,6 +204,13 @@ types:
     main_entity: 'email_customer_(?P<id>K\d+)_'
     header: [author, date]
     supersession: none
+    llm_extract:
+      entity: segment
+      attributes:
+        - {attribute: "assumption.{entity}.hours", label: "annual running hours assumed for a vessel segment", unit: h/yr}
+        - {attribute: "assumption.{entity}.load", label: "average engine load assumed for a vessel segment", unit: "%"}
+        - {attribute: "assumption.{entity}.lifetime", label: "vessel or engine lifetime assumed", unit: yr}
+      qualifiers: {scope: cat11, basis: assumption}
 
   - id: deliveries
     label: Deliveries
@@ -195,6 +224,13 @@ types:
     main_entity: '(?P<id>V\d+)_service_report'
     header: [author, date]
     supersession: entity
+    extract:
+      - kind: md_table
+        header_has: ['.']
+        row: {column: 0, map: {'average engine load': avg_load}}
+        columns:
+          - {index: 1, attribute: "vessel.{doc_entity}.{row}", unit: "%"}
+        qualifiers: {basis: reported}
 
   - id: telemetry
     label: Vessel telemetry
@@ -203,6 +239,9 @@ types:
     main_entity: '(?P<id>V\d+)_'
     supersession: entity
     series: {period_column: Month, frequency: monthly, name: telemetry, fact: "vessel.{entity}.telemetry_months"}
+    aggregates:
+      - {fact: "vessel.{entity}.avg_load", kind: weighted_mean, column: 'AvgLoad_%', weight: RunHrs, unit: "%",
+         label: "running-hours-weighted mean of monthly average load"}
 
   - id: voyage_report
     label: Voyage report

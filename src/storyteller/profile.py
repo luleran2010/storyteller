@@ -23,6 +23,8 @@ class DocType(BaseModel):
     fields: list[str] = []
     series: dict[str, str] | None = None
     extract: list[dict[str, Any]] = []
+    llm_extract: dict[str, Any] | None = None
+    aggregates: list[dict[str, Any]] = []
 
     def matches(self, rel_path: str) -> bool:
         return any(glob_match(rel_path, g) for g in self.match)
@@ -104,6 +106,7 @@ class Profile(BaseModel):
     projects: list[ProjectDef] = []
     source_rules: dict[str, dict[str, Any]] = Field(default_factory=dict)
     calc_modules: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    plausibility: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
     def doc_type(self, id: str) -> DocType:
         for t in self.doc_types:
@@ -143,7 +146,8 @@ def load_profile(root: Path) -> Profile:
     projects = [ProjectDef.from_yaml(p) for p in (_yaml(root / "projects.yaml") or [])]
     rules = _yaml(root / "source_rules.yaml") or {}
     calc = _yaml(root / "calc_modules.yaml") or {}
+    plaus = _yaml(root / "plausibility.yaml") or {}
     return Profile.model_validate(
         {**base, "root": root, "doc_types": types, "entities": ents, "projects": projects, "source_rules": rules,
-         "calc_modules": calc}
+         "calc_modules": calc, "plausibility": plaus}
     )

@@ -12,6 +12,7 @@ import json
 import re
 import sqlite3
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 
 from storyteller.facts.extract import Fact
 from storyteller.ingest.catalog import CatalogDoc
@@ -149,7 +150,34 @@ def _completeness(con: sqlite3.Connection, docs: list[CatalogDoc], profile: Prof
             doc_type=d.doc_type, entity=d.main_entity, name=name)
         facts.append(Fact(key, str(len(present)), "months", False, d.id, f"column {series['period_column']}", quote,
                           "store:completeness", {"period": str(year), "basis": "calculated"}, d.main_entity))
+        for agg in profile.doc_type(d.doc_type).aggregates:
+            f = _aggregate(agg, rows, d, str(year), len(present), len(expected))
+            if f:
+                facts.append(f)
     return facts
+
+
+def _aggregate(agg: dict, rows: list[dict], d: CatalogDoc, period: str, present: int, expected: int) -> Fact | None:
+    """A fact computed by code from a series table (e.g. the running-hours-weighted mean load)."""
+    col, wcol = norm_col(agg["column"]), norm_col(agg.get("weight", ""))
+    pairs = []
+    for r in rows:
+        try:
+            v = Decimal(str(r.get(col)))
+            w = Decimal(str(r.get(wcol))) if wcol else Decimal(1)
+        except (InvalidOperation, TypeError):
+            continue
+        pairs.append((v, w))
+    total_w = sum((w for _, w in pairs), Decimal(0))
+    if not pairs or total_w == 0 or agg.get("kind") != "weighted_mean":
+        return None
+    value = (sum((v * w for v, w in pairs), Decimal(0)) / total_w).quantize(Decimal("0.01"))
+    note = f"{agg.get('label', agg['kind'])} of {agg['column']} over {len(pairs)} months"
+    if present < expected:
+        note += f" ({present} of {expected} months present)"
+    return Fact(agg["fact"].format(entity=d.main_entity), str(value), agg.get("unit"), False, d.id,
+                f"column {agg['column']}", note, "store:aggregate",
+                {"period": period, "basis": "calculated"}, d.main_entity)
 
 
 def completeness_report(con: sqlite3.Connection, entity_id: str, series: str | None = None) -> list[dict]:

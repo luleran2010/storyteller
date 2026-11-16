@@ -209,7 +209,7 @@ def _md_table(ctx: _Ctx) -> list[Fact]:
         key_col = _match_col(t.header, spec["header"]) if spec.get("header") else spec.get("column", 0)
         if key_col is None:
             continue
-        cols = [(c, _match_col(t.header, c["header"])) for c in ctx.rule["columns"]]
+        cols = [(c, c["index"] if "index" in c else _match_col(t.header, c["header"])) for c in ctx.rule["columns"]]
         for line_no, cells, raw in t.rows:
             if key_col >= len(cells) or ctx.names_other_entity(raw):
                 continue
@@ -268,7 +268,13 @@ def _kv(ctx: _Ctx) -> list[Fact]:
             continue
         key = ctx.attribute(col["attribute"])
         if key:
-            f = ctx.make(key, kv[label], col, f"{tables[0].name}, {label}", f"{label}: {kv[label]}", "rule:kv", period)
+            quote = f"{label}: {kv[label]}"
+            if col.get("unit_from"):
+                ulabel = next((k for k in kv if re.search(col["unit_from"], k, re.IGNORECASE)), None)
+                if ulabel:
+                    col = {**col, "unit": kv[ulabel]}
+                    quote += f"; {ulabel}: {kv[ulabel]}"
+            f = ctx.make(key, kv[label], col, f"{tables[0].name}, {label}", quote, "rule:kv", period)
             if f:
                 out.append(f)
     return out

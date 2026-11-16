@@ -77,6 +77,14 @@ CREATE TABLE IF NOT EXISTS project_members (
 """
 
 
+def ensure_columns(con: sqlite3.Connection, table: str, columns: dict[str, str]) -> None:
+    """Add columns that an older database lacks (CREATE TABLE IF NOT EXISTS does not alter tables)."""
+    have = {r[1] for r in con.execute(f'PRAGMA table_info("{table}")')}
+    for name, decl in columns.items():
+        if have and name not in have:
+            con.execute(f'ALTER TABLE "{table}" ADD COLUMN "{name}" {decl}')
+
+
 def connect(path: Path, schema: str | None = None) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path, check_same_thread=False)

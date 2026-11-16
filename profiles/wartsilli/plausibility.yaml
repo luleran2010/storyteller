@@ -1,0 +1,14 @@
+# Value ranges per attribute type and unit (plan 5.4). Out-of-range values become plausibility issues, rank
+# below every plausible candidate, and get a diagnosis: if value / 1000 is in range, "probable kg/t labelled
+# as t/t". Attribute types drop the entity segment: supplier.S05.pcf -> supplier.pcf.
+supplier.pcf:      {unit: tCO2e/t, min: 0.1, max: 20}
+supplier.pcf_a1:   {unit: tCO2e/t, min: 0.05, max: 20}
+product.rated_mw:  {unit: MW, min: 0.1, max: 100}
+product.sfoc:      {unit: g/kWh, min: 150, max: 300}
+product.methane_slip: {unit: g CH4/kWh, min: 0, max: 15}
+vessel.avg_load:   {unit: "%", min: 5, max: 100}
+assumption.*.load: {unit: "%", min: 10, max: 100}
+assumption.*.hours: {unit: h/yr, min: 500, max: 8760}
+assumption.*.lifetime: {unit: yr, min: 5, max: 50}
+emission_factor.mgo: {unit: tCO2/t, min: 3.0, max: 3.3}
+emission_factor.lng: {unit: tCO2/t, min: 2.6, max: 2.9}

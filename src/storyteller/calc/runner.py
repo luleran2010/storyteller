@@ -45,7 +45,8 @@ def parse_binding(template: str, values: dict[str, Any]) -> tuple[str, dict[str,
 def sourced(r: ResolvedFact, binding: str) -> Sourced:
     q = r.qualifiers
     return Sourced(key=binding, value=r.value, unit=r.unit, evidence=r.evidence, alternatives=r.alternatives,
-                   basis=q.basis if "basis" in q.model_fields_set else "reported", method=q.method)
+                   basis=q.basis if "basis" in q.model_fields_set else "reported", method=q.method,
+                   project=r.project)
 
 
 class CalcRunner:
@@ -81,7 +82,8 @@ class CalcRunner:
         return eid
 
     # -- binding --------------------------------------------------------------------------------------
-    def bind(self, module_id: str, params: dict[str, Any]) -> tuple[dict[str, Any], list[tuple[str, Sourced]], list[str]]:
+    def bind(self, module_id: str, params: dict[str, Any], project: str | None = None
+             ) -> tuple[dict[str, Any], list[tuple[str, Sourced]], list[str]]:
         cfg = self.profile.calc_modules[module_id]
         values = {**{k: (str(v) if not isinstance(v, list) else v) for k, v in params.items()},
                   "reporting_year": self.profile.reporting_year}
@@ -94,8 +96,8 @@ class CalcRunner:
             binding = template.format(**vals)
             if "*" in key:
                 found = {}
-                for k in self.facts.keys(key):
-                    r = self.facts.get(k, where)
+                for k in self.facts.find_keys(key):
+                    r = self.facts.get(k, where, project)
                     if r is None:
                         continue
                     suffix = k.split("@", 1)[1] if "@*" in key else k.rsplit(".", 1)[1]
@@ -106,7 +108,7 @@ class CalcRunner:
                     optional = any(_glob(name, o) for o in cfg.get("optional", []))
                     (absent if optional else missing).append(binding)
                 return found
-            r = self.facts.get(key, where)
+            r = self.facts.get(key, where, project)
             if r is None:
                 optional = any(_glob(name, o) for o in cfg.get("optional", []))
                 (absent if optional else missing).append(binding)
@@ -134,7 +136,7 @@ class CalcRunner:
         module = get_module(module_id)
         spec = module.spec
         params = self.normalise_params(module_id, params)
-        inputs, used, absent = self.bind(module_id, params)
+        inputs, used, absent = self.bind(module_id, params, project)
         module_version = f"{spec.version}/{spec.reference_version}"
         inputs_hash = hashlib.sha256(json.dumps(
             [module_version, {k: str(v) for k, v in params.items()},
@@ -177,8 +179,8 @@ class CalcRunner:
         key, _, filt = fact_key.partition("|")
         where = dict(kv.split("=", 1) for kv in filt.split(",") if kv) if filt else {}
         if "*" in key:
-            return ABSENT if not any(self.facts.get(k, where) for k in self.facts.keys(key)) else "present"
-        r = self.facts.get(key, where)
+            return ABSENT if not any(self.facts.get(k, where, project) for k in self.facts.find_keys(key)) else "present"
+        r = self.facts.get(key, where, project)
         return value_hash(r.value, r.unit, [e.source for e in r.evidence]) if r else ABSENT
 
     def _derive_membership(self, trace: Trace, project: str | None) -> None:

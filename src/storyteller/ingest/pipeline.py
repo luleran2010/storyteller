@@ -24,6 +24,8 @@ class IngestStats:
     by_type: dict[str, int]
     facts: int = 0
     stale_traces: int = 0
+    llm_rejected: int = 0
+    issues: dict | None = None
 
 
 def embed_text(doc: CatalogDoc, heading: str | None, text: str) -> str:

@@ -104,7 +104,7 @@ class TraceStore:
         stale = []
         for r in self.list(status="current"):
             for i in self.inputs_of(r["trace_id"]):
-                if current_hash(i["fact_key"], i["fact_project_id"]) != i["value_hash"]:
+                if current_hash(i["fact_key"], r["project_id"]) != i["value_hash"]:
                     stale.append(r["trace_id"])
                     break
         with self.con:

@@ -128,7 +128,7 @@ def completeness(ws: Workspace, args: CompletenessArgs) -> ToolResult:
 
 
 def get_fact(ws: Workspace, args: GetFactArgs) -> ToolResult:
-    r = ws.facts.get(args.key)
+    r = ws.facts.get(args.key, project=args.project)
     if r is None:
         return ToolResult("get_fact", f"No fact {args.key}.", ok=False)
     lines = [f"{r.short()} (rule {r.rule}; frame: {r.qualifiers.describe()})"]
