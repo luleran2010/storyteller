@@ -121,6 +121,9 @@ svg { display: block; }
 .node .num { font: 600 12px var(--f-mono); fill: var(--ink); }
 .node .unit { font: 400 11px var(--f-sans); fill: var(--muted); }
 .node .more { font: 500 10px var(--f-mono); fill: var(--muted); }
+.node.proj rect.box { stroke: var(--k-input); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.node.whatif rect.box { stroke-dasharray: 2 3; }
+.node .tag { font: 600 9px var(--f-mono); letter-spacing: .05em; text-transform: uppercase; fill: var(--muted); }
 .k-input { fill: var(--k-input); } .k-factor { fill: var(--k-factor); }
 .k-constant { fill: var(--k-constant); } .k-calculated { fill: var(--k-calculated); }
 
@@ -146,6 +149,15 @@ svg { display: block; }
 .link:hover { background: var(--accent-soft); }
 .link .v { font-family: var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
 .empty { color: var(--muted); font-size: var(--s-2); }
+.ev { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: var(--s-2); }
+.ev li { display: grid; gap: 3px; padding: 7px 9px; border: 1px solid var(--rule); border-radius: 4px; }
+.ev .path { font-family: var(--f-mono); overflow-wrap: anywhere; }
+.ev .quote { color: var(--muted); font-style: italic; }
+.st { justify-self: start; font: 600 var(--s-1)/1 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; padding: 3px 6px; border-radius: 3px; border: 1px solid currentColor; color: var(--muted); }
+.st.current { color: var(--k-calculated); }
+.st.superseded, .st.expired { color: var(--k-factor); }
+.struck { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.alt .val { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
 .primary { justify-self: start; border: 1px solid var(--accent); color: var(--accent); background: none; border-radius: 4px; padding: 6px 12px; cursor: pointer; font-weight: 500; }
 .primary:hover { background: var(--accent); color: var(--panel); }
 
@@ -195,6 +207,7 @@ svg { display: block; }
           <span><i style="background:var(--k-factor)"></i>Factor</span>
           <span><i style="background:var(--k-constant)"></i>Constant</span>
           <span><i style="background:var(--k-calculated)"></i>Calculated</span>
+          <span><i style="border:1.4px dashed var(--k-input)"></i>Project assumption</span>
         </div>
       </div>
       <div class="scroll" id="scroll"><svg id="graph" role="img" aria-label="Calculation dependency graph"></svg></div>
@@ -276,7 +289,8 @@ const DATA = /*{{TRACE_DATA}}*/null;
     const list = $("list"); list.replaceChildren();
     let last = null, shown = 0;
     steps.forEach(s => {
-      const hay = [s.id, s.label, s.legal_ref, s.source, s.unit].join(" ").toLowerCase();
+      const hay = [s.id, s.label, s.legal_ref, s.source, s.unit, ...(s.evidence || []).map(e => e.source),
+        ...Object.values(s.q || {})].join(" ").toLowerCase();
       if (q && !hay.includes(q)) return;
       const g = groupOf(s.id);
       if (g !== last) { list.append(el("div", { class: "group" }, g)); last = g; }
@@ -354,7 +368,10 @@ const DATA = /*{{TRACE_DATA}}*/null;
     }));
     L.nodes.forEach(id => {
       const s = byId[id], p = L.xy.get(id);
-      const n = sv("g", { class: "node" + (id === state.root ? " root" : ""), transform: `translate(${p.x},${p.y})`, tabindex: "0", role: "button", "data-id": id, "aria-label": `${s.label}: ${fmt(s.value)} ${unit(s.unit)}` });
+      const basis = (s.q || {}).basis;
+      const tag = basis === "project_assumption" ? "project assumption" : basis === "what_if" ? "what-if" : "";
+      const cls = "node" + (id === state.root ? " root" : "") + (basis === "project_assumption" ? " proj" : basis === "what_if" ? " whatif" : "");
+      const n = sv("g", { class: cls, transform: `translate(${p.x},${p.y})`, tabindex: "0", role: "button", "data-id": id, "aria-label": `${s.label}: ${fmt(s.value)} ${unit(s.unit)}${tag ? " (" + tag + ")" : ""}` });
       n.append(sv("title", {}, `${s.label}\n${s.id}${s.legal_ref ? "\n" + s.legal_ref : ""}`));
       n.append(sv("rect", { class: "box", width: W, height: H, rx: 4 }));
       n.append(sv("rect", { class: "k-" + s.kind, x: 10, y: 9, width: 7, height: 7, rx: 1.5 }));
@@ -362,6 +379,7 @@ const DATA = /*{{TRACE_DATA}}*/null;
       const hid = L.hidden(id);
       if (hid) n.append(sv("text", { class: "more", x: W - 10, y: 16, "text-anchor": "end" },
         state.dir === "up" ? `+${hid} input${hid > 1 ? "s" : ""}` : `+${hid} use${hid > 1 ? "s" : ""}`));
+      else if (tag) n.append(sv("text", { class: "tag", x: W - 10, y: 16, "text-anchor": "end" }, tag));
       n.append(sv("text", { class: "lab", x: 10, y: 34 }, trunc(s.label, 33)));
       const t = sv("text", { class: "num", x: 10, y: 51 }, fmt(s.value));
       const u = sv("tspan", { class: "unit", dx: 5 }, unit(s.unit)); t.append(u);
@@ -426,10 +444,43 @@ const DATA = /*{{TRACE_DATA}}*/null;
     d.append(valBox);
     const facts = el("dl", { class: "facts" });
     const fact = (k, v, cls) => { if (!v) return; facts.append(el("dt", {}, k), el("dd", cls ? { class: cls } : {}, v)); };
-    fact("Legal basis", s.legal_ref);
-    fact("Source", s.source);
+    fact("Reference", s.legal_ref);
+    if (!(s.evidence && s.evidence.length)) fact("Source", s.source);
     fact("Step id", s.id, "mono");
     d.append(facts);
+    const q = s.q || {};
+    if (Object.keys(q).length) {
+      const w = el("div"); w.append(el("div", { class: "sub" }, "Frame"));
+      const fr = el("dl", { class: "facts" });
+      const LBL = { period: "Period", method: "Method", scope: "Scope", basis: "Basis", entity: "Entity", project: "Project" };
+      for (const [k, v] of Object.entries(q)) fr.append(el("dt", {}, LBL[k] || k), el("dd", {}, String(v).replace(/_/g, " ")));
+      w.append(fr); d.append(w);
+    }
+    const evItem = (e, struck) => {
+      const li = el("li");
+      li.append(el("span", { class: "st " + e.status }, e.status));
+      li.append(el("span", { class: "path" + (struck ? " struck" : "") }, e.locator ? `${e.source} › ${e.locator}` : e.source));
+      if (e.doc_date) li.append(el("span", { class: "quote" }, `dated ${e.doc_date}`));
+      if (e.quote) li.append(el("span", { class: "quote" }, `“${e.quote}”`));
+      return li;
+    };
+    if (s.evidence && s.evidence.length) {
+      const w = el("div"); w.append(el("div", { class: "sub" }, `Evidence (${s.evidence.length})`));
+      const ul = el("ul", { class: "ev" });
+      s.evidence.forEach(e => ul.append(evItem(e, e.status === "superseded" || e.status === "expired")));
+      w.append(ul); d.append(w);
+    }
+    if (s.alternatives && s.alternatives.length) {
+      const w = el("div"); w.append(el("div", { class: "sub" }, `Rejected alternatives (${s.alternatives.length})`));
+      const ul = el("ul", { class: "ev alt" });
+      s.alternatives.forEach(a => {
+        const li = evItem(a.evidence, true);
+        li.prepend(el("span", { class: "val struck" }, `${fmt(a.value)} ${unit(a.unit)}`.trim()));
+        li.append(el("span", {}, a.reason));
+        ul.append(li);
+      });
+      w.append(ul); d.append(w);
+    }
     if (s.formula) { const w = el("div"); w.append(el("div", { class: "sub" }, "Formula"), el("pre", { class: "formula" }, s.formula)); d.append(w); }
     if (s.notes && s.notes.length) {
       const w = el("div"); w.append(el("div", { class: "sub" }, "Notes"));

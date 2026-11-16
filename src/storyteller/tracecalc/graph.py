@@ -51,13 +51,13 @@ class GraphSource(BaseModel):
 def from_object(obj: Any) -> GraphSource:
     """Build a ``GraphSource`` from a Trace, a result model, or parsed JSON."""
     if isinstance(obj, Trace):
-        return GraphSource(trace=obj)
+        return _from_trace(obj)
     if isinstance(obj, BaseModel):
         obj = json.loads(obj.model_dump_json())
     if not isinstance(obj, dict):
         raise TypeError(f"Cannot draw a trace from {type(obj).__name__}")
     if "steps" in obj and "trace" not in obj:
-        return GraphSource(trace=Trace.model_validate(obj))
+        return _from_trace(Trace.model_validate(obj))
     if "trace" not in obj:
         raise ValueError("JSON has neither 'trace' nor 'steps'")
 
@@ -84,6 +84,21 @@ def from_object(obj: Any) -> GraphSource:
         trace=trace, title=title, subtitle=obj.get("regulation", "Regulation (EU) 2023/1805 (FuelEU Maritime)"),
         meta=meta, headline_ids=headline,
     )
+
+
+_QUALIFIER_LABELS = {"period": "Period", "method": "Method", "scope": "Scope", "basis": "Basis",
+                     "entity": "Entity", "project": "Project"}
+
+
+def _from_trace(trace: Trace) -> GraphSource:
+    """A plain trace: title from its id, header meta from its trace-level qualifiers."""
+    meta = {_QUALIFIER_LABELS[k]: str(v) for k, v in trace.qualifiers.compact().items()}
+    if trace.id:
+        meta["Trace id"] = trace.id
+    cited = len({e.source for s in trace for e in s.evidence})
+    if cited:
+        meta["Sources cited"] = str(cited)
+    return GraphSource(trace=trace, title=trace.id or "Calculation trace", meta=meta)
 
 
 def load(path: str | Path) -> GraphSource:
@@ -144,15 +159,26 @@ def to_mermaid(trace: Trace, root: str | None = None, max_depth: int | None = No
         label = f"{s.label}<br/><b>{_fmt(s.value, s.unit)}</b>"
         if s.legal_ref:
             label += f"<br/><i>{s.legal_ref}</i>"
+        tag = _basis_tag(trace, s)
+        if tag:
+            label += f"<br/><i>{tag}</i>"
         label = label.replace('"', "#quot;")
-        lines.append(f'  {_node_id(s.id)}["{label}"]:::{s.kind}')
+        cls = "project" if tag == "project assumption" else s.kind
+        lines.append(f'  {_node_id(s.id)}["{label}"]:::{cls}')
     for s in steps:
         for d in s.depends_on:
             if d in ids:
                 lines.append(f"  {_node_id(d)} --> {_node_id(s.id)}")
     for kind, (fill, stroke) in _KIND_STYLE.items():
         lines.append(f"  classDef {kind} fill:{fill},stroke:{stroke},color:#14212b")
+    lines.append("  classDef project fill:#dbe8ff,stroke:#1f5fcc,stroke-dasharray:4 3,color:#14212b")
     return "\n".join(lines) + "\n"
+
+
+def _basis_tag(trace: Trace, step: CalcStep) -> str | None:
+    """Short label for bases a reader must not miss in a static graph."""
+    basis = trace.effective_qualifiers(step).basis
+    return {"project_assumption": "project assumption", "what_if": "what-if"}.get(basis)
 
 
 def to_dot(trace: Trace, root: str | None = None, max_depth: int | None = None) -> str:
@@ -165,9 +191,11 @@ def to_dot(trace: Trace, root: str | None = None, max_depth: int | None = None) 
     lines = ["digraph trace {", "  rankdir=LR;", '  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10];']
     for s in steps:
         fill, stroke = _KIND_STYLE[s.kind]
-        parts = [s.label, _fmt(s.value, s.unit)] + ([f"[{s.legal_ref}]"] if s.legal_ref else [])
+        tag = _basis_tag(trace, s)
+        parts = [s.label, _fmt(s.value, s.unit)] + ([f"[{s.legal_ref}]"] if s.legal_ref else []) + ([tag] if tag else [])
         label = '"' + "\\n".join(x.replace("\\", "\\\\").replace('"', '\\"') for x in parts) + '"'
-        lines.append(f"  {q(s.id)} [label={label}, fillcolor={q(fill)}, color={q(stroke)}];")
+        style = ', style="rounded,filled,dashed"' if tag == "project assumption" else ""
+        lines.append(f"  {q(s.id)} [label={label}, fillcolor={q(fill)}, color={q(stroke)}{style}];")
     for s in steps:
         for d in s.depends_on:
             if d in ids:
@@ -188,7 +216,10 @@ def to_html(source: GraphSource | Trace | Any, *, root: str | None = None, stand
         "meta": src.meta,
         "headline": src.headline_ids,
         "root": root or (src.headline_ids[-1] if src.headline_ids else list(src.trace.steps)[-1]),
-        "steps": [json.loads(s.model_dump_json()) for s in src.trace],
+        "steps": [
+            {**json.loads(s.model_dump_json(exclude_none=True)), "q": src.trace.effective_qualifiers(s).compact()}
+            for s in src.trace
+        ],
     }
     data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     template = resources.files(__package__).joinpath(TEMPLATE).read_text(encoding="utf-8")
