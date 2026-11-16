@@ -524,8 +524,11 @@ Still without boards: Overview, Settings, the project list and the trace list (F
   into screens.
 - **Fixed during export:** S8a filter bar width (toggle label was cut off), S4c banner text width and the
   "overridden" qualifier, project chips that were too wide in S5a, S5c and S8b.
-- **Open:** the Penpot share link (made by the file owner in Penpot's Share dialog) goes into `00 Read me` and FP
-  section 7, which has a placeholder; item 4 waits for the Demola review.
+- **Share link:** the file was uploaded to penpot.app; the View mode link (page `03 Screens`) is in FP section 7 and
+  in `00 Read me`:
+  https://design.penpot.app/?screen=viewer&file-id=b8fd086c-7289-8061-8008-f4a3915bb8b4&page-id=3f92a386-fa5a-8003-8008-f4645541b89e&section=interactions&index=0&share-id=f4d75811-1f32-4240-93c8-3e06a00867b2
+  The penpot.app copy is separate from the local file: changes made locally need a new upload.
+- **Open:** item 4 waits for the Demola review.
 
 ---
 
