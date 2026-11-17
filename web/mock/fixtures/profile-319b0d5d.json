@@ -1,0 +1,115 @@
+{
+ "company": "Wartsilli Oyj",
+ "reporting_year": 2025,
+ "entity_types": [
+  "claim",
+  "customer",
+  "facility",
+  "person",
+  "product",
+  "segment",
+  "supplier",
+  "vessel"
+ ],
+ "calc_modules": {
+  "cat11_use_phase": {
+   "params": {
+    "product": {
+     "entity_type": "product"
+    },
+    "segment": {
+     "entity_type": "segment"
+    },
+    "scenario": {
+     "choices": [
+      "baseline",
+      "transition"
+     ],
+     "default": "baseline"
+    },
+    "units": {
+     "number": true,
+     "default": 1
+    },
+    "methodology": {
+     "choices": [
+      "v3",
+      "v2"
+     ],
+     "default": "v3",
+     "fact_filter": {
+      "method": "cat11 {value}"
+     },
+     "sets_method": true
+    }
+   },
+   "planner": true
+  },
+  "scope12_operations": {
+   "params": {
+    "sites": {
+     "entity_type": "facility",
+     "list": true
+    }
+   },
+   "planner": true
+  },
+  "cat11_use_phase_gen": {
+   "params": {
+    "product": {
+     "entity_type": "product"
+    },
+    "segment": {
+     "entity_type": "segment"
+    },
+    "scenario": {
+     "choices": [
+      "baseline",
+      "transition"
+     ],
+     "default": "baseline"
+    },
+    "units": {
+     "number": true,
+     "default": 1
+    }
+   },
+   "planner": false
+  },
+  "scope12_operations_gen": {
+   "params": {
+    "sites": {
+     "entity_type": "facility",
+     "list": true
+    }
+   },
+   "planner": false
+  },
+  "fueleu_vessel": {
+   "params": {
+    "vessel": {
+     "entity_type": "vessel"
+    },
+    "engine": {
+     "entity_type": "product",
+     "default_from": {
+      "relation": "engine_type",
+      "of": "vessel"
+     }
+    },
+    "slip_source": {
+     "choices": [
+      "annex_ii",
+      "test_report"
+     ],
+     "default": "annex_ii"
+    },
+    "year": {
+     "number": true,
+     "default": 2025
+    }
+   },
+   "planner": true
+  }
+ }
+}

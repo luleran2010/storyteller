@@ -1,0 +1,58 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F1.scope2}}",
+ "value": "1121.76000",
+ "unit": "tCO2e",
+ "label": "F1 Scope 2 (location-based)",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope2",
+  "basis": "calculated"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+  "sustainability/methodology_note_scope12_operations.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [
+  "country FI"
+ ],
+ "step": {
+  "id": "F1.scope2",
+  "kind": "calculated",
+  "formula": "electricity x (1 - renewable/100) x grid factor",
+  "reference": "Methodology note Scope 1 and 2, section Calculation method",
+  "notes": [
+   "country FI"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "F1.electricity",
+    "label": "F1 purchased electricity",
+    "marker": "{{scope12_operations:181af69ef1dc::F1.electricity}}"
+   },
+   {
+    "id": "F1.renewable",
+    "label": "F1 renewable share",
+    "marker": "{{scope12_operations:181af69ef1dc::F1.renewable}}"
+   },
+   {
+    "id": "grid.FI",
+    "label": "Grid factor FI",
+    "marker": "{{scope12_operations:181af69ef1dc::grid.FI}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "scope2_total",
+    "label": "Scope 2 emissions (location-based), 6 sites (F1, F2, F3, F4, F5, F6)"
+   }
+  ]
+ }
+}

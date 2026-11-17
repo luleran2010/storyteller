@@ -1,0 +1,1262 @@
+[
+ {
+  "project_id": "T2",
+  "object_kind": "document",
+  "object_id": "fleet/service_reports/V15_service_report_2025.md",
+  "origin": "rule",
+  "reason": "entity K3 (mention)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "document",
+  "object_id": "fleet/service_reports/V19_service_report_2025.md",
+  "origin": "rule",
+  "reason": "entity K3 (mention)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "document",
+  "object_id": "meetings/2025-11-27_tender_kickoff_Aurora.txt",
+  "origin": "rule",
+  "reason": "path meetings/*Aurora*",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "document",
+  "object_id": "rnd/FAT_report_W-34DF.md",
+  "origin": "rule",
+  "reason": "entity W-34DF (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "document",
+  "object_id": "rnd/testbed_W-34DF_FAT.csv",
+  "origin": "rule",
+  "reason": "entity W-34DF (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "document",
+  "object_id": "sales/email_customer_K3_W-32DF.eml",
+  "origin": "rule",
+  "reason": "entity K3 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "document",
+  "object_id": "sales/tender_answer_Aurora_DRAFT.md",
+  "origin": "rule",
+  "reason": "path sales/*Aurora*",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "document",
+  "object_id": "sales/tender_request_Aurora.md",
+  "origin": "rule",
+  "reason": "path sales/*Aurora*",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "document",
+  "object_id": "sustainability/methodology_note_cat11_v3.md",
+  "origin": "rule",
+  "reason": "shared doc type methodology_note",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "document",
+  "object_id": "sustainability/methodology_note_scope12_operations.md",
+  "origin": "rule",
+  "reason": "shared doc type methodology_note",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "entity",
+  "object_id": "K3",
+  "origin": "rule",
+  "reason": "listed entity",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "entity",
+  "object_id": "W-34DF",
+  "origin": "rule",
+  "reason": "listed entity",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "assumption.container.hours",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "assumption.container.lifetime",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "assumption.container.load",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "assumption.cruise.hours",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "assumption.cruise.lifetime",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "assumption.cruise.load",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "assumption.lng_share.baseline",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "assumption.lng_share.transition",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "assumption.power_plant.hours",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "assumption.power_plant.lifetime",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "assumption.power_plant.load",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "emission_factor.grid_FI",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_scope12_operations.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "emission_factor.grid_IT",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_scope12_operations.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "emission_factor.grid_NL",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_scope12_operations.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "emission_factor.grid_PL",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_scope12_operations.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "emission_factor.lng",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "emission_factor.mgo",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "emission_factor.natural_gas",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_scope12_operations.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "gwp_ch4",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-14.fuel_type",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-14.rated_mw",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-14.units_delivered",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-20.fuel_type",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-20.rated_mw",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-20.units_delivered",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-25SG.fuel_type",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-25SG.rated_mw",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-25SG.units_delivered",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-26.fuel_type",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-26.rated_mw",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-26.units_delivered",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-31.fuel_type",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-31.rated_mw",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-31.units_delivered",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-32DF.fuel_type",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-32DF.methane_slip",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-32DF.rated_mw",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-32DF.units_delivered",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-34DF.fuel_type",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-34DF.methane_slip",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-34DF.rated_mw",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-34DF.sfoc@100",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-34DF.sfoc@25",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-34DF.sfoc@50",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-34DF.sfoc@75",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-34DF.units_delivered",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-38.fuel_type",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-38.rated_mw",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-38.units_delivered",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-46F.fuel_type",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-46F.rated_mw",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-46F.units_delivered",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-50DF.fuel_type",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-50DF.rated_mw",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "fact",
+  "object_id": "product.W-50DF.units_delivered",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "issue",
+  "object_id": "conflict:assumption.container.load",
+  "origin": "derived",
+  "reason": "fact assumption.container.load",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:0f9d4cf8169a",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T22:07:37+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:134c626f2974",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:16ae41ad9553",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:1726fb57a4cc",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:1d593bfa1457",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T23:07:28+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:27d4373de219",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:320e3b322eca",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:35d2fd50aaeb",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:45397ed85fd3",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:46491be1d4cb",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:4732ae09a363",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:53246e60166b",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T23:22:51+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:54d36045a104",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:6cd0322e9d63",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:6f1995b4bfee",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:81d443927b1f",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:82b8812f0dc5",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:9a1be89c63f5",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T20:17:53+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:9f609e08ad7e",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:a01ad910c6cd",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:a46d22f3c64e",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:a93b3c2d2c76",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:ab51d4e4077e",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:17:03+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:af446cc80e0f",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:b3b48da89a74",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:b7b3c350cf78",
+  "origin": "derived",
+  "reason": "evidence sales/email_customer_K3_W-32DF.eml",
+  "added_by": "system",
+  "added_at": "2026-11-16T22:09:25+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:b7bfca702c3e",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:b814ae477fc5",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:ba1f117d2d80",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:c4974e286ab9",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:c4f24f0f8272",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T22:58:27+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:cda6c08648b3",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:d489d71dcbcd",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:e49796cac674",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:e9a634489a1c",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T23:01:20+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:edaf01053d9d",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:f7a8479e8b00",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:00472b26b438",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:02d77fb2e9d7",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:02:40+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:03d55bf343b3",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:10d80e428a15",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:19:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:14b54652914a",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:21245854add7",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:40477ef35a7e",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:55:40+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:41e6867dd34d",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:00:33+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:48c1d8912728",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:4d6918497afb",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:23:44+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:4e0a0dda40e1",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:61bad9177f13",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:64c5b7bad1c4",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:35:21+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:7e630cb5ec4e",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:04:43+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:801cc7fe7651",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:30:38+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:8d3fec6a89cd",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:33:05+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:9f75792f66f7",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:28:26+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:ad3a7bf82347",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:17:01+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:aeb823af87e6",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:37:29+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:b251f8f0923d",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:b7f33dd44418",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:c005b6cbc110",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:14:54+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:c21b7666a0ba",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:21:35+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:c5e1a47a2d31",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:14:28+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:c776c7463da4",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:cacb6e471ea6",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:d1cbf03f1f01",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:eade672ed248",
+  "origin": "derived",
+  "reason": "evidence rnd/FAT_report_W-34DF.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:eb583bcdaede",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:f0267f853344",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:55:56+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:fe10871c255b",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:ff6f6d9c0b1a",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:57:54+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "scope12_operations:181af69ef1dc",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_scope12_operations.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T23:09:27+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "scope12_operations:53dc5d8800e2",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_scope12_operations.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "T2",
+  "object_kind": "trace",
+  "object_id": "scope12_operations:a2d3a8bd313d",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_scope12_operations.md",
+  "added_by": "system",
+  "added_at": "2026-11-16T23:00:08+00:00"
+ }
+]

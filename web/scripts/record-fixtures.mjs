@@ -1,0 +1,86 @@
+// Records mock API fixtures from a running Storyteller API (plan 8: mock API with fixtures from the corpus).
+//   uv run storyteller serve            (in the repository root)
+//   node scripts/record-fixtures.mjs    (in web/)
+// Each GET response is stored in mock/fixtures/<key>.json; the request list grows with the phases.
+// Requests derived from earlier responses (first trace, first document, ...) are added by `derive`.
+import { mkdirSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+
+const BASE = process.env.API ?? 'http://127.0.0.1:8000'
+const OUT = new URL('../mock/fixtures/', import.meta.url)
+mkdirSync(OUT, { recursive: true })
+
+// same function as fixtureName() in mock/plugin.ts
+function fixtureName(pathWithQuery) {
+  const hash = createHash('sha1').update(pathWithQuery).digest('hex').slice(0, 8)
+  return pathWithQuery.replace(/^\/api\//, '').replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 80) + '-' + hash + '.json'
+}
+
+let cookie = ''
+async function call(method, path, body) {
+  const res = await fetch(BASE + path, {
+    method, headers: { 'content-type': 'application/json', cookie }, body: body ? JSON.stringify(body) : undefined,
+  })
+  const set = res.headers.get('set-cookie')
+  if (set) cookie = set.split(';')[0]
+  const type = res.headers.get('content-type') ?? ''
+  return { status: res.status, body: type.includes('json') ? await res.json() : await res.text() }
+}
+
+const recorded = new Set()
+async function record(path) {
+  if (recorded.has(path)) return null
+  recorded.add(path)
+  const r = await call('GET', path)
+  if (r.status !== 200) { console.warn(`skip ${path}: ${r.status}`); return null }
+  const name = fixtureName(path)
+  writeFileSync(new URL(name, OUT), typeof r.body === 'string' ? JSON.stringify({ __html: r.body }) : JSON.stringify(r.body, null, 1))
+  return r.body
+}
+
+for (const f of readdirSync(OUT)) if (f.endsWith('.json')) unlinkSync(new URL(f, OUT))
+
+const users = await call('GET', '/api/auth/users')
+writeFileSync(new URL('auth_users.json', OUT), JSON.stringify(users.body, null, 1))
+await call('POST', '/api/auth/login', { user: 'anna', password: 'demo' })
+
+const STATIC = [
+  '/api/profile', '/api/projects', '/api/overview', '/api/claims', '/api/models',
+  '/api/documents', '/api/calcs', '/api/issues', '/api/narratives', '/api/entities',
+]
+const projects = await record('/api/projects')
+for (const p of STATIC) await record(p)
+for (const p of projects ?? []) {
+  for (const path of [`/api/projects/${p.id}`, `/api/projects/${p.id}/members`, `/api/documents?project=${p.id}`,
+    `/api/calcs?project=${p.id}`, `/api/issues?project=${p.id}`, `/api/narratives?project=${p.id}`,
+    `/api/overview?project=${p.id}`]) await record(path)
+}
+
+// evidence for every marker in the recorded chat streams (mock/streams/*.sse)
+const { readFileSync } = await import('node:fs')
+const streams = new URL('../mock/streams/', import.meta.url)
+let streamFiles = []
+try { streamFiles = readdirSync(streams).filter(f => f.endsWith('.sse')) } catch { /* none yet */ }
+const markers = new Set()
+for (const f of streamFiles) {
+  const text = readFileSync(new URL(f, streams), 'utf8')
+  for (const m of text.matchAll(/\{\{[^{}]+\}\}|\[[^\[\]\n#;"]+?\.[A-Za-z0-9]{2,5}(?:#[^\[\]\n"]*)?\]/g)) {
+    if (!/^\{\{\s*F\d+\s*\}\}$/.test(m[0])) markers.add(m[0])
+  }
+  for (const m of text.matchAll(/"id": "(s\d+-C\d)"/g)) markers.add(`flag:${f.replace('.sse', '')}/${m[1]}`)
+}
+const extra = (process.env.MARKERS ?? '').split('\n').filter(Boolean)
+for (const m of [...markers, ...extra]) {
+  const body = await record(`/api/evidence?marker=${encodeURIComponent(m)}`)
+  // the panel's depends-on links walk one level down
+  for (const d of body?.step?.depends_on ?? []) await record(`/api/evidence?marker=${encodeURIComponent(d.marker)}`)
+  for (const s of body?.sources ?? []) await record(`/api/evidence?marker=${encodeURIComponent(`[${s}]`)}`)
+}
+
+const calcs = (await call('GET', '/api/calcs')).body
+const overview = (await call('GET', '/api/overview')).body
+const wanted = new Set([...overview.cards.map(c => c.trace_id), ...calcs.slice(0, 12).map(c => c.trace_id)])
+for (const c of calcs.filter(c => wanted.has(c.trace_id))) {
+  for (const p of [`/api/calcs/${c.trace_id}`, `/api/calcs/${c.trace_id}/explain`]) await record(p)
+}
+console.log(`recorded ${recorded.size} fixtures into mock/fixtures/`)

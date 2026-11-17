@@ -1,0 +1,42 @@
+[
+ {
+  "id": "AR2025",
+  "name": "Annual report 2025",
+  "kind": "reporting",
+  "status": "active",
+  "period_from": "2025-01-01",
+  "period_to": "2025-12-31"
+ },
+ {
+  "id": "FUELEU",
+  "name": "Customer FuelEU story",
+  "kind": "customer_engagement",
+  "status": "active",
+  "period_from": null,
+  "period_to": null
+ },
+ {
+  "id": "T1",
+  "name": "Tender T1: NordShip feeder newbuilding",
+  "kind": "tender",
+  "status": "active",
+  "period_from": "2025-11-10",
+  "period_to": "2026-01-31"
+ },
+ {
+  "id": "T2",
+  "name": "Tender T2: Aurora cruise ship",
+  "kind": "tender",
+  "status": "active",
+  "period_from": "2025-11-01",
+  "period_to": "2026-02-27"
+ },
+ {
+  "id": "T3",
+  "name": "Tender T3: Kvarken ro-pax",
+  "kind": "tender",
+  "status": "active",
+  "period_from": "2025-12-01",
+  "period_to": "2026-03-13"
+ }
+]

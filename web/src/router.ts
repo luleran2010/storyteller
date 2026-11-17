@@ -1,0 +1,57 @@
+import { createRouter, createWebHistory, type LocationQuery } from 'vue-router'
+import { useSession } from '@/stores/session'
+import { lastProjectKey } from '@/composables/useScope'
+import { safeStorage } from '@/lib/storage'
+
+const routes = [
+  { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'), meta: { public: true } },
+  { path: '/', name: 'overview', component: () => import('@/views/OverviewView.vue') },
+  { path: '/projects', name: 'projects', component: () => import('@/views/ProjectsView.vue') },
+  { path: '/projects/:id', name: 'project', component: () => import('@/views/ProjectView.vue') },
+  { path: '/documents', name: 'documents', component: () => import('@/views/DocumentsView.vue') },
+  { path: '/documents/:id(.*)', name: 'document', component: () => import('@/views/DocumentView.vue') },
+  { path: '/issues', name: 'issues', component: () => import('@/views/IssuesView.vue') },
+  { path: '/calcs', name: 'calcs', component: () => import('@/views/CalcsView.vue') },
+  { path: '/calcs/:id', name: 'calc', component: () => import('@/views/CalcView.vue') },
+  { path: '/narratives', name: 'narratives', component: () => import('@/views/NarrativesView.vue') },
+  { path: '/narratives/:id', name: 'narrative', component: () => import('@/views/NarrativeView.vue') },
+  { path: '/chat/:id?', name: 'chat', component: () => import('@/views/ChatView.vue') },
+  { path: '/claims', name: 'claims', component: () => import('@/views/ClaimsView.vue') },
+  { path: '/settings', name: 'settings', component: () => import('@/views/SettingsView.vue') },
+  { path: '/:rest(.*)*', redirect: '/' },
+]
+
+export const router = createRouter({ history: createWebHistory(), routes })
+
+let firstNavigation = true
+let explicitAll = false   // the previous navigation chose "All projects": do not carry the old scope over
+
+router.beforeEach(async (to, from) => {
+  const session = useSession()
+  if (!session.checked) await session.load()
+  if (!to.meta.public && !session.user) {
+    return { name: 'login', query: to.fullPath !== '/' ? { next: to.fullPath } : {} }
+  }
+  if (to.name === 'login' && session.user) return { path: '/' }
+  if (to.meta.public || 'project' in to.query) { firstNavigation = false; return true }
+
+  // Project scope (plan 4.3): ?project= in the URL always wins; links inside the app keep the scope;
+  // a fresh visit without ?project= restores the user's last project; ?scope=all is the explicit "All".
+  if ('scope' in to.query) {
+    const query: LocationQuery = { ...to.query }
+    delete query.scope
+    explicitAll = true
+    return { path: to.path, query, hash: to.hash, replace: true }
+  }
+  let project: string | undefined
+  if (explicitAll) {
+    explicitAll = false
+  } else if (firstNavigation || from.name === 'login') {
+    project = safeStorage.get(lastProjectKey(session.user!.id)) || undefined
+  } else if (typeof from.query.project === 'string') {
+    project = from.query.project
+  }
+  firstNavigation = false
+  if (project) return { path: to.path, query: { ...to.query, project }, hash: to.hash, replace: true }
+  return true
+})

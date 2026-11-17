@@ -1,0 +1,1175 @@
+[
+ {
+  "id": "C01",
+  "type": "claim",
+  "name": "At 75% load, W-32DF uses 3.7% less fuel per kWh than W-26.",
+  "aliases": [
+   "At 75% load, W-32DF uses 3.7% less fuel per kWh than W-26.",
+   "C01"
+  ],
+  "attrs": {
+   "status": "approved",
+   "basis": "Test-bed SFOC, ISO 3046, MGO"
+  }
+ },
+ {
+  "id": "C02",
+  "type": "claim",
+  "name": "W-32DF is a zero-emission ready engine.",
+  "aliases": [
+   "C02",
+   "W-32DF is a zero-emission ready engine.",
+   "zero-emission ready"
+  ],
+  "attrs": {
+   "status": "rejected",
+   "reason": "No zero-carbon fuel validated; capability claim without reduction evidence."
+  }
+ },
+ {
+  "id": "C03",
+  "type": "claim",
+  "name": "Switching to LNG cuts lifecycle GHG emissions by 20%.",
+  "aliases": [
+   "C03",
+   "Switching to LNG cuts lifecycle GHG emissions by 20%."
+  ],
+  "attrs": {
+   "status": "pending",
+   "reason": "Methane slip not yet included in calculation."
+  }
+ },
+ {
+  "id": "C04",
+  "type": "claim",
+  "name": "W-46F has the lowest specific fuel consumption in the Wartsilli portfolio: 179 g/kWh at 75% load.",
+  "aliases": [
+   "C04",
+   "W-46F has the lowest specific fuel consumption in the Wartsilli portfolio: 179 g/kWh at 75% load."
+  ],
+  "attrs": {
+   "status": "approved",
+   "basis": "Test-bed SFOC, ISO 3046, MGO"
+  }
+ },
+ {
+  "id": "K1",
+  "type": "customer",
+  "name": "NordShip AS",
+  "aliases": [
+   "K1",
+   "NordShip",
+   "NordShip AS"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "K2",
+  "type": "customer",
+  "name": "BalticGrid S.A.",
+  "aliases": [
+   "BalticGrid",
+   "BalticGrid S.A.",
+   "K2"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "K3",
+  "type": "customer",
+  "name": "Aurora Cruises Oy",
+  "aliases": [
+   "Aurora",
+   "Aurora Cruises",
+   "Aurora Cruises Oy",
+   "K3"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "K4",
+  "type": "customer",
+  "name": "Kvarken Line AB",
+  "aliases": [
+   "K4",
+   "Kvarken",
+   "Kvarken Line",
+   "Kvarken Line AB"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "K5",
+  "type": "customer",
+  "name": "Celtic Ferries Ltd",
+  "aliases": [
+   "Celtic Ferries",
+   "Celtic Ferries Ltd",
+   "K5"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "K6",
+  "type": "customer",
+  "name": "Hanse Container GmbH",
+  "aliases": [
+   "Hanse Container",
+   "Hanse Container GmbH",
+   "K6"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "F1",
+  "type": "facility",
+  "name": "Ostrobothnia Engine Works",
+  "aliases": [
+   "F1",
+   "Ostrobothnia Engine Works"
+  ],
+  "attrs": {
+   "country": "FI"
+  }
+ },
+ {
+  "id": "F2",
+  "type": "facility",
+  "name": "Saimaa Components",
+  "aliases": [
+   "F2",
+   "Saimaa Components"
+  ],
+  "attrs": {
+   "country": "FI"
+  }
+ },
+ {
+  "id": "F3",
+  "type": "facility",
+  "name": "Gdansk Assembly",
+  "aliases": [
+   "F3",
+   "Gdansk Assembly"
+  ],
+  "attrs": {
+   "country": "PL"
+  }
+ },
+ {
+  "id": "F4",
+  "type": "facility",
+  "name": "Trieste Service Centre",
+  "aliases": [
+   "F4",
+   "Trieste Service Centre"
+  ],
+  "attrs": {
+   "country": "IT"
+  }
+ },
+ {
+  "id": "F5",
+  "type": "facility",
+  "name": "Turku Propulsion",
+  "aliases": [
+   "F5",
+   "Turku Propulsion"
+  ],
+  "attrs": {
+   "country": "FI"
+  }
+ },
+ {
+  "id": "F6",
+  "type": "facility",
+  "name": "Rotterdam Parts Hub",
+  "aliases": [
+   "F6",
+   "Rotterdam Parts Hub"
+  ],
+  "attrs": {
+   "country": "NL"
+  }
+ },
+ {
+  "id": "person:anna_virtanen",
+  "type": "person",
+  "name": "Anna Virtanen",
+  "aliases": [
+   "Anna Virtanen",
+   "person:anna_virtanen"
+  ],
+  "attrs": {
+   "title": "Sustainability Analyst"
+  }
+ },
+ {
+  "id": "person:heidi_nieminen",
+  "type": "person",
+  "name": "Heidi Nieminen",
+  "aliases": [
+   "Heidi Nieminen",
+   "person:heidi_nieminen"
+  ],
+  "attrs": {
+   "title": "Head of Sustainability"
+  }
+ },
+ {
+  "id": "person:ingrid_halvorsen",
+  "type": "person",
+  "name": "Ingrid Halvorsen",
+  "aliases": [
+   "Ingrid Halvorsen",
+   "person:ingrid_halvorsen"
+  ],
+  "attrs": {
+   "title": "Procurement Officer, NordShip AS"
+  }
+ },
+ {
+  "id": "person:johan_berg",
+  "type": "person",
+  "name": "Johan Berg",
+  "aliases": [
+   "Johan Berg",
+   "person:johan_berg"
+  ],
+  "attrs": {
+   "title": "Newbuilding Manager, Kvarken Line AB"
+  }
+ },
+ {
+  "id": "person:jussi_koskinen",
+  "type": "person",
+  "name": "Jussi Koskinen",
+  "aliases": [
+   "Jussi Koskinen",
+   "person:jussi_koskinen"
+  ],
+  "attrs": {
+   "title": "Sales Manager Marine"
+  }
+ },
+ {
+  "id": "person:laura_makela",
+  "type": "person",
+  "name": "Laura Mäkelä",
+  "aliases": [
+   "Laura Mäkelä",
+   "person:laura_makela"
+  ],
+  "attrs": {
+   "title": "Category Buyer Castings"
+  }
+ },
+ {
+  "id": "person:liisa_rantanen",
+  "type": "person",
+  "name": "Liisa Rantanen",
+  "aliases": [
+   "Liisa Rantanen",
+   "person:liisa_rantanen"
+  ],
+  "attrs": {
+   "title": "Fleet Technical Manager, Aurora Cruises Oy"
+  }
+ },
+ {
+  "id": "person:mikko_laine",
+  "type": "person",
+  "name": "Mikko Laine",
+  "aliases": [
+   "Mikko Laine",
+   "person:mikko_laine"
+  ],
+  "attrs": {
+   "title": "Manager Fleet Services"
+  }
+ },
+ {
+  "id": "person:petri_salo",
+  "type": "person",
+  "name": "Petri Salo",
+  "aliases": [
+   "Petri Salo",
+   "person:petri_salo"
+  ],
+  "attrs": {
+   "title": "Senior Test Engineer"
+  }
+ },
+ {
+  "id": "person:sanna_heikkinen",
+  "type": "person",
+  "name": "Sanna Heikkinen",
+  "aliases": [
+   "Sanna Heikkinen",
+   "person:sanna_heikkinen"
+  ],
+  "attrs": {
+   "title": "Project Coordinator"
+  }
+ },
+ {
+  "id": "W-14",
+  "type": "product",
+  "name": "W-14",
+  "aliases": [
+   "W-14",
+   "W14"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "W-20",
+  "type": "product",
+  "name": "W-20",
+  "aliases": [
+   "W-20",
+   "W20"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "W-25SG",
+  "type": "product",
+  "name": "W-25SG",
+  "aliases": [
+   "W-25SG",
+   "W25SG"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "W-26",
+  "type": "product",
+  "name": "W-26",
+  "aliases": [
+   "W-26",
+   "W26"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "W-31",
+  "type": "product",
+  "name": "W-31",
+  "aliases": [
+   "W-31",
+   "W31"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "W-32DF",
+  "type": "product",
+  "name": "W-32DF",
+  "aliases": [
+   "W-32DF",
+   "W32DF"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "W-34DF",
+  "type": "product",
+  "name": "W-34DF",
+  "aliases": [
+   "W-34DF",
+   "W34DF"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "W-38",
+  "type": "product",
+  "name": "W-38",
+  "aliases": [
+   "W-38",
+   "W38"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "W-46F",
+  "type": "product",
+  "name": "W-46F",
+  "aliases": [
+   "W-46F",
+   "W46F"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "W-50DF",
+  "type": "product",
+  "name": "W-50DF",
+  "aliases": [
+   "W-50DF",
+   "W50DF"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "container",
+  "type": "segment",
+  "name": "container",
+  "aliases": [
+   "Merchant - Container",
+   "container",
+   "container feeder",
+   "container feeders",
+   "container vessel",
+   "container vessels"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "cruise",
+  "type": "segment",
+  "name": "cruise",
+  "aliases": [
+   "Cruise & Ferry",
+   "cruise",
+   "cruise ships",
+   "cruise vessels",
+   "ferries"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "power_plant",
+  "type": "segment",
+  "name": "power plant",
+  "aliases": [
+   "Energy - Baseload",
+   "Power Plant",
+   "power plants",
+   "power_plant",
+   "stationary power plants"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "S01",
+  "type": "supplier",
+  "name": "Supplier A Oy",
+  "aliases": [
+   "S01",
+   "Supplier A",
+   "Supplier A Oy"
+  ],
+  "attrs": {
+   "commodity": "castings"
+  }
+ },
+ {
+  "id": "S02",
+  "type": "supplier",
+  "name": "Supplier B Oy",
+  "aliases": [
+   "S02",
+   "Supplier B",
+   "Supplier B Oy"
+  ],
+  "attrs": {
+   "commodity": "steel"
+  }
+ },
+ {
+  "id": "S03",
+  "type": "supplier",
+  "name": "Supplier C Oy",
+  "aliases": [
+   "S03",
+   "Supplier C",
+   "Supplier C Oy"
+  ],
+  "attrs": {
+   "commodity": "turbochargers"
+  }
+ },
+ {
+  "id": "S04",
+  "type": "supplier",
+  "name": "Supplier D Oy",
+  "aliases": [
+   "S04",
+   "Supplier D",
+   "Supplier D Oy"
+  ],
+  "attrs": {
+   "commodity": "electronics"
+  }
+ },
+ {
+  "id": "S05",
+  "type": "supplier",
+  "name": "Supplier E Oy",
+  "aliases": [
+   "S05",
+   "Supplier E",
+   "Supplier E Oy"
+  ],
+  "attrs": {
+   "commodity": "fuel_injection"
+  }
+ },
+ {
+  "id": "S06",
+  "type": "supplier",
+  "name": "Supplier F Oy",
+  "aliases": [
+   "S06",
+   "Supplier F",
+   "Supplier F Oy"
+  ],
+  "attrs": {
+   "commodity": "crankshafts"
+  }
+ },
+ {
+  "id": "S07",
+  "type": "supplier",
+  "name": "Supplier G Oy",
+  "aliases": [
+   "S07",
+   "Supplier G",
+   "Supplier G Oy"
+  ],
+  "attrs": {
+   "commodity": "piping"
+  }
+ },
+ {
+  "id": "S08",
+  "type": "supplier",
+  "name": "Supplier H Oy",
+  "aliases": [
+   "S08",
+   "Supplier H",
+   "Supplier H Oy"
+  ],
+  "attrs": {
+   "commodity": "automation_software"
+  }
+ },
+ {
+  "id": "S09",
+  "type": "supplier",
+  "name": "Supplier I Oy",
+  "aliases": [
+   "S09",
+   "Supplier I",
+   "Supplier I Oy"
+  ],
+  "attrs": {
+   "commodity": "bearings"
+  }
+ },
+ {
+  "id": "S10",
+  "type": "supplier",
+  "name": "Supplier J Oy",
+  "aliases": [
+   "S10",
+   "Supplier J",
+   "Supplier J Oy"
+  ],
+  "attrs": {
+   "commodity": "gaskets_seals"
+  }
+ },
+ {
+  "id": "S11",
+  "type": "supplier",
+  "name": "Supplier K Oy",
+  "aliases": [
+   "S11",
+   "Supplier K",
+   "Supplier K Oy"
+  ],
+  "attrs": {
+   "commodity": "logistics_services"
+  }
+ },
+ {
+  "id": "S12",
+  "type": "supplier",
+  "name": "Supplier L Oy",
+  "aliases": [
+   "S12",
+   "Supplier L",
+   "Supplier L Oy"
+  ],
+  "attrs": {
+   "commodity": "forgings"
+  }
+ },
+ {
+  "id": "S13",
+  "type": "supplier",
+  "name": "Supplier M Oy",
+  "aliases": [
+   "S13",
+   "Supplier M",
+   "Supplier M Oy"
+  ],
+  "attrs": {
+   "commodity": "castings"
+  }
+ },
+ {
+  "id": "S14",
+  "type": "supplier",
+  "name": "Supplier N Oy",
+  "aliases": [
+   "S14",
+   "Supplier N",
+   "Supplier N Oy"
+  ],
+  "attrs": {
+   "commodity": "steel"
+  }
+ },
+ {
+  "id": "S15",
+  "type": "supplier",
+  "name": "Supplier O Oy",
+  "aliases": [
+   "S15",
+   "Supplier O",
+   "Supplier O Oy"
+  ],
+  "attrs": {
+   "commodity": "turbochargers"
+  }
+ },
+ {
+  "id": "S16",
+  "type": "supplier",
+  "name": "Supplier P Oy",
+  "aliases": [
+   "S16",
+   "Supplier P",
+   "Supplier P Oy"
+  ],
+  "attrs": {
+   "commodity": "electronics"
+  }
+ },
+ {
+  "id": "S17",
+  "type": "supplier",
+  "name": "Supplier Q Oy",
+  "aliases": [
+   "S17",
+   "Supplier Q",
+   "Supplier Q Oy"
+  ],
+  "attrs": {
+   "commodity": "fuel_injection"
+  }
+ },
+ {
+  "id": "S18",
+  "type": "supplier",
+  "name": "Supplier R Oy",
+  "aliases": [
+   "S18",
+   "Supplier R",
+   "Supplier R Oy"
+  ],
+  "attrs": {
+   "commodity": "crankshafts"
+  }
+ },
+ {
+  "id": "S19",
+  "type": "supplier",
+  "name": "Supplier S Oy",
+  "aliases": [
+   "S19",
+   "Supplier S",
+   "Supplier S Oy"
+  ],
+  "attrs": {
+   "commodity": "piping"
+  }
+ },
+ {
+  "id": "S20",
+  "type": "supplier",
+  "name": "Supplier T Oy",
+  "aliases": [
+   "S20",
+   "Supplier T",
+   "Supplier T Oy"
+  ],
+  "attrs": {
+   "commodity": "automation_software"
+  }
+ },
+ {
+  "id": "S21",
+  "type": "supplier",
+  "name": "Supplier U Oy",
+  "aliases": [
+   "S21",
+   "Supplier U",
+   "Supplier U Oy"
+  ],
+  "attrs": {
+   "commodity": "bearings"
+  }
+ },
+ {
+  "id": "S22",
+  "type": "supplier",
+  "name": "Supplier V Oy",
+  "aliases": [
+   "S22",
+   "Supplier V",
+   "Supplier V Oy"
+  ],
+  "attrs": {
+   "commodity": "gaskets_seals"
+  }
+ },
+ {
+  "id": "S23",
+  "type": "supplier",
+  "name": "Supplier W Oy",
+  "aliases": [
+   "S23",
+   "Supplier W",
+   "Supplier W Oy"
+  ],
+  "attrs": {
+   "commodity": "logistics_services"
+  }
+ },
+ {
+  "id": "S24",
+  "type": "supplier",
+  "name": "Supplier X Oy",
+  "aliases": [
+   "S24",
+   "Supplier X",
+   "Supplier X Oy"
+  ],
+  "attrs": {
+   "commodity": "forgings"
+  }
+ },
+ {
+  "id": "S25",
+  "type": "supplier",
+  "name": "Supplier Y Oy",
+  "aliases": [
+   "S25",
+   "Supplier Y",
+   "Supplier Y Oy"
+  ],
+  "attrs": {
+   "commodity": "castings"
+  }
+ },
+ {
+  "id": "S26",
+  "type": "supplier",
+  "name": "Supplier Z Oy",
+  "aliases": [
+   "S26",
+   "Supplier Z",
+   "Supplier Z Oy"
+  ],
+  "attrs": {
+   "commodity": "steel"
+  }
+ },
+ {
+  "id": "S27",
+  "type": "supplier",
+  "name": "Supplier AA Oy",
+  "aliases": [
+   "S27",
+   "Supplier AA",
+   "Supplier AA Oy"
+  ],
+  "attrs": {
+   "commodity": "turbochargers"
+  }
+ },
+ {
+  "id": "S28",
+  "type": "supplier",
+  "name": "Supplier AB Oy",
+  "aliases": [
+   "S28",
+   "Supplier AB",
+   "Supplier AB Oy"
+  ],
+  "attrs": {
+   "commodity": "electronics"
+  }
+ },
+ {
+  "id": "S29",
+  "type": "supplier",
+  "name": "Supplier AC Oy",
+  "aliases": [
+   "S29",
+   "Supplier AC",
+   "Supplier AC Oy"
+  ],
+  "attrs": {
+   "commodity": "fuel_injection"
+  }
+ },
+ {
+  "id": "S30",
+  "type": "supplier",
+  "name": "Supplier AD Oy",
+  "aliases": [
+   "S30",
+   "Supplier AD",
+   "Supplier AD Oy"
+  ],
+  "attrs": {
+   "commodity": "crankshafts"
+  }
+ },
+ {
+  "id": "S31",
+  "type": "supplier",
+  "name": "Supplier AE Oy",
+  "aliases": [
+   "S31",
+   "Supplier AE",
+   "Supplier AE Oy"
+  ],
+  "attrs": {
+   "commodity": "piping"
+  }
+ },
+ {
+  "id": "S32",
+  "type": "supplier",
+  "name": "Supplier AF Oy",
+  "aliases": [
+   "S32",
+   "Supplier AF",
+   "Supplier AF Oy"
+  ],
+  "attrs": {
+   "commodity": "automation_software"
+  }
+ },
+ {
+  "id": "S33",
+  "type": "supplier",
+  "name": "Supplier AG Oy",
+  "aliases": [
+   "S33",
+   "Supplier AG",
+   "Supplier AG Oy"
+  ],
+  "attrs": {
+   "commodity": "bearings"
+  }
+ },
+ {
+  "id": "S34",
+  "type": "supplier",
+  "name": "Supplier AH Oy",
+  "aliases": [
+   "S34",
+   "Supplier AH",
+   "Supplier AH Oy"
+  ],
+  "attrs": {
+   "commodity": "gaskets_seals"
+  }
+ },
+ {
+  "id": "S35",
+  "type": "supplier",
+  "name": "Supplier AI Oy",
+  "aliases": [
+   "S35",
+   "Supplier AI",
+   "Supplier AI Oy"
+  ],
+  "attrs": {
+   "commodity": "logistics_services"
+  }
+ },
+ {
+  "id": "S36",
+  "type": "supplier",
+  "name": "Supplier AJ Oy",
+  "aliases": [
+   "S36",
+   "Supplier AJ",
+   "Supplier AJ Oy"
+  ],
+  "attrs": {
+   "commodity": "forgings"
+  }
+ },
+ {
+  "id": "S37",
+  "type": "supplier",
+  "name": "Supplier AK Oy",
+  "aliases": [
+   "S37",
+   "Supplier AK",
+   "Supplier AK Oy"
+  ],
+  "attrs": {
+   "commodity": "castings"
+  }
+ },
+ {
+  "id": "S38",
+  "type": "supplier",
+  "name": "Supplier AL Oy",
+  "aliases": [
+   "S38",
+   "Supplier AL",
+   "Supplier AL Oy"
+  ],
+  "attrs": {
+   "commodity": "steel"
+  }
+ },
+ {
+  "id": "S39",
+  "type": "supplier",
+  "name": "Supplier AM Oy",
+  "aliases": [
+   "S39",
+   "Supplier AM",
+   "Supplier AM Oy"
+  ],
+  "attrs": {
+   "commodity": "turbochargers"
+  }
+ },
+ {
+  "id": "S40",
+  "type": "supplier",
+  "name": "Supplier AN Oy",
+  "aliases": [
+   "S40",
+   "Supplier AN",
+   "Supplier AN Oy"
+  ],
+  "attrs": {
+   "commodity": "electronics"
+  }
+ },
+ {
+  "id": "V01",
+  "type": "vessel",
+  "name": "Nordic Tern",
+  "aliases": [
+   "Nordic Tern",
+   "V01"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V02",
+  "type": "vessel",
+  "name": "Baltic Swift",
+  "aliases": [
+   "Baltic Swift",
+   "V02"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V03",
+  "type": "vessel",
+  "name": "Aurora Spirit",
+  "aliases": [
+   "Aurora Spirit",
+   "V03"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V04",
+  "type": "vessel",
+  "name": "Kvarken Star",
+  "aliases": [
+   "Kvarken Star",
+   "V04"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V05",
+  "type": "vessel",
+  "name": "Hanse Feeder",
+  "aliases": [
+   "Hanse Feeder",
+   "V05"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V06",
+  "type": "vessel",
+  "name": "Celtic Breeze",
+  "aliases": [
+   "Celtic Breeze",
+   "V06"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V07",
+  "type": "vessel",
+  "name": "Polar Wren",
+  "aliases": [
+   "Polar Wren",
+   "V07"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V08",
+  "type": "vessel",
+  "name": "Biscay Trader",
+  "aliases": [
+   "Biscay Trader",
+   "V08"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V09",
+  "type": "vessel",
+  "name": "Skagen Light",
+  "aliases": [
+   "Skagen Light",
+   "V09"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V10",
+  "type": "vessel",
+  "name": "Oresund Pearl",
+  "aliases": [
+   "Oresund Pearl",
+   "V10"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V11",
+  "type": "vessel",
+  "name": "Saimaa Runner",
+  "aliases": [
+   "Saimaa Runner",
+   "V11"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V12",
+  "type": "vessel",
+  "name": "Bothnia Gale",
+  "aliases": [
+   "Bothnia Gale",
+   "V12"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V13",
+  "type": "vessel",
+  "name": "Elbe Carrier",
+  "aliases": [
+   "Elbe Carrier",
+   "V13"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V14",
+  "type": "vessel",
+  "name": "Archipelago Dawn",
+  "aliases": [
+   "Archipelago Dawn",
+   "V14"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V15",
+  "type": "vessel",
+  "name": "Lofoten Mist",
+  "aliases": [
+   "Lofoten Mist",
+   "V15"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V16",
+  "type": "vessel",
+  "name": "Aland Voyager",
+  "aliases": [
+   "Aland Voyager",
+   "V16"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V17",
+  "type": "vessel",
+  "name": "Weser Express",
+  "aliases": [
+   "V17",
+   "Weser Express"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V18",
+  "type": "vessel",
+  "name": "Gotland Breeze",
+  "aliases": [
+   "Gotland Breeze",
+   "V18"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V19",
+  "type": "vessel",
+  "name": "Kattegat Spirit",
+  "aliases": [
+   "Kattegat Spirit",
+   "V19"
+  ],
+  "attrs": {}
+ },
+ {
+  "id": "V20",
+  "type": "vessel",
+  "name": "Riga Courier",
+  "aliases": [
+   "Riga Courier",
+   "V20"
+  ],
+  "attrs": {}
+ }
+]

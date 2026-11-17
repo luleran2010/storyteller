@@ -1,0 +1,3167 @@
+{
+ "trace_id": "fueleu_vessel:c776c7463da4",
+ "module": "fueleu_vessel",
+ "module_version": "1.4/2023/1805",
+ "params": {
+  "vessel": "V10",
+  "engine": "W-34DF",
+  "slip_source": "test_report",
+  "year": "2025"
+ },
+ "headline": {
+  "ghg_intensity": {
+   "id": "ghg_intensity.actual",
+   "value": "87.49484322227237232354076799",
+   "unit": "gCO2eq/MJ"
+  },
+  "compliance_balance_t": {
+   "id": "compliance_balance.tco2eq",
+   "value": "844.137035897723739820123873",
+   "unit": "tCO2eq"
+  },
+  "penalty_eur": {
+   "id": "penalty.eur",
+   "value": "0",
+   "unit": "EUR"
+  },
+  "in_scope_share_pct": {
+   "id": "fuel.in_scope_share_pct",
+   "value": "75.49573493492898982175071827",
+   "unit": "%"
+  }
+ },
+ "period": "2025",
+ "scope": "fueleu",
+ "scenario": "what_if",
+ "project": null,
+ "status": "current",
+ "created_at": "2026-11-17T10:27:53+00:00",
+ "trace": {
+  "id": "fueleu_vessel:c776c7463da4",
+  "qualifiers": {
+   "period": "2025",
+   "method": "fueleu_vessel 2023/1805",
+   "scope": "fueleu",
+   "basis": "what_if",
+   "entity": "V10"
+  },
+  "steps": {
+   "engine.methane_slip": {
+    "id": "engine.methane_slip",
+    "label": "W-34DF methane slip (FAT)",
+    "value": "2.7",
+    "unit": "g CH4/kWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "rnd/FAT_report_W-34DF.md",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact product.W-34DF.methane_slip"
+    ],
+    "evidence": [
+     {
+      "source": "rnd/FAT_report_W-34DF.md",
+      "locator": "line 10",
+      "status": "current",
+      "doc_date": "2025-05-20",
+      "quote": "methane slip in gas mode was measured at 2.7 g CH4/kWh"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": "FAT test bed",
+     "scope": null,
+     "basis": "reported",
+     "entity": "W-34DF",
+     "project": null
+    }
+   },
+   "engine.vessel_load": {
+    "id": "engine.vessel_load",
+    "label": "Vessel average engine load (telemetry)",
+    "value": "65.1",
+    "unit": "%",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.avg_load"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+      "locator": "column AvgLoad_%",
+      "status": "current",
+      "doc_date": null,
+      "quote": "running-hours-weighted mean of monthly average load of AvgLoad_% over 12 rows"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": "FAT test bed",
+     "scope": null,
+     "basis": "calculated",
+     "entity": "W-34DF",
+     "project": null
+    }
+   },
+   "engine.sfoc@50": {
+    "id": "engine.sfoc@50",
+    "label": "engine.sfoc at 50",
+    "value": "193",
+    "unit": "g/kWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "rnd/FAT_report_W-34DF.md",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact product.W-34DF.sfoc@50"
+    ],
+    "evidence": [
+     {
+      "source": "rnd/FAT_report_W-34DF.md",
+      "locator": "Key Performance Data (MGO / Diesel-equivalent), line 17",
+      "status": "current",
+      "doc_date": "2025-05-20",
+      "quote": "| 50% Load         | 193 g/kWh                      |"
+     },
+     {
+      "source": "rnd/testbed_W-34DF_FAT.csv",
+      "locator": "testbed_W-34DF_FAT, row 3",
+      "status": "current",
+      "doc_date": null,
+      "quote": "50,193,MGO,ISO3046"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": "FAT test bed",
+     "scope": null,
+     "basis": "reported",
+     "entity": "W-34DF",
+     "project": null
+    }
+   },
+   "engine.sfoc@75": {
+    "id": "engine.sfoc@75",
+    "label": "engine.sfoc at 75",
+    "value": "185",
+    "unit": "g/kWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "rnd/FAT_report_W-34DF.md",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact product.W-34DF.sfoc@75"
+    ],
+    "evidence": [
+     {
+      "source": "rnd/FAT_report_W-34DF.md",
+      "locator": "Key Performance Data (MGO / Diesel-equivalent), line 18",
+      "status": "current",
+      "doc_date": "2025-05-20",
+      "quote": "| 75% Load         | 185 g/kWh                      |"
+     },
+     {
+      "source": "rnd/testbed_W-34DF_FAT.csv",
+      "locator": "testbed_W-34DF_FAT, row 4",
+      "status": "current",
+      "doc_date": null,
+      "quote": "75,185,MGO,ISO3046"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": "FAT test bed",
+     "scope": null,
+     "basis": "reported",
+     "entity": "W-34DF",
+     "project": null
+    }
+   },
+   "engine.sfoc_at_load": {
+    "id": "engine.sfoc_at_load",
+    "label": "W-34DF SFOC at the vessel's load (diesel-equivalent)",
+    "value": "188.168",
+    "unit": "g/kWh",
+    "kind": "calculated",
+    "formula": "linear interpolation of engine.sfoc between 50 and 75 at engine.vessel_load",
+    "legal_ref": null,
+    "source": null,
+    "inputs": {
+     "engine.sfoc@50": "193",
+     "engine.sfoc@75": "185",
+     "engine.vessel_load": "65.1"
+    },
+    "depends_on": [
+     "engine.sfoc@50",
+     "engine.sfoc@75",
+     "engine.vessel_load"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": "FAT test bed",
+     "scope": null,
+     "basis": "calculated",
+     "entity": "W-34DF",
+     "project": null
+    }
+   },
+   "engine.lcv_mgo": {
+    "id": "engine.lcv_mgo",
+    "label": "LCV of MGO",
+    "value": "0.0427",
+    "unit": "MJ/g",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": "FAT test bed",
+     "scope": null,
+     "basis": "default_factor",
+     "entity": "W-34DF",
+     "project": null
+    }
+   },
+   "engine.lcv_lng": {
+    "id": "engine.lcv_lng",
+    "label": "LCV of LNG",
+    "value": "0.0491",
+    "unit": "MJ/g",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": "FAT test bed",
+     "scope": null,
+     "basis": "default_factor",
+     "entity": "W-34DF",
+     "project": null
+    }
+   },
+   "engine.lng_sfoc": {
+    "id": "engine.lng_sfoc",
+    "label": "LNG consumption per kWh (energy-equivalent)",
+    "value": "163.6410101832993890020366599",
+    "unit": "g/kWh",
+    "kind": "calculated",
+    "formula": "SFOC x LCV_MGO / LCV_LNG",
+    "legal_ref": null,
+    "source": null,
+    "inputs": {
+     "engine.sfoc_at_load": "188.168",
+     "engine.lcv_mgo": "0.0427",
+     "engine.lcv_lng": "0.0491"
+    },
+    "depends_on": [
+     "engine.sfoc_at_load",
+     "engine.lcv_mgo",
+     "engine.lcv_lng"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": "FAT test bed",
+     "scope": null,
+     "basis": "calculated",
+     "entity": "W-34DF",
+     "project": null
+    }
+   },
+   "engine.c_slip_pct": {
+    "id": "engine.c_slip_pct",
+    "label": "Methane slip as % of LNG mass (from the FAT report)",
+    "value": "1.649953148648768398402663144",
+    "unit": "%",
+    "kind": "calculated",
+    "formula": "slip / LNG SFOC x 100",
+    "legal_ref": null,
+    "source": null,
+    "inputs": {
+     "engine.methane_slip": "2.7",
+     "engine.lng_sfoc": "163.6410101832993890020366599"
+    },
+    "depends_on": [
+     "engine.methane_slip",
+     "engine.lng_sfoc"
+    ],
+    "notes": [
+     "would replace the Annex II default only if certified under Art. 10(5)"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": "FAT test bed",
+     "scope": null,
+     "basis": "calculated",
+     "entity": "W-34DF",
+     "project": null
+    }
+   },
+   "voyage.mgo_t@EU-to-non-EU": {
+    "id": "voyage.mgo_t@EU-to-non-EU",
+    "label": "MGO on voyages EU-to-non-EU",
+    "value": "1861.8",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyage_mgo_t@EU-to-non-EU"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column MGO consumed (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "sum of MGO consumed (t) over 9 rows with MRV scope = EU-to-non-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "voyage.mgo_t@intra-EU": {
+    "id": "voyage.mgo_t@intra-EU",
+    "label": "MGO on voyages intra-EU",
+    "value": "4634.9",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyage_mgo_t@intra-EU"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column MGO consumed (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "sum of MGO consumed (t) over 18 rows with MRV scope = intra-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "voyage.mgo_t@non-EU": {
+    "id": "voyage.mgo_t@non-EU",
+    "label": "MGO on voyages non-EU",
+    "value": "150.6",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyage_mgo_t@non-EU",
+     "outside the scope of Art. 2(1): not counted"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column MGO consumed (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "sum of MGO consumed (t) over 1 rows with MRV scope = non-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "voyage.mgo_t@non-EU-to-EU": {
+    "id": "voyage.mgo_t@non-EU-to-EU",
+    "label": "MGO on voyages non-EU-to-EU",
+    "value": "1688.7",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyage_mgo_t@non-EU-to-EU"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column MGO consumed (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "sum of MGO consumed (t) over 8 rows with MRV scope = non-EU-to-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "voyage.lng_t@EU-to-non-EU": {
+    "id": "voyage.lng_t@EU-to-non-EU",
+    "label": "LNG on voyages EU-to-non-EU",
+    "value": "1246.2",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyage_lng_t@EU-to-non-EU"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column LNG consumed (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "sum of LNG consumed (t) over 9 rows with MRV scope = EU-to-non-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "voyage.lng_t@intra-EU": {
+    "id": "voyage.lng_t@intra-EU",
+    "label": "LNG on voyages intra-EU",
+    "value": "2521.3",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyage_lng_t@intra-EU"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column LNG consumed (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "sum of LNG consumed (t) over 18 rows with MRV scope = intra-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "voyage.lng_t@non-EU": {
+    "id": "voyage.lng_t@non-EU",
+    "label": "LNG on voyages non-EU",
+    "value": "137.1",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyage_lng_t@non-EU",
+     "outside the scope of Art. 2(1): not counted"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column LNG consumed (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "sum of LNG consumed (t) over 1 rows with MRV scope = non-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "voyage.lng_t@non-EU-to-EU": {
+    "id": "voyage.lng_t@non-EU-to-EU",
+    "label": "LNG on voyages non-EU-to-EU",
+    "value": "1229.3",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyage_lng_t@non-EU-to-EU"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column LNG consumed (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "sum of LNG consumed (t) over 8 rows with MRV scope = non-EU-to-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "telemetry.months": {
+    "id": "telemetry.months",
+    "label": "Months with telemetry",
+    "value": "12",
+    "unit": "months",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.telemetry_months",
+     "telemetry covers every month of the year"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+      "locator": "column Month",
+      "status": "current",
+      "doc_date": null,
+      "quote": "12 of 12 months present in 2025"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "telemetry.mgo_t": {
+    "id": "telemetry.mgo_t",
+    "label": "MGO in telemetry",
+    "value": "8336",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.telemetry_mgo_t"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+      "locator": "column MGO_t",
+      "status": "current",
+      "doc_date": null,
+      "quote": "sum of MGO_t over 12 rows"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "reconciliation.mgo_t": {
+    "id": "reconciliation.mgo_t",
+    "label": "MGO: voyage report minus telemetry",
+    "value": "0.0",
+    "unit": "t",
+    "kind": "calculated",
+    "formula": "sum of voyage rows - telemetry total",
+    "legal_ref": null,
+    "source": null,
+    "inputs": {
+     "telemetry.mgo_t": "8336"
+    },
+    "depends_on": [
+     "telemetry.mgo_t"
+    ],
+    "notes": [
+     "voyage report and telemetry agree"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "telemetry.lng_t": {
+    "id": "telemetry.lng_t",
+    "label": "LNG in telemetry",
+    "value": "5133.9",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.telemetry_lng_t"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+      "locator": "column LNG_t",
+      "status": "current",
+      "doc_date": null,
+      "quote": "sum of LNG_t over 12 rows"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "reconciliation.lng_t": {
+    "id": "reconciliation.lng_t",
+    "label": "LNG: voyage report minus telemetry",
+    "value": "0.0",
+    "unit": "t",
+    "kind": "calculated",
+    "formula": "sum of voyage rows - telemetry total",
+    "legal_ref": null,
+    "source": null,
+    "inputs": {
+     "telemetry.lng_t": "5133.9"
+    },
+    "depends_on": [
+     "telemetry.lng_t"
+    ],
+    "notes": [
+     "voyage report and telemetry agree"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "period": "2025",
+     "method": null,
+     "scope": "fueleu",
+     "basis": "calculated",
+     "entity": "V10",
+     "project": null
+    }
+   },
+   "constant.reference_value": {
+    "id": "constant.reference_value",
+    "label": "Reference GHG intensity",
+    "value": "91.16",
+    "unit": "gCO2eq/MJ",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Art. 4(2)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "target.reduction_pct": {
+    "id": "target.reduction_pct",
+    "label": "Required reduction for 2025",
+    "value": "2",
+    "unit": "%",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Art. 4(2)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "target.ghg_intensity": {
+    "id": "target.ghg_intensity",
+    "label": "GHG intensity limit 2025",
+    "value": "89.3368",
+    "unit": "gCO2eq/MJ",
+    "kind": "calculated",
+    "formula": "GHGIE_target = 91.16 × (1 - reduction / 100)",
+    "legal_ref": "Art. 4(2)",
+    "source": null,
+    "inputs": {
+     "constant.reference_value": "91.16",
+     "target.reduction_pct": "2"
+    },
+    "depends_on": [
+     "constant.reference_value",
+     "target.reduction_pct"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "constant.gwp_co2": {
+    "id": "constant.gwp_co2",
+    "label": "GWP100 CO2",
+    "value": "1",
+    "unit": "-",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Directive (EU) 2018/2001, Annex V, Part C, point 4",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "constant.gwp_ch4": {
+    "id": "constant.gwp_ch4",
+    "label": "GWP100 CH4",
+    "value": "25",
+    "unit": "-",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Directive (EU) 2018/2001, Annex V, Part C, point 4",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "constant.gwp_n2o": {
+    "id": "constant.gwp_n2o",
+    "label": "GWP100 N2O",
+    "value": "298",
+    "unit": "-",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Directive (EU) 2018/2001, Annex V, Part C, point 4",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "constant.g_per_t": {
+    "id": "constant.g_per_t",
+    "label": "Grams per tonne",
+    "value": "1000000",
+    "unit": "g/t",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": null,
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO EU-to-non-EU].mass_t": {
+    "id": "consumption[MGO EU-to-non-EU].mass_t",
+    "label": "Fuel MGO consumed by ME (extra_eu)",
+    "value": "1861.8",
+    "unit": "t",
+    "kind": "input",
+    "formula": "= voyage.mgo_t@EU-to-non-EU",
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {
+     "voyage.mgo_t@EU-to-non-EU": "1861.8"
+    },
+    "depends_on": [
+     "voyage.mgo_t@EU-to-non-EU"
+    ],
+    "notes": [
+     "Taken from upstream step voyage.mgo_t@EU-to-non-EU"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO EU-to-non-EU].scope_share": {
+    "id": "consumption[MGO EU-to-non-EU].scope_share",
+    "label": "Article 2 share (extra_eu)",
+    "value": "0.5",
+    "unit": "-",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Art. 2(1)(d)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO EU-to-non-EU].mass_in_scope_g": {
+    "id": "consumption[MGO EU-to-non-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: MGO in ME",
+    "value": "930900000.00",
+    "unit": "g",
+    "kind": "calculated",
+    "formula": "M_i,j = mass_t × 10^6 × scope share",
+    "legal_ref": "Art. 2(1)(d)",
+    "source": null,
+    "inputs": {
+     "consumption[MGO EU-to-non-EU].mass_t": "1861.8",
+     "constant.g_per_t": "1000000",
+     "consumption[MGO EU-to-non-EU].scope_share": "0.5"
+    },
+    "depends_on": [
+     "consumption[MGO EU-to-non-EU].mass_t",
+     "constant.g_per_t",
+     "consumption[MGO EU-to-non-EU].scope_share"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO intra-EU].mass_t": {
+    "id": "consumption[MGO intra-EU].mass_t",
+    "label": "Fuel MGO consumed by ME (intra_eu)",
+    "value": "4634.9",
+    "unit": "t",
+    "kind": "input",
+    "formula": "= voyage.mgo_t@intra-EU",
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {
+     "voyage.mgo_t@intra-EU": "4634.9"
+    },
+    "depends_on": [
+     "voyage.mgo_t@intra-EU"
+    ],
+    "notes": [
+     "Taken from upstream step voyage.mgo_t@intra-EU"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO intra-EU].scope_share": {
+    "id": "consumption[MGO intra-EU].scope_share",
+    "label": "Article 2 share (intra_eu)",
+    "value": "1",
+    "unit": "-",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Art. 2(1)(b)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO intra-EU].mass_in_scope_g": {
+    "id": "consumption[MGO intra-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: MGO in ME",
+    "value": "4634900000.0",
+    "unit": "g",
+    "kind": "calculated",
+    "formula": "M_i,j = mass_t × 10^6 × scope share",
+    "legal_ref": "Art. 2(1)(b)",
+    "source": null,
+    "inputs": {
+     "consumption[MGO intra-EU].mass_t": "4634.9",
+     "constant.g_per_t": "1000000",
+     "consumption[MGO intra-EU].scope_share": "1"
+    },
+    "depends_on": [
+     "consumption[MGO intra-EU].mass_t",
+     "constant.g_per_t",
+     "consumption[MGO intra-EU].scope_share"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO non-EU-to-EU].mass_t": {
+    "id": "consumption[MGO non-EU-to-EU].mass_t",
+    "label": "Fuel MGO consumed by ME (extra_eu)",
+    "value": "1688.7",
+    "unit": "t",
+    "kind": "input",
+    "formula": "= voyage.mgo_t@non-EU-to-EU",
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {
+     "voyage.mgo_t@non-EU-to-EU": "1688.7"
+    },
+    "depends_on": [
+     "voyage.mgo_t@non-EU-to-EU"
+    ],
+    "notes": [
+     "Taken from upstream step voyage.mgo_t@non-EU-to-EU"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO non-EU-to-EU].scope_share": {
+    "id": "consumption[MGO non-EU-to-EU].scope_share",
+    "label": "Article 2 share (extra_eu)",
+    "value": "0.5",
+    "unit": "-",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Art. 2(1)(d)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO non-EU-to-EU].mass_in_scope_g": {
+    "id": "consumption[MGO non-EU-to-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: MGO in ME",
+    "value": "844350000.00",
+    "unit": "g",
+    "kind": "calculated",
+    "formula": "M_i,j = mass_t × 10^6 × scope share",
+    "legal_ref": "Art. 2(1)(d)",
+    "source": null,
+    "inputs": {
+     "consumption[MGO non-EU-to-EU].mass_t": "1688.7",
+     "constant.g_per_t": "1000000",
+     "consumption[MGO non-EU-to-EU].scope_share": "0.5"
+    },
+    "depends_on": [
+     "consumption[MGO non-EU-to-EU].mass_t",
+     "constant.g_per_t",
+     "consumption[MGO non-EU-to-EU].scope_share"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG EU-to-non-EU].mass_t": {
+    "id": "consumption[LNG EU-to-non-EU].mass_t",
+    "label": "Fuel LNG consumed by ME_LNG (extra_eu)",
+    "value": "1246.2",
+    "unit": "t",
+    "kind": "input",
+    "formula": "= voyage.lng_t@EU-to-non-EU",
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {
+     "voyage.lng_t@EU-to-non-EU": "1246.2"
+    },
+    "depends_on": [
+     "voyage.lng_t@EU-to-non-EU"
+    ],
+    "notes": [
+     "Taken from upstream step voyage.lng_t@EU-to-non-EU"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG EU-to-non-EU].scope_share": {
+    "id": "consumption[LNG EU-to-non-EU].scope_share",
+    "label": "Article 2 share (extra_eu)",
+    "value": "0.5",
+    "unit": "-",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Art. 2(1)(d)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG EU-to-non-EU].mass_in_scope_g": {
+    "id": "consumption[LNG EU-to-non-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: LNG in ME_LNG",
+    "value": "623100000.00",
+    "unit": "g",
+    "kind": "calculated",
+    "formula": "M_i,j = mass_t × 10^6 × scope share",
+    "legal_ref": "Art. 2(1)(d)",
+    "source": null,
+    "inputs": {
+     "consumption[LNG EU-to-non-EU].mass_t": "1246.2",
+     "constant.g_per_t": "1000000",
+     "consumption[LNG EU-to-non-EU].scope_share": "0.5"
+    },
+    "depends_on": [
+     "consumption[LNG EU-to-non-EU].mass_t",
+     "constant.g_per_t",
+     "consumption[LNG EU-to-non-EU].scope_share"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG intra-EU].mass_t": {
+    "id": "consumption[LNG intra-EU].mass_t",
+    "label": "Fuel LNG consumed by ME_LNG (intra_eu)",
+    "value": "2521.3",
+    "unit": "t",
+    "kind": "input",
+    "formula": "= voyage.lng_t@intra-EU",
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {
+     "voyage.lng_t@intra-EU": "2521.3"
+    },
+    "depends_on": [
+     "voyage.lng_t@intra-EU"
+    ],
+    "notes": [
+     "Taken from upstream step voyage.lng_t@intra-EU"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG intra-EU].scope_share": {
+    "id": "consumption[LNG intra-EU].scope_share",
+    "label": "Article 2 share (intra_eu)",
+    "value": "1",
+    "unit": "-",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Art. 2(1)(b)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG intra-EU].mass_in_scope_g": {
+    "id": "consumption[LNG intra-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: LNG in ME_LNG",
+    "value": "2521300000.0",
+    "unit": "g",
+    "kind": "calculated",
+    "formula": "M_i,j = mass_t × 10^6 × scope share",
+    "legal_ref": "Art. 2(1)(b)",
+    "source": null,
+    "inputs": {
+     "consumption[LNG intra-EU].mass_t": "2521.3",
+     "constant.g_per_t": "1000000",
+     "consumption[LNG intra-EU].scope_share": "1"
+    },
+    "depends_on": [
+     "consumption[LNG intra-EU].mass_t",
+     "constant.g_per_t",
+     "consumption[LNG intra-EU].scope_share"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG non-EU-to-EU].mass_t": {
+    "id": "consumption[LNG non-EU-to-EU].mass_t",
+    "label": "Fuel LNG consumed by ME_LNG (extra_eu)",
+    "value": "1229.3",
+    "unit": "t",
+    "kind": "input",
+    "formula": "= voyage.lng_t@non-EU-to-EU",
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {
+     "voyage.lng_t@non-EU-to-EU": "1229.3"
+    },
+    "depends_on": [
+     "voyage.lng_t@non-EU-to-EU"
+    ],
+    "notes": [
+     "Taken from upstream step voyage.lng_t@non-EU-to-EU"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG non-EU-to-EU].scope_share": {
+    "id": "consumption[LNG non-EU-to-EU].scope_share",
+    "label": "Article 2 share (extra_eu)",
+    "value": "0.5",
+    "unit": "-",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Art. 2(1)(d)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG non-EU-to-EU].mass_in_scope_g": {
+    "id": "consumption[LNG non-EU-to-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: LNG in ME_LNG",
+    "value": "614650000.00",
+    "unit": "g",
+    "kind": "calculated",
+    "formula": "M_i,j = mass_t × 10^6 × scope share",
+    "legal_ref": "Art. 2(1)(d)",
+    "source": null,
+    "inputs": {
+     "consumption[LNG non-EU-to-EU].mass_t": "1229.3",
+     "constant.g_per_t": "1000000",
+     "consumption[LNG non-EU-to-EU].scope_share": "0.5"
+    },
+    "depends_on": [
+     "consumption[LNG non-EU-to-EU].mass_t",
+     "constant.g_per_t",
+     "consumption[LNG non-EU-to-EU].scope_share"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[MGO].lcv": {
+    "id": "fuel[MGO].lcv",
+    "label": "LCV of MGO",
+    "value": "0.0427",
+    "unit": "MJ/g",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 3",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[MGO].wtt": {
+    "id": "fuel[MGO].wtt",
+    "label": "WtT factor of MGO",
+    "value": "14.4",
+    "unit": "gCO2eq/MJ",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 4",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[MGO].rwd": {
+    "id": "fuel[MGO].rwd",
+    "label": "Reward factor RWD for MGO",
+    "value": "1",
+    "unit": "-",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Art. 5(1); Annex I",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "Not an RFNBO"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[MGO].mass_g": {
+    "id": "fuel[MGO].mass_g",
+    "label": "M_i: total in-scope mass of MGO",
+    "value": "6410150000.00",
+    "unit": "g",
+    "kind": "calculated",
+    "formula": "M_i = Σ_j M_i,j",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "consumption[MGO EU-to-non-EU].mass_in_scope_g": "930900000.00",
+     "consumption[MGO intra-EU].mass_in_scope_g": "4634900000.0",
+     "consumption[MGO non-EU-to-EU].mass_in_scope_g": "844350000.00"
+    },
+    "depends_on": [
+     "consumption[MGO EU-to-non-EU].mass_in_scope_g",
+     "consumption[MGO intra-EU].mass_in_scope_g",
+     "consumption[MGO non-EU-to-EU].mass_in_scope_g"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[MGO].energy_mj": {
+    "id": "fuel[MGO].energy_mj",
+    "label": "Energy from MGO",
+    "value": "273713405.000000",
+    "unit": "MJ",
+    "kind": "calculated",
+    "formula": "M_i × LCV_i",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "fuel[MGO].mass_g": "6410150000.00",
+     "fuel[MGO].lcv": "0.0427"
+    },
+    "depends_on": [
+     "fuel[MGO].mass_g",
+     "fuel[MGO].lcv"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[MGO].energy_rewarded_mj": {
+    "id": "fuel[MGO].energy_rewarded_mj",
+    "label": "Reward-weighted energy from MGO",
+    "value": "273713405.000000",
+    "unit": "MJ",
+    "kind": "calculated",
+    "formula": "M_i × LCV_i × RWD_i",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "fuel[MGO].energy_mj": "273713405.000000",
+     "fuel[MGO].rwd": "1"
+    },
+    "depends_on": [
+     "fuel[MGO].energy_mj",
+     "fuel[MGO].rwd"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[MGO].wtt_emissions_g": {
+    "id": "fuel[MGO].wtt_emissions_g",
+    "label": "WtT emissions of MGO",
+    "value": "3941473032.0000000",
+    "unit": "gCO2eq",
+    "kind": "calculated",
+    "formula": "M_i × CO2eq_WtT,i × LCV_i",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "fuel[MGO].energy_mj": "273713405.000000",
+     "fuel[MGO].wtt": "14.4"
+    },
+    "depends_on": [
+     "fuel[MGO].energy_mj",
+     "fuel[MGO].wtt"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[LNG].lcv": {
+    "id": "fuel[LNG].lcv",
+    "label": "LCV of LNG",
+    "value": "0.0491",
+    "unit": "MJ/g",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 3",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[LNG].wtt": {
+    "id": "fuel[LNG].wtt",
+    "label": "WtT factor of LNG",
+    "value": "18.5",
+    "unit": "gCO2eq/MJ",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 4",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[LNG].rwd": {
+    "id": "fuel[LNG].rwd",
+    "label": "Reward factor RWD for LNG",
+    "value": "1",
+    "unit": "-",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Art. 5(1); Annex I",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "Not an RFNBO"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[LNG].mass_g": {
+    "id": "fuel[LNG].mass_g",
+    "label": "M_i: total in-scope mass of LNG",
+    "value": "3759050000.00",
+    "unit": "g",
+    "kind": "calculated",
+    "formula": "M_i = Σ_j M_i,j",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "consumption[LNG EU-to-non-EU].mass_in_scope_g": "623100000.00",
+     "consumption[LNG intra-EU].mass_in_scope_g": "2521300000.0",
+     "consumption[LNG non-EU-to-EU].mass_in_scope_g": "614650000.00"
+    },
+    "depends_on": [
+     "consumption[LNG EU-to-non-EU].mass_in_scope_g",
+     "consumption[LNG intra-EU].mass_in_scope_g",
+     "consumption[LNG non-EU-to-EU].mass_in_scope_g"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[LNG].energy_mj": {
+    "id": "fuel[LNG].energy_mj",
+    "label": "Energy from LNG",
+    "value": "184569355.000000",
+    "unit": "MJ",
+    "kind": "calculated",
+    "formula": "M_i × LCV_i",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "fuel[LNG].mass_g": "3759050000.00",
+     "fuel[LNG].lcv": "0.0491"
+    },
+    "depends_on": [
+     "fuel[LNG].mass_g",
+     "fuel[LNG].lcv"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[LNG].energy_rewarded_mj": {
+    "id": "fuel[LNG].energy_rewarded_mj",
+    "label": "Reward-weighted energy from LNG",
+    "value": "184569355.000000",
+    "unit": "MJ",
+    "kind": "calculated",
+    "formula": "M_i × LCV_i × RWD_i",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "fuel[LNG].energy_mj": "184569355.000000",
+     "fuel[LNG].rwd": "1"
+    },
+    "depends_on": [
+     "fuel[LNG].energy_mj",
+     "fuel[LNG].rwd"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel[LNG].wtt_emissions_g": {
+    "id": "fuel[LNG].wtt_emissions_g",
+    "label": "WtT emissions of LNG",
+    "value": "3414533067.5000000",
+    "unit": "gCO2eq",
+    "kind": "calculated",
+    "formula": "M_i × CO2eq_WtT,i × LCV_i",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "fuel[LNG].energy_mj": "184569355.000000",
+     "fuel[LNG].wtt": "18.5"
+    },
+    "depends_on": [
+     "fuel[LNG].energy_mj",
+     "fuel[LNG].wtt"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "energy.fuels_mj": {
+    "id": "energy.fuels_mj",
+    "label": "Energy from fuels",
+    "value": "458282760.000000",
+    "unit": "MJ",
+    "kind": "calculated",
+    "formula": "Σ_i M_i × LCV_i",
+    "legal_ref": "Annex IV, Part A",
+    "source": null,
+    "inputs": {
+     "fuel[MGO].energy_mj": "273713405.000000",
+     "fuel[LNG].energy_mj": "184569355.000000"
+    },
+    "depends_on": [
+     "fuel[MGO].energy_mj",
+     "fuel[LNG].energy_mj"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "energy.total_mj": {
+    "id": "energy.total_mj",
+    "label": "Total in-scope energy used on board",
+    "value": "458282760.000000",
+    "unit": "MJ",
+    "kind": "calculated",
+    "formula": "Σ_i M_i × LCV_i + Σ_k E_k",
+    "legal_ref": "Annex IV, Part A",
+    "source": null,
+    "inputs": {
+     "energy.fuels_mj": "458282760.000000"
+    },
+    "depends_on": [
+     "energy.fuels_mj"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "energy.denominator_mj": {
+    "id": "energy.denominator_mj",
+    "label": "Reward-weighted energy (Eq. 1 denominator)",
+    "value": "458282760.000000",
+    "unit": "MJ",
+    "kind": "calculated",
+    "formula": "Σ_i M_i × LCV_i × RWD_i + Σ_k E_k",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "fuel[MGO].energy_rewarded_mj": "273713405.000000",
+     "fuel[LNG].energy_rewarded_mj": "184569355.000000"
+    },
+    "depends_on": [
+     "fuel[MGO].energy_rewarded_mj",
+     "fuel[LNG].energy_rewarded_mj"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "energy.rfnbo_mj": {
+    "id": "energy.rfnbo_mj",
+    "label": "Energy from RFNBO",
+    "value": "0",
+    "unit": "MJ",
+    "kind": "calculated",
+    "formula": "Σ_RFNBO M_i × LCV_i",
+    "legal_ref": "Annex IV, Part A(b)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "ghg_intensity.wtt": {
+    "id": "ghg_intensity.wtt",
+    "label": "Well-to-tank GHG intensity",
+    "value": "16.05123897634726647801457772",
+    "unit": "gCO2eq/MJ",
+    "kind": "calculated",
+    "formula": "(Σ_i M_i × CO2eq_WtT,i × LCV_i + Σ_k E_k × CO2eq_electricity,k) / (Σ_i M_i × LCV_i × RWD_i + Σ_k E_k)",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "fuel[MGO].wtt_emissions_g": "3941473032.0000000",
+     "fuel[LNG].wtt_emissions_g": "3414533067.5000000",
+     "energy.denominator_mj": "458282760.000000"
+    },
+    "depends_on": [
+     "fuel[MGO].wtt_emissions_g",
+     "fuel[LNG].wtt_emissions_g",
+     "energy.denominator_mj"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO EU-to-non-EU].cf_co2": {
+    "id": "consumption[MGO EU-to-non-EU].cf_co2",
+    "label": "Cf_CO2 (MDO_MGO in ME (ICE))",
+    "value": "3.206",
+    "unit": "gCO2/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 6",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO EU-to-non-EU].cf_ch4": {
+    "id": "consumption[MGO EU-to-non-EU].cf_ch4",
+    "label": "Cf_CH4 (MDO_MGO in ME (ICE))",
+    "value": "0.00005",
+    "unit": "gCH4/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 7",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO EU-to-non-EU].cf_n2o": {
+    "id": "consumption[MGO EU-to-non-EU].cf_n2o",
+    "label": "Cf_N2O (MDO_MGO in ME (ICE))",
+    "value": "0.00018",
+    "unit": "gN2O/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 8",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO EU-to-non-EU].c_slip_pct": {
+    "id": "consumption[MGO EU-to-non-EU].c_slip_pct",
+    "label": "C_slip (MDO_MGO in ME (ICE))",
+    "value": "0",
+    "unit": "%",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 9",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "Annex II column 9 is '-' (not applicable) for MDO_MGO in ME (ICE); zero used."
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO EU-to-non-EU].co2eq_ttw_per_g": {
+    "id": "consumption[MGO EU-to-non-EU].co2eq_ttw_per_g",
+    "label": "TtW CO2eq of combusted MGO in ME",
+    "value": "3.26089",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Cf_CO2 × GWP_CO2 + Cf_CH4 × GWP_CH4 + Cf_N2O × GWP_N2O",
+    "legal_ref": "Annex I, Eq. (2)",
+    "source": null,
+    "inputs": {
+     "consumption[MGO EU-to-non-EU].cf_co2": "3.206",
+     "consumption[MGO EU-to-non-EU].cf_ch4": "0.00005",
+     "consumption[MGO EU-to-non-EU].cf_n2o": "0.00018",
+     "constant.gwp_co2": "1",
+     "constant.gwp_ch4": "25",
+     "constant.gwp_n2o": "298"
+    },
+    "depends_on": [
+     "consumption[MGO EU-to-non-EU].cf_co2",
+     "consumption[MGO EU-to-non-EU].cf_ch4",
+     "consumption[MGO EU-to-non-EU].cf_n2o",
+     "constant.gwp_co2",
+     "constant.gwp_ch4",
+     "constant.gwp_n2o"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO EU-to-non-EU].co2eq_ttw_slip_per_g": {
+    "id": "consumption[MGO EU-to-non-EU].co2eq_ttw_slip_per_g",
+    "label": "TtW CO2eq of slipped MGO in ME",
+    "value": "25",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Csf_CO2 × GWP_CO2 + Csf_CH4 × GWP_CH4 + Csf_N2O × GWP_N2O, with Csf_CH4 = 1, others 0",
+    "legal_ref": "Annex I",
+    "source": null,
+    "inputs": {
+     "constant.gwp_ch4": "25"
+    },
+    "depends_on": [
+     "constant.gwp_ch4"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO EU-to-non-EU].ttw_emissions_g": {
+    "id": "consumption[MGO EU-to-non-EU].ttw_emissions_g",
+    "label": "TtW emissions of MGO in ME",
+    "value": "3035562501.0000000",
+    "unit": "gCO2eq",
+    "kind": "calculated",
+    "formula": "M_i,j × [(1 - C_slip/100) × CO2eq_TtW,i,j + (C_slip/100) × CO2eq_TtW,slip,i,j]",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "consumption[MGO EU-to-non-EU].mass_in_scope_g": "930900000.00",
+     "consumption[MGO EU-to-non-EU].c_slip_pct": "0",
+     "consumption[MGO EU-to-non-EU].co2eq_ttw_per_g": "3.26089",
+     "consumption[MGO EU-to-non-EU].co2eq_ttw_slip_per_g": "25"
+    },
+    "depends_on": [
+     "consumption[MGO EU-to-non-EU].mass_in_scope_g",
+     "consumption[MGO EU-to-non-EU].c_slip_pct",
+     "consumption[MGO EU-to-non-EU].co2eq_ttw_per_g",
+     "consumption[MGO EU-to-non-EU].co2eq_ttw_slip_per_g"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO intra-EU].cf_co2": {
+    "id": "consumption[MGO intra-EU].cf_co2",
+    "label": "Cf_CO2 (MDO_MGO in ME (ICE))",
+    "value": "3.206",
+    "unit": "gCO2/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 6",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO intra-EU].cf_ch4": {
+    "id": "consumption[MGO intra-EU].cf_ch4",
+    "label": "Cf_CH4 (MDO_MGO in ME (ICE))",
+    "value": "0.00005",
+    "unit": "gCH4/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 7",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO intra-EU].cf_n2o": {
+    "id": "consumption[MGO intra-EU].cf_n2o",
+    "label": "Cf_N2O (MDO_MGO in ME (ICE))",
+    "value": "0.00018",
+    "unit": "gN2O/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 8",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO intra-EU].c_slip_pct": {
+    "id": "consumption[MGO intra-EU].c_slip_pct",
+    "label": "C_slip (MDO_MGO in ME (ICE))",
+    "value": "0",
+    "unit": "%",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 9",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "Annex II column 9 is '-' (not applicable) for MDO_MGO in ME (ICE); zero used."
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO intra-EU].co2eq_ttw_per_g": {
+    "id": "consumption[MGO intra-EU].co2eq_ttw_per_g",
+    "label": "TtW CO2eq of combusted MGO in ME",
+    "value": "3.26089",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Cf_CO2 × GWP_CO2 + Cf_CH4 × GWP_CH4 + Cf_N2O × GWP_N2O",
+    "legal_ref": "Annex I, Eq. (2)",
+    "source": null,
+    "inputs": {
+     "consumption[MGO intra-EU].cf_co2": "3.206",
+     "consumption[MGO intra-EU].cf_ch4": "0.00005",
+     "consumption[MGO intra-EU].cf_n2o": "0.00018",
+     "constant.gwp_co2": "1",
+     "constant.gwp_ch4": "25",
+     "constant.gwp_n2o": "298"
+    },
+    "depends_on": [
+     "consumption[MGO intra-EU].cf_co2",
+     "consumption[MGO intra-EU].cf_ch4",
+     "consumption[MGO intra-EU].cf_n2o",
+     "constant.gwp_co2",
+     "constant.gwp_ch4",
+     "constant.gwp_n2o"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO intra-EU].co2eq_ttw_slip_per_g": {
+    "id": "consumption[MGO intra-EU].co2eq_ttw_slip_per_g",
+    "label": "TtW CO2eq of slipped MGO in ME",
+    "value": "25",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Csf_CO2 × GWP_CO2 + Csf_CH4 × GWP_CH4 + Csf_N2O × GWP_N2O, with Csf_CH4 = 1, others 0",
+    "legal_ref": "Annex I",
+    "source": null,
+    "inputs": {
+     "constant.gwp_ch4": "25"
+    },
+    "depends_on": [
+     "constant.gwp_ch4"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO intra-EU].ttw_emissions_g": {
+    "id": "consumption[MGO intra-EU].ttw_emissions_g",
+    "label": "TtW emissions of MGO in ME",
+    "value": "15113899061.000000",
+    "unit": "gCO2eq",
+    "kind": "calculated",
+    "formula": "M_i,j × [(1 - C_slip/100) × CO2eq_TtW,i,j + (C_slip/100) × CO2eq_TtW,slip,i,j]",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "consumption[MGO intra-EU].mass_in_scope_g": "4634900000.0",
+     "consumption[MGO intra-EU].c_slip_pct": "0",
+     "consumption[MGO intra-EU].co2eq_ttw_per_g": "3.26089",
+     "consumption[MGO intra-EU].co2eq_ttw_slip_per_g": "25"
+    },
+    "depends_on": [
+     "consumption[MGO intra-EU].mass_in_scope_g",
+     "consumption[MGO intra-EU].c_slip_pct",
+     "consumption[MGO intra-EU].co2eq_ttw_per_g",
+     "consumption[MGO intra-EU].co2eq_ttw_slip_per_g"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO non-EU-to-EU].cf_co2": {
+    "id": "consumption[MGO non-EU-to-EU].cf_co2",
+    "label": "Cf_CO2 (MDO_MGO in ME (ICE))",
+    "value": "3.206",
+    "unit": "gCO2/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 6",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO non-EU-to-EU].cf_ch4": {
+    "id": "consumption[MGO non-EU-to-EU].cf_ch4",
+    "label": "Cf_CH4 (MDO_MGO in ME (ICE))",
+    "value": "0.00005",
+    "unit": "gCH4/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 7",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO non-EU-to-EU].cf_n2o": {
+    "id": "consumption[MGO non-EU-to-EU].cf_n2o",
+    "label": "Cf_N2O (MDO_MGO in ME (ICE))",
+    "value": "0.00018",
+    "unit": "gN2O/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 8",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO non-EU-to-EU].c_slip_pct": {
+    "id": "consumption[MGO non-EU-to-EU].c_slip_pct",
+    "label": "C_slip (MDO_MGO in ME (ICE))",
+    "value": "0",
+    "unit": "%",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 9",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "Annex II column 9 is '-' (not applicable) for MDO_MGO in ME (ICE); zero used."
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO non-EU-to-EU].co2eq_ttw_per_g": {
+    "id": "consumption[MGO non-EU-to-EU].co2eq_ttw_per_g",
+    "label": "TtW CO2eq of combusted MGO in ME",
+    "value": "3.26089",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Cf_CO2 × GWP_CO2 + Cf_CH4 × GWP_CH4 + Cf_N2O × GWP_N2O",
+    "legal_ref": "Annex I, Eq. (2)",
+    "source": null,
+    "inputs": {
+     "consumption[MGO non-EU-to-EU].cf_co2": "3.206",
+     "consumption[MGO non-EU-to-EU].cf_ch4": "0.00005",
+     "consumption[MGO non-EU-to-EU].cf_n2o": "0.00018",
+     "constant.gwp_co2": "1",
+     "constant.gwp_ch4": "25",
+     "constant.gwp_n2o": "298"
+    },
+    "depends_on": [
+     "consumption[MGO non-EU-to-EU].cf_co2",
+     "consumption[MGO non-EU-to-EU].cf_ch4",
+     "consumption[MGO non-EU-to-EU].cf_n2o",
+     "constant.gwp_co2",
+     "constant.gwp_ch4",
+     "constant.gwp_n2o"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO non-EU-to-EU].co2eq_ttw_slip_per_g": {
+    "id": "consumption[MGO non-EU-to-EU].co2eq_ttw_slip_per_g",
+    "label": "TtW CO2eq of slipped MGO in ME",
+    "value": "25",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Csf_CO2 × GWP_CO2 + Csf_CH4 × GWP_CH4 + Csf_N2O × GWP_N2O, with Csf_CH4 = 1, others 0",
+    "legal_ref": "Annex I",
+    "source": null,
+    "inputs": {
+     "constant.gwp_ch4": "25"
+    },
+    "depends_on": [
+     "constant.gwp_ch4"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[MGO non-EU-to-EU].ttw_emissions_g": {
+    "id": "consumption[MGO non-EU-to-EU].ttw_emissions_g",
+    "label": "TtW emissions of MGO in ME",
+    "value": "2753332471.5000000",
+    "unit": "gCO2eq",
+    "kind": "calculated",
+    "formula": "M_i,j × [(1 - C_slip/100) × CO2eq_TtW,i,j + (C_slip/100) × CO2eq_TtW,slip,i,j]",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "consumption[MGO non-EU-to-EU].mass_in_scope_g": "844350000.00",
+     "consumption[MGO non-EU-to-EU].c_slip_pct": "0",
+     "consumption[MGO non-EU-to-EU].co2eq_ttw_per_g": "3.26089",
+     "consumption[MGO non-EU-to-EU].co2eq_ttw_slip_per_g": "25"
+    },
+    "depends_on": [
+     "consumption[MGO non-EU-to-EU].mass_in_scope_g",
+     "consumption[MGO non-EU-to-EU].c_slip_pct",
+     "consumption[MGO non-EU-to-EU].co2eq_ttw_per_g",
+     "consumption[MGO non-EU-to-EU].co2eq_ttw_slip_per_g"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG EU-to-non-EU].cf_co2": {
+    "id": "consumption[LNG EU-to-non-EU].cf_co2",
+    "label": "Cf_CO2 (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "2.750",
+    "unit": "gCO2/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 6",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG EU-to-non-EU].cf_ch4": {
+    "id": "consumption[LNG EU-to-non-EU].cf_ch4",
+    "label": "Cf_CH4 (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "0",
+    "unit": "gCH4/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 7",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG EU-to-non-EU].cf_n2o": {
+    "id": "consumption[LNG EU-to-non-EU].cf_n2o",
+    "label": "Cf_N2O (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "0.00011",
+    "unit": "gN2O/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 8",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG EU-to-non-EU].c_slip_pct": {
+    "id": "consumption[LNG EU-to-non-EU].c_slip_pct",
+    "label": "C_slip (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "1.649953148648768398402663144",
+    "unit": "%",
+    "kind": "factor",
+    "formula": "= engine.c_slip_pct",
+    "legal_ref": "Art. 10",
+    "source": "FAT report (not certified)",
+    "inputs": {
+     "engine.c_slip_pct": "1.649953148648768398402663144"
+    },
+    "depends_on": [
+     "engine.c_slip_pct"
+    ],
+    "notes": [
+     "Certified C_slip used (certificate FAT report (not certified))",
+     "Taken from upstream step engine.c_slip_pct"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG EU-to-non-EU].co2eq_ttw_per_g": {
+    "id": "consumption[LNG EU-to-non-EU].co2eq_ttw_per_g",
+    "label": "TtW CO2eq of combusted LNG in ME_LNG",
+    "value": "2.78278",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Cf_CO2 × GWP_CO2 + Cf_CH4 × GWP_CH4 + Cf_N2O × GWP_N2O",
+    "legal_ref": "Annex I, Eq. (2)",
+    "source": null,
+    "inputs": {
+     "consumption[LNG EU-to-non-EU].cf_co2": "2.750",
+     "consumption[LNG EU-to-non-EU].cf_ch4": "0",
+     "consumption[LNG EU-to-non-EU].cf_n2o": "0.00011",
+     "constant.gwp_co2": "1",
+     "constant.gwp_ch4": "25",
+     "constant.gwp_n2o": "298"
+    },
+    "depends_on": [
+     "consumption[LNG EU-to-non-EU].cf_co2",
+     "consumption[LNG EU-to-non-EU].cf_ch4",
+     "consumption[LNG EU-to-non-EU].cf_n2o",
+     "constant.gwp_co2",
+     "constant.gwp_ch4",
+     "constant.gwp_n2o"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG EU-to-non-EU].co2eq_ttw_slip_per_g": {
+    "id": "consumption[LNG EU-to-non-EU].co2eq_ttw_slip_per_g",
+    "label": "TtW CO2eq of slipped LNG in ME_LNG",
+    "value": "25",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Csf_CO2 × GWP_CO2 + Csf_CH4 × GWP_CH4 + Csf_N2O × GWP_N2O, with Csf_CH4 = 1, others 0",
+    "legal_ref": "Annex I",
+    "source": null,
+    "inputs": {
+     "constant.gwp_ch4": "25"
+    },
+    "depends_on": [
+     "constant.gwp_ch4"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG EU-to-non-EU].ttw_emissions_g": {
+    "id": "consumption[LNG EU-to-non-EU].ttw_emissions_g",
+    "label": "TtW emissions of LNG in ME_LNG",
+    "value": "1962362303.512868713562756765",
+    "unit": "gCO2eq",
+    "kind": "calculated",
+    "formula": "M_i,j × [(1 - C_slip/100) × CO2eq_TtW,i,j + (C_slip/100) × CO2eq_TtW,slip,i,j]",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "consumption[LNG EU-to-non-EU].mass_in_scope_g": "623100000.00",
+     "consumption[LNG EU-to-non-EU].c_slip_pct": "1.649953148648768398402663144",
+     "consumption[LNG EU-to-non-EU].co2eq_ttw_per_g": "2.78278",
+     "consumption[LNG EU-to-non-EU].co2eq_ttw_slip_per_g": "25"
+    },
+    "depends_on": [
+     "consumption[LNG EU-to-non-EU].mass_in_scope_g",
+     "consumption[LNG EU-to-non-EU].c_slip_pct",
+     "consumption[LNG EU-to-non-EU].co2eq_ttw_per_g",
+     "consumption[LNG EU-to-non-EU].co2eq_ttw_slip_per_g"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG intra-EU].cf_co2": {
+    "id": "consumption[LNG intra-EU].cf_co2",
+    "label": "Cf_CO2 (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "2.750",
+    "unit": "gCO2/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 6",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG intra-EU].cf_ch4": {
+    "id": "consumption[LNG intra-EU].cf_ch4",
+    "label": "Cf_CH4 (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "0",
+    "unit": "gCH4/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 7",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG intra-EU].cf_n2o": {
+    "id": "consumption[LNG intra-EU].cf_n2o",
+    "label": "Cf_N2O (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "0.00011",
+    "unit": "gN2O/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 8",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG intra-EU].c_slip_pct": {
+    "id": "consumption[LNG intra-EU].c_slip_pct",
+    "label": "C_slip (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "1.649953148648768398402663144",
+    "unit": "%",
+    "kind": "factor",
+    "formula": "= engine.c_slip_pct",
+    "legal_ref": "Art. 10",
+    "source": "FAT report (not certified)",
+    "inputs": {
+     "engine.c_slip_pct": "1.649953148648768398402663144"
+    },
+    "depends_on": [
+     "engine.c_slip_pct"
+    ],
+    "notes": [
+     "Certified C_slip used (certificate FAT report (not certified))",
+     "Taken from upstream step engine.c_slip_pct"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG intra-EU].co2eq_ttw_per_g": {
+    "id": "consumption[LNG intra-EU].co2eq_ttw_per_g",
+    "label": "TtW CO2eq of combusted LNG in ME_LNG",
+    "value": "2.78278",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Cf_CO2 × GWP_CO2 + Cf_CH4 × GWP_CH4 + Cf_N2O × GWP_N2O",
+    "legal_ref": "Annex I, Eq. (2)",
+    "source": null,
+    "inputs": {
+     "consumption[LNG intra-EU].cf_co2": "2.750",
+     "consumption[LNG intra-EU].cf_ch4": "0",
+     "consumption[LNG intra-EU].cf_n2o": "0.00011",
+     "constant.gwp_co2": "1",
+     "constant.gwp_ch4": "25",
+     "constant.gwp_n2o": "298"
+    },
+    "depends_on": [
+     "consumption[LNG intra-EU].cf_co2",
+     "consumption[LNG intra-EU].cf_ch4",
+     "consumption[LNG intra-EU].cf_n2o",
+     "constant.gwp_co2",
+     "constant.gwp_ch4",
+     "constant.gwp_n2o"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG intra-EU].co2eq_ttw_slip_per_g": {
+    "id": "consumption[LNG intra-EU].co2eq_ttw_slip_per_g",
+    "label": "TtW CO2eq of slipped LNG in ME_LNG",
+    "value": "25",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Csf_CO2 × GWP_CO2 + Csf_CH4 × GWP_CH4 + Csf_N2O × GWP_N2O, with Csf_CH4 = 1, others 0",
+    "legal_ref": "Annex I",
+    "source": null,
+    "inputs": {
+     "constant.gwp_ch4": "25"
+    },
+    "depends_on": [
+     "constant.gwp_ch4"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG intra-EU].ttw_emissions_g": {
+    "id": "consumption[LNG intra-EU].ttw_emissions_g",
+    "label": "TtW emissions of LNG in ME_LNG",
+    "value": "7940465536.586416125029334991",
+    "unit": "gCO2eq",
+    "kind": "calculated",
+    "formula": "M_i,j × [(1 - C_slip/100) × CO2eq_TtW,i,j + (C_slip/100) × CO2eq_TtW,slip,i,j]",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "consumption[LNG intra-EU].mass_in_scope_g": "2521300000.0",
+     "consumption[LNG intra-EU].c_slip_pct": "1.649953148648768398402663144",
+     "consumption[LNG intra-EU].co2eq_ttw_per_g": "2.78278",
+     "consumption[LNG intra-EU].co2eq_ttw_slip_per_g": "25"
+    },
+    "depends_on": [
+     "consumption[LNG intra-EU].mass_in_scope_g",
+     "consumption[LNG intra-EU].c_slip_pct",
+     "consumption[LNG intra-EU].co2eq_ttw_per_g",
+     "consumption[LNG intra-EU].co2eq_ttw_slip_per_g"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG non-EU-to-EU].cf_co2": {
+    "id": "consumption[LNG non-EU-to-EU].cf_co2",
+    "label": "Cf_CO2 (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "2.750",
+    "unit": "gCO2/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 6",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG non-EU-to-EU].cf_ch4": {
+    "id": "consumption[LNG non-EU-to-EU].cf_ch4",
+    "label": "Cf_CH4 (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "0",
+    "unit": "gCH4/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 7",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG non-EU-to-EU].cf_n2o": {
+    "id": "consumption[LNG non-EU-to-EU].cf_n2o",
+    "label": "Cf_N2O (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "0.00011",
+    "unit": "gN2O/gFuel",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex II, col. 8",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG non-EU-to-EU].c_slip_pct": {
+    "id": "consumption[LNG non-EU-to-EU].c_slip_pct",
+    "label": "C_slip (LNG in ME_LNG (LNG_OTTO_MS))",
+    "value": "1.649953148648768398402663144",
+    "unit": "%",
+    "kind": "factor",
+    "formula": "= engine.c_slip_pct",
+    "legal_ref": "Art. 10",
+    "source": "FAT report (not certified)",
+    "inputs": {
+     "engine.c_slip_pct": "1.649953148648768398402663144"
+    },
+    "depends_on": [
+     "engine.c_slip_pct"
+    ],
+    "notes": [
+     "Certified C_slip used (certificate FAT report (not certified))",
+     "Taken from upstream step engine.c_slip_pct"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG non-EU-to-EU].co2eq_ttw_per_g": {
+    "id": "consumption[LNG non-EU-to-EU].co2eq_ttw_per_g",
+    "label": "TtW CO2eq of combusted LNG in ME_LNG",
+    "value": "2.78278",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Cf_CO2 × GWP_CO2 + Cf_CH4 × GWP_CH4 + Cf_N2O × GWP_N2O",
+    "legal_ref": "Annex I, Eq. (2)",
+    "source": null,
+    "inputs": {
+     "consumption[LNG non-EU-to-EU].cf_co2": "2.750",
+     "consumption[LNG non-EU-to-EU].cf_ch4": "0",
+     "consumption[LNG non-EU-to-EU].cf_n2o": "0.00011",
+     "constant.gwp_co2": "1",
+     "constant.gwp_ch4": "25",
+     "constant.gwp_n2o": "298"
+    },
+    "depends_on": [
+     "consumption[LNG non-EU-to-EU].cf_co2",
+     "consumption[LNG non-EU-to-EU].cf_ch4",
+     "consumption[LNG non-EU-to-EU].cf_n2o",
+     "constant.gwp_co2",
+     "constant.gwp_ch4",
+     "constant.gwp_n2o"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG non-EU-to-EU].co2eq_ttw_slip_per_g": {
+    "id": "consumption[LNG non-EU-to-EU].co2eq_ttw_slip_per_g",
+    "label": "TtW CO2eq of slipped LNG in ME_LNG",
+    "value": "25",
+    "unit": "gCO2eq/gFuel",
+    "kind": "calculated",
+    "formula": "Csf_CO2 × GWP_CO2 + Csf_CH4 × GWP_CH4 + Csf_N2O × GWP_N2O, with Csf_CH4 = 1, others 0",
+    "legal_ref": "Annex I",
+    "source": null,
+    "inputs": {
+     "constant.gwp_ch4": "25"
+    },
+    "depends_on": [
+     "constant.gwp_ch4"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "consumption[LNG non-EU-to-EU].ttw_emissions_g": {
+    "id": "consumption[LNG non-EU-to-EU].ttw_emissions_g",
+    "label": "TtW emissions of LNG in ME_LNG",
+    "value": "1935750264.570991421587784378",
+    "unit": "gCO2eq",
+    "kind": "calculated",
+    "formula": "M_i,j × [(1 - C_slip/100) × CO2eq_TtW,i,j + (C_slip/100) × CO2eq_TtW,slip,i,j]",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "consumption[LNG non-EU-to-EU].mass_in_scope_g": "614650000.00",
+     "consumption[LNG non-EU-to-EU].c_slip_pct": "1.649953148648768398402663144",
+     "consumption[LNG non-EU-to-EU].co2eq_ttw_per_g": "2.78278",
+     "consumption[LNG non-EU-to-EU].co2eq_ttw_slip_per_g": "25"
+    },
+    "depends_on": [
+     "consumption[LNG non-EU-to-EU].mass_in_scope_g",
+     "consumption[LNG non-EU-to-EU].c_slip_pct",
+     "consumption[LNG non-EU-to-EU].co2eq_ttw_per_g",
+     "consumption[LNG non-EU-to-EU].co2eq_ttw_slip_per_g"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "ghg_intensity.ttw": {
+    "id": "ghg_intensity.ttw",
+    "label": "Tank-to-wake GHG intensity",
+    "value": "71.44360424592510584552619027",
+    "unit": "gCO2eq/MJ",
+    "kind": "calculated",
+    "formula": "Σ_i Σ_j TtW emissions_i,j / (Σ_i M_i × LCV_i × RWD_i + Σ_k E_k)",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "consumption[MGO EU-to-non-EU].ttw_emissions_g": "3035562501.0000000",
+     "consumption[MGO intra-EU].ttw_emissions_g": "15113899061.000000",
+     "consumption[MGO non-EU-to-EU].ttw_emissions_g": "2753332471.5000000",
+     "consumption[LNG EU-to-non-EU].ttw_emissions_g": "1962362303.512868713562756765",
+     "consumption[LNG intra-EU].ttw_emissions_g": "7940465536.586416125029334991",
+     "consumption[LNG non-EU-to-EU].ttw_emissions_g": "1935750264.570991421587784378",
+     "energy.denominator_mj": "458282760.000000"
+    },
+    "depends_on": [
+     "consumption[MGO EU-to-non-EU].ttw_emissions_g",
+     "consumption[MGO intra-EU].ttw_emissions_g",
+     "consumption[MGO non-EU-to-EU].ttw_emissions_g",
+     "consumption[LNG EU-to-non-EU].ttw_emissions_g",
+     "consumption[LNG intra-EU].ttw_emissions_g",
+     "consumption[LNG non-EU-to-EU].ttw_emissions_g",
+     "energy.denominator_mj"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "wind.f_wind": {
+    "id": "wind.f_wind",
+    "label": "Wind reward factor f_wind",
+    "value": "1",
+    "unit": "-",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Annex I",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "No wind-assisted propulsion declared"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "ghg_intensity.actual": {
+    "id": "ghg_intensity.actual",
+    "label": "GHG intensity of energy used on board",
+    "value": "87.49484322227237232354076799",
+    "unit": "gCO2eq/MJ",
+    "kind": "calculated",
+    "formula": "GHGIE_actual = f_wind × (WtT + TtW)",
+    "legal_ref": "Annex I, Eq. (1)",
+    "source": null,
+    "inputs": {
+     "wind.f_wind": "1",
+     "ghg_intensity.wtt": "16.05123897634726647801457772",
+     "ghg_intensity.ttw": "71.44360424592510584552619027"
+    },
+    "depends_on": [
+     "wind.f_wind",
+     "ghg_intensity.wtt",
+     "ghg_intensity.ttw"
+    ],
+    "notes": [
+     "at or below the 2025 GHG intensity limit of 89.3368 gCO2eq/MJ",
+     "ship identity: the corpus has no IMO number; placeholder 0000000 used",
+     "voyages between two non-EU ports are outside Art. 2(1) and not counted",
+     "methane slip: engine FAT value, would need certification under Art. 10(5) (what-if)"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "compliance_balance.gco2eq": {
+    "id": "compliance_balance.gco2eq",
+    "label": "Compliance balance",
+    "value": "844137035.8977237398201238730",
+    "unit": "gCO2eq",
+    "kind": "calculated",
+    "formula": "CB = (GHGIE_target - GHGIE_actual) × (Σ_i M_i × LCV_i + Σ_k E_k)",
+    "legal_ref": "Annex IV, Part A(a)",
+    "source": null,
+    "inputs": {
+     "target.ghg_intensity": "89.3368",
+     "ghg_intensity.actual": "87.49484322227237232354076799",
+     "energy.total_mj": "458282760.000000"
+    },
+    "depends_on": [
+     "target.ghg_intensity",
+     "ghg_intensity.actual",
+     "energy.total_mj"
+    ],
+    "notes": [
+     "Positive = compliance surplus, negative = compliance deficit"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "compliance_balance.tco2eq": {
+    "id": "compliance_balance.tco2eq",
+    "label": "Compliance balance",
+    "value": "844.137035897723739820123873",
+    "unit": "tCO2eq",
+    "kind": "calculated",
+    "formula": "CB / 10^6",
+    "legal_ref": "Annex IV, Part A(a)",
+    "source": null,
+    "inputs": {
+     "compliance_balance.gco2eq": "844137035.8977237398201238730",
+     "constant.g_per_t": "1000000"
+    },
+    "depends_on": [
+     "compliance_balance.gco2eq",
+     "constant.g_per_t"
+    ],
+    "notes": [
+     "a surplus: the ship meets the target"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "constant.vlsfo_mj_per_t": {
+    "id": "constant.vlsfo_mj_per_t",
+    "label": "Energy of 1 t VLSFO",
+    "value": "41000",
+    "unit": "MJ/t",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Annex IV, Part B",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "constant.penalty_eur_per_t": {
+    "id": "constant.penalty_eur_per_t",
+    "label": "Penalty per t VLSFO equivalent",
+    "value": "2400",
+    "unit": "EUR/t",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Annex IV, Part B",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "penalty.vlsfo_equivalent_t": {
+    "id": "penalty.vlsfo_equivalent_t",
+    "label": "Deficit in t VLSFO equivalent",
+    "value": "0",
+    "unit": "t",
+    "kind": "calculated",
+    "formula": "|CB| / (GHGIE_actual × 41 000)",
+    "legal_ref": "Annex IV, Part B(a)",
+    "source": null,
+    "inputs": {
+     "compliance_balance.gco2eq": "844137035.8977237398201238730",
+     "ghg_intensity.actual": "87.49484322227237232354076799",
+     "constant.vlsfo_mj_per_t": "41000"
+    },
+    "depends_on": [
+     "compliance_balance.gco2eq",
+     "ghg_intensity.actual",
+     "constant.vlsfo_mj_per_t"
+    ],
+    "notes": [
+     "No deficit: no penalty"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "penalty.consecutive_periods": {
+    "id": "penalty.consecutive_periods",
+    "label": "Consecutive deficit periods n",
+    "value": "1",
+    "unit": "-",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": "Art. 23(2)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "penalty.multiplier": {
+    "id": "penalty.multiplier",
+    "label": "Repeat-deficit multiplier",
+    "value": "1",
+    "unit": "-",
+    "kind": "calculated",
+    "formula": "1 + (n - 1) / 10",
+    "legal_ref": "Art. 23(2)",
+    "source": null,
+    "inputs": {
+     "penalty.consecutive_periods": "1"
+    },
+    "depends_on": [
+     "penalty.consecutive_periods"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "penalty.eur": {
+    "id": "penalty.eur",
+    "label": "FuelEU penalty before banking, borrowing and pooling",
+    "value": "0",
+    "unit": "EUR",
+    "kind": "calculated",
+    "formula": "|CB| / (GHGIE_actual × 41 000) × 2 400 × (1 + (n - 1) / 10)",
+    "legal_ref": "Annex IV, Part B(a); Art. 23(2)",
+    "source": null,
+    "inputs": {
+     "penalty.vlsfo_equivalent_t": "0",
+     "constant.penalty_eur_per_t": "2400",
+     "penalty.multiplier": "1"
+    },
+    "depends_on": [
+     "penalty.vlsfo_equivalent_t",
+     "constant.penalty_eur_per_t",
+     "penalty.multiplier"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel.total_t": {
+    "id": "fuel.total_t",
+    "label": "Fuel used on all voyages",
+    "value": "13469.9",
+    "unit": "t",
+    "kind": "calculated",
+    "formula": "sum of voyage report rows (all MRV scopes)",
+    "legal_ref": null,
+    "source": null,
+    "inputs": {
+     "voyage.mgo_t@EU-to-non-EU": "1861.8",
+     "voyage.mgo_t@intra-EU": "4634.9",
+     "voyage.mgo_t@non-EU": "150.6",
+     "voyage.mgo_t@non-EU-to-EU": "1688.7",
+     "voyage.lng_t@EU-to-non-EU": "1246.2",
+     "voyage.lng_t@intra-EU": "2521.3",
+     "voyage.lng_t@non-EU": "137.1",
+     "voyage.lng_t@non-EU-to-EU": "1229.3"
+    },
+    "depends_on": [
+     "voyage.mgo_t@EU-to-non-EU",
+     "voyage.mgo_t@intra-EU",
+     "voyage.mgo_t@non-EU",
+     "voyage.mgo_t@non-EU-to-EU",
+     "voyage.lng_t@EU-to-non-EU",
+     "voyage.lng_t@intra-EU",
+     "voyage.lng_t@non-EU",
+     "voyage.lng_t@non-EU-to-EU"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel.in_scope_t": {
+    "id": "fuel.in_scope_t",
+    "label": "Fuel in FuelEU scope (after Art. 2 shares)",
+    "value": "10169.20",
+    "unit": "t",
+    "kind": "calculated",
+    "formula": "sum of in-scope fuel masses / g per t",
+    "legal_ref": null,
+    "source": null,
+    "inputs": {
+     "fuel[MGO].mass_g": "6410150000.00",
+     "fuel[LNG].mass_g": "3759050000.00",
+     "constant.g_per_t": "1000000"
+    },
+    "depends_on": [
+     "fuel[MGO].mass_g",
+     "fuel[LNG].mass_g",
+     "constant.g_per_t"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "constant.art2_share_intra_eu_pct": {
+    "id": "constant.art2_share_intra_eu_pct",
+    "label": "Art. 2(1) share of fuel on intra-EU voyages",
+    "value": "100",
+    "unit": "%",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Art. 2(1)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "constant.art2_share_to_from_non_eu_pct": {
+    "id": "constant.art2_share_to_from_non_eu_pct",
+    "label": "Art. 2(1) share of fuel on EU to or from non-EU port voyages",
+    "value": "50",
+    "unit": "%",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Art. 2(1)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "constant.art2_share_non_eu_pct": {
+    "id": "constant.art2_share_non_eu_pct",
+    "label": "Art. 2(1) share of fuel on non-EU (between non-EU ports) voyages",
+    "value": "0",
+    "unit": "%",
+    "kind": "constant",
+    "formula": null,
+    "legal_ref": "Art. 2(1)",
+    "source": null,
+    "inputs": {},
+    "depends_on": [],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "fuel.in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "label": "Share of the year's fuel in FuelEU scope",
+    "value": "75.49573493492898982175071827",
+    "unit": "%",
+    "kind": "calculated",
+    "formula": "in-scope fuel / all fuel x 100",
+    "legal_ref": null,
+    "source": null,
+    "inputs": {
+     "fuel.in_scope_t": "10169.20",
+     "fuel.total_t": "13469.9",
+     "constant.art2_share_intra_eu_pct": "100",
+     "constant.art2_share_to_from_non_eu_pct": "50",
+     "constant.art2_share_non_eu_pct": "0"
+    },
+    "depends_on": [
+     "fuel.in_scope_t",
+     "fuel.total_t",
+     "constant.art2_share_intra_eu_pct",
+     "constant.art2_share_to_from_non_eu_pct",
+     "constant.art2_share_non_eu_pct"
+    ],
+    "notes": [
+     "intra-EU voyages count 100%, voyages to or from a non-EU port 50%, voyages between non-EU ports 0% (Art. 2(1))"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "voyages@EU-to-non-EU": {
+    "id": "voyages@EU-to-non-EU",
+    "label": "Number of EU-to-non-EU voyages",
+    "value": "9",
+    "unit": "voyages",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyages@EU-to-non-EU"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column MRV scope",
+      "status": "current",
+      "doc_date": null,
+      "quote": "9 rows with MRV scope = EU-to-non-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "basis": "calculated"
+    }
+   },
+   "voyages@intra-EU": {
+    "id": "voyages@intra-EU",
+    "label": "Number of intra-EU voyages",
+    "value": "18",
+    "unit": "voyages",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyages@intra-EU"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column MRV scope",
+      "status": "current",
+      "doc_date": null,
+      "quote": "18 rows with MRV scope = intra-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "basis": "calculated"
+    }
+   },
+   "voyages@non-EU": {
+    "id": "voyages@non-EU",
+    "label": "Number of non-EU voyages",
+    "value": "1",
+    "unit": "voyages",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyages@non-EU"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column MRV scope",
+      "status": "current",
+      "doc_date": null,
+      "quote": "1 rows with MRV scope = non-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "basis": "calculated"
+    }
+   },
+   "voyages@non-EU-to-EU": {
+    "id": "voyages@non-EU-to-EU",
+    "label": "Number of non-EU-to-EU voyages",
+    "value": "8",
+    "unit": "voyages",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact vessel.V10.voyages@non-EU-to-EU"
+    ],
+    "evidence": [
+     {
+      "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+      "locator": "column MRV scope",
+      "status": "current",
+      "doc_date": null,
+      "quote": "8 rows with MRV scope = non-EU-to-EU"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "basis": "calculated"
+    }
+   },
+   "voyages.to_or_from_non_eu": {
+    "id": "voyages.to_or_from_non_eu",
+    "label": "Voyages to or from a non-EU port (50% share)",
+    "value": "17",
+    "unit": "voyages",
+    "kind": "calculated",
+    "formula": "EU-to-non-EU + non-EU-to-EU",
+    "legal_ref": null,
+    "source": null,
+    "inputs": {
+     "voyages@EU-to-non-EU": "9",
+     "voyages@non-EU-to-EU": "8"
+    },
+    "depends_on": [
+     "voyages@EU-to-non-EU",
+     "voyages@non-EU-to-EU"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": null
+   }
+  }
+ },
+ "inputs": [
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "product.W-34DF.methane_slip",
+   "fact_project_id": null,
+   "evidence_source": "rnd/FAT_report_W-34DF.md",
+   "value_hash": "e86e8197f3f6915c"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "product.W-34DF.sfoc@100",
+   "fact_project_id": null,
+   "evidence_source": "rnd/FAT_report_W-34DF.md",
+   "value_hash": "ecb3d0b3333013b9"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "product.W-34DF.sfoc@25",
+   "fact_project_id": null,
+   "evidence_source": "rnd/FAT_report_W-34DF.md",
+   "value_hash": "b24ed225e3ef4640"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "product.W-34DF.sfoc@50",
+   "fact_project_id": null,
+   "evidence_source": "rnd/FAT_report_W-34DF.md",
+   "value_hash": "2f6699045b4df943"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "product.W-34DF.sfoc@75",
+   "fact_project_id": null,
+   "evidence_source": "rnd/FAT_report_W-34DF.md",
+   "value_hash": "3390d9db8eb8d5a3"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.avg_load",
+   "fact_project_id": null,
+   "evidence_source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+   "value_hash": "176d0c640959d136"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.telemetry_lng_t",
+   "fact_project_id": null,
+   "evidence_source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+   "value_hash": "07daa824a454a005"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.telemetry_mgo_t",
+   "fact_project_id": null,
+   "evidence_source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+   "value_hash": "66568669de78f63a"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.telemetry_months",
+   "fact_project_id": null,
+   "evidence_source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+   "value_hash": "b0639360e97617b8"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyage_lng_t@EU-to-non-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "01706e3015c5f294"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyage_lng_t@intra-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "24dff5d49aeb55b4"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyage_lng_t@non-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "cee2509927fb3194"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyage_lng_t@non-EU-to-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "13ae9e1a96072da1"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyage_mgo_t@EU-to-non-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "0238989e468caeac"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyage_mgo_t@intra-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "d4a21cebd9df8646"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyage_mgo_t@non-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "1012485c2dc323ad"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyage_mgo_t@non-EU-to-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "96bff4a8ceb88101"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyages@EU-to-non-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "12961312fe4a5aa9"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyages@intra-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "e603d691867fbd8a"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyages@non-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "2f56c4ce9f9a21f8"
+  },
+  {
+   "trace_id": "fueleu_vessel:c776c7463da4",
+   "fact_key": "vessel.V10.voyages@non-EU-to-EU",
+   "fact_project_id": null,
+   "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+   "value_hash": "8c477e118d9f52ab"
+  }
+ ]
+}

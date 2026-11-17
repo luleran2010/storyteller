@@ -1,0 +1,10 @@
+{
+ "models": [
+  "gpt-oss:20b",
+  "qwen3.5:4b",
+  "gemma4:e4b",
+  "gemma4:12b",
+  "qwen3.5:9b"
+ ],
+ "default": "gemma4:12b"
+}

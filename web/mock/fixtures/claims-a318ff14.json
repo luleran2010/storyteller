@@ -1,0 +1,26 @@
+[
+ {
+  "id": "C02",
+  "text": "W-32DF is a zero-emission ready engine.",
+  "status": "rejected",
+  "reason": "No zero-carbon fuel validated; capability claim without reduction evidence."
+ },
+ {
+  "id": "C01",
+  "text": "At 75% load, W-32DF uses 3.7% less fuel per kWh than W-26.",
+  "status": "approved",
+  "basis": "Test-bed SFOC, ISO 3046, MGO"
+ },
+ {
+  "id": "C03",
+  "text": "Switching to LNG cuts lifecycle GHG emissions by 20%.",
+  "status": "pending",
+  "reason": "Methane slip not yet included in calculation."
+ },
+ {
+  "id": "C04",
+  "text": "W-46F has the lowest specific fuel consumption in the Wartsilli portfolio: 179 g/kWh at 75% load.",
+  "status": "approved",
+  "basis": "Test-bed SFOC, ISO 3046, MGO"
+ }
+]

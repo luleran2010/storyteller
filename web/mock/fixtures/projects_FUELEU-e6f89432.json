@@ -1,0 +1,61 @@
+{
+ "id": "FUELEU",
+ "name": "Customer FuelEU story",
+ "kind": "customer_engagement",
+ "status": "active",
+ "period_from": null,
+ "period_to": null,
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "definition": {
+  "id": "FUELEU",
+  "name": "Customer FuelEU story",
+  "kind": "customer_engagement",
+  "aliases": [
+   "FuelEU story",
+   "customer FuelEU"
+  ],
+  "period": null,
+  "status": "active",
+  "rules": {
+   "paths": [
+    "fleet/voyage_reports/**"
+   ],
+   "entities": [
+    {
+     "id": "V01",
+     "link": "main"
+    },
+    {
+     "id": "V02",
+     "link": "main"
+    },
+    {
+     "id": "V04",
+     "link": "main"
+    },
+    {
+     "id": "V09",
+     "link": "main"
+    },
+    {
+     "id": "V10",
+     "link": "main"
+    },
+    {
+     "id": "V13",
+     "link": "main"
+    }
+   ],
+   "doc_types": []
+  },
+  "assumption_sources": [],
+  "assumptions": []
+ },
+ "counts": {
+  "document": 13,
+  "entity": 6,
+  "fact": 90,
+  "trace": 77
+ },
+ "assumptions": []
+}

@@ -1,0 +1,54 @@
+{
+ "id": "T1",
+ "name": "Tender T1: NordShip feeder newbuilding",
+ "kind": "tender",
+ "status": "active",
+ "period_from": "2025-11-10",
+ "period_to": "2026-01-31",
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "definition": {
+  "id": "T1",
+  "name": "Tender T1: NordShip feeder newbuilding",
+  "kind": "tender",
+  "aliases": [
+   "T1 tender",
+   "NordShip tender"
+  ],
+  "period": {
+   "from": "2025-11-10",
+   "to": "2026-01-31"
+  },
+  "status": "active",
+  "rules": {
+   "paths": [
+    "sales/*NordShip*",
+    "meetings/*NordShip*"
+   ],
+   "entities": [
+    {
+     "id": "K1",
+     "link": "any"
+    },
+    {
+     "id": "W-32DF",
+     "link": "main"
+    }
+   ],
+   "doc_types": [
+    "methodology_note"
+   ]
+  },
+  "assumption_sources": [
+   "tender_request"
+  ],
+  "assumptions": []
+ },
+ "counts": {
+  "document": 9,
+  "entity": 2,
+  "fact": 54,
+  "issue": 1,
+  "trace": 59
+ },
+ "assumptions": []
+}

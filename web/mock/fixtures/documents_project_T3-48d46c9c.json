@@ -1,0 +1,110 @@
+[
+ {
+  "id": "fleet/service_reports/V18_service_report_2025.md",
+  "doc_type": "service_report",
+  "title": "Service visit report: Gotland Breeze (W-20)",
+  "doc_date": "2025-12-10",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "V18",
+  "status": "current",
+  "status_reason": "Current Service report, dated 2025-12-10",
+  "superseded_by": null
+ },
+ {
+  "id": "meetings/2025-12-08_tender_kickoff_Kvarken.txt",
+  "doc_type": "meeting_notes",
+  "title": "TENDER KICKOFF - KVARKEN LINE AB",
+  "doc_date": "2025-12-08",
+  "version": null,
+  "valid_until": null,
+  "main_entity": null,
+  "status": "current",
+  "status_reason": "Current Meeting notes, dated 2025-12-08",
+  "superseded_by": null
+ },
+ {
+  "id": "rnd/FAT_report_W-31.md",
+  "doc_type": "fat_report",
+  "title": "Factory acceptance test report: W-31 specific fuel consumption",
+  "doc_date": "2025-05-20",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "W-31",
+  "status": "current",
+  "status_reason": "Current Factory acceptance test report, dated 2025-05-20",
+  "superseded_by": null
+ },
+ {
+  "id": "rnd/testbed_W-31_FAT.csv",
+  "doc_type": "testbed_data",
+  "title": null,
+  "doc_date": null,
+  "version": null,
+  "valid_until": null,
+  "main_entity": "W-31",
+  "status": "current",
+  "status_reason": "Current Test-bench export",
+  "superseded_by": null
+ },
+ {
+  "id": "sales/email_customer_K4_W-26.eml",
+  "doc_type": "customer_email",
+  "title": "Re: W-26 for Kvarken Line AB - fuel consumption and lifetime emissions",
+  "doc_date": "2025-11-21",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "K4",
+  "status": "current",
+  "status_reason": "Current Customer email, dated 2025-11-21",
+  "superseded_by": null
+ },
+ {
+  "id": "sales/tender_answer_Kvarken_DRAFT.md",
+  "doc_type": "tender_answer",
+  "title": "DRAFT - Wartsilli Oyj response to Kvarken Line AB tender, environmental performance",
+  "doc_date": "2025-12-08",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "K4",
+  "status": "current",
+  "status_reason": "Current Tender answer (draft), dated 2025-12-08",
+  "superseded_by": null
+ },
+ {
+  "id": "sales/tender_request_Kvarken.md",
+  "doc_type": "tender_request",
+  "title": "Kvarken Line AB - Main engine tender, environmental performance section",
+  "doc_date": "2025-12-03",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "K4",
+  "status": "current",
+  "status_reason": "Current Tender request, dated 2025-12-03",
+  "superseded_by": null
+ },
+ {
+  "id": "sustainability/methodology_note_cat11_v3.md",
+  "doc_type": "methodology_note",
+  "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+  "doc_date": "2025-09-30",
+  "version": "3",
+  "valid_until": null,
+  "main_entity": null,
+  "status": "current",
+  "status_reason": "Current Methodology note, version 3, dated 2025-09-30",
+  "superseded_by": null
+ },
+ {
+  "id": "sustainability/methodology_note_scope12_operations.md",
+  "doc_type": "methodology_note",
+  "title": "Methodology note: Scope 1 and Scope 2 emissions of own operations (v1)",
+  "doc_date": "2025-10-01",
+  "version": "1",
+  "valid_until": null,
+  "main_entity": null,
+  "status": "current",
+  "status_reason": "Current Methodology note, version 1, dated 2025-10-01",
+  "superseded_by": null
+ }
+]

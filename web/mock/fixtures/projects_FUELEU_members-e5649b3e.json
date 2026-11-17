@@ -1,0 +1,1676 @@
+[
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/service_reports/V04_service_report_2025.md",
+  "origin": "rule",
+  "reason": "entity V04 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "origin": "rule",
+  "reason": "entity V01 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "origin": "rule",
+  "reason": "entity V02 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "origin": "rule",
+  "reason": "entity V04 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "origin": "rule",
+  "reason": "entity V09 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "origin": "rule",
+  "reason": "entity V10 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "origin": "rule",
+  "reason": "entity V13 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "entity",
+  "object_id": "V01",
+  "origin": "rule",
+  "reason": "listed entity",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "entity",
+  "object_id": "V02",
+  "origin": "rule",
+  "reason": "listed entity",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "entity",
+  "object_id": "V04",
+  "origin": "rule",
+  "reason": "listed entity",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "entity",
+  "object_id": "V09",
+  "origin": "rule",
+  "reason": "listed entity",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "entity",
+  "object_id": "V10",
+  "origin": "rule",
+  "reason": "listed entity",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "entity",
+  "object_id": "V13",
+  "origin": "rule",
+  "reason": "listed entity",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.avg_load",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.telemetry_lng_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.telemetry_mgo_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.telemetry_months",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyage_lng_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyage_lng_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyage_lng_t@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyage_lng_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyage_mgo_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyage_mgo_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyage_mgo_t@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyage_mgo_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyages@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyages@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyages@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V01.voyages@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.avg_load",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.telemetry_lng_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.telemetry_mgo_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.telemetry_months",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyage_lng_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyage_lng_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyage_lng_t@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyage_lng_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyage_mgo_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyage_mgo_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyage_mgo_t@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyage_mgo_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyages@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyages@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyages@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V02.voyages@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.avg_load",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.telemetry_lng_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.telemetry_mgo_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.telemetry_months",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.voyage_lng_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.voyage_lng_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.voyage_lng_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.voyage_mgo_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.voyage_mgo_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.voyage_mgo_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.voyages@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.voyages@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V04.voyages@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.avg_load",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.telemetry_lng_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.telemetry_mgo_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.telemetry_months",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.voyage_lng_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.voyage_lng_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.voyage_lng_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.voyage_mgo_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.voyage_mgo_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.voyage_mgo_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.voyages@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.voyages@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V09.voyages@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.avg_load",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.telemetry_lng_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.telemetry_mgo_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.telemetry_months",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyage_lng_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyage_lng_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyage_lng_t@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyage_lng_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyage_mgo_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyage_mgo_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyage_mgo_t@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyage_mgo_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyages@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyages@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyages@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V10.voyages@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.avg_load",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.telemetry_lng_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.telemetry_mgo_t",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.telemetry_months",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyage_lng_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyage_lng_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyage_lng_t@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyage_lng_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyage_mgo_t@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyage_mgo_t@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyage_mgo_t@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyage_mgo_t@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyages@EU-to-non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyages@intra-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyages@non-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "fact",
+  "object_id": "vessel.V13.voyages@non-EU-to-EU",
+  "origin": "derived",
+  "reason": "evidence fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:00472b26b438",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:02d77fb2e9d7",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:02:40+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:03d55bf343b3",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:0665447fa1d1",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:06:46+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:10d80e428a15",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:19:11+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:12ba9cc73275",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T08:53:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:14b54652914a",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:15131ec02cb6",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:21245854add7",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:28a15f7a5f86",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:326418b5c2c9",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:25:50+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:3f8d9878814e",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:40477ef35a7e",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:55:40+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:406844dacfd3",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:41e6867dd34d",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:00:33+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:48c1d8912728",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:4bb2c58c8d84",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:57:54+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:4d6918497afb",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:23:44+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:4dda5474ec17",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:4e0a0dda40e1",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:58340ed62e6e",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:39:56+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:58b6065203c8",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:5b2cdc2677bc",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:61bad9177f13",
+  "origin": "derived",
+  "reason": "evidence fleet/service_reports/V04_service_report_2025.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:64c5b7bad1c4",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:35:21+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:6d3e225fc611",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:30:38+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:6d768f614e5c",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:19:11+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:6f47a5b3ee55",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:6fcc182251c3",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T08:25:22+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:7b2591c85da4",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:04:43+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:7c64a2134d1e",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:7e630cb5ec4e",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:04:43+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:7f1aad674715",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:801cc7fe7651",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:30:38+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:831c71d13eb4",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:855458f41085",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:54:16+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:884033dcaf79",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:37:29+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:8b57d0c1a995",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:17:01+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:8d3fec6a89cd",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:33:05+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:949b61ac7aa5",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:25:50+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:996c1b4ec48e",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:06:46+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:9a247fc7db43",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:00:33+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:9c8023912c29",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:9f75792f66f7",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:28:26+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:a1433bb7395d",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:54:23+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:a693b2a2bd63",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:33:05+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:ad3a7bf82347",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:17:01+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:aeb823af87e6",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:37:29+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:af8595004333",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:b18c06d4fc41",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:b251f8f0923d",
+  "origin": "derived",
+  "reason": "evidence fleet/service_reports/V04_service_report_2025.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:b3140bad497f",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:14:28+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:b53541b54435",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:14:54+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:b64ecf2f9802",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:b7f33dd44418",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:b9715d9b7c39",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:28:26+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:c005b6cbc110",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:14:54+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:c21b7666a0ba",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:21:35+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:c327e8688a6c",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:c5e1a47a2d31",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:14:28+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:c608abcd1003",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:c610eea4cd5e",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:54:09+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:c776c7463da4",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:cacb6e471ea6",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:cc22315d1395",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:39:56+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:d1cbf03f1f01",
+  "origin": "derived",
+  "reason": "evidence fleet/service_reports/V04_service_report_2025.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:db661ea4fdac",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:23:44+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:e6d429d2ece9",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:21:35+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:e88ffb3fab92",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:eade672ed248",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:eb583bcdaede",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:f0267f853344",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:55:56+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:f489b19d9c2f",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:f48e40eea084",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:f94f68a2f6f3",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T01:35:21+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:fe10871c255b",
+  "origin": "derived",
+  "reason": "evidence fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "added_by": "system",
+  "added_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "trace",
+  "object_id": "fueleu_vessel:ff6f6d9c0b1a",
+  "origin": "derived",
+  "reason": "calculated in this project's scope",
+  "added_by": "system",
+  "added_at": "2026-11-17T00:57:54+00:00"
+ }
+]

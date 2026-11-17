@@ -1,0 +1,69 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::scope2_total}}",
+ "value": "8379.48000",
+ "unit": "tCO2e",
+ "label": "Scope 2 emissions (location-based), 6 sites (F1, F2, F3, F4, F5, F6)",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope2",
+  "basis": "calculated"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+  "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+  "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+  "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+  "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+  "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+  "sustainability/methodology_note_scope12_operations.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "scope2_total",
+  "kind": "calculated",
+  "formula": "sum of site Scope 2",
+  "reference": "Methodology note Scope 1 and 2, section Calculation method",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "F1.scope2",
+    "label": "F1 Scope 2 (location-based)",
+    "marker": "{{scope12_operations:181af69ef1dc::F1.scope2}}"
+   },
+   {
+    "id": "F2.scope2",
+    "label": "F2 Scope 2 (location-based)",
+    "marker": "{{scope12_operations:181af69ef1dc::F2.scope2}}"
+   },
+   {
+    "id": "F3.scope2",
+    "label": "F3 Scope 2 (location-based)",
+    "marker": "{{scope12_operations:181af69ef1dc::F3.scope2}}"
+   },
+   {
+    "id": "F4.scope2",
+    "label": "F4 Scope 2 (location-based)",
+    "marker": "{{scope12_operations:181af69ef1dc::F4.scope2}}"
+   },
+   {
+    "id": "F5.scope2",
+    "label": "F5 Scope 2 (location-based)",
+    "marker": "{{scope12_operations:181af69ef1dc::F5.scope2}}"
+   },
+   {
+    "id": "F6.scope2",
+    "label": "F6 Scope 2 (location-based)",
+    "marker": "{{scope12_operations:181af69ef1dc::F6.scope2}}"
+   }
+  ],
+  "used_by": []
+ }
+}

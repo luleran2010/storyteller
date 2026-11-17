@@ -1,0 +1,122 @@
+[
+ {
+  "id": "fleet/service_reports/V15_service_report_2025.md",
+  "doc_type": "service_report",
+  "title": "Service visit report: Lofoten Mist (W-34DF)",
+  "doc_date": "2025-11-22",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "V15",
+  "status": "current",
+  "status_reason": "Current Service report, dated 2025-11-22",
+  "superseded_by": null
+ },
+ {
+  "id": "fleet/service_reports/V19_service_report_2025.md",
+  "doc_type": "service_report",
+  "title": "Service visit report: Kattegat Spirit (W-26)",
+  "doc_date": "2025-12-20",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "V19",
+  "status": "current",
+  "status_reason": "Current Service report, dated 2025-12-20",
+  "superseded_by": null
+ },
+ {
+  "id": "meetings/2025-11-27_tender_kickoff_Aurora.txt",
+  "doc_type": "meeting_notes",
+  "title": "TENDER KICKOFF - AURORA CRUISES OY",
+  "doc_date": "2025-11-27",
+  "version": null,
+  "valid_until": null,
+  "main_entity": null,
+  "status": "current",
+  "status_reason": "Current Meeting notes, dated 2025-11-27",
+  "superseded_by": null
+ },
+ {
+  "id": "rnd/FAT_report_W-34DF.md",
+  "doc_type": "fat_report",
+  "title": "Factory acceptance test report: W-34DF specific fuel consumption",
+  "doc_date": "2025-05-20",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "W-34DF",
+  "status": "current",
+  "status_reason": "Current Factory acceptance test report, dated 2025-05-20",
+  "superseded_by": null
+ },
+ {
+  "id": "rnd/testbed_W-34DF_FAT.csv",
+  "doc_type": "testbed_data",
+  "title": null,
+  "doc_date": null,
+  "version": null,
+  "valid_until": null,
+  "main_entity": "W-34DF",
+  "status": "current",
+  "status_reason": "Current Test-bench export",
+  "superseded_by": null
+ },
+ {
+  "id": "sales/email_customer_K3_W-32DF.eml",
+  "doc_type": "customer_email",
+  "title": "Re: W-32DF for Aurora Cruises Oy - fuel consumption and lifetime emissions",
+  "doc_date": "2025-11-21",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "K3",
+  "status": "current",
+  "status_reason": "Current Customer email, dated 2025-11-21",
+  "superseded_by": null
+ },
+ {
+  "id": "sales/tender_answer_Aurora_DRAFT.md",
+  "doc_type": "tender_answer",
+  "title": "DRAFT - Wartsilli Oyj response to Aurora Cruises Oy tender, environmental performance",
+  "doc_date": "2025-11-27",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "K3",
+  "status": "current",
+  "status_reason": "Current Tender answer (draft), dated 2025-11-27",
+  "superseded_by": null
+ },
+ {
+  "id": "sales/tender_request_Aurora.md",
+  "doc_type": "tender_request",
+  "title": "Aurora Cruises Oy - Main engine tender, environmental performance section",
+  "doc_date": "2025-11-24",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "K3",
+  "status": "current",
+  "status_reason": "Current Tender request, dated 2025-11-24",
+  "superseded_by": null
+ },
+ {
+  "id": "sustainability/methodology_note_cat11_v3.md",
+  "doc_type": "methodology_note",
+  "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+  "doc_date": "2025-09-30",
+  "version": "3",
+  "valid_until": null,
+  "main_entity": null,
+  "status": "current",
+  "status_reason": "Current Methodology note, version 3, dated 2025-09-30",
+  "superseded_by": null
+ },
+ {
+  "id": "sustainability/methodology_note_scope12_operations.md",
+  "doc_type": "methodology_note",
+  "title": "Methodology note: Scope 1 and Scope 2 emissions of own operations (v1)",
+  "doc_date": "2025-10-01",
+  "version": "1",
+  "valid_until": null,
+  "main_entity": null,
+  "status": "current",
+  "status_reason": "Current Methodology note, version 1, dated 2025-10-01",
+  "superseded_by": null
+ }
+]

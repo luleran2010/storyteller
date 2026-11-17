@@ -1,0 +1,352 @@
+{
+ "cards": [
+  {
+   "trace_id": "fueleu_vessel:831c71d13eb4",
+   "module": "fueleu_vessel",
+   "params": {
+    "vessel": "V01",
+    "engine": "W-32DF",
+    "slip_source": "annex_ii",
+    "year": "2025"
+   },
+   "headline": {
+    "ghg_intensity": {
+     "id": "ghg_intensity.actual",
+     "value": "90.00599329342009478509793664",
+     "unit": "gCO2eq/MJ"
+    },
+    "compliance_balance_t": {
+     "id": "compliance_balance.tco2eq",
+     "value": "-310.5608597880000000000000003",
+     "unit": "tCO2eq"
+    },
+    "penalty_eur": {
+     "id": "penalty.eur",
+     "value": "201977.3530081375433257695770",
+     "unit": "EUR"
+    },
+    "in_scope_share_pct": {
+     "id": "fuel.in_scope_share_pct",
+     "value": "82.76780341838643053454977151",
+     "unit": "%"
+    }
+   }
+  },
+  {
+   "trace_id": "fueleu_vessel:4dda5474ec17",
+   "module": "fueleu_vessel",
+   "params": {
+    "vessel": "V04",
+    "engine": "W-32DF",
+    "slip_source": "annex_ii",
+    "year": "2025"
+   },
+   "headline": {
+    "ghg_intensity": {
+     "id": "ghg_intensity.actual",
+     "value": "90.09068350916271222698998675",
+     "unit": "gCO2eq/MJ"
+    },
+    "compliance_balance_t": {
+     "id": "compliance_balance.tco2eq",
+     "value": "-351.7374423869999999999999993",
+     "unit": "tCO2eq"
+    },
+    "penalty_eur": {
+     "id": "penalty.eur",
+     "value": "228542.0425360586099788992715",
+     "unit": "EUR"
+    },
+    "in_scope_share_pct": {
+     "id": "fuel.in_scope_share_pct",
+     "value": "85.74547178284516740681602714",
+     "unit": "%"
+    }
+   }
+  },
+  {
+   "trace_id": "fueleu_vessel:7c64a2134d1e",
+   "module": "fueleu_vessel",
+   "params": {
+    "vessel": "V09",
+    "engine": "W-34DF",
+    "slip_source": "annex_ii",
+    "year": "2025"
+   },
+   "headline": {
+    "ghg_intensity": {
+     "id": "ghg_intensity.actual",
+     "value": "89.97949375195226209247476504",
+     "unit": "gCO2eq/MJ"
+    },
+    "compliance_balance_t": {
+     "id": "compliance_balance.tco2eq",
+     "value": "-304.6480373640000000000000017",
+     "unit": "tCO2eq"
+    },
+    "penalty_eur": {
+     "id": "penalty.eur",
+     "value": "198190.2220394593153400906199",
+     "unit": "EUR"
+    },
+    "in_scope_share_pct": {
+     "id": "fuel.in_scope_share_pct",
+     "value": "87.07772255616373954800362672",
+     "unit": "%"
+    }
+   }
+  },
+  {
+   "trace_id": "fueleu_vessel:b18c06d4fc41",
+   "module": "fueleu_vessel",
+   "params": {
+    "vessel": "V10",
+    "engine": "W-34DF",
+    "slip_source": "annex_ii",
+    "year": "2025"
+   },
+   "headline": {
+    "ghg_intensity": {
+     "id": "ghg_intensity.actual",
+     "value": "90.13735135502587965560825373",
+     "unit": "gCO2eq/MJ"
+    },
+    "compliance_balance_t": {
+     "id": "compliance_balance.tco2eq",
+     "value": "-366.8788845029999999999999982",
+     "unit": "tCO2eq"
+    },
+    "penalty_eur": {
+     "id": "penalty.eur",
+     "value": "238256.8027437559532031200573",
+     "unit": "EUR"
+    },
+    "in_scope_share_pct": {
+     "id": "fuel.in_scope_share_pct",
+     "value": "75.49573493492898982175071827",
+     "unit": "%"
+    }
+   }
+  },
+  {
+   "trace_id": "fueleu_vessel:6f47a5b3ee55",
+   "module": "fueleu_vessel",
+   "params": {
+    "vessel": "V13",
+    "engine": "W-50DF",
+    "slip_source": "annex_ii",
+    "year": "2025"
+   },
+   "headline": {
+    "ghg_intensity": {
+     "id": "ghg_intensity.actual",
+     "value": "90.07052845974502720116484502",
+     "unit": "gCO2eq/MJ"
+    },
+    "compliance_balance_t": {
+     "id": "compliance_balance.tco2eq",
+     "value": "-591.6666444839999999999999964",
+     "unit": "tCO2eq"
+    },
+    "penalty_eur": {
+     "id": "penalty.eur",
+     "value": "384522.5029233041144446510452",
+     "unit": "EUR"
+    },
+    "in_scope_share_pct": {
+     "id": "fuel.in_scope_share_pct",
+     "value": "69.89061634389844293308501986",
+     "unit": "%"
+    }
+   }
+  },
+  {
+   "trace_id": "fueleu_vessel:12ba9cc73275",
+   "module": "fueleu_vessel",
+   "params": {
+    "vessel": "V02",
+    "engine": "W-32DF",
+    "slip_source": "annex_ii",
+    "year": "2025"
+   },
+   "headline": {
+    "ghg_intensity": {
+     "id": "ghg_intensity.actual",
+     "value": "90.05352566904709327007524831",
+     "unit": "gCO2eq/MJ"
+    },
+    "compliance_balance_t": {
+     "id": "compliance_balance.tco2eq",
+     "value": "-289.6417725929999999999999996",
+     "unit": "tCO2eq"
+    },
+    "penalty_eur": {
+     "id": "penalty.eur",
+     "value": "188272.9212537084624606456377",
+     "unit": "EUR"
+    },
+    "in_scope_share_pct": {
+     "id": "fuel.in_scope_share_pct",
+     "value": "81.18421772678353185822951059",
+     "unit": "%"
+    }
+   }
+  },
+  {
+   "trace_id": "fueleu_vessel:6fcc182251c3",
+   "module": "fueleu_vessel",
+   "params": {
+    "vessel": "V02",
+    "engine": "W-32DF",
+    "slip_source": "annex_ii",
+    "year": "2025"
+   },
+   "headline": {
+    "ghg_intensity": {
+     "id": "ghg_intensity.actual",
+     "value": "90.05352566904709327007524831",
+     "unit": "gCO2eq/MJ"
+    },
+    "compliance_balance_t": {
+     "id": "compliance_balance.tco2eq",
+     "value": "-289.6417725929999999999999996",
+     "unit": "tCO2eq"
+    },
+    "penalty_eur": {
+     "id": "penalty.eur",
+     "value": "188272.9212537084624606456377",
+     "unit": "EUR"
+    },
+    "in_scope_share_pct": {
+     "id": "fuel.in_scope_share_pct",
+     "value": "81.18421772678353185822951059",
+     "unit": "%"
+    }
+   }
+  },
+  {
+   "trace_id": "cat11_use_phase:ab51d4e4077e",
+   "module": "cat11_use_phase",
+   "params": {
+    "product": "W-38",
+    "segment": "container",
+    "scenario": "baseline",
+    "units": "1",
+    "methodology": "v3"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "506950.35300",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "506950.35300",
+     "unit": "tCO2e"
+    }
+   }
+  },
+  {
+   "trace_id": "cat11_use_phase:53246e60166b",
+   "module": "cat11_use_phase",
+   "params": {
+    "product": "W-38",
+    "segment": "container",
+    "scenario": "baseline",
+    "units": "1"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "506950.35300",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "506950.35300",
+     "unit": "tCO2e"
+    }
+   }
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "module": "scope12_operations",
+   "params": {
+    "sites": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "F6"
+    ]
+   },
+   "headline": {
+    "scope1_total": {
+     "id": "scope1_total",
+     "value": "18593.620",
+     "unit": "tCO2e"
+    },
+    "scope2_total": {
+     "id": "scope2_total",
+     "value": "8379.48000",
+     "unit": "tCO2e"
+    }
+   }
+  },
+  {
+   "trace_id": "scope12_operations:a2d3a8bd313d",
+   "module": "scope12_operations",
+   "params": {
+    "sites": [
+     "F1",
+     "F2",
+     "F3"
+    ]
+   },
+   "headline": {
+    "scope1_total": {
+     "id": "scope1_total",
+     "value": "17198.900",
+     "unit": "tCO2e"
+    },
+    "scope2_total": {
+     "id": "scope2_total",
+     "value": "6824.16000",
+     "unit": "tCO2e"
+    }
+   }
+  },
+  {
+   "trace_id": "scope12_operations:53dc5d8800e2",
+   "module": "scope12_operations",
+   "params": {
+    "sites": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "F6"
+    ]
+   },
+   "headline": {
+    "scope1_total": {
+     "id": "scope1_total",
+     "value": "18593.620",
+     "unit": "tCO2e"
+    },
+    "scope2_total": {
+     "id": "scope2_total",
+     "value": "8379.48000",
+     "unit": "tCO2e"
+    }
+   }
+  }
+ ],
+ "open_issues": {
+  "conflict": 1
+ },
+ "stale_traces": 1
+}

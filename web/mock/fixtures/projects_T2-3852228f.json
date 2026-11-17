@@ -1,0 +1,54 @@
+{
+ "id": "T2",
+ "name": "Tender T2: Aurora cruise ship",
+ "kind": "tender",
+ "status": "active",
+ "period_from": "2025-11-01",
+ "period_to": "2026-02-27",
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "definition": {
+  "id": "T2",
+  "name": "Tender T2: Aurora cruise ship",
+  "kind": "tender",
+  "aliases": [
+   "T2 tender",
+   "Aurora tender"
+  ],
+  "period": {
+   "from": "2025-11-01",
+   "to": "2026-02-27"
+  },
+  "status": "active",
+  "rules": {
+   "paths": [
+    "sales/*Aurora*",
+    "meetings/*Aurora*"
+   ],
+   "entities": [
+    {
+     "id": "K3",
+     "link": "any"
+    },
+    {
+     "id": "W-34DF",
+     "link": "main"
+    }
+   ],
+   "doc_types": [
+    "methodology_note"
+   ]
+  },
+  "assumption_sources": [
+   "tender_request"
+  ],
+  "assumptions": []
+ },
+ "counts": {
+  "document": 10,
+  "entity": 2,
+  "fact": 55,
+  "issue": 1,
+  "trace": 72
+ },
+ "assumptions": []
+}

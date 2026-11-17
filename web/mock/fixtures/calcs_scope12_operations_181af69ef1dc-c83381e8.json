@@ -1,0 +1,1495 @@
+{
+ "trace_id": "scope12_operations:181af69ef1dc",
+ "module": "scope12_operations",
+ "module_version": "1.2/v1",
+ "params": {
+  "sites": [
+   "F1",
+   "F2",
+   "F3",
+   "F4",
+   "F5",
+   "F6"
+  ]
+ },
+ "headline": {
+  "scope1_total": {
+   "id": "scope1_total",
+   "value": "18593.620",
+   "unit": "tCO2e"
+  },
+  "scope2_total": {
+   "id": "scope2_total",
+   "value": "8379.48000",
+   "unit": "tCO2e"
+  }
+ },
+ "period": "2025",
+ "scope": "scope12",
+ "scenario": "reported",
+ "project": null,
+ "status": "current",
+ "created_at": "2026-11-16T23:09:27+00:00",
+ "trace": {
+  "id": "scope12_operations:181af69ef1dc",
+  "qualifiers": {
+   "period": "2025",
+   "method": "scope12_operations v1",
+   "scope": "scope12"
+  },
+  "steps": {
+   "ef_natural_gas": {
+    "id": "ef_natural_gas",
+    "label": "Emission factor natural gas",
+    "value": "0.202",
+    "unit": "tCO2/MWh",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Methodology note Scope 1 and 2, section Emission factors",
+    "source": "sustainability/methodology_note_scope12_operations.md",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact emission_factor.natural_gas|scope=scope12"
+    ],
+    "evidence": [
+     {
+      "source": "sustainability/methodology_note_scope12_operations.md",
+      "locator": "Emission Factor Reference Table, line 91",
+      "status": "current",
+      "doc_date": "2025-10-01",
+      "quote": "| Natural Gas | MWh | 0.202 tCO2/MWh | Industrial Standard |"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "method": "scope12 v1",
+     "basis": "default_factor"
+    }
+   },
+   "ef_mgo": {
+    "id": "ef_mgo",
+    "label": "Emission factor test-bed fuel (MGO)",
+    "value": "3.206",
+    "unit": "tCO2/t",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Methodology note Scope 1 and 2, section Emission factors",
+    "source": "sustainability/methodology_note_scope12_operations.md",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact emission_factor.mgo|scope=scope12"
+    ],
+    "evidence": [
+     {
+      "source": "sustainability/methodology_note_scope12_operations.md",
+      "locator": "Emission Factor Reference Table, line 92",
+      "status": "current",
+      "doc_date": "2025-10-01",
+      "quote": "| Test-bed Fuel (MGO) | t | 3.206 tCO2/t | Fuel Specification |"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "method": "scope12 v1",
+     "basis": "default_factor"
+    }
+   },
+   "F1.natural_gas": {
+    "id": "F1.natural_gas",
+    "label": "F1 natural gas",
+    "value": "18500",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F1.natural_gas_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+      "locator": "Sheet1, Natural gas (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Natural gas (MWh): 18500"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F1.testbed_mgo": {
+    "id": "F1.testbed_mgo",
+    "label": "F1 test-bed fuel MGO",
+    "value": "2900",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F1.testbed_mgo_t"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+      "locator": "Sheet1, Test-bed fuel MGO (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Test-bed fuel MGO (t): 2900"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F1.electricity": {
+    "id": "F1.electricity",
+    "label": "F1 purchased electricity",
+    "value": "41000",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F1.electricity_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+      "locator": "Sheet1, Electricity purchased (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Electricity purchased (MWh): 41000"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F1.renewable": {
+    "id": "F1.renewable",
+    "label": "F1 renewable share",
+    "value": "62",
+    "unit": "%",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F1.renewable_pct"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+      "locator": "Sheet1, of which renewable (%)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "of which renewable (%): 62"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "grid.FI": {
+    "id": "grid.FI",
+    "label": "Grid factor FI",
+    "value": "0.072",
+    "unit": "tCO2/MWh",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Methodology note Scope 1 and 2, section Emission factors",
+    "source": "sustainability/methodology_note_scope12_operations.md",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact emission_factor.grid_FI|scope=scope12"
+    ],
+    "evidence": [
+     {
+      "source": "sustainability/methodology_note_scope12_operations.md",
+      "locator": "Emission Factor Reference Table, line 93",
+      "status": "current",
+      "doc_date": "2025-10-01",
+      "quote": "| Finland (FI) Grid | MWh | 0.072 tCO2/MWh | National Grid Factor |"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "method": "scope12 v1",
+     "basis": "default_factor"
+    }
+   },
+   "F1.scope1": {
+    "id": "F1.scope1",
+    "label": "F1 Scope 1",
+    "value": "13034.400",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "gas x EF_gas + MGO x EF_MGO",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F1.natural_gas": "18500",
+     "ef_natural_gas": "0.202",
+     "F1.testbed_mgo": "2900",
+     "ef_mgo": "3.206"
+    },
+    "depends_on": [
+     "F1.natural_gas",
+     "ef_natural_gas",
+     "F1.testbed_mgo",
+     "ef_mgo"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope1"
+    }
+   },
+   "F1.scope2": {
+    "id": "F1.scope2",
+    "label": "F1 Scope 2 (location-based)",
+    "value": "1121.76000",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "electricity x (1 - renewable/100) x grid factor",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F1.electricity": "41000",
+     "F1.renewable": "62",
+     "grid.FI": "0.072"
+    },
+    "depends_on": [
+     "F1.electricity",
+     "F1.renewable",
+     "grid.FI"
+    ],
+    "notes": [
+     "country FI"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope2"
+    }
+   },
+   "F2.natural_gas": {
+    "id": "F2.natural_gas",
+    "label": "F2 natural gas",
+    "value": "6200",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F2.natural_gas_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+      "locator": "Sheet1, Natural gas (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Natural gas (MWh): 6200"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F2.testbed_mgo": {
+    "id": "F2.testbed_mgo",
+    "label": "F2 test-bed fuel MGO",
+    "value": "0",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F2.testbed_mgo_t"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+      "locator": "Sheet1, Test-bed fuel MGO (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Test-bed fuel MGO (t): 0"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F2.electricity": {
+    "id": "F2.electricity",
+    "label": "F2 purchased electricity",
+    "value": "12800",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F2.electricity_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+      "locator": "Sheet1, Electricity purchased (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Electricity purchased (MWh): 12800"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F2.renewable": {
+    "id": "F2.renewable",
+    "label": "F2 renewable share",
+    "value": "45",
+    "unit": "%",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F2.renewable_pct"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+      "locator": "Sheet1, of which renewable (%)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "of which renewable (%): 45"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F2.scope1": {
+    "id": "F2.scope1",
+    "label": "F2 Scope 1",
+    "value": "1252.400",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "gas x EF_gas + MGO x EF_MGO",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F2.natural_gas": "6200",
+     "ef_natural_gas": "0.202",
+     "F2.testbed_mgo": "0",
+     "ef_mgo": "3.206"
+    },
+    "depends_on": [
+     "F2.natural_gas",
+     "ef_natural_gas",
+     "F2.testbed_mgo",
+     "ef_mgo"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope1"
+    }
+   },
+   "F2.scope2": {
+    "id": "F2.scope2",
+    "label": "F2 Scope 2 (location-based)",
+    "value": "506.88000",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "electricity x (1 - renewable/100) x grid factor",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F2.electricity": "12800",
+     "F2.renewable": "45",
+     "grid.FI": "0.072"
+    },
+    "depends_on": [
+     "F2.electricity",
+     "F2.renewable",
+     "grid.FI"
+    ],
+    "notes": [
+     "country FI"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope2"
+    }
+   },
+   "F3.natural_gas": {
+    "id": "F3.natural_gas",
+    "label": "F3 natural gas",
+    "value": "4100",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F3.natural_gas_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+      "locator": "Sheet1, Natural gas (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Natural gas (MWh): 4100"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F3.testbed_mgo": {
+    "id": "F3.testbed_mgo",
+    "label": "F3 test-bed fuel MGO",
+    "value": "650",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F3.testbed_mgo_t"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+      "locator": "Sheet1, Test-bed fuel MGO (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Test-bed fuel MGO (t): 650"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F3.electricity": {
+    "id": "F3.electricity",
+    "label": "F3 purchased electricity",
+    "value": "9600",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F3.electricity_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+      "locator": "Sheet1, Electricity purchased (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Electricity purchased (MWh): 9600"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F3.renewable": {
+    "id": "F3.renewable",
+    "label": "F3 renewable share",
+    "value": "18",
+    "unit": "%",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F3.renewable_pct"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+      "locator": "Sheet1, of which renewable (%)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "of which renewable (%): 18"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "grid.PL": {
+    "id": "grid.PL",
+    "label": "Grid factor PL",
+    "value": "0.66",
+    "unit": "tCO2/MWh",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Methodology note Scope 1 and 2, section Emission factors",
+    "source": "sustainability/methodology_note_scope12_operations.md",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact emission_factor.grid_PL|scope=scope12"
+    ],
+    "evidence": [
+     {
+      "source": "sustainability/methodology_note_scope12_operations.md",
+      "locator": "Emission Factor Reference Table, line 94",
+      "status": "current",
+      "doc_date": "2025-10-01",
+      "quote": "| Poland (PL) Grid | MWh | 0.66 tCO2/MWh | National Grid Factor |"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "method": "scope12 v1",
+     "basis": "default_factor"
+    }
+   },
+   "F3.scope1": {
+    "id": "F3.scope1",
+    "label": "F3 Scope 1",
+    "value": "2912.100",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "gas x EF_gas + MGO x EF_MGO",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F3.natural_gas": "4100",
+     "ef_natural_gas": "0.202",
+     "F3.testbed_mgo": "650",
+     "ef_mgo": "3.206"
+    },
+    "depends_on": [
+     "F3.natural_gas",
+     "ef_natural_gas",
+     "F3.testbed_mgo",
+     "ef_mgo"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope1"
+    }
+   },
+   "F3.scope2": {
+    "id": "F3.scope2",
+    "label": "F3 Scope 2 (location-based)",
+    "value": "5195.5200",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "electricity x (1 - renewable/100) x grid factor",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F3.electricity": "9600",
+     "F3.renewable": "18",
+     "grid.PL": "0.66"
+    },
+    "depends_on": [
+     "F3.electricity",
+     "F3.renewable",
+     "grid.PL"
+    ],
+    "notes": [
+     "country PL"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope2"
+    }
+   },
+   "F4.natural_gas": {
+    "id": "F4.natural_gas",
+    "label": "F4 natural gas",
+    "value": "2300",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F4.natural_gas_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+      "locator": "Sheet1, Natural gas (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Natural gas (MWh): 2300"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F4.testbed_mgo": {
+    "id": "F4.testbed_mgo",
+    "label": "F4 test-bed fuel MGO",
+    "value": "120",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F4.testbed_mgo_t"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+      "locator": "Sheet1, Test-bed fuel MGO (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Test-bed fuel MGO (t): 120"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F4.electricity": {
+    "id": "F4.electricity",
+    "label": "F4 purchased electricity",
+    "value": "5400",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F4.electricity_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+      "locator": "Sheet1, Electricity purchased (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Electricity purchased (MWh): 5400"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F4.renewable": {
+    "id": "F4.renewable",
+    "label": "F4 renewable share",
+    "value": "35",
+    "unit": "%",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F4.renewable_pct"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+      "locator": "Sheet1, of which renewable (%)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "of which renewable (%): 35"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "grid.IT": {
+    "id": "grid.IT",
+    "label": "Grid factor IT",
+    "value": "0.25",
+    "unit": "tCO2/MWh",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Methodology note Scope 1 and 2, section Emission factors",
+    "source": "sustainability/methodology_note_scope12_operations.md",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact emission_factor.grid_IT|scope=scope12"
+    ],
+    "evidence": [
+     {
+      "source": "sustainability/methodology_note_scope12_operations.md",
+      "locator": "Emission Factor Reference Table, line 95",
+      "status": "current",
+      "doc_date": "2025-10-01",
+      "quote": "| Italy (IT) Grid | MWh | 0.25 tCO2/MWh | National Grid Factor |"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "method": "scope12 v1",
+     "basis": "default_factor"
+    }
+   },
+   "F4.scope1": {
+    "id": "F4.scope1",
+    "label": "F4 Scope 1",
+    "value": "849.320",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "gas x EF_gas + MGO x EF_MGO",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F4.natural_gas": "2300",
+     "ef_natural_gas": "0.202",
+     "F4.testbed_mgo": "120",
+     "ef_mgo": "3.206"
+    },
+    "depends_on": [
+     "F4.natural_gas",
+     "ef_natural_gas",
+     "F4.testbed_mgo",
+     "ef_mgo"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope1"
+    }
+   },
+   "F4.scope2": {
+    "id": "F4.scope2",
+    "label": "F4 Scope 2 (location-based)",
+    "value": "877.5000",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "electricity x (1 - renewable/100) x grid factor",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F4.electricity": "5400",
+     "F4.renewable": "35",
+     "grid.IT": "0.25"
+    },
+    "depends_on": [
+     "F4.electricity",
+     "F4.renewable",
+     "grid.IT"
+    ],
+    "notes": [
+     "country IT"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope2"
+    }
+   },
+   "F5.natural_gas": {
+    "id": "F5.natural_gas",
+    "label": "F5 natural gas",
+    "value": "1900",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F5.natural_gas_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+      "locator": "Sheet1, Natural gas (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Natural gas (MWh): 1900"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F5.testbed_mgo": {
+    "id": "F5.testbed_mgo",
+    "label": "F5 test-bed fuel MGO",
+    "value": "0",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F5.testbed_mgo_t"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+      "locator": "Sheet1, Test-bed fuel MGO (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Test-bed fuel MGO (t): 0"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F5.electricity": {
+    "id": "F5.electricity",
+    "label": "F5 purchased electricity",
+    "value": "7700",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F5.electricity_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+      "locator": "Sheet1, Electricity purchased (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Electricity purchased (MWh): 7700"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F5.renewable": {
+    "id": "F5.renewable",
+    "label": "F5 renewable share",
+    "value": "70",
+    "unit": "%",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F5.renewable_pct"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+      "locator": "Sheet1, of which renewable (%)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "of which renewable (%): 70"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F5.scope1": {
+    "id": "F5.scope1",
+    "label": "F5 Scope 1",
+    "value": "383.800",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "gas x EF_gas + MGO x EF_MGO",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F5.natural_gas": "1900",
+     "ef_natural_gas": "0.202",
+     "F5.testbed_mgo": "0",
+     "ef_mgo": "3.206"
+    },
+    "depends_on": [
+     "F5.natural_gas",
+     "ef_natural_gas",
+     "F5.testbed_mgo",
+     "ef_mgo"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope1"
+    }
+   },
+   "F5.scope2": {
+    "id": "F5.scope2",
+    "label": "F5 Scope 2 (location-based)",
+    "value": "166.3200",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "electricity x (1 - renewable/100) x grid factor",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F5.electricity": "7700",
+     "F5.renewable": "70",
+     "grid.FI": "0.072"
+    },
+    "depends_on": [
+     "F5.electricity",
+     "F5.renewable",
+     "grid.FI"
+    ],
+    "notes": [
+     "country FI"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope2"
+    }
+   },
+   "F6.natural_gas": {
+    "id": "F6.natural_gas",
+    "label": "F6 natural gas",
+    "value": "800",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F6.natural_gas_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+      "locator": "Sheet1, Natural gas (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Natural gas (MWh): 800"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F6.testbed_mgo": {
+    "id": "F6.testbed_mgo",
+    "label": "F6 test-bed fuel MGO",
+    "value": "0",
+    "unit": "t",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F6.testbed_mgo_t"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+      "locator": "Sheet1, Test-bed fuel MGO (t)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Test-bed fuel MGO (t): 0"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F6.electricity": {
+    "id": "F6.electricity",
+    "label": "F6 purchased electricity",
+    "value": "3100",
+    "unit": "MWh",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F6.electricity_mwh"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+      "locator": "Sheet1, Electricity purchased (MWh)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "Electricity purchased (MWh): 3100"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "F6.renewable": {
+    "id": "F6.renewable",
+    "label": "F6 renewable share",
+    "value": "50",
+    "unit": "%",
+    "kind": "input",
+    "formula": null,
+    "legal_ref": null,
+    "source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact facility.F6.renewable_pct"
+    ],
+    "evidence": [
+     {
+      "source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+      "locator": "Sheet1, of which renewable (%)",
+      "status": "current",
+      "doc_date": null,
+      "quote": "of which renewable (%): 50"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": null
+   },
+   "grid.NL": {
+    "id": "grid.NL",
+    "label": "Grid factor NL",
+    "value": "0.33",
+    "unit": "tCO2/MWh",
+    "kind": "factor",
+    "formula": null,
+    "legal_ref": "Methodology note Scope 1 and 2, section Emission factors",
+    "source": "sustainability/methodology_note_scope12_operations.md",
+    "inputs": {},
+    "depends_on": [],
+    "notes": [
+     "fact emission_factor.grid_NL|scope=scope12"
+    ],
+    "evidence": [
+     {
+      "source": "sustainability/methodology_note_scope12_operations.md",
+      "locator": "Emission Factor Reference Table, line 96",
+      "status": "current",
+      "doc_date": "2025-10-01",
+      "quote": "| Netherlands (NL) Grid | MWh | 0.33 tCO2/MWh | National Grid Factor |"
+     }
+    ],
+    "alternatives": [],
+    "qualifiers": {
+     "method": "scope12 v1",
+     "basis": "default_factor"
+    }
+   },
+   "F6.scope1": {
+    "id": "F6.scope1",
+    "label": "F6 Scope 1",
+    "value": "161.600",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "gas x EF_gas + MGO x EF_MGO",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F6.natural_gas": "800",
+     "ef_natural_gas": "0.202",
+     "F6.testbed_mgo": "0",
+     "ef_mgo": "3.206"
+    },
+    "depends_on": [
+     "F6.natural_gas",
+     "ef_natural_gas",
+     "F6.testbed_mgo",
+     "ef_mgo"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope1"
+    }
+   },
+   "F6.scope2": {
+    "id": "F6.scope2",
+    "label": "F6 Scope 2 (location-based)",
+    "value": "511.500",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "electricity x (1 - renewable/100) x grid factor",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F6.electricity": "3100",
+     "F6.renewable": "50",
+     "grid.NL": "0.33"
+    },
+    "depends_on": [
+     "F6.electricity",
+     "F6.renewable",
+     "grid.NL"
+    ],
+    "notes": [
+     "country NL"
+    ],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope2"
+    }
+   },
+   "scope1_total": {
+    "id": "scope1_total",
+    "label": "Scope 1 emissions, 6 sites (F1, F2, F3, F4, F5, F6)",
+    "value": "18593.620",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "sum of site Scope 1",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F1.scope1": "13034.400",
+     "F2.scope1": "1252.400",
+     "F3.scope1": "2912.100",
+     "F4.scope1": "849.320",
+     "F5.scope1": "383.800",
+     "F6.scope1": "161.600"
+    },
+    "depends_on": [
+     "F1.scope1",
+     "F2.scope1",
+     "F3.scope1",
+     "F4.scope1",
+     "F5.scope1",
+     "F6.scope1"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope1"
+    }
+   },
+   "scope2_total": {
+    "id": "scope2_total",
+    "label": "Scope 2 emissions (location-based), 6 sites (F1, F2, F3, F4, F5, F6)",
+    "value": "8379.48000",
+    "unit": "tCO2e",
+    "kind": "calculated",
+    "formula": "sum of site Scope 2",
+    "legal_ref": "Methodology note Scope 1 and 2, section Calculation method",
+    "source": null,
+    "inputs": {
+     "F1.scope2": "1121.76000",
+     "F2.scope2": "506.88000",
+     "F3.scope2": "5195.5200",
+     "F4.scope2": "877.5000",
+     "F5.scope2": "166.3200",
+     "F6.scope2": "511.500"
+    },
+    "depends_on": [
+     "F1.scope2",
+     "F2.scope2",
+     "F3.scope2",
+     "F4.scope2",
+     "F5.scope2",
+     "F6.scope2"
+    ],
+    "notes": [],
+    "evidence": [],
+    "alternatives": [],
+    "qualifiers": {
+     "scope": "scope2"
+    }
+   }
+  }
+ },
+ "inputs": [
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "emission_factor.grid_FI|scope=scope12",
+   "fact_project_id": null,
+   "evidence_source": "sustainability/methodology_note_scope12_operations.md",
+   "value_hash": "18b439e3ed74ff4b"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "emission_factor.grid_IT|scope=scope12",
+   "fact_project_id": null,
+   "evidence_source": "sustainability/methodology_note_scope12_operations.md",
+   "value_hash": "0c519151e517d8e9"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "emission_factor.grid_NL|scope=scope12",
+   "fact_project_id": null,
+   "evidence_source": "sustainability/methodology_note_scope12_operations.md",
+   "value_hash": "8450036905d0b166"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "emission_factor.grid_PL|scope=scope12",
+   "fact_project_id": null,
+   "evidence_source": "sustainability/methodology_note_scope12_operations.md",
+   "value_hash": "a4e77811de4dc299"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "emission_factor.mgo|scope=scope12",
+   "fact_project_id": null,
+   "evidence_source": "sustainability/methodology_note_scope12_operations.md",
+   "value_hash": "9f96ec031ae14059"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "emission_factor.natural_gas|scope=scope12",
+   "fact_project_id": null,
+   "evidence_source": "sustainability/methodology_note_scope12_operations.md",
+   "value_hash": "9d17425eb25af2fc"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F1.country",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+   "value_hash": "56c1b090ce8ea8be"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F1.electricity_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+   "value_hash": "463c116d2df408d6"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F1.natural_gas_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+   "value_hash": "5f3777d27171ef57"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F1.renewable_pct",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+   "value_hash": "97932e71ca9274d4"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F1.testbed_mgo_t",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+   "value_hash": "f103b0b45f7719d9"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F2.country",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+   "value_hash": "b06af4752c0fa008"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F2.electricity_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+   "value_hash": "47738865107f918f"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F2.natural_gas_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+   "value_hash": "c97ad32c52cc9ef2"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F2.renewable_pct",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+   "value_hash": "1f56b67ef6e0dfe0"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F2.testbed_mgo_t",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+   "value_hash": "7618cf6243697ee2"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F3.country",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+   "value_hash": "972ec351a39fe1ef"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F3.electricity_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+   "value_hash": "aa332979ab9a8896"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F3.natural_gas_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+   "value_hash": "7b5e4ade56086ec1"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F3.renewable_pct",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+   "value_hash": "5f08d0a9dd0695b0"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F3.testbed_mgo_t",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+   "value_hash": "ad272500bda52cec"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F4.country",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+   "value_hash": "0cab31eeee6a298d"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F4.electricity_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+   "value_hash": "ffee73b7a4c711c4"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F4.natural_gas_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+   "value_hash": "0e03dd72351fc330"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F4.renewable_pct",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+   "value_hash": "674a6be02912d59e"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F4.testbed_mgo_t",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+   "value_hash": "5dac83a92b7a234b"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F5.country",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+   "value_hash": "45f7d594c16a0e22"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F5.electricity_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+   "value_hash": "4b02f82b635d29e1"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F5.natural_gas_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+   "value_hash": "6885036586955df7"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F5.renewable_pct",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+   "value_hash": "a16ed5eefa4fb7d1"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F5.testbed_mgo_t",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+   "value_hash": "ca34d753504c4267"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F6.country",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+   "value_hash": "baaf0be253a213ad"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F6.electricity_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+   "value_hash": "abaaff710e215b3a"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F6.natural_gas_mwh",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+   "value_hash": "87ab132bc7352711"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F6.renewable_pct",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+   "value_hash": "95c337a14a03dbff"
+  },
+  {
+   "trace_id": "scope12_operations:181af69ef1dc",
+   "fact_key": "facility.F6.testbed_mgo_t",
+   "fact_project_id": null,
+   "evidence_source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+   "value_hash": "1001deb801ae3243"
+  }
+ ]
+}

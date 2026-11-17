@@ -1,0 +1,110 @@
+[
+ {
+  "id": "fleet/service_reports/V11_service_report_2025.md",
+  "doc_type": "service_report",
+  "title": "Service visit report: Saimaa Runner (W-31)",
+  "doc_date": "2025-11-17",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "V11",
+  "status": "current",
+  "status_reason": "Current Service report, dated 2025-11-17",
+  "superseded_by": null
+ },
+ {
+  "id": "meetings/2025-11-13_tender_kickoff_NordShip.txt",
+  "doc_type": "meeting_notes",
+  "title": "TENDER KICKOFF - NORDSHIP AS",
+  "doc_date": "2025-11-13",
+  "version": null,
+  "valid_until": null,
+  "main_entity": null,
+  "status": "current",
+  "status_reason": "Current Meeting notes, dated 2025-11-13",
+  "superseded_by": null
+ },
+ {
+  "id": "rnd/FAT_report_W-32DF.md",
+  "doc_type": "fat_report",
+  "title": "Factory acceptance test report: W-32DF specific fuel consumption",
+  "doc_date": "2025-05-20",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "W-32DF",
+  "status": "current",
+  "status_reason": "Current Factory acceptance test report, dated 2025-05-20",
+  "superseded_by": null
+ },
+ {
+  "id": "rnd/testbed_W-32DF_FAT.csv",
+  "doc_type": "testbed_data",
+  "title": null,
+  "doc_date": null,
+  "version": null,
+  "valid_until": null,
+  "main_entity": "W-32DF",
+  "status": "current",
+  "status_reason": "Current Test-bench export",
+  "superseded_by": null
+ },
+ {
+  "id": "sales/email_customer_W-32DF_offer.eml",
+  "doc_type": "customer_email",
+  "title": "Re: W-32DF for NordShip 1,800 TEU feeder - fuel consumption and emissions",
+  "doc_date": "2025-11-05",
+  "version": null,
+  "valid_until": null,
+  "main_entity": null,
+  "status": "current",
+  "status_reason": "Current Customer email, dated 2025-11-05",
+  "superseded_by": null
+ },
+ {
+  "id": "sales/tender_answer_NordShip_DRAFT.md",
+  "doc_type": "tender_answer",
+  "title": "DRAFT - Wartsilli response to NordShip tender, Section 7: Environmental performance",
+  "doc_date": "2025-11-20",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "K1",
+  "status": "current",
+  "status_reason": "Current Tender answer (draft), dated 2025-11-20",
+  "superseded_by": null
+ },
+ {
+  "id": "sales/tender_request_NordShip.md",
+  "doc_type": "tender_request",
+  "title": "NordShip AS - Feeder newbuilding programme - Main engine tender, Section 7: Environmental performance",
+  "doc_date": "2025-11-10",
+  "version": null,
+  "valid_until": null,
+  "main_entity": "K1",
+  "status": "current",
+  "status_reason": "Current Tender request, dated 2025-11-10",
+  "superseded_by": null
+ },
+ {
+  "id": "sustainability/methodology_note_cat11_v3.md",
+  "doc_type": "methodology_note",
+  "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+  "doc_date": "2025-09-30",
+  "version": "3",
+  "valid_until": null,
+  "main_entity": null,
+  "status": "current",
+  "status_reason": "Current Methodology note, version 3, dated 2025-09-30",
+  "superseded_by": null
+ },
+ {
+  "id": "sustainability/methodology_note_scope12_operations.md",
+  "doc_type": "methodology_note",
+  "title": "Methodology note: Scope 1 and Scope 2 emissions of own operations (v1)",
+  "doc_date": "2025-10-01",
+  "version": "1",
+  "valid_until": null,
+  "main_entity": null,
+  "status": "current",
+  "status_reason": "Current Methodology note, version 1, dated 2025-10-01",
+  "superseded_by": null
+ }
+]

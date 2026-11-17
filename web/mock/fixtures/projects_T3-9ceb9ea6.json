@@ -1,0 +1,54 @@
+{
+ "id": "T3",
+ "name": "Tender T3: Kvarken ro-pax",
+ "kind": "tender",
+ "status": "active",
+ "period_from": "2025-12-01",
+ "period_to": "2026-03-13",
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "definition": {
+  "id": "T3",
+  "name": "Tender T3: Kvarken ro-pax",
+  "kind": "tender",
+  "aliases": [
+   "T3 tender",
+   "Kvarken tender"
+  ],
+  "period": {
+   "from": "2025-12-01",
+   "to": "2026-03-13"
+  },
+  "status": "active",
+  "rules": {
+   "paths": [
+    "sales/*Kvarken*",
+    "meetings/*Kvarken*"
+   ],
+   "entities": [
+    {
+     "id": "K4",
+     "link": "any"
+    },
+    {
+     "id": "W-31",
+     "link": "main"
+    }
+   ],
+   "doc_types": [
+    "methodology_note"
+   ]
+  },
+  "assumption_sources": [
+   "tender_request"
+  ],
+  "assumptions": []
+ },
+ "counts": {
+  "document": 9,
+  "entity": 2,
+  "fact": 54,
+  "issue": 1,
+  "trace": 59
+ },
+ "assumptions": []
+}

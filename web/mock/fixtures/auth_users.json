@@ -1,0 +1,32 @@
+[
+ {
+  "id": "anna",
+  "name": "Anna Analyst",
+  "role": "analyst"
+ },
+ {
+  "id": "henrik",
+  "name": "Henrik Head of Sustainability",
+  "role": "head"
+ },
+ {
+  "id": "erik",
+  "name": "Erik Engineer",
+  "role": "engineer"
+ },
+ {
+  "id": "sara",
+  "name": "Sara Sales",
+  "role": "sales"
+ },
+ {
+  "id": "aud",
+  "name": "Aino Auditor",
+  "role": "auditor"
+ },
+ {
+  "id": "admin",
+  "name": "Admin",
+  "role": "admin"
+ }
+]

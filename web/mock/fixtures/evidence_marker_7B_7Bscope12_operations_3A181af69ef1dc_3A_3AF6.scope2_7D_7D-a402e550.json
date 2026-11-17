@@ -1,0 +1,58 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F6.scope2}}",
+ "value": "511.500",
+ "unit": "tCO2e",
+ "label": "F6 Scope 2 (location-based)",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope2",
+  "basis": "calculated"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+  "sustainability/methodology_note_scope12_operations.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [
+  "country NL"
+ ],
+ "step": {
+  "id": "F6.scope2",
+  "kind": "calculated",
+  "formula": "electricity x (1 - renewable/100) x grid factor",
+  "reference": "Methodology note Scope 1 and 2, section Calculation method",
+  "notes": [
+   "country NL"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "F6.electricity",
+    "label": "F6 purchased electricity",
+    "marker": "{{scope12_operations:181af69ef1dc::F6.electricity}}"
+   },
+   {
+    "id": "F6.renewable",
+    "label": "F6 renewable share",
+    "marker": "{{scope12_operations:181af69ef1dc::F6.renewable}}"
+   },
+   {
+    "id": "grid.NL",
+    "label": "Grid factor NL",
+    "marker": "{{scope12_operations:181af69ef1dc::grid.NL}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "scope2_total",
+    "label": "Scope 2 emissions (location-based), 6 sites (F1, F2, F3, F4, F5, F6)"
+   }
+  ]
+ }
+}

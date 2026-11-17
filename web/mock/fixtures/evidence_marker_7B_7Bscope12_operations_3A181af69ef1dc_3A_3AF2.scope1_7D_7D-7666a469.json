@@ -1,0 +1,59 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F2.scope1}}",
+ "value": "1252.400",
+ "unit": "tCO2e",
+ "label": "F2 Scope 1",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope1",
+  "basis": "calculated"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+  "sustainability/methodology_note_scope12_operations.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "F2.scope1",
+  "kind": "calculated",
+  "formula": "gas x EF_gas + MGO x EF_MGO",
+  "reference": "Methodology note Scope 1 and 2, section Calculation method",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "F2.natural_gas",
+    "label": "F2 natural gas",
+    "marker": "{{scope12_operations:181af69ef1dc::F2.natural_gas}}"
+   },
+   {
+    "id": "ef_natural_gas",
+    "label": "Emission factor natural gas",
+    "marker": "{{scope12_operations:181af69ef1dc::ef_natural_gas}}"
+   },
+   {
+    "id": "F2.testbed_mgo",
+    "label": "F2 test-bed fuel MGO",
+    "marker": "{{scope12_operations:181af69ef1dc::F2.testbed_mgo}}"
+   },
+   {
+    "id": "ef_mgo",
+    "label": "Emission factor test-bed fuel (MGO)",
+    "marker": "{{scope12_operations:181af69ef1dc::ef_mgo}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "scope1_total",
+    "label": "Scope 1 emissions, 6 sites (F1, F2, F3, F4, F5, F6)"
+   }
+  ]
+ }
+}

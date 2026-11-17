@@ -1,0 +1,40 @@
+{
+ "id": "AR2025",
+ "name": "Annual report 2025",
+ "kind": "reporting",
+ "status": "active",
+ "period_from": "2025-01-01",
+ "period_to": "2025-12-31",
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "definition": {
+  "id": "AR2025",
+  "name": "Annual report 2025",
+  "kind": "reporting",
+  "aliases": [
+   "annual report",
+   "annual reporting 2025"
+  ],
+  "period": {
+   "from": "2025-01-01",
+   "to": "2025-12-31"
+  },
+  "status": "active",
+  "rules": {
+   "paths": [
+    "sustainability/**",
+    "facilities/**"
+   ],
+   "entities": [],
+   "doc_types": []
+  },
+  "assumption_sources": [],
+  "assumptions": []
+ },
+ "counts": {
+  "document": 14,
+  "fact": 80,
+  "issue": 1,
+  "trace": 60
+ },
+ "assumptions": []
+}
