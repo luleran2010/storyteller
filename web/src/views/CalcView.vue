@@ -2,19 +2,20 @@
 // Trace view (plan 3.4): explanation, graph, inputs and compare tabs, exports, what-if and "ask in chat".
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useQuery } from '@tanstack/vue-query'
-import { MessageCircle, Download, FlaskConical, ExternalLink, FileText } from 'lucide-vue-next'
-import { get } from '@/api/client'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { get, post } from '@/api/client'
 import type { TraceDetail, TraceRow } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useEvidence } from '@/composables/useEvidence'
 import { useSession } from '@/stores/session'
 import { basename, formatDate, humanize } from '@/lib/format'
-import TraceTree, { type Step } from '@/components/TraceTree.vue'
+import TraceTable, { type Step } from '@/components/TraceTable.vue'
+import Banner from '@/components/Banner.vue'
+import { useProjects } from '@/composables/useScope'
+import { useUi } from '@/stores/ui'
 import ValueCell from '@/components/ValueCell.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import ProjectChip from '@/components/ProjectChip.vue'
-import QualifierList from '@/components/QualifierList.vue'
 import QueryState from '@/components/QueryState.vue'
 import WhatIfDialog from '@/components/WhatIfDialog.vue'
 import { t } from '@/strings'
@@ -23,6 +24,9 @@ const route = useRoute()
 const router = useRouter()
 const session = useSession()
 const ev = useEvidence()
+const qc = useQueryClient()
+const ui = useUi()
+const projects = useProjects()
 const id = computed(() => String(route.params.id))
 const tab = computed(() => (typeof route.query.tab === 'string' ? route.query.tab : 'explanation'))
 function setTab(name: string) { router.replace({ query: { ...route.query, tab: name } }) }
@@ -33,7 +37,6 @@ const steps = computed(() => (row.value?.trace.steps ?? {}) as Record<string, St
 const frame = computed(() => (row.value?.trace.qualifiers ?? {}) as Record<string, string>)
 const headlines = computed(() => Object.entries(row.value?.headline ?? {}).map(([k, h]) => ({ key: k, ...h })))
 const stale = computed(() => row.value?.status === 'stale')
-useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: row.value ? `${row.value.module} · ${id.value.split(':')[1] ?? ''}` : id.value }])
 
 // inputs (plan 3.4 Inputs tab): every input step with its evidence; inputs from project assumptions are badged
 const inputs = computed(() => Object.values(steps.value).filter(s => ['input', 'factor', 'constant'].includes(s.kind)))
@@ -99,107 +102,161 @@ const whatIf = ref(false)
 function askInChat() {
   router.push({ name: 'chat', query: { focus: `trace:${id.value}`, ...(typeof route.query.project === 'string' ? { project: route.query.project } : {}) } })
 }
+
+// header (S4a): the human name of the first headline step, " · <project>" in a project scope
+const projectName = computed(() => projects.data.value?.find(p => p.id === row.value?.project)?.name ?? row.value?.project ?? null)
+const title = computed(() => {
+  if (!row.value) return id.value
+  const first = headlines.value[0]
+  const name = (first && steps.value[first.id]?.label) || humanize(row.value.module)
+  return projectName.value ? `${name} · ${projectName.value}` : name
+})
+const metaLine = computed(() => {
+  const r = row.value
+  if (!r) return ''
+  const f = frame.value
+  return [r.module, f.method, f.basis ?? r.scenario, f.period ?? r.period, `run ${formatDate(r.created_at, true)}`].filter(Boolean).join('  ·  ')
+})
+// project scope: the company-level trace of the same module and parameters, to compare with
+const companyTwin = useQuery({
+  queryKey: computed(() => ['calcs', { module: row.value?.module }]),
+  enabled: computed(() => !!row.value?.project),
+  queryFn: () => get<TraceRow[]>('/calcs', { module: row.value!.module }),
+  select: (rows: TraceRow[]) => rows.find(r => !r.project && JSON.stringify(r.params) === JSON.stringify(row.value?.params)) ?? null,
+})
+function openCompany() {
+  if (companyTwin.data.value) router.push({ name: 'calc', params: { id: companyTwin.data.value.trace_id }, query: { scope: 'all' } })
+}
+const recomputing = ref(false)
+async function recompute() {
+  recomputing.value = true
+  try {
+    const r = await post<{ recomputed: { old: string; new: string }[]; failed: { old: string; error: string }[] }>('/calcs/recompute', { trace_ids: [id.value] })
+    qc.invalidateQueries({ queryKey: ['calcs'] })
+    const next = r.recomputed.find(x => x.old === id.value)?.new
+    if (next) router.replace({ name: 'calc', params: { id: next }, query: route.query })
+    else ui.toast('error', 'Recompute failed', r.failed.map(f => f.error).join('\n'))
+  } catch (e) { ui.fail(e) } finally { recomputing.value = false }
+}
+const exportOpen = ref(false)
+useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.value }])
 </script>
 
 <template>
   <div class="page">
     <QueryState :loading="q.isLoading.value" :error="q.error.value" @retry="q.refetch()">
       <template v-if="row">
-        <div class="page-header">
-          <div>
-            <h1>{{ row.module }}</h1>
-            <div class="row sub">
-              <StatusBadge :status="row.status" />
-              <StatusBadge :status="row.scenario === 'what_if' ? 'what_if' : 'reported'" />
-              <ProjectChip v-if="row.project" :id="row.project" link /><StatusBadge v-else status="company" />
-              <span class="caption">version {{ row.module_version }} · {{ formatDate(row.created_at, true) }} · <span class="mono">{{ row.trace_id }}</span></span>
+        <!-- trace header: title + status badge, Ask (ghost), What-if, Export -->
+        <div class="title-row">
+          <h1 class="trace-title">{{ title }}</h1>
+          <StatusBadge :status="row.status" />
+          <StatusBadge v-if="row.scenario === 'what_if'" status="what_if" />
+          <div class="actions">
+            <button class="btn ghost" @click="askInChat">Ask about this calculation</button>
+            <button class="btn" :disabled="!session.can('calc')" :title="session.can('calc') ? undefined : t.common.notAllowed" @click="whatIf = true">What-if</button>
+            <div class="export" @keydown.esc="exportOpen = false">
+              <button class="btn" :aria-expanded="exportOpen" data-testid="export" @click="exportOpen = !exportOpen">Export</button>
+              <div v-if="exportOpen" class="menu" role="menu" @click="exportOpen = false">
+                <button role="menuitem" @click="exportJson">Trace (JSON)</button>
+                <button role="menuitem" @click="exportCsv">CSV of steps</button>
+                <a role="menuitem" :href="`/api/calcs/${row.trace_id}/graph`" target="_blank" rel="noopener">HTML graph</a>
+              </div>
             </div>
           </div>
-          <div class="row">
-            <button class="btn" @click="askInChat"><MessageCircle class="ico" />Ask about this calculation</button>
-            <button class="btn" :disabled="!session.can('calc')" @click="whatIf = true"><FlaskConical class="ico" />What-if</button>
-          </div>
+        </div>
+        <!-- trace meta: headline chips · module · method · basis · period · run, scope badge, project chip -->
+        <div class="meta-row">
+          <ValueCell v-for="h in headlines" :key="h.key" :value="h.value" :unit="h.unit" :marker="`{{${row.trace_id}::${h.id}}}`"
+            from="trace headline" :status="stale ? 'stale' : null" :title="humanize(h.key)" />
+          <span class="meta-text">{{ metaLine }}</span>
+          <span class="spacer" />
+          <StatusBadge :status="projectKeys.size ? 'project_assumption' : 'company'" />
+          <ProjectChip v-if="row.project" :id="row.project" link />
         </div>
 
-        <div v-if="stale" class="banner tone-warning" role="status">An input of this calculation changed after it was computed. The values below are stale until it is recomputed.</div>
-
-        <div class="cards">
-          <div v-for="h in headlines" :key="h.key" class="card panel">
-            <div class="caption">{{ humanize(h.key) }}</div>
-            <ValueCell :value="h.value" :unit="h.unit" :marker="`{{${row.trace_id}::${h.id}}}`" size="lg" from="trace headline" :status="stale ? 'stale' : null" />
-          </div>
-          <div class="card panel frame"><div class="caption">Frame</div><QualifierList :qualifiers="frame" :project-label="row.project ?? undefined" /></div>
-        </div>
+        <Banner v-if="row.project" type="project-scope" action="Open company-level trace" :action-disabled="!companyTwin.data.value" @action="openCompany">
+          Project scope: {{ projectName }} · uses {{ projectKeys.size }} project assumption{{ projectKeys.size === 1 ? '' : 's' }}.
+          Company-level figures are kept apart; open the company-level trace to compare.
+        </Banner>
+        <Banner v-if="stale" type="stale" :action="recomputing ? 'Recomputing…' : 'Recompute now'" :action-disabled="recomputing || !session.can('calc')"
+          data-testid="trace-stale" @action="recompute">
+          An input of this calculation changed after it was computed. This trace still uses the old value; recompute to use the new one.
+        </Banner>
 
         <div class="tabs" role="tablist">
           <button v-for="tb in ['explanation', 'graph', 'inputs', 'compare']" :key="tb" role="tab" :aria-selected="tab === tb" @click="setTab(tb)">{{ humanize(tb) }}</button>
-          <span class="spacer" />
-          <button class="btn link sm" @click="exportJson"><Download class="ico" />JSON</button>
-          <button class="btn link sm" @click="exportCsv"><Download class="ico" />CSV of steps</button>
-          <a class="btn link sm" :href="`/api/calcs/${row.trace_id}/graph`" target="_blank" rel="noopener"><ExternalLink class="ico" />HTML graph</a>
         </div>
 
-        <ul v-if="tab === 'explanation'" class="tree panel panel-pad" data-testid="trace-tree">
-          <TraceTree v-for="h in headlines" :key="h.id" :trace-id="row.trace_id" :steps="steps" :step-id="h.id" :project-keys="projectKeys" :stale="stale" />
-        </ul>
+        <TraceTable v-if="tab === 'explanation'" :trace-id="row.trace_id" :steps="steps" :roots="headlines.map(h => h.id)" :frame="frame"
+          :project-keys="projectKeys" :stale="stale" />
 
         <div v-else-if="tab === 'graph'" class="graph panel">
           <iframe :src="`/api/calcs/${row.trace_id}/graph`" title="Trace graph" sandbox="allow-scripts" />
         </div>
 
+        <!-- inputs (S4b): Input · Value · Basis · Evidence · Rejected alternatives -->
         <div v-else-if="tab === 'inputs'" class="table-wrap">
           <table class="data">
-            <thead><tr><th>Input</th><th class="num">Value</th><th>Kind</th><th>Basis</th><th>Evidence</th><th>Rejected alternatives</th></tr></thead>
+            <thead><tr><th>Input</th><th>Value</th><th>Basis</th><th>Evidence</th><th>Rejected alternatives</th></tr></thead>
             <tbody>
               <tr v-for="s in inputs" :key="s.id">
-                <td>{{ s.label }}<div class="caption mono">{{ factOf(s) ?? s.id }}</div></td>
-                <td class="num"><ValueCell :value="s.value" :unit="s.unit" :marker="`{{${row.trace_id}::${s.id}}}`" from="trace inputs" />
-                  <template v-if="factOf(s) && projectFacts.has(factOf(s)!)">
-                    <div><StatusBadge status="project_assumption" /></div>
-                    <div v-if="companyValues.data.value?.[factOf(s)!]" class="caption">company level:
-                      <ValueCell :value="companyValues.data.value[factOf(s)!]!.value" :unit="companyValues.data.value[factOf(s)!]!.unit" :marker="`{{fact:${factOf(s)}}}`" /></div>
-                  </template>
-                </td>
-                <td class="caption">{{ s.kind }}</td>
-                <td class="caption">{{ s.qualifiers?.basis ?? '—' }}</td>
+                <td>{{ s.label }}</td>
                 <td>
-                  <div v-for="(e, i) in s.evidence ?? []" :key="i" class="row ev-row">
-                    <button class="btn link sm" @click="ev.open(`[${e.source}${e.locator ? `#${e.locator}` : ''}]`, 'trace inputs')"><FileText class="ico" />{{ basename(e.source) }}</button>
-                    <StatusBadge :status="e.status ?? 'unknown'" />
+                  <ValueCell :value="s.value" :unit="s.unit" :marker="`{{${row.trace_id}::${s.id}}}`" from="trace inputs"
+                    :status="factOf(s) && projectFacts.has(factOf(s)!) ? 'project_assumption' : ['assumption', 'estimated'].includes(s.qualifiers?.basis ?? '') ? 'assumption' : null" />
+                  <div v-if="factOf(s) && projectFacts.has(factOf(s)!) && companyValues.data.value?.[factOf(s)!]" class="replaces">
+                    replaces <ValueCell :value="companyValues.data.value[factOf(s)!]!.value" :unit="companyValues.data.value[factOf(s)!]!.unit"
+                      :marker="`{{fact:${factOf(s)}}}`" status="assumption" />
+                    <span class="caption">company level</span>
                   </div>
-                  <span v-if="!(s.evidence ?? []).length" class="caption">—</span>
+                </td>
+                <td class="secondary">{{ factOf(s) && projectFacts.has(factOf(s)!) ? 'project assumption' : s.qualifiers?.basis ?? s.kind }}</td>
+                <td>
+                  <div v-for="(e, i) in s.evidence ?? []" :key="i" class="ev-row">
+                    <button class="btn link sm" @click="ev.open(`[${e.source}${e.locator ? `#${e.locator}` : ''}]`, 'trace inputs')">{{ basename(e.source) }}{{ e.locator ? `, ${e.locator}` : '' }}</button>
+                    <StatusBadge v-if="e.status && e.status !== 'current'" :status="e.status" />
+                  </div>
+                  <span v-if="!(s.evidence ?? []).length" class="secondary">—</span>
                 </td>
                 <td>
-                  <div v-for="(a, i) in (s.alternatives ?? []) as { value: string; unit: string; reason: string; evidence?: { status?: string } }[]" :key="i" class="caption alt">
-                    <span :class="{ struck: a.evidence?.status === 'superseded' }">{{ a.value }} {{ a.unit }}</span> — {{ a.reason }}
+                  <div v-for="(a, i) in (s.alternatives ?? []) as { value: string; unit: string; reason: string; evidence?: { status?: string; source?: string } }[]" :key="i" class="alt">
+                    <span :class="{ struck: a.evidence?.status === 'superseded' }">{{ a.value }} {{ a.unit }}</span>
+                    <StatusBadge v-if="a.evidence?.status" :status="a.evidence.status" />
+                    <span class="caption">{{ a.evidence?.source ? basename(a.evidence.source) : a.reason }}</span>
                   </div>
+                  <span v-if="!(s.alternatives ?? []).length" class="secondary">—</span>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
 
+        <!-- compare (S4d): "Compare with" selector; Step · other · this · Change · What differs -->
         <div v-else-if="tab === 'compare'" class="stack">
-          <label class="field cmp"><span>Compare with another trace of {{ row.module }}</span>
-            <select v-model="other" class="select" data-testid="compare-select"><option value="" disabled>Choose a trace…</option>
+          <label class="compare-with"><span>Compare with</span>
+            <select v-model="other" class="fb-select cmp-select" data-testid="compare-select"><option value="" disabled>Choose a trace…</option>
               <option v-for="r in others.data.value ?? []" :key="r.trace_id" :value="r.trace_id">{{ traceLabel(r) }}</option></select></label>
           <QueryState v-if="other" :loading="compare.isLoading.value" :error="compare.error.value">
             <div class="table-wrap">
               <table class="data">
-                <thead><tr><th>Step</th><th class="num">{{ otherRow ? 'Other trace' : 'A' }}</th><th class="num">This trace</th><th class="num">Change</th><th>Frame differences</th></tr></thead>
+                <thead><tr><th>Step</th>
+                  <th class="num">{{ otherRow?.project ? `${projects.data.value?.find(p => p.id === otherRow!.project)?.name ?? otherRow.project} (project scope)` : 'Company level' }}</th>
+                  <th class="num">{{ row.project ? `${projectName} (project scope)` : 'This trace' }}</th>
+                  <th class="num">Change</th><th>What differs</th></tr></thead>
                 <tbody>
-                  <tr v-for="s in compare.data.value?.steps ?? []" :key="s.step_id">
+                  <tr v-for="s in compare.data.value?.steps ?? []" :key="s.step_id" :class="{ selected: !!s.change && !/^[+-]?0(\.0+)?\s*%?$/.test(String(s.change)) }">
                     <td>{{ s.label ?? s.step_id }}</td>
                     <td class="num"><ValueCell v-if="steps[s.step_id] && otherRow" :value="Object.values(otherRow.headline).find(h => h.id === s.step_id)?.value" :unit="steps[s.step_id].unit" :marker="`{{${other}::${s.step_id}}}`" /></td>
                     <td class="num"><ValueCell v-if="steps[s.step_id]" :value="steps[s.step_id].value" :unit="steps[s.step_id].unit" :marker="`{{${row.trace_id}::${s.step_id}}}`" /></td>
                     <td class="num"><ValueCell v-if="!s.error" :value="s.change" :unit="s.unit" :marker="s.marker" from="trace comparison" /><span v-else class="caption">{{ s.error }}</span></td>
-                    <td class="caption">
-                      <span v-for="(v, k) in s.qualifiers ?? {}" v-show="String(v).includes('->')" :key="k" class="diff">{{ k }}: {{ v }}</span>
+                    <td class="secondary">
+                      <span v-for="(v, k) in s.qualifiers ?? {}" v-show="String(v).includes('->')" :key="k" class="diff">{{ k }}: {{ String(v).replace('->', 'to') }}</span>
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
+            <div class="caption">Changes come from the API (GET /api/calcs/compare); the browser never calculates them. Highlighted rows differ.</div>
           </QueryState>
         </div>
       </template>
@@ -209,20 +266,26 @@ function askInChat() {
 </template>
 
 <style scoped>
-.ico { width: 16px; height: 16px; flex: none; }
-.sub { margin-top: var(--space-2); }
-.banner { padding: var(--space-2) var(--space-3); border: 1px solid; border-radius: var(--radius-md); margin-bottom: var(--space-4); }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-6); }
-.card { padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); }
-.frame { grid-column: span 2; }
-.tabs { align-items: center; }
-.tree { margin: 0; padding-left: var(--space-3); }
+.trace-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto !important; }
+.title-row { margin-bottom: var(--space-3); }
+.meta-row { display: flex; align-items: center; gap: var(--space-2); min-height: 20px; margin-bottom: var(--space-3); flex-wrap: wrap; }
+.meta-text { color: var(--text-secondary); margin-left: var(--space-2); }
+.export { position: relative; }
+.menu {
+  position: absolute; right: 0; top: 36px; z-index: 30; min-width: 180px; padding: var(--space-1); display: flex; flex-direction: column;
+  background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md); box-shadow: 0 4px 16px rgb(0 0 0 / 0.16);
+}
+.menu button, .menu a { font: inherit; text-align: left; padding: 0 var(--space-2); height: 32px; line-height: 32px; color: var(--text-primary); background: none; border: 0; border-radius: var(--radius-sm); cursor: pointer; text-decoration: none; }
+.menu button:hover, .menu a:hover { background: var(--bg-muted); }
 .graph { height: 640px; overflow: hidden; }
 .graph iframe { width: 100%; height: 100%; border: 0; background: white; }
-.ev-row { gap: 4px; }
+.replaces { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--text-secondary); flex-wrap: wrap; }
+.ev-row { display: flex; align-items: center; gap: 4px; }
 .ev-row .btn { height: auto; padding: 0; }
-.struck { text-decoration: line-through; }
+.alt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.struck { text-decoration: line-through; color: var(--text-tertiary); }
 .alt + .alt { margin-top: 2px; }
-.cmp { max-width: 720px; }
-.diff { display: inline-block; margin-right: var(--space-2); color: var(--status-warning-fg); }
+.compare-with { display: flex; align-items: center; gap: var(--space-2); }
+.cmp-select { max-width: 560px; }
+.diff { display: inline-block; margin-right: var(--space-2); }
 </style>
