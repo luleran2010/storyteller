@@ -5,9 +5,9 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { MessageCircle, FilePenLine, RefreshCw, Briefcase, Building2 } from 'lucide-vue-next'
+import { FilePenLine, Briefcase, FileText, Layers, Calculator, MessageSquare, AlertCircle, Hash, Trash2, ShieldCheck, Plus, User, XCircle, Link2 } from 'lucide-vue-next'
 import { api, get, post } from '@/api/client'
-import type { Document, EvidenceFact, Member, ProjectDetail, TraceRow } from '@/api/types'
+import type { Document, EvidenceFact, Member, NarrativeRow, ProjectDetail, TraceRow } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useSession } from '@/stores/session'
 import { useUi } from '@/stores/ui'
@@ -17,6 +17,9 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import ValueCell from '@/components/ValueCell.vue'
 import AuditButton from '@/components/AuditButton.vue'
 import QueryState from '@/components/QueryState.vue'
+import Banner from '@/components/Banner.vue'
+import ProjectChip from '@/components/ProjectChip.vue'
+import EntityChip from '@/components/EntityChip.vue'
 import { t } from '@/strings'
 
 const route = useRoute()
@@ -31,20 +34,20 @@ function setTab(name: string) { router.replace({ query: { ...route.query, tab: n
 const q = useQuery({ queryKey: computed(() => ['project', id.value]), queryFn: () => get<ProjectDetail>(`/projects/${id.value}`) })
 const p = computed(() => q.data.value)
 useCrumbs(() => [{ label: t.nav.projects, to: { name: 'projects' } }, { label: p.value?.name ?? id.value }])
-const def = computed(() => (p.value?.definition ?? {}) as { rules?: { paths?: string[]; entities?: { id: string; link?: string }[]; doc_types?: string[] }; assumption_sources?: string[]; aliases?: string[] })
+const def = computed(() => (p.value?.definition ?? {}) as { description?: string; rules?: { paths?: string[]; entities?: { id: string; link?: string }[]; doc_types?: string[] }; assumption_sources?: string[]; aliases?: string[] })
 
 // -- summary ------------------------------------------------------------------------------------------------------
 const traces = useQuery({ queryKey: computed(() => ['calcs', { project: id.value }]), queryFn: () => get<TraceRow[]>('/calcs', { project: id.value }) })
 const staleTraces = computed(() => (traces.data.value ?? []).filter(r => r.status === 'stale'))
 
 // -- members ------------------------------------------------------------------------------------------------------
-const members = useQuery({ queryKey: computed(() => ['members', id.value, 'all']), queryFn: () => get<Member[]>(`/projects/${id.value}/members`), enabled: computed(() => tab.value === 'members') })
+const members = useQuery({ queryKey: computed(() => ['members', id.value, 'all']), queryFn: () => get<Member[]>(`/projects/${id.value}/members`), enabled: computed(() => tab.value === 'members' || tab.value === 'rules') })
 const memberGroups = computed(() => {
   const by = new Map<string, Member[]>()
   for (const m of members.data.value ?? []) by.set(m.object_kind, [...(by.get(m.object_kind) ?? []), m])
   return [...by.entries()].sort()
 })
-const docs = useQuery({ queryKey: ['documents', {}], queryFn: () => get<Document[]>('/documents'), enabled: computed(() => tab.value === 'members') })
+const docs = useQuery({ queryKey: ['documents', {}], queryFn: () => get<Document[]>('/documents'), enabled: computed(() => tab.value === 'members' || tab.value === 'rules') })
 const addDoc = ref('')
 function invalidateMembers() {
   for (const k of ['members', 'project', 'documents', 'document', 'audit']) qc.invalidateQueries({ queryKey: [k] })
@@ -74,7 +77,6 @@ function memberLink(m: Member) {
     default: return null
   }
 }
-const ORIGIN_TONE: Record<string, string> = { rule: 'current', derived: 'reported', manual: 'in_review', suggested: 'pending', excluded: 'rejected' }
 
 // -- assumptions --------------------------------------------------------------------------------------------------
 const keys = computed(() => p.value?.assumptions ?? [])
@@ -116,24 +118,69 @@ async function recompute() {
 }
 
 // -- activity -----------------------------------------------------------------------------------------------------
+interface AuditRow { id: number; at: string; actor: string; action: string; object_kind: string; object_id: string; details: Record<string, unknown> }
 const activity = useQuery({
-  queryKey: computed(() => ['audit', { project: id.value }]), enabled: computed(() => tab.value === 'activity'),
-  queryFn: () => get<{ id: number; at: string; actor: string; action: string; object_kind: string; object_id: string; details: Record<string, unknown> }[]>('/audit', { project: id.value }),
+  queryKey: computed(() => ['audit', { project: id.value }]), enabled: computed(() => tab.value === 'activity' || tab.value === 'summary'),
+  queryFn: () => get<AuditRow[]>('/audit', { project: id.value }),
 })
+const ACTION_TEXT: Record<string, string> = {
+  'project.member_added': 'added member', 'project.member_removed': 'removed member', 'project.member_confirmed': 'confirmed member',
+  'project.member_rejected': 'rejected suggested member', 'project_assumption.set': 'set project assumption',
+  'project_assumption.removed': 'removed project assumption', 'narrative.create': 'created narrative', 'narrative.approve': 'approved narrative',
+  'calc.recompute': 'recomputed calculations', 'calc.run': 'ran a calculation',
+}
+function activityIcon(a: string) {
+  if (a.startsWith('project_assumption')) return Briefcase
+  if (a.includes('removed') || a.includes('rejected')) return XCircle
+  if (a.startsWith('narrative')) return FilePenLine
+  if (a.startsWith('calc')) return Calculator
+  return Link2
+}
+const reasonOf = (e: AuditRow) => (e.details.reason ?? e.details.resolution ?? '') as string
+
+// -- summary (S7a): headline figures with the company-level value next to them, counts, recent activity -------------
+const companyTraces = useQuery({ queryKey: ['calcs', {}], queryFn: () => get<TraceRow[]>('/calcs', {}), enabled: computed(() => tab.value === 'summary'), staleTime: 60_000 })
+const figures = computed(() => (traces.data.value ?? []).flatMap(r => Object.entries(r.headline).slice(0, 1).map(([k, h]) => {
+  const twin = (companyTraces.data.value ?? []).find(c => !c.project && c.module === r.module && JSON.stringify(c.params) === JSON.stringify(r.params))
+  return { key: `${r.trace_id}:${k}`, name: humanize(k), row: r, h, twin, twinH: twin?.headline[k] }
+})).slice(0, 3))
+const narrativesQ = useQuery({ queryKey: computed(() => ['narratives', id.value]), queryFn: () => get<NarrativeRow[]>('/narratives', { project: id.value }), enabled: computed(() => tab.value === 'summary') })
+const inReview = computed(() => (narrativesQ.data.value ?? []).filter(n => n.status === 'drafted'))
+const memberTotal = computed(() => Object.values(p.value?.counts ?? {}).reduce((a, b) => a + b, 0))
+const memberBreakdown = computed(() => Object.entries(p.value?.counts ?? {}).filter(([k]) => k !== 'issue').map(([k, n]) => `${n} ${k === 'trace' ? 'calculation' : k === 'entity' ? 'entit' : k}${n === 1 ? (k === 'entity' ? 'y' : '') : (k === 'entity' ? 'ies' : 's')}`).join(' · '))
+const period = computed(() => {
+  const a = p.value?.period_from, b = p.value?.period_to
+  return a ? `${formatDate(a)} – ${formatDate(b ?? null)}` : 'No period'
+})
+
+// -- members (S7c): origin filter, grouped rows ------------------------------------------------------------------------
+const originFilter = ref('')
+const KIND_ICON: Record<string, unknown> = { document: FileText, entity: Layers, trace: Calculator, narrative: FilePenLine, conversation: MessageSquare, issue: AlertCircle, fact: Hash }
+const KIND_LABEL: Record<string, string> = { document: 'Documents', entity: 'Entities', trace: 'Calculations', narrative: 'Narratives', conversation: 'Conversations', issue: 'Issues', fact: 'Facts' }
+const originCount = (o: string) => (members.data.value ?? []).filter(m => m.origin === o).length
+const visibleGroups = computed(() => memberGroups.value.map(([k, list]) => [k, list.filter(m => !originFilter.value || m.origin === originFilter.value)] as const).filter(([, l]) => l.length))
+function memberTitle(m: Member) {
+  if (m.object_kind === 'document') return docs.data.value?.find(d => d.id === m.object_id)?.title ?? basename(m.object_id)
+  return m.object_id
+}
+
+// -- rules (S7d): read-only from the project definition ----------------------------------------------------------------
+const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.origin === 'rule'))
 </script>
 
 <template>
   <div class="page">
     <QueryState :loading="q.isLoading.value" :error="q.error.value" @retry="q.refetch()">
       <template v-if="p">
-        <div class="page-header">
-          <div>
-            <div class="row"><h1>{{ p.name }}</h1><span class="badge tone-neutral kind">{{ p.kind?.replace(/_/g, ' ') }}</span><StatusBadge :status="p.status" /></div>
-            <div class="sub caption">{{ p.period_from ? `${formatDate(p.period_from)} – ${formatDate(p.period_to)}` : 'No period' }} · <span class="mono">{{ p.id }}</span></div>
-          </div>
-          <div class="row">
-            <RouterLink class="btn link" :to="{ name: 'chat', query: { focus: `project:${p.id}`, project: p.id } }"><MessageCircle class="ico" />Ask about this project</RouterLink>
-            <RouterLink class="btn" :to="{ name: 'narratives', query: { new: '1', project: p.id } }"><FilePenLine class="ico" />New narrative</RouterLink>
+        <!-- project header: name, KindTag, status, period; Ask (ghost), New narrative, Archive -->
+        <div class="title-row">
+          <h1>{{ p.name }}</h1>
+          <span class="kind-tag">{{ p.kind?.replace(/_/g, ' ') }}</span>
+          <StatusBadge :status="p.status" plain />
+          <span class="count">{{ period }}</span>
+          <div class="actions">
+            <RouterLink class="btn ghost" :to="{ name: 'chat', query: { focus: `project:${p.id}`, project: p.id } }">Ask about this project</RouterLink>
+            <RouterLink class="btn" :to="{ name: 'narratives', query: { new: '1', project: p.id } }">New narrative</RouterLink>
             <button class="btn" disabled title="Not available yet: archiving changes the project definition in the company profile">Archive</button>
           </div>
         </div>
@@ -141,73 +188,91 @@ const activity = useQuery({
           <button v-for="tb in ['summary', 'members', 'assumptions', 'rules', 'activity']" :key="tb" role="tab" :aria-selected="tab === tb" @click="setTab(tb)">{{ humanize(tb) }}</button>
         </div>
 
-        <div v-if="staleTraces.length && (tab === 'summary' || tab === 'assumptions')" class="banner tone-warning row" role="status" data-testid="project-stale">
-          <span>{{ staleTraces.length }} project calculation(s) are stale since an input changed. Company-level calculations are not affected.</span>
-          <span class="spacer" />
-          <button class="btn sm" :disabled="recomputing || !session.can('calc')" @click="recompute"><RefreshCw class="ico" />Recompute now</button>
-        </div>
+        <Banner v-if="staleTraces.length && (tab === 'summary' || tab === 'assumptions')" type="stale" data-testid="project-stale"
+          :action="recomputing ? 'Recomputing…' : 'Recompute now'" :action-disabled="recomputing || !session.can('calc')" @action="recompute">
+          {{ staleTraces.length }} project trace{{ staleTraces.length === 1 ? ' is' : 's are' }} stale since an input changed. Company-level calculations are not affected.
+        </Banner>
 
-        <!-- summary -->
-        <div v-if="tab === 'summary'" class="stack">
-          <div class="row counts">
-            <div v-for="(n, k) in p.counts" :key="k" class="panel count"><div class="value-headline">{{ n }}</div><div class="caption">{{ k }}s</div></div>
-            <div class="panel count"><div class="value-headline">{{ p.assumptions.length }}</div><div class="caption">assumptions</div></div>
-          </div>
-          <section>
-            <div class="row"><h2>Figures in project scope</h2><StatusBadge status="project_assumption" label="project scope" /></div>
-            <QueryState :loading="traces.isLoading.value" :error="traces.error.value" :empty="!traces.data.value?.length"
-              empty-text="No calculations in this project's scope yet. Run one from Calculations with this project selected.">
-              <div class="cards">
-                <div v-for="r in traces.data.value" :key="r.trace_id" class="card panel">
-                  <div class="row"><RouterLink :to="{ name: 'calc', params: { id: r.trace_id } }" class="label">{{ r.module }}</RouterLink><StatusBadge :status="r.status" /></div>
-                  <div class="caption">{{ Object.values(r.params).map(v => Array.isArray(v) ? v.join('+') : v).join(', ') }}</div>
-                  <div v-for="(h, k) in r.headline" :key="k" class="hv"><span class="caption">{{ humanize(String(k)) }}</span>
-                    <ValueCell :value="h.value" :unit="h.unit" :marker="`{{${r.trace_id}::${h.id}}}`" from="project figures" :status="r.status === 'stale' ? 'stale' : null" /></div>
-                  <RouterLink class="caption" :to="{ name: 'calcs', query: { module: r.module, scope: 'all' } }"><Building2 class="ico" />company-level {{ r.module }}</RouterLink>
-                </div>
+        <!-- summary (S7a) -->
+        <div v-if="tab === 'summary'" class="summary">
+          <p v-if="def.aliases?.length" class="desc">Also known as {{ def.aliases.join(', ') }}. Project figures use the project's assumptions; company-level figures are shown next to them.</p>
+          <div class="figures">
+            <div v-for="f in figures" :key="f.key" class="card figure">
+              <div class="fig-top"><span class="fig-name">{{ f.name }}</span><StatusBadge status="project" label="project scope" plain class="ps" /></div>
+              <ValueCell :value="f.h.value" :unit="f.h.unit" :marker="`{{${f.row.trace_id}::${f.h.id}}}`" from="project figures" :status="f.row.status === 'stale' ? 'stale' : null" />
+              <div class="fig-company">
+                <StatusBadge status="company" />
+                <ValueCell v-if="f.twinH && f.twin" :value="f.twinH.value" :unit="f.twinH.unit" :marker="`{{${f.twin.trace_id}::${f.twinH.id}}}`" from="company figures" />
+                <span v-else class="muted">—</span>
+                <RouterLink class="open-trace" :to="{ name: 'calc', params: { id: f.row.trace_id }, query: { project: id } }">Open trace</RouterLink>
               </div>
-            </QueryState>
+            </div>
+            <div v-if="!traces.isLoading.value && !figures.length" class="card figure empty-fig">No calculations in this project's scope yet. Run one from Calculations with this project selected.</div>
+          </div>
+          <div class="counts">
+            <div class="card cnt"><div class="cnt-label">Members</div><div class="cnt-n">{{ memberTotal }}</div><div class="cnt-sub">{{ memberBreakdown }}</div></div>
+            <RouterLink class="card cnt" :to="{ name: 'issues', query: { project: id } }"><div class="cnt-label">Open issues</div><div class="cnt-n">{{ p.counts.issue ?? 0 }}</div><div class="cnt-sub">within the project</div></RouterLink>
+            <div class="card cnt"><div class="cnt-label">Stale traces</div><div class="cnt-n">{{ staleTraces.length }}</div><div class="cnt-sub">{{ staleTraces.length ? 'recompute to refresh' : 'all project traces current' }}</div></div>
+            <div class="card cnt"><div class="cnt-label">Narratives in review</div><div class="cnt-n">{{ inReview.length }}</div><div class="cnt-sub">{{ inReview[0]?.request.slice(0, 60) ?? 'none' }}</div></div>
+            <div class="card cnt"><div class="cnt-label">Project assumptions</div><div class="cnt-n">{{ p.assumptions.length }}</div><div class="cnt-sub">{{ p.assumptions.map(k => humanize(k.split('.').pop()!)).join(', ') || 'company-level values' }}</div></div>
+          </div>
+          <section class="card activity">
+            <div class="card-title">Recent activity</div>
+            <div v-for="e in (activity.data.value ?? []).slice(0, 5)" :key="e.id" class="act-row">
+              <component :is="activityIcon(e.action)" class="ico act-ico" aria-hidden="true" />
+              <div class="act-text"><div><span class="label">{{ e.actor }}</span> {{ ACTION_TEXT[e.action] ?? e.action }}: {{ e.object_id }}</div>
+                <div v-if="reasonOf(e)" class="caption">reason: “{{ reasonOf(e) }}”</div></div>
+              <span class="caption">{{ formatDate(e.at) }}</span>
+            </div>
+            <div v-if="!activity.isLoading.value && !activity.data.value?.length" class="muted">No recorded changes for this project.</div>
           </section>
         </div>
 
-        <!-- members -->
+        <!-- members (S7c) -->
         <div v-else-if="tab === 'members'" class="stack">
-          <div class="panel panel-pad row add">
-            <span class="label">Add a document</span>
-            <select v-model="addDoc" class="select grow" aria-label="Document" data-testid="add-member-doc"><option value="" disabled>Choose a document…</option>
-              <option v-for="d in docs.data.value ?? []" :key="d.id" :value="d.id">{{ d.id }}</option></select>
-            <AuditButton label="Add to project" variant="primary" :disabled="!addDoc || !session.can('project')" :disabled-reason="t.common.notAllowed"
-              title="Add a member" :description="`Adds ${addDoc} to ${p.name} as a manual member.`" :action="addMember" />
+          <div class="toolbar members-bar">
+            <div class="segmented" role="group" aria-label="Origin">
+              <button :aria-pressed="!originFilter" @click="originFilter = ''">All {{ members.data.value?.length ?? '' }}</button>
+              <button v-for="o in ['rule', 'derived', 'manual', 'suggested']" :key="o" :aria-pressed="originFilter === o" @click="originFilter = o">
+                {{ o }}<template v-if="o === 'suggested' && originCount(o)"> {{ originCount(o) }}</template></button>
+            </div>
+            <span class="spacer" />
+            <AuditButton label="Add member" variant="primary" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
+              title="Add a member" :description="addDoc ? `Adds ${addDoc} to ${p.name} as a manual member.` : 'Choose a document to add as a manual member.'" :action="addMember">
+              <label class="field"><span>Document</span>
+                <select v-model="addDoc" class="select" aria-label="Document" data-testid="add-member-doc"><option value="" disabled>Choose a document…</option>
+                  <option v-for="d in docs.data.value ?? []" :key="d.id" :value="d.id">{{ d.title ?? d.id }}</option></select></label>
+            </AuditButton>
           </div>
           <QueryState :loading="members.isLoading.value" :error="members.error.value" :empty="!members.data.value?.length">
-            <section v-for="[kind, list] in memberGroups" :key="kind" class="table-wrap">
-              <table class="data" :data-testid="`members-${kind}`">
-                <thead><tr><th>{{ humanize(kind) }}s ({{ list.length }})</th><th>Origin</th><th>Reason</th><th>By</th><th /></tr></thead>
-                <tbody>
-                  <tr v-for="m in list" :key="m.object_id" :class="{ excluded: m.origin === 'excluded' }">
-                    <td class="obj"><RouterLink v-if="memberLink(m)" :to="memberLink(m)!">{{ m.object_id }}</RouterLink><span v-else>{{ m.object_id }}</span></td>
-                    <td><StatusBadge :status="ORIGIN_TONE[m.origin] ?? 'unknown'" :label="m.origin" /></td>
-                    <td class="caption reason">{{ m.reason }}</td>
-                    <td class="caption">{{ m.added_by }}</td>
-                    <td class="acts">
-                      <template v-if="m.origin === 'suggested'">
-                        <AuditButton label="Confirm" size="sm" variant="primary" reason-optional :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed" :action="r => decide(m, 'confirm', r)" />
-                        <AuditButton label="Reject" size="sm" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed" :action="r => decide(m, 'reject', r)" />
-                      </template>
-                      <AuditButton v-else-if="m.origin !== 'excluded'" label="Remove" size="sm" variant="link" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
-                        title="Remove from project" description="Stored as an exclusion, so rules and derived memberships do not add it again." :action="r => removeMember(m, r)" />
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
+            <table v-for="[kind, list] in visibleGroups" :key="kind" class="data members" :data-testid="`members-${kind}`">
+              <thead><tr><th colspan="4" class="group">{{ KIND_LABEL[kind] ?? humanize(kind) }} · {{ list.filter(m => m.origin !== 'suggested').length }}<template v-if="list.some(m => m.origin === 'suggested')"> (+{{ list.filter(m => m.origin === 'suggested').length }} suggested)</template></th></tr></thead>
+              <tbody>
+                <tr v-for="m in list" :key="m.object_id" :class="{ excluded: m.origin === 'excluded' }">
+                  <td class="obj"><span class="obj-cell"><component :is="KIND_ICON[kind] ?? FileText" class="ico" aria-hidden="true" />
+                    <RouterLink v-if="memberLink(m)" :to="memberLink(m)!" :title="m.object_id">{{ memberTitle(m) }}</RouterLink><span v-else>{{ memberTitle(m) }}</span></span></td>
+                  <td class="chip-cell"><ProjectChip :id="id" :origin="m.origin" :reason="m.reason" /></td>
+                  <td class="reason">{{ m.origin }}{{ m.reason ? `: ${m.reason}` : '' }}{{ m.added_by ? ` · ${m.added_by}` : '' }}</td>
+                  <td class="acts">
+                    <template v-if="m.origin === 'suggested'">
+                      <AuditButton label="Confirm" reason-optional :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed" :action="r => decide(m, 'confirm', r)" />
+                      <AuditButton label="Reject" variant="ghost" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed" :action="r => decide(m, 'reject', r)" />
+                    </template>
+                    <AuditButton v-else-if="m.origin !== 'excluded'" label="Remove" icon-only :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
+                      title="Remove from project" description="Stored as an exclusion, so rules and derived memberships do not add it again." :action="r => removeMember(m, r)">
+                      <template #icon><Trash2 /></template></AuditButton>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </QueryState>
+          <div class="hint"><ShieldCheck aria-hidden="true" />Removing stores an exclusion with a reason, so a removed derived member stays removed after a recompute.</div>
         </div>
 
-        <!-- assumptions -->
+        <!-- assumptions (S7b) -->
         <div v-else-if="tab === 'assumptions'" class="stack">
-          <div class="row">
-            <span class="caption">Only attributes the company profile allows (project_override) can be set. Each change needs a reason, is audited, and marks dependent project calculations stale.</span>
+          <div class="toolbar">
+            <span class="caption">Only attributes the company profile allows (project_override) can be set: {{ (session.profile?.assumption_keys ?? []).map(k => humanize(k.split('.').pop()!)).join(', ') }}.</span>
             <span class="spacer" />
             <AuditButton label="Add assumption" variant="primary" :disabled="!session.can('assumption')" :disabled-reason="t.common.notAllowed"
               title="Add a project assumption" :action="r => setAssumption(newKey, newValue, newUnit, r)">
@@ -218,48 +283,66 @@ const activity = useQuery({
                 <label class="field"><span>Unit</span><input v-model="newUnit" class="input" placeholder="as company value"></label></div>
             </AuditButton>
           </div>
-          <div v-if="!keys.length" class="panel empty">No project assumptions. Company-level values are used.</div>
+          <div v-if="!keys.length" class="card empty">No project assumptions. Company-level values are used.</div>
           <div v-else class="table-wrap">
             <table class="data" data-testid="assumptions">
-              <thead><tr><th>Attribute</th><th>Project value</th><th>Source</th><th>Replaces (company level)</th><th /></tr></thead>
+              <thead><tr><th>Attribute</th><th>Project value</th><th>Source</th><th>Replaces (company level)</th><th>Used by</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 <tr v-for="(k, i) in keys" :key="k">
-                  <td><span class="label">{{ humanize(k.split('.').slice(-1)[0]) }}</span><div class="caption mono">{{ k }}</div></td>
-                  <td><span class="row pv"><Briefcase class="ico" /><ValueCell :value="facts[i]?.data?.value" :unit="facts[i]?.data?.unit" :marker="`{{fact:${id}/${k}}}`" from="project assumptions" /></span></td>
-                  <td class="caption src">{{ source(facts[i]?.data).text }}</td>
-                  <td><ValueCell v-if="companyFacts[i]?.data" :value="companyFacts[i]!.data!.value" :unit="companyFacts[i]!.data!.unit" :marker="`{{fact:${k}}}`" from="company value" />
-                    <span v-else class="caption">—</span></td>
+                  <td><div>{{ humanize(k.split('.').slice(-1)[0]) }}</div><div class="caption mono">{{ k }}</div></td>
+                  <td><ValueCell :value="facts[i]?.data?.value" :unit="facts[i]?.data?.unit" :marker="`{{fact:${id}/${k}}}`" status="project_assumption" from="project assumptions" /></td>
+                  <td><span class="src"><component :is="source(facts[i]?.data).manual ? User : FileText" class="ico" aria-hidden="true" />{{ source(facts[i]?.data).text }}</span></td>
+                  <td><ValueCell v-if="companyFacts[i]?.data" :value="companyFacts[i]!.data!.value" :unit="companyFacts[i]!.data!.unit" :marker="`{{fact:${k}}}`" status="assumption" from="company value" />
+                    <span v-else class="secondary">—</span></td>
+                  <td class="secondary">{{ staleTraces.length ? `${staleTraces.length} stale` : '—' }}</td>
                   <td class="acts">
-                    <AuditButton v-if="source(facts[i]?.data).manual" label="Remove" size="sm" variant="link" :disabled="!session.can('assumption')" :disabled-reason="t.common.notAllowed"
-                      title="Remove project assumption" :description="`The project uses the company-level value of ${k} again.`" :action="r => removeAssumption(k, r)" />
+                    <AuditButton v-if="source(facts[i]?.data).manual" label="Remove" icon-only :disabled="!session.can('assumption')" :disabled-reason="t.common.notAllowed"
+                      title="Remove project assumption" :description="`The project uses the company-level value of ${k} again.`" :action="r => removeAssumption(k, r)">
+                      <template #icon><Trash2 /></template></AuditButton>
                     <span v-else class="caption">from a project document</span>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <div class="hint"><ShieldCheck aria-hidden="true" />Add, edit and remove need a reason and are written to the audit log. Each change marks dependent project traces stale.</div>
         </div>
 
-        <!-- rules -->
-        <div v-else-if="tab === 'rules'" class="stack">
-          <div class="panel panel-pad stack">
-            <div><div class="section-label">Paths</div><code v-for="g in def.rules?.paths ?? []" :key="g" class="pill">{{ g }}</code><span v-if="!def.rules?.paths?.length" class="caption">—</span></div>
-            <div><div class="section-label">Entities</div><span v-for="e in def.rules?.entities ?? []" :key="e.id" class="pill">{{ e.id }}{{ e.link === 'main' ? ' (main)' : '' }}</span><span v-if="!def.rules?.entities?.length" class="caption">—</span></div>
-            <div><div class="section-label">Shared document types</div><span v-for="d in def.rules?.doc_types ?? []" :key="d" class="pill">{{ d }}</span><span v-if="!def.rules?.doc_types?.length" class="caption">—</span></div>
-            <div><div class="section-label">Assumption sources</div><code v-for="s in def.assumption_sources ?? []" :key="s" class="pill">{{ s }}</code><span v-if="!def.assumption_sources?.length" class="caption">—</span></div>
-          </div>
-          <p class="caption">Rules are part of the company profile. Editing them with a preview of the member changes needs a profile write path in the API, which does not exist yet.</p>
+        <!-- rules (S7d): read-only; rule editing with a preview needs a profile write path (README, Known gaps) -->
+        <div v-else-if="tab === 'rules'" class="rules-body">
+          <section class="card rules">
+            <div class="card-head"><span class="card-title">Membership rules</span><span class="caption">members are matched on every ingest and recompute</span></div>
+            <div class="rule"><span class="rule-kind">Paths</span><span class="rule-vals"><code v-for="g in def.rules?.paths ?? []" :key="g" class="pill">{{ g }}</code><span v-if="!def.rules?.paths?.length" class="muted">—</span></span></div>
+            <div class="rule"><span class="rule-kind">Entities</span><span class="rule-vals"><EntityChip v-for="e in def.rules?.entities ?? []" :key="e.id" :id="e.id" /><span v-if="!def.rules?.entities?.length" class="muted">—</span></span></div>
+            <div class="rule"><span class="rule-kind">Document types</span><span class="rule-vals"><span v-for="d in def.rules?.doc_types ?? []" :key="d" class="pill">{{ humanize(d) }}</span><span v-if="!def.rules?.doc_types?.length" class="muted">—</span></span></div>
+            <div class="rule"><span class="rule-kind">Assumption sources</span><span class="rule-vals"><code v-for="s in def.assumption_sources ?? []" :key="s" class="pill">{{ s }}</code><span v-if="!def.assumption_sources?.length" class="muted">—</span></span></div>
+            <div class="card-foot" title="Not available yet: rules are part of the company profile and the API has no write path for them">
+              <button class="add-link" disabled><Plus class="ico" aria-hidden="true" />Add rule</button>
+              <span class="spacer" />
+              <button class="btn" disabled>Discard</button><button class="btn primary" disabled>Save rules</button>
+            </div>
+          </section>
+          <section class="card preview">
+            <div class="card-head"><span class="card-title">Preview</span><span class="caption">matched now</span></div>
+            <div class="stat"><Plus class="ico" aria-hidden="true" />{{ ruleMembers.length }} member{{ ruleMembers.length === 1 ? '' : 's' }} matched by the rules</div>
+            <div v-for="m in ruleMembers.slice(0, 5)" :key="m.object_id" class="change"><Plus class="ico" aria-hidden="true" />
+              <div><div>{{ memberTitle(m) }}</div><div class="caption">{{ m.reason }}</div></div></div>
+            <div v-if="!members.isLoading.value && !ruleMembers.length" class="muted pad">No members matched by rules.</div>
+          </section>
+          <div class="hint full"><ShieldCheck aria-hidden="true" />Saving asks for a reason and writes the rule change and the member changes to the audit log. Manual removals (exclusions) are kept.</div>
         </div>
 
         <!-- activity -->
         <div v-else-if="tab === 'activity'">
           <QueryState :loading="activity.isLoading.value" :error="activity.error.value" :empty="!activity.data.value?.length" empty-text="No recorded changes for this project.">
-            <div class="table-wrap"><table class="data">
-              <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Object</th><th>Why</th></tr></thead>
-              <tbody><tr v-for="e in activity.data.value" :key="e.id">
-                <td class="caption">{{ formatDate(e.at, true) }}</td><td>{{ e.actor }}</td><td><code>{{ e.action }}</code></td>
-                <td class="caption mono obj">{{ e.object_id }}</td><td>{{ e.details.reason ?? e.details.resolution ?? '' }}</td></tr></tbody>
-            </table></div>
+            <section class="card activity">
+              <div v-for="e in activity.data.value" :key="e.id" class="act-row">
+                <component :is="activityIcon(e.action)" class="ico act-ico" aria-hidden="true" />
+                <div class="act-text"><div><span class="label">{{ e.actor }}</span> {{ ACTION_TEXT[e.action] ?? e.action }}: <span class="mono">{{ e.object_id }}</span></div>
+                  <div v-if="reasonOf(e)" class="caption">reason: “{{ reasonOf(e) }}”</div></div>
+                <span class="caption">{{ formatDate(e.at, true) }}</span>
+              </div>
+            </section>
           </QueryState>
         </div>
       </template>
@@ -268,22 +351,67 @@ const activity = useQuery({
 </template>
 
 <style scoped>
-.ico { width: 14px; height: 14px; flex: none; }
-.kind { text-transform: uppercase; }
-.sub { margin-top: var(--space-1); }
-.banner { padding: var(--space-2) var(--space-3); border: 1px solid; border-radius: var(--radius-md); margin-bottom: var(--space-4); gap: var(--space-2); }
-.counts { gap: var(--space-3); }
-.count { padding: var(--space-3) var(--space-4); min-width: 120px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3); margin-top: var(--space-2); }
-.card { padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); }
-.hv { display: flex; justify-content: space-between; gap: var(--space-2); }
-.add { gap: var(--space-3); }
-.grow { flex: 1; min-width: 0; }
-.obj { max-width: 420px; word-break: break-all; }
-.reason { max-width: 320px; }
-.acts { text-align: right; white-space: nowrap; }
+.ico { width: 16px; height: 16px; flex: none; }
+.card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+a.card { color: inherit; text-decoration: none; }
+a.card:hover { border-color: var(--border-default); }
+.summary { display: flex; flex-direction: column; gap: var(--space-3); }
+.desc { margin: 0; }
+/* headline figures: 3 cards (373 × 104), padding 14 16 */
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.figure { padding: 14px var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
+.empty-fig { grid-column: 1 / -1; color: var(--text-tertiary); }
+.fig-top { display: flex; align-items: center; gap: var(--space-2); }
+.fig-name { font-weight: var(--font-weight-semibold); }
+.ps { color: var(--status-info-fg); font-size: var(--font-size-xs); }
+.fig-company { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.open-trace { font-size: var(--font-size-xs); }
+/* counts: 5 cards */
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); }
+.cnt { padding: var(--space-3) 14px; display: flex; flex-direction: column; gap: 2px; }
+.cnt-label { font-size: var(--font-size-xs); color: var(--text-tertiary); }
+.cnt-n { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: 28px; }
+.cnt-sub { font-size: var(--font-size-xs); color: var(--text-secondary); }
+/* recent activity */
+.activity { padding: 14px var(--space-4); display: flex; flex-direction: column; }
+.act-row { display: flex; align-items: flex-start; gap: 10px; padding: var(--space-2) 0; }
+.act-ico { margin-top: 2px; color: var(--icon-default); }
+.act-text { flex: 1; min-width: 0; }
+/* members */
+.members-bar { margin-bottom: 0; }
+.segmented { display: inline-flex; border: 1px solid var(--border-default); border-radius: var(--radius-sm); overflow: hidden; }
+.segmented button { font: inherit; height: 32px; padding: 0 var(--space-3); background: var(--bg-surface); color: var(--text-primary); border: 0; border-right: 1px solid var(--border-default); cursor: pointer; }
+.segmented button:last-child { border-right: 0; }
+.segmented button[aria-pressed='true'] { background: var(--bg-selected); color: var(--text-link); font-weight: var(--font-weight-semibold); }
+table.members { table-layout: fixed; margin-bottom: var(--space-2); }
+.members th.group { background: var(--bg-muted); color: var(--text-primary); padding-left: var(--space-4); }
+.members td { height: 40px; }
+.obj { width: 380px; }
+.obj-cell { display: flex; align-items: center; gap: 10px; min-width: 0; padding-left: var(--space-2); }
+.obj-cell a, .obj-cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obj-cell .ico { color: var(--icon-default); }
+.chip-cell { width: 170px; }
+.reason { font-size: var(--font-size-xs); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acts { text-align: right; white-space: nowrap; width: 190px; }
+.acts > * + * { margin-left: var(--space-2); }
 tr.excluded td { opacity: 0.6; }
-.pv { gap: 4px; color: var(--status-info-fg); }
-.src { max-width: 280px; }
-.pill { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 6px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); font-size: var(--font-size-xs); }
+.grow { flex: 1; min-width: 0; }
+.src { display: inline-flex; align-items: center; gap: 6px; }
+.src .ico { width: 14px; height: 14px; color: var(--icon-default); }
+.empty { padding: var(--space-6); color: var(--text-tertiary); }
+/* rules: rules card 716 + preview 420 */
+.rules-body { display: grid; grid-template-columns: minmax(0, 716px) minmax(0, 420px); gap: var(--space-4); align-items: start; }
+.hint.full { grid-column: 1 / -1; }
+.card-head { display: flex; align-items: baseline; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); }
+.rule { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border-subtle); }
+.rule-kind { width: 150px; flex: none; font-weight: var(--font-weight-semibold); }
+.rule-vals { display: flex; gap: 6px; flex-wrap: wrap; }
+.card-foot { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+.add-link { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: var(--text-link); background: none; border: 0; padding: 0; cursor: pointer; }
+.add-link:disabled { color: var(--text-disabled); cursor: not-allowed; }
+.pill { display: inline-block; padding: 1px 6px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); font-size: var(--font-size-xs); }
+.preview .stat { display: flex; align-items: center; gap: 6px; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); font-weight: var(--font-weight-semibold); }
+.change { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-2) var(--space-4); }
+.change .ico, .stat .ico { color: var(--status-success-fg); width: 14px; height: 14px; margin-top: 3px; }
+.pad { padding: var(--space-3) var(--space-4); }
 </style>
