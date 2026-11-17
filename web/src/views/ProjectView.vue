@@ -7,7 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { FilePenLine, Briefcase, FileText, Layers, Calculator, MessageSquare, AlertCircle, Hash, Trash2, ShieldCheck, Plus, User, XCircle, Link2 } from 'lucide-vue-next'
 import { api, get, post } from '@/api/client'
-import type { Document, EvidenceFact, Member, NarrativeRow, ProjectDetail, TraceRow } from '@/api/types'
+import type { Document, EvidenceFact, Member, NarrativeRow, ProjectDetail, TraceDetail, TraceRow } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useEvidence } from '@/composables/useEvidence'
 import { useSession } from '@/stores/session'
@@ -202,9 +202,56 @@ const visibleGroups = computed(() => memberGroups.value.map(([k, list]) => [k, l
 const evidence = useEvidence()
 function openFact(m: Member) { evidence.open(`{{fact:${id.value}/${m.object_id}}}`, 'project members') }
 
+// a calculation is named like its page title: the label of its first headline step (from the trace details, shared
+// with the calculation page's cache); while that loads, the module and parameters. Names that repeat in the list get
+// what tells them apart appended: the parameters that differ (e.g. the vessel), else where it was computed, version, scenario, run date or run id.
+const traceRow = computed(() => new Map((allTraces.data.value ?? []).map(r => [r.trace_id, r])))
+const traceIds = computed(() => (tab.value === 'members' ? memberList.value.filter(m => m.object_kind === 'trace').map(m => m.object_id) : []))
+const traceDetails = useQueries({ queries: computed(() => traceIds.value.map(tid => ({
+  queryKey: ['calc', tid], queryFn: () => get<TraceDetail>(`/calcs/${tid}`), staleTime: 60_000 }))) })
+const paramValues = (r: TraceRow) => Object.values(r.params).map(v => (Array.isArray(v) ? v.join(', ') : String(v))).join(' · ')
+const paramText = (r: TraceRow) => Object.entries(r.params).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' · ')
+const traceNames = computed(() => {
+  const base = new Map<string, string>()
+  traceIds.value.forEach((tid, i) => {
+    const d = traceDetails.value[i]?.data
+    const first = d ? Object.values(d.headline)[0] : undefined
+    const label = first ? (d!.trace.steps as Record<string, { label?: string }> | undefined)?.[first.id]?.label : undefined
+    const r = traceRow.value.get(tid)
+    base.set(tid, label || (r ? [humanize(r.module), paramValues(r)].filter(Boolean).join(' · ') : tid))
+  })
+  const groups = new Map<string, string[]>()
+  for (const [tid, n] of base) groups.set(n, [...(groups.get(n) ?? []), tid])
+  const out = new Map(base)
+  for (const [n, tids] of groups) {
+    if (tids.length < 2) continue
+    const rows = tids.map(tid => traceRow.value.get(tid))
+    if (rows.some(r => !r)) continue
+    const val = (v: unknown) => (Array.isArray(v) ? v.join(', ') : v == null || v === '' ? '(none)' : String(v))
+    const keys = [...new Set(rows.flatMap(r => Object.keys(r!.params)))].filter(k => new Set(rows.map(r => val(r!.params[k]))).size > 1)
+    const parts: ((r: TraceRow) => string)[] = keys.map(k => (r: TraceRow) => `${k}: ${val(r.params[k])}`)
+    const differs = (g: (r: TraceRow) => string) => new Set(rows.map(r => g(r!))).size > 1
+    const where = (r: TraceRow) => (r.project === id.value ? 'this project' : r.project ? (allProjects.data.value?.find(p => p.id === r.project)?.name.split(': ')[0] ?? r.project) : 'company level')
+    const extra: ((r: TraceRow) => string)[] = [where, r => `version ${r.module_version}`, r => (r.scenario === 'what_if' ? 'what-if' : r.scenario ?? ''), r => formatDate(r.created_at, true)]
+    for (const g of extra) {
+      const label = (r: TraceRow) => parts.map(p => p(r)).join(' · ')
+      if (new Set(rows.map(r => label(r!))).size === rows.length) break
+      if (differs(g)) parts.push(g)
+    }
+    // identical runs (same inputs, minutes apart): the run id tells them apart
+    if (new Set(rows.map(r => parts.map(p => p(r!)).join(' · '))).size < rows.length) parts.push(r => `run ${r.trace_id.split(':').pop()!.slice(0, 6)}`)
+    tids.forEach((tid, i) => out.set(tid, `${n} · ${parts.map(p => p(rows[i]!)).filter(Boolean).join(' · ')}`))
+  }
+  return out
+})
 function memberTitle(m: Member) {
   if (m.object_kind === 'document') return docs.data.value?.find(d => d.id === m.object_id)?.title ?? basename(m.object_id)
+  if (m.object_kind === 'trace') return traceNames.value.get(m.object_id) ?? m.object_id
   return m.object_id
+}
+function memberHint(m: Member) {
+  const r = m.object_kind === 'trace' ? traceRow.value.get(m.object_id) : undefined
+  return r ? [m.object_id, paramText(r)].filter(Boolean).join('\n') : m.object_id
 }
 
 // -- rules (S7d): read-only from the project definition ----------------------------------------------------------------
@@ -297,7 +344,7 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
               <tbody>
                 <tr v-for="m in list" :key="m.object_id" :class="{ excluded: m.origin === 'excluded' }">
                   <td class="obj"><span class="obj-cell"><component :is="KIND_ICON[kind] ?? FileText" class="ico" aria-hidden="true" />
-                    <RouterLink v-if="memberLink(m)" :to="memberLink(m)!" :title="m.object_id">{{ memberTitle(m) }}</RouterLink>
+                    <RouterLink v-if="memberLink(m)" :to="memberLink(m)!" :title="memberHint(m)">{{ memberTitle(m) }}</RouterLink>
                     <button v-else-if="m.object_kind === 'fact'" type="button" class="obj-link" :title="`${m.object_id}: open its evidence`" data-testid="member-fact" @click="openFact(m)">{{ memberTitle(m) }}</button>
                     <span v-else>{{ memberTitle(m) }}</span></span></td>
                   <!-- every row is in this project, so the chip names only the origin and, for a calculation, where it was computed -->
