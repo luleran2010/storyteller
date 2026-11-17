@@ -39,15 +39,20 @@ def plan_schema(ws: Workspace) -> type[BaseModel]:
 
     series_entities = sorted({r[0] for r in ws.store.execute("SELECT entity_id FROM completeness")})
     series_names = sorted({r[0] for r in ws.store.execute("SELECT series FROM completeness")})
-    calc = create_model(
-        "CalcRequest",
-        module=(_lit(planner_modules(ws)), ...),
-        product=(_lit(by_type("product")) | None, None),
-        segment=(_lit(by_type("segment")) | None, None),
-        sites=(list[_lit(by_type("facility"))] | None, None),
-        scenario=(Literal["baseline", "transition"] | None, None),
-        units=(int | None, None),
-    )
+    # one optional field per parameter name used by the planner's modules, typed from the profile
+    fields: dict = {"module": (_lit(planner_modules(ws)), ...)}
+    for mid in planner_modules(ws):
+        for name, p in ws.profile.calc_modules[mid].get("params", {}).items():
+            if name in fields:
+                continue
+            if p.get("entity_type"):
+                lit = _lit(by_type(p["entity_type"]))
+                fields[name] = ((list[lit] if p.get("list") else lit) | None, None)
+            elif p.get("choices"):
+                fields[name] = (_lit(list(p["choices"])) | None, None)
+            elif p.get("number"):
+                fields[name] = (int | None, None)
+    calc = create_model("CalcRequest", **fields)
     cov = create_model("CoverageRequest", entity=(_lit(series_entities), ...),
                        series=(_lit(series_names) | None, None))
     return create_model("Plan", route=(Literal[ROUTES], ...), calculations=(list[calc], []),

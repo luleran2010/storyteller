@@ -71,6 +71,9 @@ class Lexicon:
         self.disclose = self._compile(data["disclosures"])
         self.status = self._compile(data["status_labels"])
         self.compare = self._compile(data["comparison_cues"])
+        order = data.get("comparison_order", {})
+        self.below = self._compile(order.get("below", ["below"]))
+        self.above = self._compile(order.get("above", ["above"]))
         self.modal = self._compile(["would", "could", "might", "if", "may"])
         self.periods = [re.compile(p, re.IGNORECASE) for p in data["periods"]]
         self.methods = [re.compile(p, re.IGNORECASE) for p in data["methods"]]
@@ -262,6 +265,7 @@ class ConsistencyChecker:
         return "up" if up and not down else "down" if down and not up else None
 
     def c3(self, s: _Sentence):
+        yield from self._order(s)
         d = self._direction(s.plain)
         if d is None:
             return
@@ -284,6 +288,21 @@ class ConsistencyChecker:
             if (d == "up" and diff < 0) or (d == "down" and diff > 0):
                 yield (f"says the value went {d} from {values[0].written} to {values[1].written}",
                        [values[0].marker, values[1].marker])
+
+    def _order(self, s: _Sentence):
+        """'A is below/above B' between two cited values of the same unit must match their order."""
+        values = [c for c in s.cits if c.resolved.mode == "value" and not c.resolved.is_change]
+        if len(values) != 2 or values[0].resolved.unit != values[1].resolved.unit:
+            return
+        a, b = values
+        b_start = b.written_start if b.written_start is not None else b.start
+        between = s.plain[a.end - s.start:b_start - s.start] if a.end <= b_start else ""
+        below, above = bool(self.lx.below.search(between)), bool(self.lx.above.search(between))
+        if below == above or a.resolved.value == b.resolved.value:
+            return
+        if (below and a.resolved.value > b.resolved.value) or (above and a.resolved.value < b.resolved.value):
+            word, actual = ("below", "higher") if below else ("above", "lower")
+            yield f"says {a.written} is {word} {b.written}, but it is {actual}", [a.marker, b.marker]
 
     # C4 -------------------------------------------------------------------------------------------------
     def c4(self, s: _Sentence):

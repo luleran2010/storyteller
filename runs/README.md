@@ -69,9 +69,33 @@ they show the rules work as designed; real model prose will score lower, and the
 `scripts/run_narratives.py`, requests in `tests/fixtures/narratives.yaml` (customer, report, management
 audiences). Pass = all machine checks (figures within tolerance, no unapproved claim, citation checks) and judge >= 1.
 
-| Run | Date | Passed | Judge mean | consistency_ok |
-|---|---|---|---|---|
-| `narr_p5` | 2026-11-17 | 4/4 | 2.00 | 4/4 |
+| Run | Date | Passed | Judge mean | consistency_ok | Notes |
+|---|---|---|---|---|---|
+| `narr_p5` | 2026-11-17 | 4/4 | 2.00 | 4/4 | N1-N4 (phase 5) |
+| `narr_p7` | 2026-11-17 | 6/6 | 1.83 | 5/6 | FuelEU customer stories F-V01..F-V13 (phase 7); one C1 flag left on F-V10 (needs an override at approval) |
+
+## FuelEU customer story (phase 7)
+
+`fueleu_vessel` (adapter onto the ported FuelEU library): fuel per MRV scope from the shipowner's voyage report
+(summed at ingest), Art. 2 shares 100% / 50% / 0%, telemetry months and a reconciliation step, and, for the what-if,
+the engine's FAT methane slip converted to % of LNG mass through the SFOC at the vessel's telemetry load and the
+Annex II LCVs (`link_upstream` from an engine trace). Runs with `slip_source=test_report` are declared what-ifs in
+the binding (not certified under Art. 10(5)); narratives show them next to the official balance. In-scope masses
+and shares match `truth/computed_totals.json` for all six vessels (offline test).
+
+| Vessel | Engine | In scope | GHG intensity (Annex II slip) | Balance tCO2eq | Penalty EUR | FAT slip (% of LNG) | What-if intensity | What-if balance |
+|---|---|---|---|---|---|---|---|---|
+| V01 Nordic Tern | W-32DF | 82.8% | 90.01 | -311 | 201,977 | 1.83% | 87.21 | +988 |
+| V02 Baltic Swift | W-32DF | 81.2% | 90.05 | -290 | 188,273 | 1.81% | 87.39 | +788 |
+| V04 Kvarken Star | W-32DF | 85.7% | 90.09 | -352 | 228,542 | 1.83% | 87.61 | +808 |
+| V09 Skagen Light | W-34DF | 87.1% | 89.98 | -305 | 198,190 | 1.63% | 86.64 | +1,280 |
+| V10 Oresund Pearl | W-34DF | 75.5% | 90.14 | -367 | 238,257 | 1.65% | 87.49 | +844 |
+| V13 Elbe Carrier | W-50DF | 69.9% | 90.07 | -592 | 384,523 | 1.28% | 86.41 | +2,364 |
+
+Limit 2025: 89.3368 gCO2eq/MJ. No IMO numbers in the corpus (placeholder, noted in the trace). The first narrative
+runs exposed two model errors that the checks did not catch: a what-if without its assumption, and "90.14 is below
+89.34". Fixes: step notes are shown to writers with each value, the module states above/below the limit and
+deficit/surplus in code, and check C3 now also tests "A is below/above B" between two cited values (4 new fixtures).
 
 ## Calculation-module generator (phase 6)
 

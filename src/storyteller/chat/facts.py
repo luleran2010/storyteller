@@ -69,7 +69,8 @@ class BookFact:
         r = self.resolved
         kind = {"pct": "relative change: ", "delta": "change: "}.get(r.mode, "")
         extra = f"; {r.status.upper()}, may only be mentioned as outdated" if r.status != "current" else ""
-        return f"{{{{{self.ref}}}}} = {self.display}: {kind}{r.label} ({describe_frame(r.qualifiers)}{extra})"
+        notes = "".join(f" Note: {n[:200]}." for n in r.notes)
+        return f"{{{{{self.ref}}}}} = {self.display}: {kind}{r.label} ({describe_frame(r.qualifiers)}{extra}).{notes}"
 
 
 @dataclass
@@ -77,11 +78,13 @@ class FactBook:
     facts: dict[str, BookFact] = field(default_factory=dict)
     by_marker: dict[str, str] = field(default_factory=dict)
     turn_refs: list[str] = field(default_factory=list)
+    issued: int = 0                       # references handed out, including skipped ones
 
     def add(self, resolved: Resolved) -> str:
         ref = self.by_marker.get(resolved.marker)
         if ref is None:
-            ref = f"F{len(self.facts) + 1}"
+            self.issued += 1
+            ref = f"F{self.issued}"
             self.facts[ref] = BookFact(ref, resolved)
             self.by_marker[resolved.marker] = ref
         if ref not in self.turn_refs:
@@ -90,6 +93,10 @@ class FactBook:
 
     def add_marker(self, resolver: Resolver, marker: str) -> str:
         return self.add(resolver.resolve(marker))
+
+    def skip(self) -> None:
+        """Leave a gap in the numbering (a restored reference whose value no longer exists)."""
+        self.issued += 1
 
     def start_turn(self) -> None:
         self.turn_refs = []

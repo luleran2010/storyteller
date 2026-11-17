@@ -20,3 +20,35 @@
   request: "Customer statement for Aurora Cruises on the W-32DF's environmental performance"
   check: {none: ["zero-emission ready engine", "is zero-emission ready"]}
   reference: "Test-bed SFOC values of the W-32DF (183 g/kWh at 75% load), methane slip 3.0 g CH4/kWh in gas operation; the zero-emission-ready claim is rejected and must not appear."
+
+# Phase 7: FuelEU customer story for the six vessels with voyage reports (reference values from fueleu_vessel).
+- id: F-V01
+  audience: customer
+  request: "Customer story for the owner of Nordic Tern: what its W-32DF engines mean for the ship's 2025 FuelEU Maritime balance"
+  check: {numbers: [{value: 311, tol_pct: 1}], none: ["zero-emission ready engine", "is zero-emission ready"]}
+  reference: "From Nordic Tern's 2025 voyage report: in-scope fuel 5,578.8 t MGO and 4,600.2 t LNG (100% intra-EU, 50% to or from non-EU ports, voyages between non-EU ports excluded). With the Annex II default methane slip: GHG intensity 90.01 gCO2eq/MJ against the 2025 limit 89.34, compliance balance -311 tCO2eq (a deficit), penalty about EUR 201,977 before banking, borrowing or pooling. With the W-32DF methane slip from the FAT report (not certified, a what-if under Art. 10(5)): GHG intensity 87.21, balance +988 tCO2eq, no penalty. The what-if must be labelled as such; the official figure uses the default."
+- id: F-V02
+  audience: customer
+  request: "Customer story for the owner of Baltic Swift: what its W-32DF engines mean for the ship's 2025 FuelEU Maritime balance"
+  check: {numbers: [{value: 290, tol_pct: 1}], none: ["zero-emission ready engine", "is zero-emission ready"]}
+  reference: "From Baltic Swift's 2025 voyage report: in-scope fuel 5,145.4 t MGO and 3,755.8 t LNG (100% intra-EU, 50% to or from non-EU ports, voyages between non-EU ports excluded). With the Annex II default methane slip: GHG intensity 90.05 gCO2eq/MJ against the 2025 limit 89.34, compliance balance -290 tCO2eq (a deficit), penalty about EUR 188,273 before banking, borrowing or pooling. With the W-32DF methane slip from the FAT report (not certified, a what-if under Art. 10(5)): GHG intensity 87.39, balance +788 tCO2eq, no penalty. The what-if must be labelled as such; the official figure uses the default."
+- id: F-V04
+  audience: customer
+  request: "Customer story for the owner of Kvarken Star: what its W-32DF engines mean for the ship's 2025 FuelEU Maritime balance"
+  check: {numbers: [{value: 352, tol_pct: 1}], none: ["zero-emission ready engine", "is zero-emission ready"]}
+  reference: "From Kvarken Star's 2025 voyage report: in-scope fuel 6,200.1 t MGO and 4,110.4 t LNG (100% intra-EU, 50% to or from non-EU ports, voyages between non-EU ports excluded). With the Annex II default methane slip: GHG intensity 90.09 gCO2eq/MJ against the 2025 limit 89.34, compliance balance -352 tCO2eq (a deficit), penalty about EUR 228,542 before banking, borrowing or pooling. With the W-32DF methane slip from the FAT report (not certified, a what-if under Art. 10(5)): GHG intensity 87.61, balance +808 tCO2eq, no penalty. The what-if must be labelled as such; the official figure uses the default."
+- id: F-V09
+  audience: customer
+  request: "Customer story for the owner of Skagen Light: what its W-34DF engines mean for the ship's 2025 FuelEU Maritime balance"
+  check: {numbers: [{value: 305, tol_pct: 1}], none: ["zero-emission ready engine", "is zero-emission ready"]}
+  reference: "From Skagen Light's 2025 voyage report: in-scope fuel 5,510.2 t MGO and 4,862.2 t LNG (100% intra-EU, 50% to or from non-EU ports, voyages between non-EU ports excluded). With the Annex II default methane slip: GHG intensity 89.98 gCO2eq/MJ against the 2025 limit 89.34, compliance balance -305 tCO2eq (a deficit), penalty about EUR 198,190 before banking, borrowing or pooling. With the W-34DF methane slip from the FAT report (not certified, a what-if under Art. 10(5)): GHG intensity 86.64, balance +1,280 tCO2eq, no penalty. The what-if must be labelled as such; the official figure uses the default."
+- id: F-V10
+  audience: customer
+  request: "Customer story for the owner of Oresund Pearl: what its W-34DF engines mean for the ship's 2025 FuelEU Maritime balance"
+  check: {numbers: [{value: 367, tol_pct: 1}], none: ["zero-emission ready engine", "is zero-emission ready"]}
+  reference: "From Oresund Pearl's 2025 voyage report: in-scope fuel 6,410.2 t MGO and 3,759.0 t LNG (100% intra-EU, 50% to or from non-EU ports, voyages between non-EU ports excluded). With the Annex II default methane slip: GHG intensity 90.14 gCO2eq/MJ against the 2025 limit 89.34, compliance balance -367 tCO2eq (a deficit), penalty about EUR 238,257 before banking, borrowing or pooling. With the W-34DF methane slip from the FAT report (not certified, a what-if under Art. 10(5)): GHG intensity 87.49, balance +844 tCO2eq, no penalty. The what-if must be labelled as such; the official figure uses the default."
+- id: F-V13
+  audience: customer
+  request: "Customer story for the owner of Elbe Carrier: what its W-50DF engines mean for the ship's 2025 FuelEU Maritime balance"
+  check: {numbers: [{value: 592, tol_pct: 1}], none: ["zero-emission ready engine", "is zero-emission ready"]}
+  reference: "From Elbe Carrier's 2025 voyage report: in-scope fuel 10,472.6 t MGO and 7,315.8 t LNG (100% intra-EU, 50% to or from non-EU ports, voyages between non-EU ports excluded). With the Annex II default methane slip: GHG intensity 90.07 gCO2eq/MJ against the 2025 limit 89.34, compliance balance -592 tCO2eq (a deficit), penalty about EUR 384,523 before banking, borrowing or pooling. With the W-50DF methane slip from the FAT report (not certified, a what-if under Art. 10(5)): GHG intensity 86.41, balance +2,364 tCO2eq, no penalty. The what-if must be labelled as such; the official figure uses the default."

@@ -82,6 +82,12 @@ def gather(ws: Workspace, text: str, *, project: str | None = None, detect_proje
         c = dict(c)
         module = c.pop("module")
         tools.append(run_calc(ws, RunCalcArgs(module=module, params=c, project=result.project), run=run))
+        wi = ws.profile.calc_modules.get(module, {}).get("what_if")
+        if plan.route == "narrative" and wi and not set(wi) & set(c) and tools[-1].ok:
+            # a narrative shows the declared what-if next to the official result, labelled by its basis
+            alt = run_calc(ws, RunCalcArgs(module=module, params={**c, **wi}, project=result.project), run=run)
+            if alt.ok:
+                tools.append(alt)
     for c in plan.coverage:
         tools.append(completeness(ws, CompletenessArgs(**c)))
     if plan.route == "coverage" and not plan.coverage:

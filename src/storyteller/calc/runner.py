@@ -65,6 +65,10 @@ class CalcRunner:
                     v = sorted(e.id for e in self.index.entities.values() if e.type == p["entity_type"])
                 v = [self._entity(x, p["entity_type"], name) for x in (v if isinstance(v, list) else [v])]
             elif p.get("entity_type"):
+                if v is None and p.get("default_from"):   # e.g. a vessel's engine type from the entity index
+                    rel, of = p["default_from"]["relation"], p["default_from"]["of"]
+                    v = next((tgt for src, r, tgt in sorted(self.index.relations) if src == out.get(of) and r == rel),
+                             None)
                 if v is None:
                     raise CalcError(f"parameter {name} ({p['entity_type']}) is required")
                 v = self._entity(v, p["entity_type"], name)
@@ -87,6 +91,12 @@ class CalcRunner:
         cfg = self.profile.calc_modules[module_id]
         values = {**{k: (str(v) if not isinstance(v, list) else v) for k, v in params.items()},
                   "reporting_year": self.profile.reporting_year}
+        prefer = self._fact_filter(cfg, params)
+
+        def get(key: str, where: dict[str, str]):
+            """With a fact filter (e.g. another methodology version), prefer facts that match it."""
+            found = self.facts.get(key, {**where, **prefer}, project) if prefer else None
+            return found or self.facts.get(key, where, project)
         used: list[tuple[str, Sourced]] = []
         missing: list[str] = []
         absent: list[str] = []           # optional inputs with no fact; recorded so a later fact makes results stale
@@ -97,18 +107,18 @@ class CalcRunner:
             if "*" in key:
                 found = {}
                 for k in self.facts.find_keys(key):
-                    r = self.facts.get(k, where, project)
+                    r = get(k, where)
                     if r is None:
                         continue
                     suffix = k.split("@", 1)[1] if "@*" in key else k.rsplit(".", 1)[1]
                     s = sourced(r, binding.replace(key, k))
-                    found[Decimal(suffix) if "@*" in key else suffix] = s
+                    found[_suffix_key(suffix) if "@*" in key else suffix] = s
                     used.append((s.key, s))
                 if not found:
                     optional = any(_glob(name, o) for o in cfg.get("optional", []))
                     (absent if optional else missing).append(binding)
                 return found
-            r = self.facts.get(key, where, project)
+            r = get(key, where)
             if r is None:
                 optional = any(_glob(name, o) for o in cfg.get("optional", []))
                 (absent if optional else missing).append(binding)
@@ -130,12 +140,23 @@ class CalcRunner:
             raise CalcError(f"{module_id}: no value found for {', '.join(missing)}")
         return inputs, used, absent
 
+    @staticmethod
+    def _fact_filter(cfg: dict, params: dict[str, Any]) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for name, p in cfg.get("params", {}).items():
+            if p.get("fact_filter") and str(params.get(name)) != str(p.get("default")):
+                out.update({k: v.format(value=params[name]) for k, v in p["fact_filter"].items()})
+        return out
+
     # -- run --------------------------------------------------------------------------------------------
     def run(self, module_id: str, params: dict[str, Any], *, project: str | None = None,
             scenario: str = "reported", run: str = "interactive") -> CalcRun:
         module = get_module(module_id)
         spec = module.spec
         params = self.normalise_params(module_id, params)
+        wi = self.profile.calc_modules[module_id].get("what_if")
+        if wi and all(str(params.get(k)) == str(v) for k, v in wi.items()):
+            scenario = "what_if"     # the binding declares these parameter values hypothetical
         inputs, used, absent = self.bind(module_id, params, project)
         module_version = f"{spec.version}/{spec.reference_version}"
         inputs_hash = hashlib.sha256(json.dumps(
@@ -154,8 +175,10 @@ class CalcRunner:
         result: ModuleResult = module.compute(inputs, params)
         cfg = self.profile.calc_modules[module_id]
         fmt = {**{k: str(v) for k, v in params.items()}, "reporting_year": self.profile.reporting_year}
+        method = next((f"{module_id} {params[n]}" for n, p in cfg.get("params", {}).items()
+                       if p.get("sets_method") and n in params), f"{module_id} {spec.reference_version}")
         q: dict[str, Any] = {"period": str(cfg.get("period", "{reporting_year}")).format(**fmt),
-                             "method": f"{module_id} {spec.reference_version}", "scope": spec.scope}
+                             "method": method, "scope": spec.scope}
         if cfg.get("entity"):
             q["entity"] = cfg["entity"].format(**fmt)
         if project:
@@ -205,6 +228,14 @@ class CalcRunner:
                 if not excluded:
                     self.catalog.execute("INSERT OR REPLACE INTO project_members VALUES (?,?,?,?,?,?,?)",
                                          (pid, "trace", trace.id, "derived", reason, "system", now))
+
+
+def _suffix_key(suffix: str) -> Decimal | str:
+    """``@`` suffixes are curve points (numbers, e.g. load %) or group labels (e.g. an MRV scope)."""
+    try:
+        return Decimal(suffix)
+    except ArithmeticError:
+        return suffix
 
 
 def _glob(name: str, pattern: str) -> bool:

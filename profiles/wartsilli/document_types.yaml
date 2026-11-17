@@ -242,6 +242,8 @@ types:
     aggregates:
       - {fact: "vessel.{entity}.avg_load", kind: weighted_mean, column: 'AvgLoad_%', weight: RunHrs, unit: "%",
          label: "running-hours-weighted mean of monthly average load"}
+      - {fact: "vessel.{entity}.telemetry_mgo_t", kind: sum, column: MGO_t, unit: t}
+      - {fact: "vessel.{entity}.telemetry_lng_t", kind: sum, column: LNG_t, unit: t}
 
   - id: voyage_report
     label: Voyage report
@@ -249,6 +251,11 @@ types:
     table: true
     main_entity: '(?P<id>V\d+)_'
     supersession: entity
+    aggregates:   # fuel per MRV scope label (intra-EU, EU-to-non-EU, non-EU-to-EU, non-EU), for FuelEU
+      - {fact: "vessel.{entity}.voyage_mgo_t@{group}", kind: group_sum, column: 'MGO consumed (t)',
+         group_by: 'MRV scope', unit: t}
+      - {fact: "vessel.{entity}.voyage_lng_t@{group}", kind: group_sum, column: 'LNG consumed (t)',
+         group_by: 'MRV scope', unit: t}
 
   - id: facility_energy
     label: Facility energy data

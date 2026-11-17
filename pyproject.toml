@@ -48,5 +48,9 @@ markers = [
 [tool.ruff]
 line-length = 120
 src = ["src"]
-# generated modules are checked by their own validation (ruff errors and pyflakes), not by the style rules
-extend-exclude = ["src/storyteller/calc/modules/generated"]
+# generated modules are checked by their own validation (ruff errors and pyflakes), not by the style rules;
+# the ported FuelEU library and its tests are kept as ported
+extend-exclude = ["src/storyteller/calc/modules/generated", "src/storyteller/calc/modules/fueleu", "tests/fueleu"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]

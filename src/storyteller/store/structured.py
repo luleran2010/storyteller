@@ -150,34 +150,60 @@ def _completeness(con: sqlite3.Connection, docs: list[CatalogDoc], profile: Prof
             doc_type=d.doc_type, entity=d.main_entity, name=name)
         facts.append(Fact(key, str(len(present)), "months", False, d.id, f"column {series['period_column']}", quote,
                           "store:completeness", {"period": str(year), "basis": "calculated"}, d.main_entity))
-        for agg in profile.doc_type(d.doc_type).aggregates:
-            f = _aggregate(agg, rows, d, str(year), len(present), len(expected))
-            if f:
-                facts.append(f)
+    for d in docs:   # aggregates run for every table type that declares them, with or without a series
+        aggs = profile.doc_type(d.doc_type).aggregates
+        if not aggs or not d.main_entity or d.doc_type not in groups:
+            continue
+        rows = [r for r in groups[d.doc_type].rows if r["source_file"] == d.id]
+        for agg in aggs:
+            facts += _aggregate(agg, rows, d, str(year))
     return facts
 
 
-def _aggregate(agg: dict, rows: list[dict], d: CatalogDoc, period: str, present: int, expected: int) -> Fact | None:
-    """A fact computed by code from a series table (e.g. the running-hours-weighted mean load)."""
-    col, wcol = norm_col(agg["column"]), norm_col(agg.get("weight", ""))
-    pairs = []
-    for r in rows:
-        try:
-            v = Decimal(str(r.get(col)))
-            w = Decimal(str(r.get(wcol))) if wcol else Decimal(1)
-        except (InvalidOperation, TypeError):
-            continue
-        pairs.append((v, w))
-    total_w = sum((w for _, w in pairs), Decimal(0))
-    if not pairs or total_w == 0 or agg.get("kind") != "weighted_mean":
+def _dec(v) -> Decimal | None:
+    try:
+        return Decimal(str(v))
+    except (InvalidOperation, TypeError):
         return None
-    value = (sum((v * w for v, w in pairs), Decimal(0)) / total_w).quantize(Decimal("0.01"))
-    note = f"{agg.get('label', agg['kind'])} of {agg['column']} over {len(pairs)} months"
-    if present < expected:
-        note += f" ({present} of {expected} months present)"
-    return Fact(agg["fact"].format(entity=d.main_entity), str(value), agg.get("unit"), False, d.id,
-                f"column {agg['column']}", note, "store:aggregate",
-                {"period": period, "basis": "calculated"}, d.main_entity)
+
+
+def _aggregate(agg: dict, rows: list[dict], d: CatalogDoc, period: str) -> list[Fact]:
+    """Facts computed by code from a table: weighted_mean, sum, or group_sum (one fact per group value)."""
+    kind, col = agg.get("kind"), norm_col(agg["column"])
+    q = {"period": period, "basis": "calculated"}
+    key = agg["fact"]
+
+    def fact(k: str, value: Decimal, note: str) -> Fact:
+        return Fact(k, f"{value.normalize():f}" if value == value.to_integral() else str(value), agg.get("unit"),
+                    False, d.id, f"column {agg['column']}", note, "store:aggregate", q, d.main_entity)
+
+    if kind == "weighted_mean":
+        wcol = norm_col(agg.get("weight", ""))
+        pairs = [(v, w) for r in rows if (v := _dec(r.get(col))) is not None
+                 and (w := _dec(r.get(wcol)) if wcol else Decimal(1)) is not None]
+        total_w = sum((w for _, w in pairs), Decimal(0))
+        if not pairs or total_w == 0:
+            return []
+        value = (sum((v * w for v, w in pairs), Decimal(0)) / total_w).quantize(Decimal("0.01"))
+        return [fact(key.format(entity=d.main_entity), value,
+                     f"{agg.get('label', kind)} of {agg['column']} over {len(pairs)} rows")]
+    if kind == "sum":
+        vals = [v for r in rows if (v := _dec(r.get(col))) is not None]
+        if not vals:
+            return []
+        return [fact(key.format(entity=d.main_entity), sum(vals, Decimal(0)),
+                     f"sum of {agg['column']} over {len(vals)} rows")]
+    if kind == "group_sum":
+        gcol = norm_col(agg["group_by"])
+        groups: dict[str, list[Decimal]] = {}
+        for r in rows:
+            v = _dec(r.get(col))
+            if v is not None and r.get(gcol):
+                groups.setdefault(str(r[gcol]), []).append(v)
+        return [fact(key.format(entity=d.main_entity, group=g), sum(vs, Decimal(0)),
+                     f"sum of {agg['column']} over {len(vs)} rows with {agg['group_by']} = {g}")
+                for g, vs in sorted(groups.items())]
+    return []
 
 
 def completeness_report(con: sqlite3.Connection, entity_id: str, series: str | None = None) -> list[dict]:

@@ -19,7 +19,9 @@
     "{{s12:a0>s12:a1::scope1_total}}": {"kind": "trace", "value": "-412", "unit": "tCO2e", "label": "Change in Scope 1 emissions", "mode": "delta", "is_change": true, "qualifiers": {"period": "2024 -> 2025", "method": "scope12_operations v1", "scope": "scope1", "basis": "calculated"}},
     "{{cat11:t1::co2e_total}}": {"kind": "trace", "value": "439690", "unit": "tCO2e", "label": "Lifetime CO2e per engine, T1", "step_kind": "calculated", "qualifiers": {"period": "2025", "method": "cat11_use_phase v3", "scope": "cat11", "basis": "calculated", "project": "T1"}},
     "{{fact:assumption.container.load~1}}": {"kind": "alternative", "value": "70", "unit": "%", "label": "assumption.container.load (rejected)", "status": "superseded", "qualifiers": {"period": "2024", "method": "cat11 v2", "scope": "cat11", "basis": "reported"}},
-    "{{fact:emission_factor.mgo}}": {"kind": "fact", "value": "3.206", "unit": "tCO2/t", "label": "emission_factor.mgo", "qualifiers": {"period": "2025", "method": "cat11 v3", "scope": "cat11", "basis": "default_factor"}}
+    "{{fact:emission_factor.mgo}}": {"kind": "fact", "value": "3.206", "unit": "tCO2/t", "label": "emission_factor.mgo", "qualifiers": {"period": "2025", "method": "cat11 v3", "scope": "cat11", "basis": "default_factor"}},
+    "{{fe:v09::ghg_intensity.actual}}": {"kind": "trace", "value": "89.98", "unit": "gCO2eq/MJ", "label": "GHG intensity of energy used on board", "step_kind": "calculated", "qualifiers": {"period": "2025", "method": "fueleu_vessel 2023/1805", "scope": "fueleu", "basis": "calculated", "entity": "V09"}},
+    "{{fe:v09::target.ghg_intensity}}": {"kind": "trace", "value": "89.3368", "unit": "gCO2eq/MJ", "label": "GHG intensity limit 2025", "step_kind": "calculated", "qualifiers": {"period": "2025", "method": "fueleu_vessel 2023/1805", "scope": "fueleu", "basis": "calculated", "entity": "V09"}}
   },
   "cases": [
     {"id": "ok01", "expect": [], "text": "One W-38 engine on a container vessel emits 506,950 tCO2e {{cat11:v3::co2e_total}} over its lifetime."},
@@ -74,6 +76,10 @@
     {"id": "c3d", "expect": ["C3"], "text": "Category 11 emissions rose 7.1% {{cat11:v2>cat11:v3::co2e_total%}}, partly due to the change from v2 to v3."},
     {"id": "c3e", "expect": ["C3"], "text": "Emissions went down by 15,000 tCO2e {{cat11:q2>cat11:q3::co2e_total}} from Q2 to Q3 2025."},
     {"id": "c3f", "expect": ["C1", "C3"], "text": "Lifetime emissions fell from 506,950 tCO2e {{cat11:v3::co2e_total}} to 545,940 tCO2e {{cat11:v2::co2e_total}} after the update."},
+    {"id": "c3o1", "expect": ["C3"], "text": "The GHG intensity of 89.98 gCO2eq/MJ {{fe:v09::ghg_intensity.actual}} is below the 2025 limit of 89.34 gCO2eq/MJ {{fe:v09::target.ghg_intensity}}."},
+    {"id": "c3o2", "expect": [], "text": "The GHG intensity of 89.98 gCO2eq/MJ {{fe:v09::ghg_intensity.actual}} exceeds the 2025 limit of 89.34 gCO2eq/MJ {{fe:v09::target.ghg_intensity}}."},
+    {"id": "c3o3", "expect": ["C3"], "text": "The 2025 limit of 89.34 gCO2eq/MJ {{fe:v09::target.ghg_intensity}} is higher than the ship's 89.98 gCO2eq/MJ {{fe:v09::ghg_intensity.actual}}."},
+    {"id": "c3o4", "expect": [], "text": "At 89.98 gCO2eq/MJ {{fe:v09::ghg_intensity.actual}} the ship misses the limit of 89.34 gCO2eq/MJ {{fe:v09::target.ghg_intensity}}."},
 
     {"id": "c4a", "expect": ["C4"], "text": "The W-38 reduces lifetime emissions to 446,116 tCO2e {{cat11:wi::co2e_total}}."},
     {"id": "c4b", "expect": ["C4"], "text": "The transition fuel mix achieved a 12% reduction {{cat11:v3>cat11:wi::co2e_total%}}."},

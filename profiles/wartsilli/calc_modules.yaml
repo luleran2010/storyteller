@@ -12,8 +12,12 @@ cat11_use_phase:
     segment: {entity_type: segment}
     scenario: {choices: [baseline, transition], default: baseline}
     units: {number: true, default: 1}
+    # another methodology version: inputs come from that version's documents where it states them (even if
+    # superseded); the result is a what-if in that method's frame, never a reported figure
+    methodology: {choices: [v3, v2], default: v3, fact_filter: {method: "cat11 {value}"}, sets_method: true}
   period: "{reporting_year}"
   entity: "{product}"
+  what_if: {methodology: v2}
   inputs:
     rated_power_mw: "product.{product}.rated_mw"
     fuel_type: "product.{product}.fuel_type"
@@ -98,3 +102,24 @@ scope12_operations_gen:
       natural_gas_mwh: facility.{site}.natural_gas_mwh
       testbed_mgo_t: facility.{site}.testbed_mgo_t
       country: facility.{site}.country
+
+fueleu_vessel:
+  params:
+    vessel: {entity_type: vessel}
+    engine: {entity_type: product, default_from: {relation: engine_type, of: vessel}}
+    slip_source: {choices: [annex_ii, test_report], default: annex_ii}
+    year: {number: true, default: 2025}
+  period: "{year}"
+  entity: "{vessel}"
+  # the FAT slip is not certified (Art. 10(5)): such runs are what-ifs, and narratives show them next to the official balance
+  what_if: {slip_source: test_report}
+  inputs:
+    mgo_t: "vessel.{vessel}.voyage_mgo_t@*"
+    lng_t: "vessel.{vessel}.voyage_lng_t@*"
+    telemetry_months: "vessel.{vessel}.telemetry_months"
+    telemetry_mgo_t: "vessel.{vessel}.telemetry_mgo_t"
+    telemetry_lng_t: "vessel.{vessel}.telemetry_lng_t"
+    avg_load: "vessel.{vessel}.avg_load"
+    sfoc_curve: "product.{engine}.sfoc@*"
+    methane_slip: "product.{engine}.methane_slip"
+  optional: [telemetry_*, avg_load, sfoc_curve, methane_slip, lng_t]

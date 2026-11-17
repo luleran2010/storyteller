@@ -8,6 +8,11 @@ direction:
   down: [decrease, decreased, decreases, decreasing, fell, fall, falls, fallen, dropped, drop, declined, decline,
          lower, reduced, reduce, reduces, reduction, cut, cuts, less, saving, savings, saved, down, went down]
 
+# Comparison between two cited values of the same unit (check C3): "A is below B" needs A < B.
+comparison_order:
+  below: [below, under, less than, lower than, beneath, short of, within]
+  above: [above, exceeds, exceed, exceeding, exceeded, over, higher than, more than, greater than, misses, missing, outside]
+
 # Words that introduce a change, ratio or share (check C2): a number right after/before them must cite a
 # computed change or share step, not a raw value.
 change_cues_before: [by, an increase of, a decrease of, a reduction of, a change of, a rise of, a drop of,

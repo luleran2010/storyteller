@@ -7,9 +7,10 @@ import pkgutil
 
 from storyteller.calc.api import CalcError, CalcModule
 from storyteller.calc.modules.cat11_use_phase import Cat11UsePhase
+from storyteller.calc.modules.fueleu_vessel import FuelEUVessel
 from storyteller.calc.modules.scope12_operations import Scope12Operations
 
-MODULES: dict[str, type] = {m.spec.id: m for m in (Cat11UsePhase, Scope12Operations)}
+MODULES: dict[str, type] = {m.spec.id: m for m in (Cat11UsePhase, Scope12Operations, FuelEUVessel)}
 
 
 def _generated() -> dict[str, type]:

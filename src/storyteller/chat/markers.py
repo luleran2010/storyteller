@@ -42,6 +42,7 @@ class Resolved(BaseModel):
     sources: list[str] = []               # corpus paths behind the value
     step_kind: str | None = None          # input | factor | constant | calculated (trace steps)
     is_change: bool = False               # a change, ratio or share (delta/pct markers, change/share steps)
+    notes: list[str] = []                 # the step's notes (assumptions, gaps), shown to writers with the value
 
 
 class MarkerError(KeyError):
@@ -118,7 +119,7 @@ class WorkspaceResolver:
                     status = e.status
         if b is None:
             return Resolved(marker=marker, kind="trace", value=sa.value, unit=sa.unit, label=sa.label,
-                            qualifiers=qa, status=status, sources=sources, step_kind=sa.kind,
+                            qualifiers=qa, status=status, sources=sources, step_kind=sa.kind, notes=list(sa.notes[:4]),
                             is_change=sa.kind == "calculated" and bool(_CHANGE_WORDS.search(f"{sa.id} {sa.label}")))
         tb = self._trace(b)
         if step not in tb:
