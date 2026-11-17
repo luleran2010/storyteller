@@ -15,5 +15,5 @@ const tip = computed(() => (e.value ? `${e.value.name} (${e.value.type})${e.valu
 </script>
 
 <template>
-  <span class="chip" :title="tip"><Layers aria-hidden="true" />{{ id }}</span>
+  <span class="chip" :title="tip"><Layers aria-hidden="true" /><span class="chip-text">{{ id }}</span></span>
 </template>

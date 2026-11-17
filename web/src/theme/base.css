@@ -180,13 +180,15 @@ table.data tbody tr:last-child td { border-bottom: 0; }
 
 /* ST / EntityChip, ST / ProjectChip, ST / KindTag: 18 px, padding 1 6, 12 px semibold */
 .chip {
-  display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 1px 6px; max-width: 260px;
+  display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 1px 6px; max-width: min(260px, 100%);
   font-size: var(--font-size-xs); line-height: 16px; font-weight: var(--font-weight-semibold); color: var(--text-primary);
   background: var(--bg-muted); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; vertical-align: middle; text-decoration: none;
 }
 .chip svg { width: 14px; height: 14px; flex: none; }
-.chip .origin { font-weight: var(--font-weight-regular); color: var(--text-tertiary); }
+.chip .origin { flex: none; font-weight: var(--font-weight-regular); color: var(--text-tertiary); }
+/* long chip text ends in an ellipsis (a bare text node in a flex chip cannot) */
+.chip .chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .chip.project { background: var(--bg-surface); border-color: var(--border-default); }
 .chip.project.suggested { border: 1px dotted var(--border-strong); }
 a.chip:hover { text-decoration: none; border-color: var(--border-strong); }
