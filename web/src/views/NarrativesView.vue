@@ -255,6 +255,7 @@ td.actions { width: 120px; }
 .fcontrol { display: flex; flex-direction: column; gap: var(--space-1); }
 .helper { font-size: var(--font-size-xs); line-height: 1.33; color: var(--text-tertiary); }
 .inline { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; min-height: 32px; }
+.fcontrol.inline { flex-direction: row; }
 .wide { width: 100%; max-width: 521px; }
 .topic { min-height: 36px; }
 .lang { width: 200px; }

@@ -123,7 +123,7 @@ const CHECK_HELP: Record<string, string> = {
             </div>
             <div v-if="qualLine(c) && !isBlocked(c.id)" class="caption">{{ qualLine(c) }}</div>
             <div v-for="f in flagsFor(c.id).filter(x => x.check !== 'claim')" :key="f.id" class="flag-box" data-testid="plan-flag">
-              <div class="flag-text"><Flag class="ico" aria-hidden="true" /><span>{{ f.check }} · {{ CHECK_HELP[f.check] ?? 'check' }}: {{ f.message }}
+              <div class="flag-text"><Flag class="ico" aria-hidden="true" /><span>{{ f.check }} · {{ CHECK_HELP[f.check] ?? 'check' }}: {{ f.message.replace(/\.?\s*$/, '.') }}
                 <template v-if="f.check !== 'binding'"> Rebind, remove, or keep and disclose the difference in the intent.</template></span></div>
               <div v-if="canEdit" class="flag-actions"><button class="btn" @click="remove(i)">Remove</button></div>
             </div>

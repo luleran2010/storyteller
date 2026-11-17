@@ -19,17 +19,32 @@ npm run build        # type check and production build into dist/
   `mock/streams/*.sse` are recorded chat and draft streams (`<name>.match.txt` lists the keywords that select one).
 - Demo accounts come from `config/demo_users.yaml` (password `demo`).
 
+## Design
+
+The screens follow the Penpot file "Storyteller prototype" (boards S1a–S8b on page "03 Screens", components on
+"02 Components"). `DESIGN_AUDIT.md` compares every board with the app and records how each difference was resolved.
+`node scripts/capture-screens.mjs <dir>` (with `npm run dev:mock` running) captures every designed state at 1440 × 900
+as a screenshot and a structural outline, for checking a screen against its board.
+
 ## Known gaps (need backend work)
 
-The screens follow `docs/storyteller_frontend_plan.md` phases F0-F5. These parts are shown disabled or read-only
-because the API has no endpoint for them yet:
+The screens follow `docs/storyteller_frontend_plan.md` phases F0-F5 and the Penpot design. These parts are built but
+shown disabled, read-only or derived from other endpoints, because the API has no endpoint for them yet:
 
+- top bar: global search (matches the cached document, calculation and entity lists in the browser instead) and help
+  content (the help button shows the reading rules)
 - profile editing (source rules, plausibility, lexicon, project definitions and rules with preview, create/archive
-  project), claim decisions, document upload with job progress, users management
+  project), claim decisions and proposals, claim owners and attached evidence, document upload with job progress,
+  users management
 - chat: creating an issue from an answer, model selection, starter questions from the profile
+- evidence panel: which project traces use a project assumption and who set it
+- documents: project memberships are read per project (one members request per active project)
 - data issues: keeping an issue open with a status such as "needs supplier contact"
-- narratives: templates, entities/length/language in the request, regenerate with instructions, version diff for
-  outdated narratives; stored narrative citations have no offsets or uncited list (uncited numbers are not greyed)
+- narratives: templates, entities/length/language in the request, regenerate with instructions, version counter and
+  repair count, a submit-for-review state and "request changes", comments anchored to a paragraph, a source appendix
+  in the PDF export, version diff for outdated narratives; stored narrative citations have no offsets or uncited list
+  (uncited numbers are not greyed)
+- projects: owner and description, usage per project assumption
 - overview: per-quarter figures and trends
 - answers stored before the citation offset fix can carry a `written_start` one character early; the frontend
   re-aligns the number

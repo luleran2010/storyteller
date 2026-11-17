@@ -114,6 +114,7 @@ const approver = computed(() => session.can('approve'))
 const currentStep = computed(() => {
   const s = n.value?.status ?? 'created'
   if (s === 'approved') return 5
+  if (showPlan.value) return 2
   if (s === 'drafted') return approver.value ? 4 : 3
   if (s === 'planned' || showPlan.value) return 2
   return 1

@@ -109,10 +109,13 @@ await go(`/calcs/${encodeURIComponent(SCOPE12)}?scope=all&tab=compare`); await s
 await go('/narratives?scope=all'); await snap('S5a-narratives-list')
 await go('/narratives?project=T1&new=1'); await snap('S5b-narrative-request')
 await go('/narratives/405c9d89d2a5?project=T1'); await snap('S6a-narrative-draft')
+await page.getByRole('button', { name: 'Back to content plan' }).click(); await page.waitForTimeout(800); await snap('S5c-narrative-plan')
 await go('/narratives/8554b821f09a?project=T1'); await snap('S6e-narrative-approved')
 await login('henrik', '/narratives/405c9d89d2a5')
 await go('/narratives/405c9d89d2a5?project=T1'); await snap('S6b-narrative-review')
 await page.getByTestId('approve').click().catch(() => {}); await page.waitForTimeout(400); await snap('S6c-approval-dialog')
+for (const box of await page.getByTestId('approve-dialog').locator('textarea').all()) await box.fill('The method change is disclosed in the cover letter.')
+await snap('S6d-approval-filled')
 await page.keyboard.press('Escape')
 await login('anna', '/projects/T1?project=T1')
 for (const tab of ['summary', 'assumptions', 'members', 'rules', 'activity']) {
