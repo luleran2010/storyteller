@@ -253,6 +253,14 @@ All four: the conversation list is hidden while the panel is open (AppShell). He
 | Invented | Headline value cards and the "Frame" qualifier card. The design has no cards; the values are in the meta row and the frame qualifiers in the explanation table's Qualifiers column. | ✅ |
 | Wrong contents | **Explanation is a table**: columns Step · Value · Formula or basis · Qualifiers, tree rows with expand chevrons and indentation, value as citation chip. App shows an indented text tree. | ✅ |
 
+### (Graph tab)
+
+No board. The tab embedded the backend's HTML explorer in a frame: its numbers could not open the evidence panel
+(rule 1), it ignored the design tokens and the theme, loaded Google Fonts, and stayed blank where frames are blocked.
+It is now drawn by the app (`TraceGraph.vue`): steps list with filter, the dependency graph around a root step
+(Inputs / Effects, depth, All, Back; layout ported from the backend explorer) and the step details with chips,
+frame, formula and evidence cards. "Export › HTML graph" still opens the backend page. | ✅
+
 ### S4b Trace · Inputs (project scope)
 
 | | Finding | Status |

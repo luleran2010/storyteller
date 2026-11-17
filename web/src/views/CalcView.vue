@@ -11,6 +11,7 @@ import { useSession } from '@/stores/session'
 import { basename, formatDate, humanize } from '@/lib/format'
 import TraceTable, { type Step } from '@/components/TraceTable.vue'
 import Banner from '@/components/Banner.vue'
+import TraceGraph from '@/components/TraceGraph.vue'
 import { useProjects } from '@/composables/useScope'
 import { useUi } from '@/stores/ui'
 import ValueCell from '@/components/ValueCell.vue'
@@ -190,9 +191,8 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
         <TraceTable v-if="tab === 'explanation'" :trace-id="row.trace_id" :steps="steps" :roots="headlines.map(h => h.id)" :frame="frame"
           :project-keys="projectKeys" :stale="stale" />
 
-        <div v-else-if="tab === 'graph'" class="graph panel">
-          <iframe :src="`/api/calcs/${row.trace_id}/graph`" title="Trace graph" sandbox="allow-scripts" />
-        </div>
+        <TraceGraph v-else-if="tab === 'graph'" :trace-id="row.trace_id" :steps="steps" :headline-ids="headlines.map(h => h.id)" :frame="frame"
+          :project-keys="projectKeys" :stale="stale" />
 
         <!-- inputs (S4b): Input · Value · Basis · Evidence · Rejected alternatives -->
         <div v-else-if="tab === 'inputs'" class="table-wrap">
@@ -266,7 +266,8 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
 </template>
 
 <style scoped>
-.trace-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto !important; }
+.trace-title { min-width: min(320px, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto !important; }
+.title-row { flex-wrap: wrap; }
 .title-row { margin-bottom: var(--space-3); }
 .meta-row { display: flex; align-items: center; gap: var(--space-2); min-height: 20px; margin-bottom: var(--space-3); flex-wrap: wrap; }
 .meta-text { color: var(--text-secondary); margin-left: var(--space-2); }
@@ -277,8 +278,6 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
 }
 .menu button, .menu a { font: inherit; text-align: left; padding: 0 var(--space-2); height: 32px; line-height: 32px; color: var(--text-primary); background: none; border: 0; border-radius: var(--radius-sm); cursor: pointer; text-decoration: none; }
 .menu button:hover, .menu a:hover { background: var(--bg-muted); }
-.graph { height: 640px; overflow: hidden; }
-.graph iframe { width: 100%; height: 100%; border: 0; background: white; }
 .replaces { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--text-secondary); flex-wrap: wrap; }
 .ev-row { display: flex; align-items: center; gap: 4px; }
 .ev-row .btn { height: auto; padding: 0; }

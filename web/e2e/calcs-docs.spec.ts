@@ -32,6 +32,30 @@ test('inputs and compare tabs show evidence and API-computed changes', async ({ 
   await expect(page.locator('table.data')).toContainText('Change in')
 })
 
+test('the graph tab draws the trace in the app; nodes select steps and values open their evidence', async ({ page }) => {
+  await login(page, 'anna', `/calcs/${SCOPE12}?tab=graph`)
+  const graph = page.getByTestId('trace-graph')
+  await expect(graph.locator('iframe')).toHaveCount(0)
+  const nodes = graph.locator('g.node')
+  await expect(nodes.first()).toBeVisible()
+  expect(await nodes.count()).toBeGreaterThan(1)
+  // a node selects its step; the details show its value as a chip that opens the evidence panel
+  const other = nodes.filter({ hasNot: page.locator('.root') }).nth(1)
+  const label = await other.getAttribute('aria-label')
+  await other.click()
+  await expect(graph.locator('.d-title')).toHaveText(label!.split(': ')[0])
+  await graph.locator('.details').getByTestId('value').first().click()
+  await expect(page.getByTestId('evidence-title')).toBeVisible()
+  // "Show its inputs" makes the step the root; Back returns
+  const showInputs = graph.getByRole('button', { name: 'Show its inputs' })
+  if (await showInputs.count()) {
+    await showInputs.click()
+    await expect(graph.locator('.root-name .label')).toHaveText(label!.split(': ')[0])
+    await graph.getByRole('button', { name: 'Back' }).click()
+    await expect(graph.locator('.root-name .label')).not.toHaveText(label!.split(': ')[0])
+  }
+})
+
 test('switching to T1 filters documents and calculations and keeps the scope in shared links', async ({ page, browser }) => {
   await login(page, 'anna', '/documents')
   await expect(page.getByTestId('doc-table').locator('tbody tr').first()).toBeVisible()
