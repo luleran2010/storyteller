@@ -7,10 +7,12 @@ import { get } from '@/api/client'
 import type { User } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useSession } from '@/stores/session'
+import { useUi } from '@/stores/ui'
 import { t } from '@/strings'
 
 useCrumbs([{ label: t.nav.settings }])
 const session = useSession()
+const ui = useUi()
 const users = useQuery({ queryKey: ['demo-users'], queryFn: () => get<User[]>('/auth/users'), staleTime: Infinity })
 const models = useQuery({ queryKey: ['models'], queryFn: () => get<{ models: string[]; default: string; error?: string }>('/models') })
 const ROLES = ['analyst', 'head', 'engineer', 'sales', 'auditor', 'admin'] as const
@@ -42,6 +44,16 @@ const MATRIX: [string, string[]][] = [
           <dt>Entity types</dt><dd>{{ session.profile?.entity_types.join(', ') }}</dd>
           <dt>Project kinds</dt><dd>{{ session.profile?.project_kinds?.join(', ') }}</dd>
         </dl>
+      </section>
+
+      <!-- the theme switch lives here: the design's sidebar user block has only the sign-out button -->
+      <section class="panel panel-pad">
+        <h2>Appearance</h2>
+        <p class="caption">Colours follow the Light and Dark modes of the design tokens. Stored in this browser.</p>
+        <div class="tabs theme" role="tablist" aria-label="Theme">
+          <button role="tab" :aria-selected="ui.theme === 'light'" data-testid="theme-light" @click="ui.theme = 'light'">{{ t.common.light }}</button>
+          <button role="tab" :aria-selected="ui.theme === 'dark'" data-testid="theme-dark" @click="ui.theme = 'dark'">{{ t.common.dark }}</button>
+        </div>
       </section>
 
       <section class="panel panel-pad">

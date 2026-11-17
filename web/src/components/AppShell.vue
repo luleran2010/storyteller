@@ -1,33 +1,33 @@
 <script setup lang="ts">
+// ST / AppShell: ST / TopBar (switcher, breadcrumb, search, help) over ST / Sidebar and the content area; the evidence
+// panel (420 px) opens on the right and narrows the content (Panel = open).
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  LayoutGrid, Briefcase, FileText, AlertCircle, Calculator, FilePenLine, MessageCircle, ShieldCheck, Settings,
-  LogOut, ChevronRight, Moon, Sun, Building2,
+  LayoutDashboard, Briefcase, FileText, AlertCircle, Calculator, FilePenLine, MessageSquare, ShieldCheck, Settings,
+  LogOut, ChevronRight,
 } from 'lucide-vue-next'
 import ProjectSwitcher from './ProjectSwitcher.vue'
+import TopSearch from './TopSearch.vue'
+import HelpButton from './HelpButton.vue'
 import EvidencePanel from './EvidencePanel.vue'
 import { useSession } from '@/stores/session'
-import { useUi } from '@/stores/ui'
-import { useScope } from '@/composables/useScope'
 import { useEvidence } from '@/composables/useEvidence'
 import { crumbs } from '@/composables/useCrumbs'
 import { t } from '@/strings'
 
 const session = useSession()
-const ui = useUi()
 const router = useRouter()
-const { projectId, project } = useScope()
 const evidence = useEvidence()
 
 const nav = [
-  { name: 'overview', label: t.nav.overview, icon: LayoutGrid },
+  { name: 'overview', label: t.nav.overview, icon: LayoutDashboard },
   { name: 'projects', label: t.nav.projects, icon: Briefcase },
   { name: 'documents', label: t.nav.documents, icon: FileText },
   { name: 'issues', label: t.nav.issues, icon: AlertCircle },
   { name: 'calcs', label: t.nav.calcs, icon: Calculator },
   { name: 'narratives', label: t.nav.narratives, icon: FilePenLine },
-  { name: 'chat', label: t.nav.chat, icon: MessageCircle },
+  { name: 'chat', label: t.nav.chat, icon: MessageSquare },
   { name: 'claims', label: t.nav.claims, icon: ShieldCheck },
 ]
 const sections: Record<string, string> = {
@@ -43,6 +43,7 @@ async function logout() { await session.logout(); router.push({ name: 'login' })
 <template>
   <div class="shell" :class="{ 'with-evidence': !!evidence.marker.value }">
     <header class="topbar">
+      <!-- plan 0 rule 6: the project scope is always visible in the switcher (stack icon = all, briefcase = project) -->
       <ProjectSwitcher />
       <nav class="crumbs" aria-label="Breadcrumb">
         <template v-for="(c, i) in crumbs" :key="i">
@@ -52,19 +53,14 @@ async function logout() { await session.logout(); router.push({ name: 'login' })
         </template>
       </nav>
       <div class="spacer" />
-      <!-- plan 0 rule 6: the project scope is always visible in the top bar -->
-      <span v-if="projectId" class="badge tone-info scope-label" data-testid="scope-label">
-        <Briefcase aria-hidden="true" />{{ t.scope.scopeIs(project?.name ?? projectId) }}
-      </span>
-      <span v-else class="badge tone-neutral scope-label" data-testid="scope-label">
-        <Building2 aria-hidden="true" />{{ t.scope.company }}
-      </span>
+      <TopSearch />
+      <HelpButton />
     </header>
 
     <aside class="sidebar">
       <div class="brand">
         <div class="logo" aria-hidden="true" />
-        <div>
+        <div class="brand-text">
           <div class="label">{{ t.app }}</div>
           <div class="caption">{{ session.profile?.company }}</div>
         </div>
@@ -76,21 +72,19 @@ async function logout() { await session.logout(); router.push({ name: 'login' })
         </RouterLink>
       </nav>
       <div class="spacer" />
-      <RouterLink :to="{ name: 'settings' }" class="nav-item" :class="{ active: current === 'settings' }">
+      <RouterLink :to="{ name: 'settings' }" class="nav-item" :class="{ active: current === 'settings' }"
+        :aria-current="current === 'settings' ? 'page' : undefined">
         <Settings class="ico" aria-hidden="true" />{{ t.nav.settings }}
       </RouterLink>
+      <div class="side-divider" />
       <div class="user">
         <div class="avatar" aria-hidden="true">{{ session.initials }}</div>
         <div class="who">
           <div class="label" data-testid="user-name">{{ session.user?.name }}</div>
           <div class="caption">{{ t.roles[session.user?.role ?? ''] }}</div>
         </div>
-        <button class="btn link icon" :title="t.common.theme" :aria-label="t.common.theme"
-          @click="ui.theme = ui.theme === 'dark' ? 'light' : 'dark'">
-          <Sun v-if="ui.theme === 'dark'" class="ico" /><Moon v-else class="ico" />
-        </button>
-        <button class="btn link icon" :title="t.common.signOut" :aria-label="t.common.signOut" @click="logout">
-          <LogOut class="ico" />
+        <button class="icon-btn logout" :title="t.common.signOut" :aria-label="t.common.signOut" @click="logout">
+          <LogOut />
         </button>
       </div>
     </aside>
@@ -108,34 +102,45 @@ async function logout() { await session.logout(); router.push({ name: 'login' })
   grid-template-areas: 'top top' 'side main';
 }
 .shell.with-evidence { grid-template-columns: var(--size-sidebar) minmax(0, 1fr) var(--size-evidence-panel); grid-template-areas: 'top top top' 'side main ev'; }
+/* ST / TopBar: 56 px, bg.surface, padding 0 16, gap 16, bottom edge border.subtle */
 .topbar {
   grid-area: top; display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-4);
-  background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); min-width: 0;
 }
-.crumbs { display: flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); min-width: 0; overflow: hidden; white-space: nowrap; }
+/* breadcrumb: gap 6; crumbs body text.secondary, last crumb label text.primary */
+.crumbs { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); min-width: 0; overflow: hidden; white-space: nowrap; }
 .crumbs a { color: var(--text-secondary); }
 .crumbs .last { color: var(--text-primary); font-weight: var(--font-weight-semibold); overflow: hidden; text-overflow: ellipsis; }
 .sep { width: 14px; height: 14px; flex: none; }
 .spacer { flex: 1; }
-.scope-label { height: 24px; font-size: var(--font-size-xs); }
+/* ST / Sidebar: 224 px, bg.surface, padding 12, gap 4, right edge border.subtle */
 .sidebar {
-  grid-area: side; display: flex; flex-direction: column; padding: var(--space-4) var(--space-3);
+  grid-area: side; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3);
   background: var(--bg-surface); border-right: 1px solid var(--border-subtle); overflow-y: auto;
 }
-.brand { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-1) var(--space-2) var(--space-4); }
-.logo { width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--action-primary); }
-.nav { display: flex; flex-direction: column; gap: 2px; }
+.brand { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-2); margin-bottom: var(--space-3); }
+.brand-text { min-width: 0; }
+.logo { width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--action-primary); flex: none; }
+.nav { display: flex; flex-direction: column; gap: var(--space-1); }
+/* ST / NavItem: 200 × 36, padding 0 12, gap 10, 18 px icon; hover bg.muted; active bg.selected + text.link semibold */
 .nav-item {
-  display: flex; align-items: center; gap: var(--space-3); height: 36px; padding: 0 var(--space-3);
+  display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 var(--space-3);
   color: var(--text-primary); border-radius: var(--radius-sm); text-decoration: none;
 }
 .nav-item:hover { background: var(--bg-muted); text-decoration: none; }
+.nav-item:focus-visible { outline: var(--border-width-focus) solid var(--focus-ring); outline-offset: -2px; }
 .nav-item.active { background: var(--bg-selected); color: var(--text-link); font-weight: var(--font-weight-semibold); }
-.ico { width: 16px; height: 16px; flex: none; }
-.user { display: flex; align-items: center; gap: var(--space-2); border-top: 1px solid var(--border-subtle); margin-top: var(--space-2); padding: var(--space-3) var(--space-1) 0; }
-.avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--action-subtle); color: var(--text-link); flex: none; }
+.ico { width: 18px; height: 18px; flex: none; }
+.side-divider { height: 1px; background: var(--border-subtle); flex: none; }
+/* user: padding 8, gap 8; avatar 28 status.info; name label, role caption; logout icon */
+.user { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); background: var(--status-info-bg); color: var(--status-info-fg);
+}
 .who { flex: 1; min-width: 0; }
-.who .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who .label, .who .caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logout { width: 28px; height: 28px; }
 .main { grid-area: main; overflow: auto; min-width: 0; }
 .evidence { grid-area: ev; }
 </style>

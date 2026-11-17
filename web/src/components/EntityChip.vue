@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// Canonical entity id with name and aliases in the tooltip (plan 4.3).
+// ST / EntityChip: stack icon + canonical entity id, name and aliases in the tooltip (plan 4.3).
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { Box } from 'lucide-vue-next'
+import { Layers } from 'lucide-vue-next'
 import { get } from '@/api/client'
 
 const props = defineProps<{ id: string }>()
@@ -15,5 +15,5 @@ const tip = computed(() => (e.value ? `${e.value.name} (${e.value.type})${e.valu
 </script>
 
 <template>
-  <span class="chip" :title="tip"><Box aria-hidden="true" />{{ id }}</span>
+  <span class="chip" :title="tip"><Layers aria-hidden="true" />{{ id }}</span>
 </template>

@@ -51,7 +51,7 @@ test('switching to T1 filters documents and calculations and keeps the scope in 
   const url = page.url()
   const other = await browser.newPage()
   await login(other, 'sara', new URL(url).pathname + new URL(url).search)
-  await expect(other.getByTestId('scope-label')).toContainText('Tender T1')
+  await expect(other.getByTestId('project-switcher')).toContainText('Tender T1')
   await other.close()
 })
 

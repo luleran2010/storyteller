@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Project name chip (plan 4.3); for memberships the origin and reason are in the tooltip.
+// ST / ProjectChip: briefcase icon, project name and the membership origin ("· rule", "· derived", "· manual",
+// "· suggested"; plan 4.3). The reason is in the tooltip. A suggested membership has a dotted border.
 import { computed } from 'vue'
 import { Briefcase } from 'lucide-vue-next'
 import { useProjects } from '@/composables/useScope'
@@ -11,11 +12,11 @@ const tip = computed(() => [name.value, props.origin && `origin: ${props.origin}
 </script>
 
 <template>
-  <RouterLink v-if="link" class="chip" :to="{ name: 'project', params: { id }, query: { project: id } }" :title="tip">
-    <Briefcase aria-hidden="true" />{{ name }}
-    <span v-if="origin && origin !== 'rule'" class="tertiary">· {{ origin }}</span>
+  <RouterLink v-if="link" class="chip project" :class="{ suggested: origin === 'suggested' }"
+    :to="{ name: 'project', params: { id }, query: { project: id } }" :title="tip">
+    <Briefcase aria-hidden="true" />{{ name }}<span v-if="origin" class="origin">· {{ origin }}</span>
   </RouterLink>
-  <span v-else class="chip" :title="tip"><Briefcase aria-hidden="true" />{{ name }}
-    <span v-if="origin && origin !== 'rule'" class="tertiary">· {{ origin }}</span>
+  <span v-else class="chip project" :class="{ suggested: origin === 'suggested' }" :title="tip">
+    <Briefcase aria-hidden="true" />{{ name }}<span v-if="origin" class="origin">· {{ origin }}</span>
   </span>
 </template>

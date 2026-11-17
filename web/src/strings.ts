@@ -11,7 +11,7 @@ export const t = {
     sales: 'Sales / tender team', auditor: 'Auditor (read-only)', admin: 'Admin',
   } as Record<string, string>,
   scope: {
-    all: 'All projects', company: 'company level', project: 'project scope', recent: 'Recent', active: 'Active projects',
+    all: 'All projects', company: 'company level', project: 'project scope', recent: 'Recent', active: 'All active projects',
     scopeIs: (name: string) => `Project scope: ${name}`,
   },
   status: {

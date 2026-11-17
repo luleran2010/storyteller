@@ -1,13 +1,16 @@
 <script setup lang="ts">
-// Status is always visible and never colour alone (plan 0 rule 2, plan 7): icon + text + tone.
+// ST / StatusBadge. Status is always visible and never colour alone (plan 0 rule 2, plan 7): icon + text + tone.
+// Icons follow the design (Remix names in brackets): current (checkbox-circle), superseded (archive),
+// expired (hourglass), stale (history), conflict (error-warning), what-if (loop-right),
+// project assumption (briefcase), company level (building-2), unverified (question).
 import { computed } from 'vue'
 import {
-  AlertTriangle, Archive, Briefcase, Building2, CheckCircle2, CircleDashed, CircleHelp, Clock, FlaskConical,
-  GitCompare, Lightbulb, Ban, Flag, FileClock, PenLine, Eye, XCircle,
+  AlertCircle, Archive, Briefcase, Building2, CheckCircle2, CircleHelp, Clock, Repeat, Hourglass, History,
+  Lightbulb, Ban, Flag, PenLine, XCircle, Loader, FlaskConical,
 } from 'lucide-vue-next'
 import { t } from '@/strings'
 
-const props = defineProps<{ status: string; label?: string; title?: string }>()
+const props = defineProps<{ status: string; label?: string; title?: string; plain?: boolean }>()
 
 const MAP: Record<string, { tone: string; icon: unknown }> = {
   current: { tone: 'success', icon: CheckCircle2 },
@@ -17,22 +20,23 @@ const MAP: Record<string, { tone: string; icon: unknown }> = {
   resolved: { tone: 'success', icon: CheckCircle2 },
   superseded: { tone: 'neutral', icon: Archive },
   archived: { tone: 'neutral', icon: Archive },
-  expired: { tone: 'warning', icon: FileClock },
-  stale: { tone: 'warning', icon: Clock },
-  outdated: { tone: 'warning', icon: Clock },
-  conflict: { tone: 'error', icon: GitCompare },
+  expired: { tone: 'warning', icon: Hourglass },
+  stale: { tone: 'warning', icon: History },
+  outdated: { tone: 'warning', icon: History },
+  conflict: { tone: 'error', icon: AlertCircle },
   rejected: { tone: 'error', icon: XCircle },
-  mismatch: { tone: 'error', icon: AlertTriangle },
-  open: { tone: 'warning', icon: AlertTriangle },
+  mismatch: { tone: 'error', icon: AlertCircle },
+  open: { tone: 'warning', icon: AlertCircle },
   flagged: { tone: 'warning', icon: Flag },
-  what_if: { tone: 'purple', icon: FlaskConical },
-  'what-if': { tone: 'purple', icon: FlaskConical },
+  what_if: { tone: 'purple', icon: Repeat },
+  'what-if': { tone: 'purple', icon: Repeat },
   project_assumption: { tone: 'info', icon: Briefcase },
-  company: { tone: 'neutral', icon: Building2 },
+  project: { tone: 'info', icon: Briefcase },
+  company: { tone: 'company', icon: Building2 },
   assumption: { tone: 'neutral', icon: Lightbulb },
   synthetic: { tone: 'purple', icon: FlaskConical },
-  pending: { tone: 'warning', icon: CircleDashed },
-  in_review: { tone: 'info', icon: Eye },
+  pending: { tone: 'warning', icon: Clock },
+  in_review: { tone: 'info', icon: Hourglass },
   drafted: { tone: 'info', icon: PenLine },
   draft: { tone: 'info', icon: PenLine },
   planned: { tone: 'neutral', icon: PenLine },
@@ -40,6 +44,7 @@ const MAP: Record<string, { tone: string; icon: unknown }> = {
   unverified: { tone: 'neutral', icon: CircleHelp },
   untraced: { tone: 'neutral', icon: Ban },
   reported: { tone: 'neutral', icon: CheckCircle2 },
+  running: { tone: 'neutral', icon: Loader },
 }
 
 const spec = computed(() => MAP[props.status] ?? { tone: 'neutral', icon: CircleHelp })
@@ -47,7 +52,10 @@ const text = computed(() => props.label ?? t.status[props.status] ?? props.statu
 </script>
 
 <template>
-  <span class="badge" :class="`tone-${spec.tone}`" :title="title" :data-status="status">
+  <span v-if="plain" class="status-text" :title="title" :data-status="status">
+    <component :is="spec.icon" aria-hidden="true" />{{ text }}
+  </span>
+  <span v-else class="badge" :class="`tone-${spec.tone}`" :title="title" :data-status="status">
     <component :is="spec.icon" aria-hidden="true" />{{ text }}
   </span>
 </template>

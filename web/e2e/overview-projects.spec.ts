@@ -12,7 +12,7 @@ test('overview headline figures stay company level in a project scope; health co
   const n = await cards.count()
   await page.getByTestId('project-switcher').click()
   await page.getByRole('option', { name: /Customer FuelEU story/ }).first().click()
-  await expect(page.getByTestId('scope-label')).toContainText('Customer FuelEU story')
+  await expect(page.getByTestId('project-switcher')).toContainText('Customer FuelEU story')
   await expect(page.getByTestId('company-level')).toBeVisible()
   await expect(cards).toHaveCount(n)
   await page.getByTestId('project-switcher').click()
