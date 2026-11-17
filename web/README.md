@@ -24,7 +24,6 @@ npm run build        # type check and production build into dist/
 The screens follow `docs/storyteller_frontend_plan.md` phases F0-F5. These parts are shown disabled or read-only
 because the API has no endpoint for them yet:
 
-- response models: the API returns plain dicts, so response types live in `src/api/types.ts` instead of being generated
 - profile editing (source rules, plausibility, lexicon, project definitions and rules with preview, create/archive
   project), claim decisions, document upload with job progress, users management
 - chat: creating an issue from an answer, model selection, starter questions from the profile
@@ -32,5 +31,5 @@ because the API has no endpoint for them yet:
 - narratives: templates, entities/length/language in the request, regenerate with instructions, version diff for
   outdated narratives; stored narrative citations have no offsets or uncited list (uncited numbers are not greyed)
 - overview: per-quarter figures and trends
-- backend bug: `written_start` in chat citation reports can include a leading space (`chat/citations.py` number
-  pattern); the frontend re-aligns the number
+- answers stored before the citation offset fix can carry a `written_start` one character early; the frontend
+  re-aligns the number

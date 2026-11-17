@@ -83,9 +83,9 @@ export function resolvedStatus(marker: string, qualifiers: Record<string, string
 }
 
 /**
- * Where the written number really starts. The backend's `written_start` can include one leading space (its number
- * pattern allows `\s?` before the digits after a non-word character such as `**`), so the number is located at or
- * just after the reported offset; failing that, the nearest occurrence before the marker is used.
+ * Where the written number really starts. Answers checked before the fix in `chat/citations.py` can carry a
+ * `written_start` that includes one leading space, and stored narrative citations have no offsets at all, so the
+ * number is located at or just after the reported offset; failing that, the nearest occurrence before the marker.
  */
 export function alignWritten(text: string, written: string, start: number | null | undefined, markerStart: number): number | null {
   if (start !== null && start !== undefined) {

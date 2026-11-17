@@ -93,11 +93,14 @@ def numbers(text: str, offset: int = 0) -> list[Num]:
         if m["sign"] in ("-", "−", "–"):
             v = -v
         after = text[m.end():m.end() + 2]
+        # the pattern may start at a space before the digits (after "**" or ":"): offsets point at the stripped text
+        raw = m.group(0)
+        start, end = m.start() + len(raw) - len(raw.lstrip()), m.end() - (len(raw) - len(raw.rstrip()))
         out.append(Num(
-            text=m.group(0).strip(), start=offset + m.start(), end=offset + m.end(), value=v, tol=tol,
+            text=raw.strip(), start=offset + start, end=offset + end, value=v, tol=tol,
             is_year=not frac and not scale and int(intpart) in _YEAR and len(intpart) == 4,
-            legal=(bool(_LEGAL_BEFORE.search(text[max(0, m.start() - 24):m.start()])) or after.startswith("/")
-                   or text[max(0, m.start() - 2):m.start()][-1:] == "/"),
+            legal=(bool(_LEGAL_BEFORE.search(text[max(0, start - 24):start])) or after.startswith("/")
+                   or text[max(0, start - 2):start][-1:] == "/"),
             small_int=not frac and not scale and abs(v) <= 12,
             pct=text[m.end():m.end() + 3].lstrip().startswith("%"),
         ))
