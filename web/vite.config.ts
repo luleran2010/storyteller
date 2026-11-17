@@ -10,7 +10,8 @@ export default defineConfig(({ mode }) => ({
   server: {
     port: mode === 'mock' ? 5174 : 5173,
     strictPort: true,
-    proxy: mode === 'mock' ? undefined : { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false } },
+    // API=http://127.0.0.1:8010 npm run dev -- --port 5175 when another checkout already uses 8000/5173
+    proxy: mode === 'mock' ? undefined : { '/api': { target: process.env.API ?? 'http://127.0.0.1:8000', changeOrigin: false } },
   },
   test: { environment: 'jsdom', include: ['tests/unit/**/*.test.ts'] },
 }))
