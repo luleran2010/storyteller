@@ -66,7 +66,7 @@ const ACTION: Record<string, string> = {
       <QueryState :loading="q.isLoading.value" :error="q.error.value" :empty="!q.data.value?.cards.length" empty-text="No reported calculations yet." @retry="q.refetch()">
         <div v-for="g in groups" :key="g.module" class="module">
           <div class="row mhead"><h3>{{ g.module }}</h3><span class="caption">{{ rowOf(g.cards[0].trace_id)?.module_version ? `version ${rowOf(g.cards[0].trace_id)!.module_version}` : '' }}</span>
-            <span class="spacer" /><RouterLink class="caption" :to="{ name: 'calcs', query: { module: g.module, scope: 'all' } }">All {{ g.module }} traces <ArrowRight class="ico" /></RouterLink></div>
+            <span class="spacer" /><RouterLink class="caption" :to="{ name: 'calcs', query: { module: g.module, ...scope } }">All {{ g.module }} traces <ArrowRight class="ico" /></RouterLink></div>
           <div class="cards">
             <div v-for="c in g.cards" :key="c.trace_id" class="card panel" data-testid="headline-card">
               <div class="row ctop"><RouterLink class="caption params" :to="{ name: 'calc', params: { id: c.trace_id } }">{{ params(c.params) || c.module }}</RouterLink>
