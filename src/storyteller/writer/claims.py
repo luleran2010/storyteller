@@ -12,7 +12,9 @@ from dataclasses import dataclass
 
 from storyteller.entities.index import EntityIndex
 
-_REFUSED = re.compile(r"\b(rejected|must not|not approved|cannot|can ?not|should not|not (be )?used|avoid|do not)\b",
+_REFUSED = re.compile(r"\b(rejected|must not|not (?:currently |yet |been )?approved|unapproved|cannot|can ?not|can't|"
+                      r"should not|shouldn't|not (?:be )?used|not (?:allowed|permitted|supported|possible)|avoid|"
+                      r"do not|don't|never|retract|withdraw|correct(?:ed|ion)?)\b",
                       re.IGNORECASE)
 
 

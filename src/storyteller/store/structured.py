@@ -168,7 +168,7 @@ def _dec(v) -> Decimal | None:
 
 
 def _aggregate(agg: dict, rows: list[dict], d: CatalogDoc, period: str) -> list[Fact]:
-    """Facts computed by code from a table: weighted_mean, sum, or group_sum (one fact per group value)."""
+    """Facts computed by code from a table: weighted_mean, sum, group_sum or group_count (one per group value)."""
     kind, col = agg.get("kind"), norm_col(agg["column"])
     q = {"period": period, "basis": "calculated"}
     key = agg["fact"]
@@ -184,7 +184,8 @@ def _aggregate(agg: dict, rows: list[dict], d: CatalogDoc, period: str) -> list[
         total_w = sum((w for _, w in pairs), Decimal(0))
         if not pairs or total_w == 0:
             return []
-        value = (sum((v * w for v, w in pairs), Decimal(0)) / total_w).quantize(Decimal("0.01"))
+        places = int(agg.get("decimals", 2))
+        value = (sum((v * w for v, w in pairs), Decimal(0)) / total_w).quantize(Decimal(1).scaleb(-places))
         return [fact(key.format(entity=d.main_entity), value,
                      f"{agg.get('label', kind)} of {agg['column']} over {len(pairs)} rows")]
     if kind == "sum":
@@ -203,6 +204,14 @@ def _aggregate(agg: dict, rows: list[dict], d: CatalogDoc, period: str) -> list[
         return [fact(key.format(entity=d.main_entity, group=g), sum(vs, Decimal(0)),
                      f"sum of {agg['column']} over {len(vs)} rows with {agg['group_by']} = {g}")
                 for g, vs in sorted(groups.items())]
+    if kind == "group_count":
+        gcol = norm_col(agg["group_by"])
+        counts: dict[str, int] = {}
+        for r in rows:
+            if r.get(gcol):
+                counts[str(r[gcol])] = counts.get(str(r[gcol]), 0) + 1
+        return [fact(key.format(entity=d.main_entity, group=g), Decimal(n), f"{n} rows with {agg['group_by']} = {g}")
+                for g, n in sorted(counts.items())]
     return []
 
 

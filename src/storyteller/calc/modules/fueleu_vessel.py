@@ -30,9 +30,9 @@ PLACEHOLDER_IMO = "0000000"
 
 class FuelEUVessel:
     spec = CalcModuleSpec(
-        id="fueleu_vessel", name="FuelEU Maritime balance of a vessel (voyage report)", version="1.2",
+        id="fueleu_vessel", name="FuelEU Maritime balance of a vessel (voyage report)", version="1.4",
         reference_document="Regulation (EU) 2023/1805", reference_version="2023/1805",
-        outputs=["ghg_intensity", "compliance_balance_t", "penalty_eur"], scope="fueleu",
+        outputs=["ghg_intensity", "compliance_balance_t", "penalty_eur", "in_scope_share_pct"], scope="fueleu",
     )
 
     def compute(self, inputs: dict[str, Any], params: dict[str, Any]) -> ModuleResult:
@@ -95,6 +95,7 @@ class FuelEUVessel:
         notes.append("methane slip: " + ("engine FAT value, would need certification under Art. 10(5) (what-if)"
                                          if slip_source == "test_report" else "Annex II default"))
         self._scope_share(trace)
+        self._voyage_counts(trace, inputs)
         # comparisons stated by code, so no writer has to compare two numbers (rule 2)
         target = trace["target.ghg_intensity"].value if "target.ghg_intensity" in trace else None
         if target is not None:
@@ -108,6 +109,8 @@ class FuelEUVessel:
         cb = cb.model_copy(update={"notes": (*cb.notes, verdict)})
         trace.steps[cb.id] = cb
         headline = {"ghg_intensity": ghg, "compliance_balance_t": cb, "penalty_eur": trace[result.penalty_eur.id]}
+        if "fuel.in_scope_share_pct" in trace:
+            headline["in_scope_share_pct"] = trace["fuel.in_scope_share_pct"]
         return ModuleResult(headline=headline, trace=trace)
 
     @staticmethod
@@ -124,10 +127,26 @@ class FuelEUVessel:
         inside = t.record("fuel.in_scope_t", "Fuel in FuelEU scope (after Art. 2 shares)",
                           scope_g / (g_per_t.value if g_per_t else Decimal(10**6)), "t",
                           formula="sum of in-scope fuel masses / g per t", deps=[*in_scope, *([g_per_t] if g_per_t else [])])
+        shares = [t.record(f"constant.art2_share_{k}_pct", f"Art. 2(1) share of fuel on {label} voyages", Decimal(v), "%",
+                           kind="constant", legal_ref="Art. 2(1)")
+                  for k, label, v in (("intra_eu", "intra-EU", 100), ("to_from_non_eu", "EU to or from non-EU port", 50),
+                                      ("non_eu", "non-EU (between non-EU ports)", 0))]
         t.record("fuel.in_scope_share_pct", "Share of the year's fuel in FuelEU scope",
-                 inside.value / total.value * 100, "%", formula="in-scope fuel / all fuel x 100", deps=[inside, total],
+                 inside.value / total.value * 100, "%", formula="in-scope fuel / all fuel x 100",
+                 deps=[inside, total, *shares],
                  notes=(("intra-EU voyages count 100%, voyages to or from a non-EU port 50%, voyages between "
                          "non-EU ports 0% (Art. 2(1))"),))
+
+    @staticmethod
+    def _voyage_counts(t: Trace, inputs: dict[str, Any]) -> None:
+        """Voyages per MRV scope (counted at ingest) and the voyages to or from a non-EU port (50% share)."""
+        counts = inputs.get("voyages") or {}
+        steps = {g: record_input(t, f"voyages@{g}", f"Number of {g} voyages", src) for g, src in sorted(counts.items())}
+        extra = [s for g, s in steps.items() if MRV_SCOPE.get(g) == EnergyScope.EXTRA_EU]
+        if extra:
+            t.record("voyages.to_or_from_non_eu", "Voyages to or from a non-EU port (50% share)",
+                     sum((s.value for s in extra), Decimal(0)), "voyages", formula="EU-to-non-EU + non-EU-to-EU",
+                     deps=extra)
 
     def _telemetry(self, t: Trace, inputs: dict[str, Any]) -> None:
         months = inputs.get("telemetry_months")
@@ -170,7 +189,7 @@ class FuelEUVessel:
 
 
 UNITS = {"mgo_t": "t", "lng_t": "t", "telemetry_mgo_t": "t", "telemetry_lng_t": "t", "telemetry_months": "months",
-         "methane_slip": "g CH4/kWh", "avg_load": "%", "sfoc_curve": "g/kWh"}
+         "methane_slip": "g CH4/kWh", "avg_load": "%", "sfoc_curve": "g/kWh", "voyages": "voyages"}
 
 
 def _wrap(inputs: dict[str, Any]) -> dict[str, Any]:

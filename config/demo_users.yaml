@@ -1,0 +1,8 @@
+# Demo accounts, one per role (frontend plan 6, decision 10-2). Simple passwords for presentations only.
+users:
+  - {id: anna, name: "Anna Analyst", role: analyst, password: demo}
+  - {id: henrik, name: "Henrik Head of Sustainability", role: head, password: demo}
+  - {id: erik, name: "Erik Engineer", role: engineer, password: demo}
+  - {id: sara, name: "Sara Sales", role: sales, password: demo}
+  - {id: aud, name: "Aino Auditor", role: auditor, password: demo}
+  - {id: admin, name: "Admin", role: admin, password: demo}

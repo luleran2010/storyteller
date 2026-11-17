@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from storyteller.chat.citations import CitationReport, check_citations, numbers
-from storyteller.chat.markers import Resolved, Resolver
+from storyteller.chat.markers import MARKER, MarkerError, Resolved, Resolver
 
 FACT_REF = re.compile(r"\{\{?\s*(F\d+)\s*\}?\}")
 
@@ -131,16 +131,33 @@ def expand_facts(text: str, book: FactBook) -> str:
         window_start = max(line_start, len(before) - 48)
         prev_marker = before.rfind("}}")
         window_start = max(window_start, prev_marker + 2 if prev_marker >= 0 else 0)
-        nums = numbers(before[window_start:])
-        already = bool(nums) and abs(abs(nums[-1].value) - abs(fact.resolved.value)) <= nums[-1].tol
+        nums = [n for n in numbers(before[window_start:], window_start) if not n.legal and not n.is_year]
+        gap = before[nums[-1].end:] if nums else ""
+        # "1.07 tCO2e/t {{F3}}" counts; "Category 1 is {{F3}}" does not (the number must end right before it)
+        already = bool(nums) and len(gap.strip()) <= len(fact.resolved.unit) + 1 \
+            and abs(abs(nums[-1].value) - abs(fact.resolved.value)) <= nums[-1].tol
         if already:
             out.append(fact.marker if before.endswith(" ") else " " + fact.marker)
         else:
             out.append(f"{fact.display} {fact.marker}")
+        unit = "%" if fact.resolved.mode == "pct" else fact.resolved.unit
+        last = max(last, _unit_end(text, last, unit))   # "{{F3}} tCO2e/t": the reference brings the unit
         if text[last:last + 1].isalnum():   # keep a space between the marker and the next word
             out.append(" ")
     out.append(text[last:])
     return "".join(out)
+
+
+def markers_to_refs(text: str, book: FactBook, resolver: Resolver) -> str:
+    """Full markers the writer typed (``{{fact:...}}``, ``{{trace::step}}``) become fact references, so the value
+    is inserted when no number precedes them and a repeated unit is dropped, exactly as for ``{{F3}}``."""
+    def repl(m):
+        try:
+            return "{{" + book.add_marker(resolver, m.group(0)) + "}}"
+        except MarkerError:
+            return m.group(0)       # left for the checker to report
+
+    return MARKER.sub(repl, text)
 
 
 def _unit_end(text: str, pos: int, unit: str) -> int:
@@ -154,8 +171,9 @@ def _unit_end(text: str, pos: int, unit: str) -> int:
     chunk = m.group(1)
     for k in range(len(chunk), 0, -1):
         piece = chunk[:k].rstrip(".,;:!?)*_ ")
-        if re.sub(r"\s", "", piece.lower()) == u:
-            return pos + m.start(1) + len(piece)
+        end = pos + m.start(1) + len(piece)
+        if re.sub(r"\s", "", piece.lower()) == u and not text[end:end + 1].isalnum():
+            return end
     return pos
 
 
@@ -201,7 +219,7 @@ class Finalised:
 
 def finalise(raw: str, book: FactBook, resolver: Resolver) -> Finalised:
     """Expand fact references, auto-cite what is unambiguous, and check the result."""
-    text = expand_facts(raw, book)
+    text = expand_facts(markers_to_refs(raw, book, resolver), book)
     report = check_citations(text, resolver)
     text, starts = auto_cite(text, report, book)
     if starts:
@@ -214,7 +232,12 @@ def finalise(raw: str, book: FactBook, resolver: Resolver) -> Finalised:
 
 
 def problem_lines(report: CitationReport, book: FactBook) -> list[str]:
-    lines = [f"{c.marker}: {c.message or c.status}" for c in report.citations if c.status not in ("ok", "ref")]
+    def name(marker: str) -> str:     # repair messages use the reference the writer knows, never a raw marker
+        ref = book.by_marker.get(marker)
+        return "{{" + ref + "}}" if ref else marker
+
+    lines = [f"{name(c.marker)}: {c.message or c.status}" for c in report.citations
+             if c.status not in ("ok", "ref", "document")]
     for u in report.uncited:
         parsed = numbers(u.text)
         hint = ""

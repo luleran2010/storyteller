@@ -1,4 +1,4 @@
-"""Command line: storyteller ingest | catalog | entities | project | ask."""
+"""Command line: storyteller ingest | catalog | entities | project | ask | serve | codegen."""
 
 from __future__ import annotations
 
@@ -29,6 +29,9 @@ def main(argv: list[str] | None = None) -> None:
     ask.add_argument("question")
     ask.add_argument("--project")
     ask.add_argument("--json", action="store_true")
+    srv = sub.add_parser("serve", help="run the HTTP API (frontend plan 5)")
+    srv.add_argument("--host", default="127.0.0.1")
+    srv.add_argument("--port", type=int, default=8000)
     cg = sub.add_parser("codegen", help="calculation-module generator (development time, section 6)")
     cgs = cg.add_subparsers(dest="cg", required=True)
     sp = cgs.add_parser("spec", help="A: draft a calc spec from a document (for review)")
@@ -49,6 +52,14 @@ def main(argv: list[str] | None = None) -> None:
         _codegen(a)
         return
     ws = Workspace(a.workspace, embedder=FakeLLM() if getattr(a, "mock", False) else None)
+    if a.cmd == "serve":
+        import uvicorn
+
+        from storyteller.api import create_app
+
+        print(f"Storyteller API for {ws.profile.company}: http://{a.host}:{a.port} (OpenAPI at /docs)", file=sys.stderr)
+        uvicorn.run(create_app(ws), host=a.host, port=a.port)
+        return
     if a.cmd == "ingest":
         stats = ws.ingest(progress=lambda m: print(f"  {m}", file=sys.stderr))
         print(json.dumps(stats.__dict__, indent=2))

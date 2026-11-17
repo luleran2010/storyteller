@@ -29,7 +29,8 @@ _LEGAL_BEFORE = re.compile(
 )
 _YEAR = range(1990, 2101)
 FACT_LEFTOVER = re.compile(r"\{\{?\s*(F\d+)\s*\}?\}")
-Status = Literal["ok", "mismatch", "ref", "unknown", "invalid"]
+Status = Literal["ok", "mismatch", "ref", "unknown", "invalid", "document"]
+_DOC_CITE = re.compile(r"\[(?P<path>[^\[\]\n#;]+?\.[A-Za-z0-9]{2,5})(?:#[^\[\]\n]*)?\]")
 
 
 class Citation(BaseModel):
@@ -56,11 +57,11 @@ class CitationReport(BaseModel):
 
     @property
     def ok(self) -> bool:
-        return not self.uncited and all(c.status in ("ok", "ref") for c in self.citations)
+        return not self.uncited and all(c.status in ("ok", "ref", "document") for c in self.citations)
 
     @property
     def problems(self) -> list[str]:
-        out = [f"{c.marker}: {c.message}" for c in self.citations if c.status not in ("ok", "ref")]
+        out = [f"{c.marker}: {c.message}" for c in self.citations if c.status not in ("ok", "ref", "document")]
         out += [f"uncited number '{u.text}'" for u in self.uncited]
         return out
 
@@ -147,4 +148,38 @@ def check_citations(text: str, resolver: Resolver) -> CitationReport:
     no_markers = re.sub(r"\[[^\[\]\n]*\]", lambda m: " " * len(m.group(0)), no_markers)   # [path] citations
     uncited = [UncitedNumber(text=n.text, start=n.start, end=n.end) for n in numbers(no_markers)
                if n.start not in used and not n.is_year and not n.legal and not (n.small_int and not n.pct)]
+    doc_text = getattr(resolver, "document_text", None)
+    if doc_text is not None and uncited:
+        uncited = _document_quotes(masked, uncited, citations, doc_text)
+        citations.sort(key=lambda c: c.start)
     return CitationReport(citations=citations, uncited=uncited)
+
+
+def _digits(text: str) -> str:
+    return re.sub(r"[,   ]", "", text)
+
+
+def _document_quotes(text: str, uncited: list[UncitedNumber], citations: list[Citation],
+                     doc_text) -> list[UncitedNumber]:
+    """A number quoted from a current document counts as cited when a ``[path#locator]`` citation follows it in
+    the same sentence and the document's text contains that number as written (digits compared, separators
+    ignored). Outdated documents are not citable (``doc_text`` returns None for them)."""
+    left = []
+    for u in uncited:
+        end = len(text)
+        for stop in re.finditer(r"[.!?](?:\s|$)|\n", text[u.end:]):
+            end = u.end + stop.start()
+            break
+        hit = None
+        for m in _DOC_CITE.finditer(text, u.end, min(end + 1, len(text))):
+            body = doc_text(m["path"].strip())
+            if body and re.search(rf"(?<![\d.]){re.escape(_digits(u.text).lstrip('+-−–'))}(?![\d])",
+                                  _digits(body)):
+                hit = m
+                break
+        if hit is None:
+            left.append(u)
+            continue
+        citations.append(Citation(marker=hit.group(0), start=hit.start(), end=hit.end(), status="document",
+                                  written=u.text, written_start=u.start))
+    return left

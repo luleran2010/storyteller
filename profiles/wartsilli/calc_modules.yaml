@@ -122,4 +122,5 @@ fueleu_vessel:
     avg_load: "vessel.{vessel}.avg_load"
     sfoc_curve: "product.{engine}.sfoc@*"
     methane_slip: "product.{engine}.methane_slip"
-  optional: [telemetry_*, avg_load, sfoc_curve, methane_slip, lng_t]
+    voyages: "vessel.{vessel}.voyages@*"
+  optional: [telemetry_*, avg_load, sfoc_curve, methane_slip, lng_t, voyages]

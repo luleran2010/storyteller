@@ -23,7 +23,13 @@ def resolver_for(ws: Workspace) -> WorkspaceResolver:
     def name(eid: str) -> str:
         return idx.entities[eid].name if eid in idx.entities else eid
 
-    return WorkspaceResolver(ws.traces, ws.facts, label=lambda key: fact_label(key, ws.profile.root, name))
+    def document(path: str) -> str | None:
+        row = ws.catalog.execute("SELECT text FROM documents WHERE id=? AND status='current'",
+                                 (path.replace("\\", "/"),)).fetchone()
+        return row[0] if row else None
+
+    return WorkspaceResolver(ws.traces, ws.facts, label=lambda key: fact_label(key, ws.profile.root, name),
+                             documents=document)
 
 
 def build_book(ws: Workspace, entities: list[str], project: str | None, runs: list[CalcRun],

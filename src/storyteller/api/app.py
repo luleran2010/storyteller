@@ -1,0 +1,551 @@
+"""FastAPI app (frontend plan section 5): chat, evidence, calculations, documents, entities, facts, issues,
+projects, narratives and claims for one workspace.
+
+Run:  uv run storyteller serve            (http://127.0.0.1:8000, OpenAPI at /docs)
+
+Conventions: errors are RFC 7807 problem JSON; streams (chat, narrative draft) are server-sent events sent over a
+POST response (the frontend reads them with fetch); write actions check the demo role permissions; one answer at a
+time per conversation (409 otherwise).
+"""
+
+from __future__ import annotations
+
+import json
+import secrets
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import httpx
+import yaml
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from pydantic import BaseModel, Field
+
+from storyteller.chat.conversations import Busy
+from storyteller.chat.markers import MarkerError, parse
+from storyteller.workspace import Workspace
+
+REPO = Path(__file__).resolve().parents[3]
+COOKIE = "st_session"
+PERMISSIONS = {   # frontend plan 6
+    "chat": {"analyst", "head", "engineer", "sales", "auditor"},
+    "narrative": {"analyst", "head", "engineer", "sales"},
+    "approve": {"head"},
+    "override": {"analyst", "head"},
+    "calc": {"analyst", "head", "engineer", "sales"},
+}
+
+
+# --- request models ---------------------------------------------------------------------------------------------------
+
+class LoginRequest(BaseModel):
+    user: str
+    password: str
+
+
+class ConversationCreate(BaseModel):
+    project: str | None = None
+    title: str | None = None
+
+
+class ChatRequest(BaseModel):
+    conversation_id: str
+    message: str
+    focus: str | None = Field(default=None, description="'<kind>:<id>', e.g. trace:cat11_use_phase:3f9a or project:T1")
+
+
+class FeedbackRequest(BaseModel):
+    message_id: str
+    kind: str = Field(description="up | down | flag_wrong")
+    flag_id: str | None = None
+    comment: str | None = None
+
+
+class CalcRunRequest(BaseModel):
+    module: str
+    params: dict[str, Any] = {}
+    project: str | None = None
+
+
+class NarrativeCreate(BaseModel):
+    request: str
+    audience: str = "customer"
+    project: str | None = None
+
+
+class PlanUpdate(BaseModel):
+    claims: list[dict[str, Any]]
+
+
+class CommentRequest(BaseModel):
+    text: str
+
+
+class ApproveRequest(BaseModel):
+    consistency_overrides: list[dict[str, str]] = []
+
+
+def load_users(path: Path | None = None) -> dict[str, dict]:
+    data = yaml.safe_load((path or REPO / "config" / "demo_users.yaml").read_text(encoding="utf-8"))
+    return {u["id"]: u for u in data["users"]}
+
+
+def _problem(status: int, title: str, detail: Any = None) -> JSONResponse:
+    return JSONResponse({"type": "about:blank", "title": title, "status": status, "detail": detail}, status_code=status,
+                        media_type="application/problem+json")
+
+
+def _sse(event: dict[str, Any]) -> str:
+    return f"data: {json.dumps(event, ensure_ascii=False, default=str)}\n\n"
+
+
+def _stream(events: Iterator[dict[str, Any]]) -> StreamingResponse:
+    def gen() -> Iterator[str]:
+        try:
+            for ev in events:
+                yield _sse(ev)
+        except Busy as e:
+            yield _sse({"type": "error", "message": str(e)})
+        except Exception as e:  # noqa: BLE001 - surface any failure in the stream instead of a dead connection
+            yield _sse({"type": "error", "message": f"{type(e).__name__}: {e}"})
+
+    return StreamingResponse(gen(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None) -> FastAPI:
+    ws = ws or Workspace()
+    users = users if users is not None else load_users()
+    sessions: dict[str, str] = {}
+    app = FastAPI(title="Sustainability Storyteller", version="0.8.0")
+
+    @app.exception_handler(HTTPException)
+    async def http_problem(_: Request, e: HTTPException) -> JSONResponse:
+        return _problem(e.status_code, {401: "Not signed in", 403: "Not allowed", 404: "Not found",
+                                        409: "Conflict"}.get(e.status_code, "Error"), e.detail)
+
+    def me(request: Request) -> dict:
+        uid = sessions.get(request.cookies.get(COOKIE, ""))
+        if uid is None or uid not in users:
+            raise HTTPException(401, "sign in first")
+        return users[uid]
+
+    def allow(user: dict, action: str) -> None:
+        if user["role"] not in PERMISSIONS[action]:
+            raise HTTPException(403, f"role {user['role']} may not {action}")
+
+    def found(fn, *args, **kw):
+        try:
+            return fn(*args, **kw)
+        except KeyError as e:
+            raise HTTPException(404, str(e).strip("'\"")) from None
+
+    # -- session ------------------------------------------------------------------------------------------------------
+    @app.post("/api/auth/login")
+    def login(req: LoginRequest, response: Response) -> dict:
+        u = users.get(req.user)
+        if u is None or not secrets.compare_digest(str(u["password"]), req.password):
+            raise HTTPException(401, "unknown user or wrong password")
+        token = secrets.token_urlsafe(24)
+        sessions[token] = u["id"]
+        response.set_cookie(COOKIE, token, httponly=True, samesite="strict")
+        return {k: u[k] for k in ("id", "name", "role")}
+
+    @app.post("/api/auth/logout")
+    def logout(request: Request, response: Response) -> dict:
+        sessions.pop(request.cookies.get(COOKIE, ""), None)
+        response.delete_cookie(COOKIE)
+        return {"ok": True}
+
+    @app.get("/api/auth/users")
+    def demo_users() -> list[dict]:
+        return [{k: u[k] for k in ("id", "name", "role")} for u in users.values()]
+
+    @app.get("/api/me")
+    def get_me(user: dict = Depends(me)) -> dict:
+        return {k: user[k] for k in ("id", "name", "role")}
+
+    # -- workspace ----------------------------------------------------------------------------------------------------
+    @app.get("/api/profile")
+    def profile(user: dict = Depends(me)) -> dict:
+        p = ws.profile
+        return {"company": p.company, "reporting_year": p.reporting_year,
+                "entity_types": sorted({e.type for e in ws.entity_index.entities.values()}),
+                "calc_modules": {m: {"params": c.get("params", {}), "planner": c.get("planner", True)}
+                                 for m, c in p.calc_modules.items()}}
+
+    @app.get("/api/overview")
+    def overview(project: str | None = None, user: dict = Depends(me)) -> dict:
+        cards = [{"trace_id": r["trace_id"], "module": r["module"], "params": json.loads(r["params_json"] or "{}"),
+                  "headline": json.loads(r["headline_json"])} for r in ws.traces.reported()]   # company level (rule 6)
+        q = "SELECT type, COUNT(*) n FROM issues WHERE status='open'"
+        args: list = []
+        if project:
+            q += " AND id IN (SELECT object_id FROM project_members WHERE project_id=? AND object_kind='issue')"
+            args.append(project)
+        health = {r["type"]: r["n"] for r in ws.catalog.execute(q + " GROUP BY type", args)}
+        stale = len(ws.traces.list(status="stale", project=project if project else False))
+        return {"cards": cards, "open_issues": health, "stale_traces": stale}
+
+    # -- projects -----------------------------------------------------------------------------------------------------
+    @app.get("/api/projects")
+    def projects(kind: str | None = None, status: str | None = None, user: dict = Depends(me)) -> list[dict]:
+        q, args = "SELECT id, name, kind, status, period_from, period_to FROM projects WHERE 1=1", []
+        for col, v in (("kind", kind), ("status", status)):
+            if v:
+                q, args = q + f" AND {col}=?", [*args, v]
+        return [dict(r) for r in ws.catalog.execute(q + " ORDER BY id", args)]
+
+    @app.get("/api/projects/{pid}")
+    def project(pid: str, user: dict = Depends(me)) -> dict:
+        row = ws.catalog.execute("SELECT * FROM projects WHERE id=?", (pid,)).fetchone()
+        if row is None:
+            raise HTTPException(404, f"unknown project {pid}")
+        counts = {r["object_kind"]: r["n"] for r in ws.catalog.execute(
+            "SELECT object_kind, COUNT(*) n FROM project_members WHERE project_id=? AND origin NOT IN "
+            "('excluded','suggested') GROUP BY object_kind", (pid,))}
+        return {**{k: v for k, v in dict(row).items() if k != "definition_json"},
+                "definition": json.loads(row["definition_json"]), "counts": counts,
+                "assumptions": ws.facts.project_keys(pid)}
+
+    @app.get("/api/projects/{pid}/members")
+    def project_members(pid: str, kind: str | None = None, origin: str | None = None,
+                        user: dict = Depends(me)) -> list[dict]:
+        q, args = "SELECT * FROM project_members WHERE project_id=?", [pid]
+        for col, v in (("object_kind", kind), ("origin", origin)):
+            if v:
+                q, args = q + f" AND {col}=?", [*args, v]
+        return [dict(r) for r in ws.catalog.execute(q + " ORDER BY object_kind, object_id", args)]
+
+    # -- documents and entities -----------------------------------------------------------------------------------------
+    @app.get("/api/documents")
+    def documents(type: str | None = None, status: str | None = None, entity: str | None = None,
+                  project: str | None = None, user: dict = Depends(me)) -> list[dict]:
+        q = ("SELECT id, doc_type, title, doc_date, version, valid_until, main_entity, status, status_reason, "
+             "superseded_by FROM documents WHERE 1=1")
+        args: list = []
+        for col, v in (("doc_type", type), ("status", status)):
+            if v:
+                q, args = q + f" AND {col}=?", [*args, v]
+        if entity:
+            q, args = q + " AND id IN (SELECT doc_id FROM doc_entities WHERE entity_id=?)", [*args, entity]
+        if project:
+            q += (" AND id IN (SELECT object_id FROM project_members WHERE project_id=? AND object_kind='document' "
+                  "AND origin NOT IN ('excluded','suggested'))")
+            args.append(project)
+        return [dict(r) for r in ws.catalog.execute(q + " ORDER BY id", args)]
+
+    @app.get("/api/documents/{doc_id:path}")
+    def document(doc_id: str, user: dict = Depends(me)) -> dict:
+        row = ws.catalog.execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, f"unknown document {doc_id}")
+        facts = [{"key": r["key"], "value": r["value"], "unit": r["unit"], "locator": r["locator"]}
+                 for r in ws.catalog.execute("SELECT * FROM facts WHERE doc_id=? ORDER BY key", (doc_id,))]
+        projects_ = [dict(r) for r in ws.catalog.execute(
+            "SELECT project_id, origin, reason FROM project_members WHERE object_kind='document' AND object_id=?",
+            (doc_id,))]
+        return {**{k: v for k, v in dict(row).items() if k != "content_hash"}, "facts": facts, "projects": projects_}
+
+    @app.get("/api/entities")
+    def entities(type: str | None = None, q: str | None = None, user: dict = Depends(me)) -> list[dict]:
+        out = []
+        for e in sorted(ws.entity_index.entities.values(), key=lambda e: (e.type, e.id)):
+            if type and e.type != type:
+                continue
+            if q and q.lower() not in f"{e.id} {e.name} {' '.join(e.aliases)}".lower():
+                continue
+            out.append({"id": e.id, "type": e.type, "name": e.name, "aliases": sorted(e.aliases), "attrs": e.attrs})
+        return out
+
+    @app.get("/api/entities/{eid}")
+    def entity(eid: str, user: dict = Depends(me)) -> dict:
+        from storyteller.facts.extract import entity_of
+
+        e = ws.entity_index.entities.get(eid)
+        if e is None:
+            raise HTTPException(404, f"unknown entity {eid}")
+        docs = [dict(r) for r in ws.catalog.execute("SELECT doc_id, role, mentions FROM doc_entities WHERE entity_id=? "
+                                                    "ORDER BY role, doc_id", (eid,))]
+        traces = [r["trace_id"] for r in ws.traces.list() if eid in (r["params_json"] or "")]
+        return {"id": e.id, "type": e.type, "name": e.name, "aliases": sorted(e.aliases), "attrs": e.attrs,
+                "relations": [{"relation": r, "target": t} for s, r, t in sorted(ws.entity_index.relations) if s == eid],
+                "documents": docs, "facts": [k for k in ws.facts.find_keys() if entity_of(k) == eid], "traces": traces,
+                "projects": [r["project_id"] for r in ws.catalog.execute(
+                    "SELECT project_id FROM project_members WHERE object_kind='entity' AND object_id=?", (eid,))]}
+
+    # -- facts and issues -----------------------------------------------------------------------------------------------
+    @app.get("/api/facts/{key:path}")
+    def fact(key: str, project: str | None = None, user: dict = Depends(me)) -> dict:
+        r = ws.facts.get(key, project=project)
+        if r is None:
+            raise HTTPException(404, f"no fact {key}")
+        return {"key": key, "value": str(r.value), "unit": r.unit, "rule": r.rule, "project": r.project,
+                "qualifiers": r.qualifiers.compact(), "evidence": [e.model_dump(mode="json") for e in r.evidence],
+                "alternatives": [a.model_dump(mode="json") for a in r.alternatives],
+                "conflicts": [{"value": f.value, "unit": f.unit, "source": f.doc_id} for f in r.conflicts]}
+
+    @app.get("/api/issues")
+    def issues(type: str | None = None, status: str | None = "open", entity: str | None = None,
+               project: str | None = None, user: dict = Depends(me)) -> list[dict]:
+        from storyteller.facts.issues import issues_for
+
+        return [dict(r) for r in issues_for(ws.catalog, entity=entity, status=status, type=type, project=project)]
+
+    @app.get("/api/issues/{iid:path}")
+    def issue(iid: str, user: dict = Depends(me)) -> dict:
+        row = ws.catalog.execute("SELECT * FROM issues WHERE id=?", (iid,)).fetchone()
+        if row is None:
+            raise HTTPException(404, f"unknown issue {iid}")
+        return dict(row)
+
+    # -- calculations -------------------------------------------------------------------------------------------------
+    def _row(r) -> dict:
+        return {"trace_id": r["trace_id"], "module": r["module"], "module_version": r["module_version"],
+                "params": json.loads(r["params_json"] or "{}"), "headline": json.loads(r["headline_json"]),
+                "period": r["period"], "scope": r["scope"], "scenario": r["scenario"], "project": r["project_id"],
+                "status": r["status"], "created_at": r["created_at"]}
+
+    @app.get("/api/calcs")
+    def calcs(module: str | None = None, status: str | None = None, scenario: str | None = None,
+              project: str | None = None, user: dict = Depends(me)) -> list[dict]:
+        return [_row(r) for r in ws.traces.list(module=module, status=status, scenario=scenario,
+                                                project=project if project else False)]
+
+    @app.get("/api/calcs/compare")
+    def compare(a: str, b: str, user: dict = Depends(me)) -> dict:
+        from storyteller.chat.book import resolver_for
+
+        res = resolver_for(ws)
+        row = ws.traces.get_row(a)
+        if row is None or ws.traces.get_row(b) is None:
+            raise HTTPException(404, "unknown trace")
+        out = []
+        for h in json.loads(row["headline_json"]).values():
+            try:
+                d = res.resolve(f"{{{{{a}>{b}::{h['id']}}}}}")
+            except MarkerError as e:
+                out.append({"step_id": h["id"], "error": str(e)})
+                continue
+            out.append({"step_id": h["id"], "label": d.label, "change": str(d.value), "unit": d.unit,
+                        "qualifiers": d.qualifiers, "marker": d.marker})
+        return {"a": a, "b": b, "steps": out}
+
+    def _trace(trace_id: str):
+        if ws.traces.get_row(trace_id) is None:
+            raise HTTPException(404, f"unknown trace {trace_id}")
+        return ws.traces.load(trace_id)
+
+    @app.get("/api/calcs/{trace_id}")
+    def calc(trace_id: str, user: dict = Depends(me)) -> dict:
+        t = _trace(trace_id)
+        return {**_row(ws.traces.get_row(trace_id)), "trace": json.loads(t.to_json()),
+                "inputs": [dict(r) for r in ws.traces.inputs_of(trace_id)]}
+
+    @app.get("/api/calcs/{trace_id}/explain")
+    def explain(trace_id: str, step: str | None = None, max_depth: int = 4, user: dict = Depends(me)) -> dict:
+        t = _trace(trace_id)
+        steps = [step] if step else [h["id"] for h in json.loads(ws.traces.get_row(trace_id)["headline_json"]).values()]
+        try:
+            return {"trace_id": trace_id, "frame": t.qualifiers.describe(),
+                    "explanations": {s: t.explain(s, max_depth=max_depth) for s in steps}}
+        except KeyError as e:
+            raise HTTPException(404, f"unknown step {e}") from None
+
+    @app.get("/api/calcs/{trace_id}/graph", response_class=HTMLResponse)
+    def graph(trace_id: str, root: str | None = None, user: dict = Depends(me)) -> str:
+        from storyteller.tracecalc import graph as g
+
+        return g.to_html(_trace(trace_id), root=root)
+
+    @app.post("/api/calc/run")
+    def calc_run(req: CalcRunRequest, user: dict = Depends(me)) -> dict:
+        from storyteller.calc.api import CalcError
+
+        allow(user, "calc")
+        if req.module not in ws.profile.calc_modules:
+            raise HTTPException(404, f"unknown module {req.module}")
+        try:
+            r = ws.runner.run(req.module, req.params, project=req.project, run=f"api:{user['id']}")
+        except CalcError as e:
+            return _problem(422, "Calculation not possible", str(e))  # type: ignore[return-value]
+        return {**_row(ws.traces.get_row(r.trace_id)), "reused": r.reused}
+
+    # -- evidence (any marker) ------------------------------------------------------------------------------------------
+    @app.get("/api/evidence")
+    def evidence(marker: str = Query(...), user: dict = Depends(me)) -> dict:
+        from storyteller.chat.book import resolver_for
+
+        if marker.startswith("flag:"):
+            return _flag(marker)
+        if marker.startswith("[") and marker.endswith("]"):
+            path, _, loc = marker[1:-1].partition("#")
+            row = ws.catalog.execute("SELECT id, title, status, status_reason, doc_date FROM documents WHERE id=?",
+                                     (path,)).fetchone()
+            if row is None:
+                raise HTTPException(404, f"unknown document {path}")
+            chunk = ws.catalog.execute("SELECT heading, text FROM chunks WHERE doc_id=? AND heading=? LIMIT 1",
+                                       (path, loc)).fetchone() if loc else None
+            return {"kind": "document", **dict(row), "locator": loc or None, "passage": chunk["text"] if chunk else None}
+        try:
+            m = parse(marker)
+            r = resolver_for(ws).resolve(marker)
+        except MarkerError as e:
+            raise HTTPException(404, str(e).strip("'\"")) from None
+        out: dict[str, Any] = {"kind": r.kind, **r.model_dump(mode="json")}
+        if m["fact"]:
+            key = m["fact"].rpartition("/")[2]
+            out["fact"] = fact(key, project=m["fact"].rpartition("/")[0] or None, user=user)
+        elif not m["b"]:
+            t = ws.traces.load(m["a"])
+            sid = m["step"].strip()
+            s = t[sid]
+            out["step"] = {"id": s.id, "kind": s.kind, "formula": s.formula, "reference": s.legal_ref,
+                           "notes": list(s.notes), "evidence": [e.model_dump(mode="json") for e in s.evidence],
+                           "alternatives": [a.model_dump(mode="json") for a in s.alternatives],
+                           "depends_on": [{"id": d, "label": t[d].label, "marker": f"{{{{{m['a']}::{d}}}}}"}
+                                          for d in s.depends_on],
+                           "used_by": [{"id": o.id, "label": o.label} for o in t if sid in o.depends_on][:12]}
+        return out
+
+    def _flag(marker: str) -> dict:
+        owner, _, flag_id = marker[5:].partition("/")
+        report = None
+        row = ws.chat.con.execute("SELECT done_json FROM turns WHERE id=?", (owner,)).fetchone()
+        if row and row["done_json"]:
+            report = json.loads(row["done_json"]).get("consistency")
+        else:
+            try:
+                report = ws.narratives.get(owner).get("consistency")
+            except KeyError:
+                pass
+        for f in (report or {}).get("flags", []):
+            if f["id"] == flag_id:
+                return {"kind": "flag", "owner": owner, **f}
+        raise HTTPException(404, f"unknown flag {marker}")
+
+    # -- narratives ---------------------------------------------------------------------------------------------------
+    ns = ws.narratives
+
+    @app.get("/api/narratives")
+    def narratives(project: str | None = None, user: dict = Depends(me)) -> list[dict]:
+        return ns.list(project)
+
+    @app.post("/api/narratives")
+    def narrative_create(req: NarrativeCreate, user: dict = Depends(me)) -> dict:
+        allow(user, "narrative")
+        try:
+            return ns.create(req.request, req.audience, req.project, user["id"])
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+
+    @app.get("/api/narratives/{nid}")
+    def narrative(nid: str, user: dict = Depends(me)) -> dict:
+        return found(ns.get, nid)
+
+    @app.post("/api/narratives/{nid}/plan")
+    def narrative_plan(nid: str, user: dict = Depends(me)) -> dict:
+        allow(user, "narrative")
+        return found(ns.plan, nid)
+
+    @app.put("/api/narratives/{nid}/plan")
+    def narrative_plan_update(nid: str, req: PlanUpdate, user: dict = Depends(me)) -> dict:
+        allow(user, "narrative")
+        return found(ns.update_plan, nid, req.claims, user["id"])
+
+    @app.post("/api/narratives/{nid}/draft")
+    def narrative_draft(nid: str, user: dict = Depends(me)) -> StreamingResponse:
+        allow(user, "narrative")
+        found(ns.get, nid)
+
+        def events() -> Iterator[dict]:
+            out: list[dict] = []
+            n = ns.draft(nid, progress=lambda ev, data=None: out.append({"type": ev, **(data or {})}))
+            yield from (e for e in out if e["type"] != "done")
+            yield {"type": "done", "narrative": n, "consistency_ok": (n["consistency"] or {}).get("ok", True),
+                   "consistency": n["consistency"]}
+
+        return _stream(events())
+
+    @app.post("/api/narratives/{nid}/comments")
+    def narrative_comment(nid: str, req: CommentRequest, user: dict = Depends(me)) -> dict:
+        allow(user, "narrative")
+        return found(ns.comment, nid, req.text, user["id"])
+
+    @app.post("/api/narratives/{nid}/approve")
+    def narrative_approve(nid: str, req: ApproveRequest, user: dict = Depends(me)):
+        from storyteller.writer.narrative import ApprovalBlocked
+
+        allow(user, "approve")
+        try:
+            return found(ns.approve, nid, req.consistency_overrides, user["id"])
+        except ApprovalBlocked as e:
+            return _problem(409, "Open sentence flags", {"open_flags": e.open_flags})
+
+    @app.get("/api/narratives/{nid}/export")
+    def narrative_export(nid: str, format: str = "pdf", user: dict = Depends(me)) -> Response:
+        if format != "pdf":
+            raise HTTPException(422, "only format=pdf is supported")
+        pdf = found(ns.export_pdf, nid)
+        return Response(pdf, media_type="application/pdf",
+                        headers={"Content-Disposition": f'attachment; filename="narrative_{nid}.pdf"'})
+
+    # -- chat ---------------------------------------------------------------------------------------------------------
+    @app.get("/api/conversations")
+    def conversations(project: str | None = None, user: dict = Depends(me)) -> list[dict]:
+        return ws.chat.list(user["id"], project)
+
+    @app.post("/api/conversations")
+    def conversation_create(req: ConversationCreate, user: dict = Depends(me)) -> dict:
+        allow(user, "chat")
+        return found(ws.chat.create, user["id"], req.project, req.title)
+
+    @app.get("/api/conversations/{cid}")
+    def conversation(cid: str, user: dict = Depends(me)) -> dict:
+        return found(ws.chat.get, cid)
+
+    @app.delete("/api/conversations/{cid}")
+    def conversation_delete(cid: str, user: dict = Depends(me)) -> dict:
+        conv = found(ws.chat.get, cid)
+        if conv["user"] != user["id"]:
+            raise HTTPException(403, "only the owner may delete a conversation")
+        ws.chat.delete(cid)
+        return {"ok": True}
+
+    @app.post("/api/chat")
+    def chat(req: ChatRequest, user: dict = Depends(me)) -> StreamingResponse:
+        allow(user, "chat")
+        if not req.message.strip():
+            raise HTTPException(422, "empty message")
+        conv = found(ws.chat.get, req.conversation_id)
+        if conv["user"] != user["id"]:
+            raise HTTPException(403, "this conversation belongs to another user")
+        return _stream(ws.chat.send(req.conversation_id, req.message, user=user["id"], focus=req.focus,
+                                    run=f"chat:{req.conversation_id}"))
+
+    @app.post("/api/chat/feedback")
+    def chat_feedback(req: FeedbackRequest, user: dict = Depends(me)) -> dict:
+        try:
+            found(ws.chat.feedback, req.message_id, user["id"], req.kind, req.flag_id, req.comment)
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+        return {"ok": True}
+
+    @app.get("/api/models")
+    def models(user: dict = Depends(me)) -> dict:
+        default = ws.settings.ollama.chat_model
+        try:
+            tags = httpx.get(f"{ws.settings.ollama.host.rstrip('/')}/api/tags", timeout=5).json()
+        except Exception as e:  # noqa: BLE001 - the page only needs to know it failed
+            return {"models": [default], "default": default, "error": f"Ollama not reachable: {e}"}
+        names = [m["name"] for m in tags.get("models", [])
+                 if "tools" in m.get("capabilities", ["tools"]) and "embedding" not in m.get("capabilities", [])]
+        return {"models": names if default in names else [default, *names], "default": default}
+
+    # -- claims -------------------------------------------------------------------------------------------------------
+    @app.get("/api/claims")
+    def claims(user: dict = Depends(me)) -> list[dict]:
+        return [{"id": e.id, "text": e.name, **e.attrs} for e in ws.entity_index.entities.values() if e.type == "claim"]
+
+    return app

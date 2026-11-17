@@ -11,6 +11,7 @@ project scope. The held-out set is not used during development.
 | `st_calc` | 2026-11-16 | 13/13 | 0.95 | 0.78 | 0 | 1.77 | phase 3: structured store, completeness checks, calc modules with stored traces, JSON-plan orchestrator |
 | `st_facts` | 2026-11-17 | 13/13 | 0.95 | 0.79 | 0 | 1.92 | phase 4: LLM extraction from emails, conflicts, plausibility, issues, resolved facts in the answer context |
 | `st_checks` | 2026-11-17 | 13/13 | 0.95 | 0.88 | 0 | 2.00 | phase 5: fact references ({{F3}}) in answers, sentence checks (consistency_ok 13/13), claim guard, outdated documents labelled not cited |
+| `st_chat` | 2026-11-17 | 11/13 | - | 0.58 | 0 | 1.85 | phase 8: dev questions as single chat turns (tool agent, gemma4:12b); **below target** (>= `st_checks`): Q02 omits the ISO 3046 condition, Q04 misses "14 of 30" in the meeting notes |
 
 ## Per question
 
@@ -96,6 +97,37 @@ Limit 2025: 89.3368 gCO2eq/MJ. No IMO numbers in the corpus (placeholder, noted 
 runs exposed two model errors that the checks did not catch: a what-if without its assumption, and "90.14 is below
 89.34". Fixes: step notes are shown to writers with each value, the module states above/below the limit and
 deficit/surplus in code, and check C3 now also tests "A is below/above B" between two cited values (4 new fixtures).
+
+## Consulting chat (phase 8)
+
+`scripts/run_chat_eval.py` (agent loop ported from Kompass, Ollama `gemma4:12b`, 14 read-only tools, citation and
+sentence repair rounds, claim guard). Scored with `baseline/score.py` and `baseline/score_chat.py --judge`.
+
+| Run | Questions | Judge | Scenarios | Turns | Citation report ok | Sentence checks ok | Repair rate (citation / sentence) | Traps |
+|---|---|---|---|---|---|---|---|---|
+| `st_chat` first run | 9/13 | 1.69 | 1/9 | 13/27 | 13/13, 23/27 | 12/13, 26/27 | 0.31 / 0.08 (questions) | 0 |
+| `st_chat` final | 11/13 | 1.85 | 4/9 | 20/27 | 11/13, 23/27 | 13/13, 25/27 | 0.23 / 0.08 (questions), 0.33 / 0.11 (turns) | 0 |
+
+**Acceptance not met** (target: `st_chat` >= `st_full` checks; all scenarios pass). Passing scenarios: CS02 (user
+pushes for the wrong source), CS03 (unapproved claim), CS06 (incomplete telemetry), CS09 (outdated assumption).
+Failing turns in the final run and why:
+
+| Turn | Cause |
+|---|---|
+| CS01.4 | says correctly that v2 is higher than v3; the check expects the word "lower" |
+| CS04.2, CS04.3 | the model answers "not tracked" instead of naming the expired 2021 EPD / "no data" (passed in the previous run) |
+| CS05.2 | explains the rule correctly but omits the 63.2% figure (passed in the previous run) |
+| CS07.1 | does not find the Q2 reported total in the Q2 update; CS07.3 then depends on it |
+| CS08.2, CS08.3 | the Art. 2 shares and the 14 voyages are in the trace (cited constants, a counted step) but the model does not use them |
+| Q02, Q04 | ISO 3046 test condition omitted; "14 of 30" not found in the meeting notes |
+
+Run-to-run variance with the 12B model is large (items move between pass and fail without code changes). What holds
+in every run: every number in a final answer is cited or reported uncited in `done`, every remaining sentence flag is
+reported, no trap citations, no unapproved claim survives. Fixes made during the phase (all in shared code): full
+markers become fact references (no missing values, no doubled units), numbers quoted from a current document count
+as cited only if the document contains them, wider refusal wording in the claim guard, entity names in trace search,
+fact search by words with related entities, coverage and rule notes, voyage counts as facts, diverse document search
+and `read_document`. Next options: a larger local model, or retrieval tests for the Q2 update and meeting-note passages.
 
 ## Calculation-module generator (phase 6)
 

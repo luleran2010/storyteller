@@ -66,9 +66,10 @@ _CHANGE_WORDS = re.compile(r"change|delta|difference|share|reduction|saving|incr
 class WorkspaceResolver:
     """Resolves markers against a workspace's stored traces and fact store."""
 
-    def __init__(self, traces, facts, label=None):
+    def __init__(self, traces, facts, label=None, documents=None):
         self.traces, self.facts = traces, facts
         self.label = label or (lambda key: key)      # fact key -> readable label
+        self.documents = documents                   # path -> text of a current document (None if outdated/unknown)
         self._cache: dict[str, object] = {}
 
     def _trace(self, trace_id: str):
@@ -77,6 +78,9 @@ class WorkspaceResolver:
                 raise MarkerError(f"unknown trace {trace_id}")
             self._cache[trace_id] = self.traces.load(trace_id)
         return self._cache[trace_id]
+
+    def document_text(self, path: str) -> str | None:
+        return self.documents(path) if self.documents else None
 
     def resolve(self, marker: str) -> Resolved:
         m = parse(marker)

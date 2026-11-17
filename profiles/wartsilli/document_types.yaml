@@ -240,7 +240,7 @@ types:
     supersession: entity
     series: {period_column: Month, frequency: monthly, name: telemetry, fact: "vessel.{entity}.telemetry_months"}
     aggregates:
-      - {fact: "vessel.{entity}.avg_load", kind: weighted_mean, column: 'AvgLoad_%', weight: RunHrs, unit: "%",
+      - {fact: "vessel.{entity}.avg_load", kind: weighted_mean, column: 'AvgLoad_%', weight: RunHrs, unit: "%", decimals: 1,
          label: "running-hours-weighted mean of monthly average load"}
       - {fact: "vessel.{entity}.telemetry_mgo_t", kind: sum, column: MGO_t, unit: t}
       - {fact: "vessel.{entity}.telemetry_lng_t", kind: sum, column: LNG_t, unit: t}
@@ -256,6 +256,8 @@ types:
          group_by: 'MRV scope', unit: t}
       - {fact: "vessel.{entity}.voyage_lng_t@{group}", kind: group_sum, column: 'LNG consumed (t)',
          group_by: 'MRV scope', unit: t}
+      - {fact: "vessel.{entity}.voyages@{group}", kind: group_count, column: 'MRV scope', group_by: 'MRV scope',
+         unit: voyages}
 
   - id: facility_energy
     label: Facility energy data

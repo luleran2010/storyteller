@@ -63,7 +63,7 @@ def test_unit_mismatches_flagged_and_epd_used(ws) -> None:
 
 def test_service_report_contradicting_telemetry(ws) -> None:
     r = ws.facts.get("vessel.V11.avg_load")
-    assert r.winner.doc_id.startswith("fleet/telemetry/V11_") and r.value == D("63.16")
+    assert r.winner.doc_id.startswith("fleet/telemetry/V11_") and r.value == D("63.2")   # one decimal, as the monthly telemetry
     assert r.conflicts[0].doc_id == "fleet/service_reports/V11_service_report_2025.md"
     assert ws.facts.get("vessel.V20.avg_load").conflicts == []   # its service report agrees
 

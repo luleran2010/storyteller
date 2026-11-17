@@ -65,6 +65,12 @@ class Workspace:
 
         return NarrativeService(self)
 
+    @cached_property
+    def chat(self):
+        from storyteller.chat.conversations import ChatService
+
+        return ChatService(self)
+
     @property
     def llm(self) -> LLM:
         if self._llm is None:
