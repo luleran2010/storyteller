@@ -1,0 +1,55 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:aeb823af87e6::ghg_intensity.wtt}}",
+ "value": "16.05123897634726647801457772",
+ "unit": "gCO2eq/MJ",
+ "label": "Well-to-tank GHG intensity",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "what_if",
+  "entity": "V10",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [
+  "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "ghg_intensity.wtt",
+  "kind": "calculated",
+  "formula": "(Σ_i M_i × CO2eq_WtT,i × LCV_i + Σ_k E_k × CO2eq_electricity,k) / (Σ_i M_i × LCV_i × RWD_i + Σ_k E_k)",
+  "reference": "Annex I, Eq. (1)",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "fuel[MGO].wtt_emissions_g",
+    "label": "WtT emissions of MGO",
+    "marker": "{{fueleu_vessel:aeb823af87e6::fuel[MGO].wtt_emissions_g}}"
+   },
+   {
+    "id": "fuel[LNG].wtt_emissions_g",
+    "label": "WtT emissions of LNG",
+    "marker": "{{fueleu_vessel:aeb823af87e6::fuel[LNG].wtt_emissions_g}}"
+   },
+   {
+    "id": "energy.denominator_mj",
+    "label": "Reward-weighted energy (Eq. 1 denominator)",
+    "marker": "{{fueleu_vessel:aeb823af87e6::energy.denominator_mj}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "ghg_intensity.actual",
+    "label": "GHG intensity of energy used on board"
+   }
+  ]
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:db661ea4fdac::penalty.vlsfo_equivalent_t}}",
+ "value": "99.27366780989831383463335721",
+ "unit": "t",
+ "label": "Deficit in t VLSFO equivalent",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "calculated",
+  "entity": "V10",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [
+  "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "penalty.vlsfo_equivalent_t",
+  "kind": "calculated",
+  "formula": "|CB| / (GHGIE_actual × 41 000)",
+  "reference": "Annex IV, Part B(a)",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "compliance_balance.gco2eq",
+    "label": "Compliance balance",
+    "marker": "{{fueleu_vessel:db661ea4fdac::compliance_balance.gco2eq}}"
+   },
+   {
+    "id": "ghg_intensity.actual",
+    "label": "GHG intensity of energy used on board",
+    "marker": "{{fueleu_vessel:db661ea4fdac::ghg_intensity.actual}}"
+   },
+   {
+    "id": "constant.vlsfo_mj_per_t",
+    "label": "Energy of 1 t VLSFO",
+    "marker": "{{fueleu_vessel:db661ea4fdac::constant.vlsfo_mj_per_t}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "penalty.eur",
+    "label": "FuelEU penalty before banking, borrowing and pooling"
+   }
+  ]
+ }
+}

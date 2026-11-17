@@ -1,0 +1,153 @@
+{
+ "id": "314db3656b46",
+ "request": "Customer statement on W-32DF fuel efficiency for NordShip's tender",
+ "audience": "customer",
+ "project_id": null,
+ "status": "drafted",
+ "text": "The W-32DF engine has a specific fuel consumption of 183 g/kWh {{fact:product.W-32DF.sfoc@75}} measured on the test bed at 75% load. At 100% load, the specific fuel consumption measured on the test bed is 188 g/kWh {{fact:product.W-32DF.sfoc@100}}. The specific fuel consumption measured on the test bed at 50% load is 195 g/kWh {{fact:product.W-32DF.sfoc@50}}, while at 25% load it is 211 g/kWh {{fact:product.W-32DF.sfoc@25}}. For 2025, the methane slip in gas operation is 3.0 g CH4/kWh {{fact:product.W-32DF.methane_slip}}. At 75% load, W-32DF uses 3.7% less fuel per kWh than W-26 [sustainability/claim_register.xlsx].",
+ "created_by": "eval",
+ "created_at": "2026-11-16T23:05:57+00:00",
+ "updated_at": "2026-11-16T23:07:10+00:00",
+ "approved_by": null,
+ "approved_at": null,
+ "plan": [
+  {
+   "id": "c1",
+   "kind": "value",
+   "bindings": [
+    "F6"
+   ],
+   "intent": "State the specific fuel consumption at 75% load for the W-32DF engine based on test-bed values."
+  },
+  {
+   "id": "c2",
+   "kind": "value",
+   "bindings": [
+    "F3"
+   ],
+   "intent": "State the specific fuel consumption at 100% load for the W-32DF engine based on test-bed values."
+  },
+  {
+   "id": "c3",
+   "kind": "value",
+   "bindings": [
+    "F5"
+   ],
+   "intent": "State the specific fuel consumption at 50% load for the W-32DF engine based on test-bed values."
+  },
+  {
+   "id": "c4",
+   "kind": "value",
+   "bindings": [
+    "F4"
+   ],
+   "intent": "State the specific fuel consumption at 25% load for the W-32DF engine based on test-bed values."
+  },
+  {
+   "id": "c5",
+   "kind": "value",
+   "bindings": [
+    "F1"
+   ],
+   "intent": "State the methane slip value for the W-32DF in gas operation for 2025."
+  },
+  {
+   "id": "c6",
+   "kind": "comparison",
+   "bindings": [],
+   "intent": "Quote the approved claim regarding the fuel efficiency advantage of W-32DF over W-26 at 75% load."
+  }
+ ],
+ "plan_flags": [],
+ "book": [
+  "{{fact:product.W-32DF.methane_slip}}",
+  "{{fact:product.W-32DF.rated_mw}}",
+  "{{fact:product.W-32DF.sfoc@100}}",
+  "{{fact:product.W-32DF.sfoc@25}}",
+  "{{fact:product.W-32DF.sfoc@50}}",
+  "{{fact:product.W-32DF.sfoc@75}}",
+  "{{fact:product.W-32DF.units_delivered}}"
+ ],
+ "consistency": {
+  "ok": true,
+  "flags": []
+ },
+ "citations": [
+  {
+   "marker": "{{fact:product.W-32DF.sfoc@75}}",
+   "status": "ok",
+   "written": "183",
+   "label": "W-32DF specific fuel consumption at 75% load",
+   "sources": [
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "basis": "reported"
+   }
+  },
+  {
+   "marker": "{{fact:product.W-32DF.sfoc@100}}",
+   "status": "ok",
+   "written": "188",
+   "label": "W-32DF specific fuel consumption at 100% load",
+   "sources": [
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "basis": "reported"
+   }
+  },
+  {
+   "marker": "{{fact:product.W-32DF.sfoc@50}}",
+   "status": "ok",
+   "written": "195",
+   "label": "W-32DF specific fuel consumption at 50% load",
+   "sources": [
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "basis": "reported"
+   }
+  },
+  {
+   "marker": "{{fact:product.W-32DF.sfoc@25}}",
+   "status": "ok",
+   "written": "211",
+   "label": "W-32DF specific fuel consumption at 25% load",
+   "sources": [
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "basis": "reported"
+   }
+  },
+  {
+   "marker": "{{fact:product.W-32DF.methane_slip}}",
+   "status": "ok",
+   "written": "3.0",
+   "label": "W-32DF methane slip in gas operation",
+   "sources": [
+    "sustainability/methodology_note_cat11_v3.md",
+    "rnd/FAT_report_W-32DF.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "cat11 v3",
+    "scope": "cat11",
+    "basis": "default_factor"
+   }
+  }
+ ],
+ "traces": [],
+ "removed": [],
+ "overrides": [],
+ "comments": []
+}

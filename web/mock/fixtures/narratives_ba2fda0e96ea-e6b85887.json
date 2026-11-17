@@ -1,0 +1,151 @@
+{
+ "id": "ba2fda0e96ea",
+ "request": "Management summary of Wartsilli's 2025 Scope 1 and location-based Scope 2 emissions",
+ "audience": "management",
+ "project_id": null,
+ "status": "drafted",
+ "text": "The total Scope 1 and location-based Scope 2 emissions for 2025 across all sites are 18,594 tCO2e {{scope12_operations:181af69ef1dc::scope1_total}} and 8,379 tCO2e {{scope12_operations:181af69ef1dc::scope2_total}} respectively. The primary site, F1, is the largest contributor to Scope 1 emissions at 13,034 tCO2e {{scope12_operations:181af69ef1dc::F1.scope1}}. Market-based Scope 2 emissions are not yet included in the 2025 reporting.",
+ "created_by": "eval",
+ "created_at": "2026-11-16T23:15:39+00:00",
+ "updated_at": "2026-11-16T23:16:53+00:00",
+ "approved_by": null,
+ "approved_at": null,
+ "plan": [
+  {
+   "id": "c1",
+   "kind": "value",
+   "bindings": [
+    "F1",
+    "F2"
+   ],
+   "intent": "State the total Scope 1 and location-based Scope 2 emissions for 2025 across all sites."
+  },
+  {
+   "id": "c2",
+   "kind": "value",
+   "bindings": [
+    "F10"
+   ],
+   "intent": "Identify the primary site (F1) as the largest contributor to Scope 1 emissions."
+  },
+  {
+   "id": "c3",
+   "kind": "value",
+   "bindings": [],
+   "intent": "State the main risk/open issue: market-based Scope 2 emissions are not yet included in the 2025 reporting."
+  }
+ ],
+ "plan_flags": [],
+ "book": [
+  "{{scope12_operations:181af69ef1dc::scope1_total}}",
+  "{{scope12_operations:181af69ef1dc::scope2_total}}",
+  "{{scope12_operations:181af69ef1dc::ef_natural_gas}}",
+  "{{scope12_operations:181af69ef1dc::ef_mgo}}",
+  "{{scope12_operations:181af69ef1dc::F1.natural_gas}}",
+  "{{scope12_operations:181af69ef1dc::F1.testbed_mgo}}",
+  "{{scope12_operations:181af69ef1dc::F1.electricity}}",
+  "{{scope12_operations:181af69ef1dc::F1.renewable}}",
+  "{{scope12_operations:181af69ef1dc::grid.FI}}",
+  "{{scope12_operations:181af69ef1dc::F1.scope1}}",
+  "{{scope12_operations:181af69ef1dc::F1.scope2}}",
+  "{{scope12_operations:181af69ef1dc::F2.natural_gas}}",
+  "{{scope12_operations:181af69ef1dc::F2.testbed_mgo}}",
+  "{{scope12_operations:181af69ef1dc::F2.electricity}}",
+  "{{scope12_operations:181af69ef1dc::F2.renewable}}",
+  "{{scope12_operations:181af69ef1dc::F2.scope1}}",
+  "{{scope12_operations:181af69ef1dc::F2.scope2}}",
+  "{{scope12_operations:181af69ef1dc::F3.natural_gas}}",
+  "{{scope12_operations:181af69ef1dc::F3.testbed_mgo}}",
+  "{{scope12_operations:181af69ef1dc::F3.electricity}}",
+  "{{scope12_operations:181af69ef1dc::F3.renewable}}",
+  "{{scope12_operations:181af69ef1dc::grid.PL}}",
+  "{{scope12_operations:181af69ef1dc::F3.scope1}}",
+  "{{scope12_operations:181af69ef1dc::F3.scope2}}",
+  "{{scope12_operations:181af69ef1dc::F4.natural_gas}}",
+  "{{scope12_operations:181af69ef1dc::F4.testbed_mgo}}",
+  "{{scope12_operations:181af69ef1dc::F4.electricity}}",
+  "{{scope12_operations:181af69ef1dc::F4.renewable}}",
+  "{{scope12_operations:181af69ef1dc::grid.IT}}",
+  "{{scope12_operations:181af69ef1dc::F4.scope1}}",
+  "{{scope12_operations:181af69ef1dc::F4.scope2}}",
+  "{{scope12_operations:181af69ef1dc::F5.natural_gas}}",
+  "{{scope12_operations:181af69ef1dc::F5.testbed_mgo}}",
+  "{{scope12_operations:181af69ef1dc::F5.electricity}}",
+  "{{scope12_operations:181af69ef1dc::F5.renewable}}",
+  "{{scope12_operations:181af69ef1dc::F5.scope1}}",
+  "{{scope12_operations:181af69ef1dc::F5.scope2}}",
+  "{{scope12_operations:181af69ef1dc::F6.natural_gas}}",
+  "{{scope12_operations:181af69ef1dc::F6.testbed_mgo}}",
+  "{{scope12_operations:181af69ef1dc::F6.electricity}}"
+ ],
+ "consistency": {
+  "ok": true,
+  "flags": []
+ },
+ "citations": [
+  {
+   "marker": "{{scope12_operations:181af69ef1dc::scope1_total}}",
+   "status": "ok",
+   "written": "18,594",
+   "label": "Scope 1 emissions, 6 sites (F1, F2, F3, F4, F5, F6)",
+   "sources": [
+    "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+    "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+    "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+    "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+    "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+    "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+    "sustainability/methodology_note_scope12_operations.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "scope12_operations v1",
+    "scope": "scope1",
+    "basis": "calculated"
+   }
+  },
+  {
+   "marker": "{{scope12_operations:181af69ef1dc::scope2_total}}",
+   "status": "ok",
+   "written": "8,379",
+   "label": "Scope 2 emissions (location-based), 6 sites (F1, F2, F3, F4, F5, F6)",
+   "sources": [
+    "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+    "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+    "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+    "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+    "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+    "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+    "sustainability/methodology_note_scope12_operations.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "scope12_operations v1",
+    "scope": "scope2",
+    "basis": "calculated"
+   }
+  },
+  {
+   "marker": "{{scope12_operations:181af69ef1dc::F1.scope1}}",
+   "status": "ok",
+   "written": "13,034",
+   "label": "F1 Scope 1",
+   "sources": [
+    "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+    "sustainability/methodology_note_scope12_operations.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "scope12_operations v1",
+    "scope": "scope1",
+    "basis": "calculated"
+   }
+  }
+ ],
+ "traces": [
+  "scope12_operations:181af69ef1dc"
+ ],
+ "removed": [],
+ "overrides": [],
+ "comments": []
+}

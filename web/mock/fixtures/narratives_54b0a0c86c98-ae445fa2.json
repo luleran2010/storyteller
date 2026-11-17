@@ -1,0 +1,257 @@
+{
+ "id": "54b0a0c86c98",
+ "request": "Customer story for the owner of Baltic Swift: what its W-32DF engines mean for the ship's 2025 FuelEU Maritime balance",
+ "audience": "customer",
+ "project_id": null,
+ "status": "drafted",
+ "text": "For the 2025 FuelEU Maritime period, the Baltic Swift has a calculated GHG intensity of 90.05 gCO2eq/MJ {{fueleu_vessel:6d3e225fc611::ghg_intensity.actual}} and a compliance balance of -289.6 tCO2eq {{fueleu_vessel:6d3e225fc611::compliance_balance.tco2eq}}, resulting in a penalty of 188,273 EUR {{fueleu_vessel:6d3e225fc611::penalty.eur}} before banking, borrowing and pooling. This GHG intensity of 90.05 gCO2eq/MJ {{fueleu_vessel:6d3e225fc611::ghg_intensity.actual}} exceeds the 2025 GHG intensity limit of 89.34 gCO2eq/MJ {{fueleu_vessel:6d3e225fc611::target.ghg_intensity}}. In a what-if scenario where the engine's FAT methane slip were certified under Art. 10(5) instead of the Annex II default, the GHG intensity would be 87.39 gCO2eq/MJ {{fueleu_vessel:801cc7fe7651::ghg_intensity.actual}} and the compliance balance would be 788.2 tCO2eq {{fueleu_vessel:801cc7fe7651::compliance_balance.tco2eq}}, with a penalty of 0 EUR {{fueleu_vessel:801cc7fe7651::penalty.eur}}. At 75% load, W-32DF uses 3.7% less fuel per kWh than W-26 [sustainability/claim_register.xlsx].",
+ "created_by": "eval",
+ "created_at": "2026-11-17T01:30:29+00:00",
+ "updated_at": "2026-11-17T01:32:44+00:00",
+ "approved_by": null,
+ "approved_at": null,
+ "plan": [
+  {
+   "id": "c1",
+   "kind": "value",
+   "bindings": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "intent": "State the current 2025 FuelEU Maritime GHG intensity and the resulting penalty for the Baltic Swift."
+  },
+  {
+   "id": "c2",
+   "kind": "comparison",
+   "bindings": [
+    "F1",
+    "F12"
+   ],
+   "intent": "Compare the current GHG intensity against the 2025 limit to show the deficit."
+  },
+  {
+   "id": "c3",
+   "kind": "value",
+   "bindings": [
+    "F41",
+    "F42",
+    "F43"
+   ],
+   "intent": "State the what-if GHG intensity and compliance balance if the engine's FAT methane slip were certified under Art. 10(5)."
+  },
+  {
+   "id": "c4",
+   "kind": "value",
+   "bindings": [
+    "F1"
+   ],
+   "intent": "State the fuel efficiency of the W-32DF at 75% load compared to the W-26 model."
+  }
+ ],
+ "plan_flags": [],
+ "book": [
+  "{{fueleu_vessel:6d3e225fc611::ghg_intensity.actual}}",
+  "{{fueleu_vessel:6d3e225fc611::compliance_balance.tco2eq}}",
+  "{{fueleu_vessel:6d3e225fc611::penalty.eur}}",
+  "{{fueleu_vessel:6d3e225fc611::voyage.mgo_t@EU-to-non-EU}}",
+  "{{fueleu_vessel:6d3e225fc611::voyage.mgo_t@intra-EU}}",
+  "{{fueleu_vessel:6d3e225fc611::voyage.mgo_t@non-EU-to-EU}}",
+  "{{fueleu_vessel:6d3e225fc611::voyage.lng_t@EU-to-non-EU}}",
+  "{{fueleu_vessel:6d3e225fc611::voyage.lng_t@intra-EU}}",
+  "{{fueleu_vessel:6d3e225fc611::voyage.lng_t@non-EU-to-EU}}",
+  "{{fueleu_vessel:6d3e225fc611::constant.reference_value}}",
+  "{{fueleu_vessel:6d3e225fc611::target.reduction_pct}}",
+  "{{fueleu_vessel:6d3e225fc611::target.ghg_intensity}}",
+  "{{fueleu_vessel:6d3e225fc611::constant.gwp_co2}}",
+  "{{fueleu_vessel:6d3e225fc611::constant.gwp_ch4}}",
+  "{{fueleu_vessel:6d3e225fc611::constant.gwp_n2o}}",
+  "{{fueleu_vessel:6d3e225fc611::constant.g_per_t}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[MGO EU-to-non-EU].mass_t}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[MGO EU-to-non-EU].scope_share}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[MGO EU-to-non-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[MGO intra-EU].mass_t}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[MGO intra-EU].scope_share}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[MGO intra-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[MGO non-EU-to-EU].mass_t}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[MGO non-EU-to-EU].scope_share}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[MGO non-EU-to-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[LNG EU-to-non-EU].mass_t}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[LNG EU-to-non-EU].scope_share}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[LNG EU-to-non-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[LNG intra-EU].mass_t}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[LNG intra-EU].scope_share}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[LNG intra-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[LNG non-EU-to-EU].mass_t}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[LNG non-EU-to-EU].scope_share}}",
+  "{{fueleu_vessel:6d3e225fc611::consumption[LNG non-EU-to-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:6d3e225fc611::fuel[MGO].lcv}}",
+  "{{fueleu_vessel:6d3e225fc611::fuel[MGO].wtt}}",
+  "{{fueleu_vessel:6d3e225fc611::fuel[MGO].rwd}}",
+  "{{fueleu_vessel:6d3e225fc611::fuel[MGO].mass_g}}",
+  "{{fueleu_vessel:6d3e225fc611::fuel[MGO].energy_mj}}",
+  "{{fueleu_vessel:6d3e225fc611::fuel[MGO].energy_rewarded_mj}}",
+  "{{fueleu_vessel:801cc7fe7651::ghg_intensity.actual}}",
+  "{{fueleu_vessel:801cc7fe7651::compliance_balance.tco2eq}}",
+  "{{fueleu_vessel:801cc7fe7651::penalty.eur}}"
+ ],
+ "consistency": {
+  "ok": true,
+  "flags": []
+ },
+ "citations": [
+  {
+   "marker": "{{fueleu_vessel:6d3e225fc611::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "90.05",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V02",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:6d3e225fc611::compliance_balance.tco2eq}}",
+   "status": "ok",
+   "written": "-289.6",
+   "label": "Compliance balance",
+   "sources": [
+    "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V02",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:6d3e225fc611::penalty.eur}}",
+   "status": "ok",
+   "written": "188,273",
+   "label": "FuelEU penalty before banking, borrowing and pooling",
+   "sources": [
+    "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V02",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:6d3e225fc611::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "90.05",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V02",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:6d3e225fc611::target.ghg_intensity}}",
+   "status": "ok",
+   "written": "89.34",
+   "label": "GHG intensity limit 2025",
+   "sources": [],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V02",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:801cc7fe7651::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "87.39",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+    "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv",
+    "sustainability/methodology_note_cat11_v3.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V02",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:801cc7fe7651::compliance_balance.tco2eq}}",
+   "status": "ok",
+   "written": "788.2",
+   "label": "Compliance balance",
+   "sources": [
+    "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+    "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv",
+    "sustainability/methodology_note_cat11_v3.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V02",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:801cc7fe7651::penalty.eur}}",
+   "status": "ok",
+   "written": "0",
+   "label": "FuelEU penalty before banking, borrowing and pooling",
+   "sources": [
+    "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+    "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv",
+    "sustainability/methodology_note_cat11_v3.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V02",
+    "project": "FUELEU"
+   }
+  }
+ ],
+ "traces": [
+  "fueleu_vessel:6d3e225fc611",
+  "fueleu_vessel:801cc7fe7651"
+ ],
+ "removed": [],
+ "overrides": [],
+ "comments": []
+}

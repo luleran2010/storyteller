@@ -1,0 +1,79 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:ad3a7bf82347::ghg_intensity.ttw}}",
+ "value": "71.11553021825850869111129461",
+ "unit": "gCO2eq/MJ",
+ "label": "Tank-to-wake GHG intensity",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "what_if",
+  "entity": "V02",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [
+  "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "ghg_intensity.ttw",
+  "kind": "calculated",
+  "formula": "Σ_i Σ_j TtW emissions_i,j / (Σ_i M_i × LCV_i × RWD_i + Σ_k E_k)",
+  "reference": "Annex I, Eq. (1)",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "consumption[MGO EU-to-non-EU].ttw_emissions_g",
+    "label": "TtW emissions of MGO in ME",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::consumption[MGO EU-to-non-EU].ttw_emissions_g}}"
+   },
+   {
+    "id": "consumption[MGO intra-EU].ttw_emissions_g",
+    "label": "TtW emissions of MGO in ME",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::consumption[MGO intra-EU].ttw_emissions_g}}"
+   },
+   {
+    "id": "consumption[MGO non-EU-to-EU].ttw_emissions_g",
+    "label": "TtW emissions of MGO in ME",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::consumption[MGO non-EU-to-EU].ttw_emissions_g}}"
+   },
+   {
+    "id": "consumption[LNG EU-to-non-EU].ttw_emissions_g",
+    "label": "TtW emissions of LNG in ME_LNG",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::consumption[LNG EU-to-non-EU].ttw_emissions_g}}"
+   },
+   {
+    "id": "consumption[LNG intra-EU].ttw_emissions_g",
+    "label": "TtW emissions of LNG in ME_LNG",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::consumption[LNG intra-EU].ttw_emissions_g}}"
+   },
+   {
+    "id": "consumption[LNG non-EU-to-EU].ttw_emissions_g",
+    "label": "TtW emissions of LNG in ME_LNG",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::consumption[LNG non-EU-to-EU].ttw_emissions_g}}"
+   },
+   {
+    "id": "energy.denominator_mj",
+    "label": "Reward-weighted energy (Eq. 1 denominator)",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::energy.denominator_mj}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "ghg_intensity.actual",
+    "label": "GHG intensity of energy used on board"
+   }
+  ]
+ }
+}

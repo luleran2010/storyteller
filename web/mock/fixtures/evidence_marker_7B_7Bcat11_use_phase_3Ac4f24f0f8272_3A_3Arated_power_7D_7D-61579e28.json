@@ -1,0 +1,59 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:c4f24f0f8272::rated_power}}",
+ "value": "8.5",
+ "unit": "MW",
+ "label": "Rated power W-38",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "reported",
+  "entity": "W-38",
+  "project": "AR2025"
+ },
+ "status": "current",
+ "sources": [
+  "rnd/FAT_report_W-38.md",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact product.W-38.rated_mw"
+ ],
+ "step": {
+  "id": "rated_power",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact product.W-38.rated_mw"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_cat11_v3.md",
+    "locator": "Purpose and scope, line 38",
+    "status": "current",
+    "doc_date": "2025-09-30",
+    "quote": "| W-38 | 8.5 MW | MGO | 8 |"
+   },
+   {
+    "source": "rnd/FAT_report_W-38.md",
+    "locator": "line 26",
+    "status": "current",
+    "doc_date": "2025-05-20",
+    "quote": "rated power of 8.5 MW"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "energy",
+    "label": "Lifetime energy output per engine"
+   }
+  ]
+ }
+}

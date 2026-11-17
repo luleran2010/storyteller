@@ -1,0 +1,62 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:326418b5c2c9::penalty.vlsfo_equivalent_t}}",
+ "value": "0",
+ "unit": "t",
+ "label": "Deficit in t VLSFO equivalent",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "what_if",
+  "entity": "V13",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [
+  "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "rnd/FAT_report_W-50DF.md",
+  "rnd/testbed_W-50DF_FAT.csv"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [
+  "No deficit: no penalty"
+ ],
+ "step": {
+  "id": "penalty.vlsfo_equivalent_t",
+  "kind": "calculated",
+  "formula": "|CB| / (GHGIE_actual × 41 000)",
+  "reference": "Annex IV, Part B(a)",
+  "notes": [
+   "No deficit: no penalty"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "compliance_balance.gco2eq",
+    "label": "Compliance balance",
+    "marker": "{{fueleu_vessel:326418b5c2c9::compliance_balance.gco2eq}}"
+   },
+   {
+    "id": "ghg_intensity.actual",
+    "label": "GHG intensity of energy used on board",
+    "marker": "{{fueleu_vessel:326418b5c2c9::ghg_intensity.actual}}"
+   },
+   {
+    "id": "constant.vlsfo_mj_per_t",
+    "label": "Energy of 1 t VLSFO",
+    "marker": "{{fueleu_vessel:326418b5c2c9::constant.vlsfo_mj_per_t}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "penalty.eur",
+    "label": "FuelEU penalty before banking, borrowing and pooling"
+   }
+  ]
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:c4f24f0f8272::sfoc@75}}",
+ "value": "188",
+ "unit": "g/kWh",
+ "label": "SFOC at 75% load (test bed)",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11_use_phase v3",
+  "scope": "cat11",
+  "basis": "reported",
+  "entity": "W-38",
+  "project": "AR2025"
+ },
+ "status": "current",
+ "sources": [
+  "rnd/FAT_report_W-38.md",
+  "rnd/testbed_W-38_FAT.csv"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact product.W-38.sfoc@75"
+ ],
+ "step": {
+  "id": "sfoc@75",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact product.W-38.sfoc@75"
+  ],
+  "evidence": [
+   {
+    "source": "rnd/FAT_report_W-38.md",
+    "locator": "Key Performance Metrics, line 19",
+    "status": "current",
+    "doc_date": "2025-05-20",
+    "quote": "| 75% load         | 188 g/kWh                        |"
+   },
+   {
+    "source": "rnd/testbed_W-38_FAT.csv",
+    "locator": "testbed_W-38_FAT, row 4",
+    "status": "current",
+    "doc_date": null,
+    "quote": "75,188,MGO,ISO3046"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "sfoc_at_load",
+    "label": "SFOC at 65% load"
+   }
+  ]
+ }
+}

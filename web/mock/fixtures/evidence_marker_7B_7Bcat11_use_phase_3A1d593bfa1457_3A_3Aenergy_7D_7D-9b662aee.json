@@ -1,0 +1,61 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:1d593bfa1457::energy}}",
+ "value": "828750000.0",
+ "unit": "kWh",
+ "label": "Lifetime energy output per engine",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11_use_phase v3",
+  "scope": "cat11",
+  "basis": "calculated",
+  "entity": "W-38",
+  "project": "AR2025"
+ },
+ "status": "current",
+ "sources": [
+  "rnd/FAT_report_W-38.md",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "energy",
+  "kind": "calculated",
+  "formula": "P[MW] x 1000 x L/100 x H x T",
+  "reference": "Methodology note v3, section Reporting boundary and calculation method",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "rated_power",
+    "label": "Rated power W-38",
+    "marker": "{{cat11_use_phase:1d593bfa1457::rated_power}}"
+   },
+   {
+    "id": "avg_load",
+    "label": "Average load, container segment",
+    "marker": "{{cat11_use_phase:1d593bfa1457::avg_load}}"
+   },
+   {
+    "id": "hours",
+    "label": "Annual running hours, container segment",
+    "marker": "{{cat11_use_phase:1d593bfa1457::hours}}"
+   },
+   {
+    "id": "lifetime",
+    "label": "Lifetime, container segment",
+    "marker": "{{cat11_use_phase:1d593bfa1457::lifetime}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "fuel",
+    "label": "Lifetime fuel consumption per engine (diesel-equivalent)"
+   }
+  ]
+ }
+}

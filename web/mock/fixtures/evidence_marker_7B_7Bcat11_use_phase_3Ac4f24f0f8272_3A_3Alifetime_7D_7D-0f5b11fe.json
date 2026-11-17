@@ -1,0 +1,67 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:c4f24f0f8272::lifetime}}",
+ "value": "25",
+ "unit": "yr",
+ "label": "Lifetime, container segment",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "assumption",
+  "entity": "W-38",
+  "project": "AR2025"
+ },
+ "status": "current",
+ "sources": [
+  "sales/email_customer_K4_W-26.eml",
+  "sales/email_customer_K6_W-32DF.eml",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact assumption.container.lifetime"
+ ],
+ "step": {
+  "id": "lifetime",
+  "kind": "input",
+  "formula": null,
+  "reference": "Methodology note v3, section Use-phase assumptions by segment",
+  "notes": [
+   "fact assumption.container.lifetime"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_cat11_v3.md",
+    "locator": "Use-phase assumptions by segment, line 82",
+    "status": "current",
+    "doc_date": "2025-09-30",
+    "quote": "| Container Vessels | 6000 | 65% | 25 |"
+   },
+   {
+    "source": "sales/email_customer_K4_W-26.eml",
+    "locator": null,
+    "status": "current",
+    "doc_date": "2025-11-21",
+    "quote": "- A projected vessel lifetime of 25 years."
+   },
+   {
+    "source": "sales/email_customer_K6_W-32DF.eml",
+    "locator": null,
+    "status": "current",
+    "doc_date": "2025-11-21",
+    "quote": "These are based on a 6000 running hours per year, maintaining a 70% average load, over a projected 25 years of lifetime for the vessel."
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "energy",
+    "label": "Lifetime energy output per engine"
+   }
+  ]
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:a2d3a8bd313d::scope1_total}}",
+ "value": "17198.900",
+ "unit": "tCO2e",
+ "label": "Scope 1 emissions, all sites",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope1",
+  "basis": "calculated"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+  "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+  "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+  "sustainability/methodology_note_scope12_operations.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "scope1_total",
+  "kind": "calculated",
+  "formula": "sum of site Scope 1",
+  "reference": "Methodology note Scope 1 and 2, section Calculation method",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "F1.scope1",
+    "label": "F1 Scope 1",
+    "marker": "{{scope12_operations:a2d3a8bd313d::F1.scope1}}"
+   },
+   {
+    "id": "F2.scope1",
+    "label": "F2 Scope 1",
+    "marker": "{{scope12_operations:a2d3a8bd313d::F2.scope1}}"
+   },
+   {
+    "id": "F3.scope1",
+    "label": "F3 Scope 1",
+    "marker": "{{scope12_operations:a2d3a8bd313d::F3.scope1}}"
+   }
+  ],
+  "used_by": []
+ }
+}

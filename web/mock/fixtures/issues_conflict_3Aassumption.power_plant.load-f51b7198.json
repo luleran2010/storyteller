@@ -14,5 +14,296 @@
  "resolved_by": "system",
  "resolved_at": "2026-11-16T21:57:05+00:00",
  "resolution": "no longer detected",
- "affected_traces": []
+ "affected_traces": [
+  {
+   "trace_id": "cat11_use_phase:1726fb57a4cc",
+   "module": "cat11_use_phase",
+   "module_version": "1.0/v3",
+   "params": {
+    "product": "W-25SG",
+    "segment": "power_plant",
+    "scenario": "baseline",
+    "units": "10"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "5328153.60000",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "532815.36000",
+     "unit": "tCO2e"
+    }
+   },
+   "period": "2025",
+   "scope": "cat11",
+   "scenario": "reported",
+   "project": null,
+   "status": "stale",
+   "created_at": "2026-11-16T19:46:11+00:00"
+  },
+  {
+   "trace_id": "cat11_use_phase:35d2fd50aaeb",
+   "module": "cat11_use_phase",
+   "module_version": "1.0/v3",
+   "params": {
+    "product": "W-32DF",
+    "segment": "power_plant",
+    "scenario": "baseline",
+    "units": "12"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "5866076.89728",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "488839.74144",
+     "unit": "tCO2e"
+    }
+   },
+   "period": "2025",
+   "scope": "cat11",
+   "scenario": "reported",
+   "project": null,
+   "status": "stale",
+   "created_at": "2026-11-16T19:46:11+00:00"
+  },
+  {
+   "trace_id": "cat11_use_phase:54d36045a104",
+   "module": "cat11_use_phase",
+   "module_version": "1.0/v3",
+   "params": {
+    "product": "W-34DF",
+    "segment": "power_plant",
+    "scenario": "baseline",
+    "units": "8"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "4383672.23808",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "547959.02976",
+     "unit": "tCO2e"
+    }
+   },
+   "period": "2025",
+   "scope": "cat11",
+   "scenario": "reported",
+   "project": null,
+   "status": "stale",
+   "created_at": "2026-11-16T19:46:52+00:00"
+  },
+  {
+   "trace_id": "cat11_use_phase:6f1995b4bfee",
+   "module": "cat11_use_phase",
+   "module_version": "1.0/v3",
+   "params": {
+    "product": "W-50DF",
+    "segment": "power_plant",
+    "scenario": "baseline",
+    "units": "6"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "5945724.006912",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "990954.001152",
+     "unit": "tCO2e"
+    }
+   },
+   "period": "2025",
+   "scope": "cat11",
+   "scenario": "reported",
+   "project": null,
+   "status": "stale",
+   "created_at": "2026-11-16T19:46:52+00:00"
+  },
+  {
+   "trace_id": "cat11_use_phase:82b8812f0dc5",
+   "module": "cat11_use_phase",
+   "module_version": "1.0/v3",
+   "params": {
+    "product": "W-46F",
+    "segment": "power_plant",
+    "scenario": "baseline",
+    "units": "4"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "3165340.73856",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "791335.18464",
+     "unit": "tCO2e"
+    }
+   },
+   "period": "2025",
+   "scope": "cat11",
+   "scenario": "reported",
+   "project": null,
+   "status": "stale",
+   "created_at": "2026-11-16T19:46:11+00:00"
+  },
+  {
+   "trace_id": "cat11_use_phase:a01ad910c6cd",
+   "module": "cat11_use_phase",
+   "module_version": "1.0/v3",
+   "params": {
+    "product": "W-50DF",
+    "segment": "power_plant",
+    "scenario": "baseline",
+    "units": "6"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "5690517.760512",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "948419.626752",
+     "unit": "tCO2e"
+    }
+   },
+   "period": "2025",
+   "scope": "cat11",
+   "scenario": "reported",
+   "project": null,
+   "status": "stale",
+   "created_at": "2026-11-16T19:46:11+00:00"
+  },
+  {
+   "trace_id": "cat11_use_phase:a46d22f3c64e",
+   "module": "cat11_use_phase",
+   "module_version": "1.0/v3",
+   "params": {
+    "product": "W-25SG",
+    "segment": "power_plant",
+    "scenario": "baseline",
+    "units": "10"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "6419834.88000",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "641983.48800",
+     "unit": "tCO2e"
+    }
+   },
+   "period": "2025",
+   "scope": "cat11",
+   "scenario": "reported",
+   "project": null,
+   "status": "stale",
+   "created_at": "2026-11-16T19:46:52+00:00"
+  },
+  {
+   "trace_id": "cat11_use_phase:a93b3c2d2c76",
+   "module": "cat11_use_phase",
+   "module_version": "1.0/v3",
+   "params": {
+    "product": "W-34DF",
+    "segment": "power_plant",
+    "scenario": "baseline",
+    "units": "8"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "4146386.04288",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "518298.25536",
+     "unit": "tCO2e"
+    }
+   },
+   "period": "2025",
+   "scope": "cat11",
+   "scenario": "reported",
+   "project": null,
+   "status": "stale",
+   "created_at": "2026-11-16T19:46:11+00:00"
+  },
+  {
+   "trace_id": "cat11_use_phase:ba1f117d2d80",
+   "module": "cat11_use_phase",
+   "module_version": "1.0/v3",
+   "params": {
+    "product": "W-32DF",
+    "segment": "power_plant",
+    "scenario": "baseline",
+    "units": "12"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "5866076.89728",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "488839.74144",
+     "unit": "tCO2e"
+    }
+   },
+   "period": "2025",
+   "scope": "cat11",
+   "scenario": "reported",
+   "project": null,
+   "status": "stale",
+   "created_at": "2026-11-16T19:46:52+00:00"
+  },
+  {
+   "trace_id": "cat11_use_phase:e9a634489a1c",
+   "module": "cat11_use_phase",
+   "module_version": "1.0/v3",
+   "params": {
+    "product": "W-32DF",
+    "segment": "power_plant",
+    "scenario": "baseline",
+    "units": "1"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "488839.74144",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "488839.74144",
+     "unit": "tCO2e"
+    }
+   },
+   "period": "2025",
+   "scope": "cat11",
+   "scenario": "reported",
+   "project": null,
+   "status": "stale",
+   "created_at": "2026-11-16T23:01:20+00:00"
+  }
+ ]
 }

@@ -1,0 +1,239 @@
+{
+ "id": "0cbe48600b23",
+ "request": "Customer story for the owner of Oresund Pearl: what its W-34DF engines mean for the ship's 2025 FuelEU Maritime balance",
+ "audience": "customer",
+ "project_id": null,
+ "status": "drafted",
+ "text": "The current GHG intensity of the Oresund Pearl for 2025 is 90.14 gCO2eq/MJ {{fueleu_vessel:db661ea4fdac::ghg_intensity.actual}} under the FuelEU Maritime method. This results in a compliance balance of -366.9 tCO2eq {{fueleu_vessel:db661ea4fdac::compliance_balance.tco2eq}} for 2025, which represents a deficit. Before banking, borrowing, or pooling, the projected FuelEU penalty for 2025 is 238,257 EUR {{fueleu_vessel:db661ea4fdac::penalty.eur}}. The current GHG intensity of 90.14 gCO2eq/MJ {{fueleu_vessel:db661ea4fdac::ghg_intensity.actual}} exceeds the 2025 GHG intensity limit of 89.34 gCO2eq/MJ {{fueleu_vessel:db661ea4fdac::target.ghg_intensity}}. If the W-34DF methane slip is certified, the projected GHG intensity would be 87.49 gCO2eq/MJ {{fueleu_vessel:4d6918497afb::ghg_intensity.actual}} and the compliance balance would be 844.2 tCO2eq {{fueleu_vessel:4d6918497afb::compliance_balance.tco2eq}}.",
+ "created_by": "eval",
+ "created_at": "2026-11-17T01:23:35+00:00",
+ "updated_at": "2026-11-17T01:25:29+00:00",
+ "approved_by": null,
+ "approved_at": null,
+ "plan": [
+  {
+   "id": "c1",
+   "kind": "value",
+   "bindings": [
+    "F1"
+   ],
+   "intent": "State the current GHG intensity of the Oresund Pearl for 2025 under the FuelEU Maritime method."
+  },
+  {
+   "id": "c2",
+   "kind": "value",
+   "bindings": [
+    "F2"
+   ],
+   "intent": "State the current compliance balance for 2025, showing the deficit."
+  },
+  {
+   "id": "c3",
+   "kind": "value",
+   "bindings": [
+    "F3"
+   ],
+   "intent": "State the projected FuelEU penalty for 2025 before banking or pooling."
+  },
+  {
+   "id": "c4",
+   "kind": "comparison",
+   "bindings": [
+    "F1",
+    "F12"
+   ],
+   "intent": "Compare the current GHG intensity with the 2025 limit to show the gap."
+  },
+  {
+   "id": "c5",
+   "kind": "value",
+   "bindings": [
+    "F41",
+    "F42"
+   ],
+   "intent": "State the projected GHG intensity and compliance balance if the W-34DF methane slip is certified."
+  }
+ ],
+ "plan_flags": [],
+ "book": [
+  "{{fueleu_vessel:db661ea4fdac::ghg_intensity.actual}}",
+  "{{fueleu_vessel:db661ea4fdac::compliance_balance.tco2eq}}",
+  "{{fueleu_vessel:db661ea4fdac::penalty.eur}}",
+  "{{fueleu_vessel:db661ea4fdac::voyage.mgo_t@EU-to-non-EU}}",
+  "{{fueleu_vessel:db661ea4fdac::voyage.mgo_t@intra-EU}}",
+  "{{fueleu_vessel:db661ea4fdac::voyage.mgo_t@non-EU-to-EU}}",
+  "{{fueleu_vessel:db661ea4fdac::voyage.lng_t@EU-to-non-EU}}",
+  "{{fueleu_vessel:db661ea4fdac::voyage.lng_t@intra-EU}}",
+  "{{fueleu_vessel:db661ea4fdac::voyage.lng_t@non-EU-to-EU}}",
+  "{{fueleu_vessel:db661ea4fdac::constant.reference_value}}",
+  "{{fueleu_vessel:db661ea4fdac::target.reduction_pct}}",
+  "{{fueleu_vessel:db661ea4fdac::target.ghg_intensity}}",
+  "{{fueleu_vessel:db661ea4fdac::constant.gwp_co2}}",
+  "{{fueleu_vessel:db661ea4fdac::constant.gwp_ch4}}",
+  "{{fueleu_vessel:db661ea4fdac::constant.gwp_n2o}}",
+  "{{fueleu_vessel:db661ea4fdac::constant.g_per_t}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[MGO EU-to-non-EU].mass_t}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[MGO EU-to-non-EU].scope_share}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[MGO EU-to-non-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[MGO intra-EU].mass_t}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[MGO intra-EU].scope_share}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[MGO intra-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[MGO non-EU-to-EU].mass_t}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[MGO non-EU-to-EU].scope_share}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[MGO non-EU-to-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[LNG EU-to-non-EU].mass_t}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[LNG EU-to-non-EU].scope_share}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[LNG EU-to-non-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[LNG intra-EU].mass_t}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[LNG intra-EU].scope_share}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[LNG intra-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[LNG non-EU-to-EU].mass_t}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[LNG non-EU-to-EU].scope_share}}",
+  "{{fueleu_vessel:db661ea4fdac::consumption[LNG non-EU-to-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:db661ea4fdac::fuel[MGO].lcv}}",
+  "{{fueleu_vessel:db661ea4fdac::fuel[MGO].wtt}}",
+  "{{fueleu_vessel:db661ea4fdac::fuel[MGO].rwd}}",
+  "{{fueleu_vessel:db661ea4fdac::fuel[MGO].mass_g}}",
+  "{{fueleu_vessel:db661ea4fdac::fuel[MGO].energy_mj}}",
+  "{{fueleu_vessel:db661ea4fdac::fuel[MGO].energy_rewarded_mj}}",
+  "{{fueleu_vessel:4d6918497afb::ghg_intensity.actual}}",
+  "{{fueleu_vessel:4d6918497afb::compliance_balance.tco2eq}}",
+  "{{fueleu_vessel:4d6918497afb::penalty.eur}}"
+ ],
+ "consistency": {
+  "ok": true,
+  "flags": []
+ },
+ "citations": [
+  {
+   "marker": "{{fueleu_vessel:db661ea4fdac::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "90.14",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V10",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:db661ea4fdac::compliance_balance.tco2eq}}",
+   "status": "ok",
+   "written": "-366.9",
+   "label": "Compliance balance",
+   "sources": [
+    "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V10",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:db661ea4fdac::penalty.eur}}",
+   "status": "ok",
+   "written": "238,257",
+   "label": "FuelEU penalty before banking, borrowing and pooling",
+   "sources": [
+    "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V10",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:db661ea4fdac::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "90.14",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V10",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:db661ea4fdac::target.ghg_intensity}}",
+   "status": "ok",
+   "written": "89.34",
+   "label": "GHG intensity limit 2025",
+   "sources": [],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V10",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:4d6918497afb::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "87.49",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+    "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "rnd/FAT_report_W-34DF.md",
+    "rnd/testbed_W-34DF_FAT.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V10",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:4d6918497afb::compliance_balance.tco2eq}}",
+   "status": "ok",
+   "written": "844.2",
+   "label": "Compliance balance",
+   "sources": [
+    "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+    "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+    "rnd/FAT_report_W-34DF.md",
+    "rnd/testbed_W-34DF_FAT.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V10",
+    "project": "FUELEU"
+   }
+  }
+ ],
+ "traces": [
+  "fueleu_vessel:4d6918497afb",
+  "fueleu_vessel:db661ea4fdac"
+ ],
+ "removed": [],
+ "overrides": [],
+ "comments": []
+}

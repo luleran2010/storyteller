@@ -1,0 +1,53 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:ad3a7bf82347::compliance_balance.tco2eq}}",
+ "value": "788.174022008599254425138202",
+ "unit": "tCO2eq",
+ "label": "Compliance balance",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "what_if",
+  "entity": "V02",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [
+  "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [
+  "a surplus: the ship meets the target"
+ ],
+ "step": {
+  "id": "compliance_balance.tco2eq",
+  "kind": "calculated",
+  "formula": "CB / 10^6",
+  "reference": "Annex IV, Part A(a)",
+  "notes": [
+   "a surplus: the ship meets the target"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "compliance_balance.gco2eq",
+    "label": "Compliance balance",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::compliance_balance.gco2eq}}"
+   },
+   {
+    "id": "constant.g_per_t",
+    "label": "Grams per tonne",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::constant.g_per_t}}"
+   }
+  ],
+  "used_by": []
+ }
+}

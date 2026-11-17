@@ -1,0 +1,53 @@
+{
+ "id": "rnd/FAT_report_W-50DF.md",
+ "path": "rnd/FAT_report_W-50DF.md",
+ "format": "md",
+ "doc_type": "fat_report",
+ "doc_type_by": "rule",
+ "is_table": 0,
+ "title": "Factory acceptance test report: W-50DF specific fuel consumption",
+ "author": "Petri Salo, Senior Test Engineer",
+ "doc_date": "2025-05-20",
+ "version": null,
+ "valid_until": null,
+ "main_entity": "W-50DF",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Factory acceptance test report, dated 2025-05-20",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "# Factory acceptance test report: W-50DF specific fuel consumption\n\nAuthor: Petri Salo, Senior Test Engineer  \nDate: 2025-05-20  \n\n## Summary\n\nThis report details the factory acceptance testing conducted on the W-50DF engine, a 17.7 MW unit capable of running on both MGO and LNG fuels. The primary objective of the testing, performed at the Wartsilli Oyj engine laboratory on Test bed 2, was to verify the specific fuel consumption (SFC) across the operational load range to ensure compliance with internal efficiency targets and ISO 3046 standards.\n\nDuring the testing period ending on 2025-05-20, the W-50DF demonstrated high thermal efficiency. The most critical performance metric was recorded at 75% load, where the engine achieved a specific fuel consumption of 184 g/kWh. Additionally, the methane slip in gas mode was measured at 2.1 g CH4/kWh.\n\nThe test results confirm that the W-50DF meets the required performance criteria for the 10 units scheduled for delivery in 2025. Based on the data, the engine is approved for production.\n\n### Key Performance Metrics\n\n| Load Level | Specific Fuel Consumption (g/kWh) |\n|----------|-----------------------------------|\n| 25% Load  | 207 g/kWh                        |\n| 50% Load  | 194 g/kWh                        |\n| 75% Load  | 184 g/kWh                        |\n| 100% Load | 187 g/kWh                        |\n\n## Test object and setup\n\nThe test object for this evaluation is the W-50DF, a high-output marine engine designed for both MGO and LNG applications. The unit has a rated power output of 17.7 MW. As of the current reporting period, a total of 10 units of this model have been delivered in 2025. The W-50DF is engineered to maintain high thermal efficiency across a wide operational range, particularly during the transition between liquid and gaseous fuel modes.\n\nThe testing was conducted at the Wartsilli Oyj engine laboratory on Test bed 2. The test bed is equipped with high-precision load cells, flow meters, and thermal sensors calibrated to meet ISO 3046 standards. To ensure the accuracy of the specific fuel consumption (SFC) data, the engine was operated under steady-state conditions at defined load points. The instrumentation setup included automated fuel flow measurement systems and an exhaust gas analyzer to monitor methane slip and combustion stability.\n\n### Test Configuration and Measurement Standards\n\nThe following parameters defined the testing environment and the baseline for the factory acceptance test:\n\n| Parameter | Specification / Value |\n| :--- | :--- |\n| Engine Model | W-50DF |\n| Rated Power | 17.7 MW |\n| Fuel Types | MGO and LNG |\n| Test Location | Test bed 2, Wartsilli Oyj laboratory |\n| Measurement Standard | ISO 3046 |\n| Measurement Date | 2025-05-20 |\n\nAll measurements were recorded in real-time to monitor the engine's performance throughout the load curve. The setup ensured that both MGO and LNG fuel flows were measured against the power output to derive the diesel-equivalent specific fuel consumption. Additionally, methane slip was monitored specifically during gas mode to ensure environmental compliance.\n\n## Results\n\nThe following results were recorded during the factory acceptance testing of the W-50DF engine on Test bed 2 at the Wartsilli Oyj engine laboratory. The measurements were taken in accordance with ISO 3046 standards to determine the specific fuel consumption (SFC) using MGO as the diesel-equivalent fuel. All measurements were finalized and verified as of 2025-05-20.\n\n### Specific Fuel Consumption Measurements\n\nThe table below summarizes the SFC values recorded across the operational load range for the 17.7 MW W-50DF unit:\n\n| Load Percentage | Specific Fuel Consumption (g/kWh) |\n|-----------------|-----------------------------------|\n| 25% load        | 207 g/kWh                       |\n| 50% load        | 194 g/kWh                       |\n| 75% load        | 184 g/kWh                       |\n| 100% load       | 187 g/kWh                       |\n\n### Analysis of the SFC Curve\n\nThe resulting data indicates a clear downward trend in specific fuel consumption as the engine moves from low-load conditions toward the high-load region. At 25% load, the engine exhibits its highest consumption of 207 g/kWh, which is expected due to lower thermal efficiency at partial loads. As the load increases to 50%, the SFC improves significantly to 194 g/kWh.\n\nThe optimum efficiency point for the W-50DF was identified at 75% load, where the engine achieved its lowest recorded value of 184 g/kWh. This represents the peak of the engine's thermodynamic performance during this test cycle. Beyond this point, at 100% load, there is a slight increase in consumption to 187 g/kWh. This minor rise is consistent with the mechanical and thermal stresses associated with maximum power output. Furthermore, during gas mode testing, the methane slip was measured at 2.1 g CH4/kWh, confirming that the dual-fuel transition maintains high efficiency standards.\n\n## Comparison with the portfolio\n\nThe performance of the W-50DF at the 75% load point is a critical metric for validating its position within the Wartsilli Oyj product hierarchy. Based on the measurements finalized on 2025-05-20 at Test bed 2, the W-50DF achieved a specific fuel consumption of 184 g/kWh. This result confirms that the engine maintains a high level of thermal efficiency consistent with our high-output marine engine series.\n\nTo provide context for these results, the following table compares the W-50DF against other models in our current portfolio when operating at a 75% load.\n\n### Portfolio Comparison at 75% Load (MGO / Diesel-equivalent)\n\n| Engine Model | Specific Fuel Consumption (g/kWh) |\n|----------------|--------------------------------|\n| W-20           | 199 g/kWh                    |\n| W-26           | 190 g/kWh                    |\n| W-32DF         | 183 g/kWh                    |\n| W-46F          | 179 g/kWh                    |\n| **W-50DF**    | **184 g/kWh**                |\n\nThe W-50DF performance is highly competitive, sitting closely aligned with the W-32DF and showing a significant efficiency advantage over the smaller W-20 and W-26 units. While the W-46F remains the most efficient in this specific load category, the W-50DF demonstrates the expected efficiency profile for a 17.7 MW unit designed for dual-fuel applications. These figures validate that the engineering goals for the W-50DF have been met.\n\n## Conclusions and distribution\n\n### Conclusions\n\nThe factory acceptance testing conducted on 2025-05-20 at Test bed 2 confirms that the W-50DF meets the required performance specifications for its power class. The recorded specific fuel consumption values demonstrate a highly efficient combustion profile, particularly at the 75% load point where the engine achieved 184 g/kWh. This aligns with our target for the 17.7 MW output series. Furthermore, the methane slip in gas mode was measured at 2.1 g CH4/kWh, which falls within the acceptable parameters for our dual-fuel configurations.\n\nThe data collected during these tests are validated for use in official technical documentation and marketing materials. When referencing these figures, it is mandatory to specify the load point, the ISO 3046 standard, and the use of MGO as the diesel-equivalent fuel.\n\n### Distribution List\n\nThe following departments and personnel are to receive a copy of this finalized report for their respective records:\n\n| Department | Contact Person | Purpose |\n| :--- | :--- | :--- |\n| R&D Engineering | Lead Engineer | Technical Validation |\n| Production Planning | Logistics Manager | Manufacturing Integration |\n| Sales & Marketing | Product Specialist | Client Specifications |\n| Quality Assurance | QA Supervisor | Compliance Audit |\n\n**Author:** Petri Salo, Senior Test Engineer\n**Location:** Test bed 2, Wartsilli Oyj engine laboratory\n**Date:** 2025-05-20\n\n---\nSYNTHETIC - Wartsilli test corpus | job FAT-W-50DF | model gemma4:12b",
+ "facts": [
+  {
+   "key": "product.W-50DF.methane_slip",
+   "value": "2.1",
+   "unit": "g CH4/kWh",
+   "locator": "line 10"
+  },
+  {
+   "key": "product.W-50DF.sfoc@100",
+   "value": "187",
+   "unit": "g/kWh",
+   "locator": "Key Performance Metrics, line 21"
+  },
+  {
+   "key": "product.W-50DF.sfoc@25",
+   "value": "207",
+   "unit": "g/kWh",
+   "locator": "Key Performance Metrics, line 18"
+  },
+  {
+   "key": "product.W-50DF.sfoc@50",
+   "value": "194",
+   "unit": "g/kWh",
+   "locator": "Key Performance Metrics, line 19"
+  },
+  {
+   "key": "product.W-50DF.sfoc@75",
+   "value": "184",
+   "unit": "g/kWh",
+   "locator": "Key Performance Metrics, line 20"
+  }
+ ],
+ "projects": []
+}

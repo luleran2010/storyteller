@@ -1,0 +1,87 @@
+{
+ "id": "63bb546251d7",
+ "request": "Customer statement on W-32DF fuel efficiency for NordShip's tender",
+ "audience": "customer",
+ "project_id": null,
+ "status": "drafted",
+ "text": "The W-32DF has a specific fuel consumption of 183 g/kWh {{fact:product.W-32DF.sfoc@75}} measured on the test bed using MGO at 75% load. For 2025, the methane slip in gas operation is 3.0 g CH4/kWh {{fact:product.W-32DF.methane_slip}} based on our methodology v3 for Scope 3 Category 11. At 75% load, W-32DF uses 3.7% less fuel per kWh than W-26 [sustainability/claim_register.xlsx].",
+ "created_by": "eval",
+ "created_at": "2026-11-16T23:12:45+00:00",
+ "updated_at": "2026-11-16T23:13:47+00:00",
+ "approved_by": null,
+ "approved_at": null,
+ "plan": [
+  {
+   "id": "c1",
+   "kind": "value",
+   "bindings": [
+    "F6"
+   ],
+   "intent": "State the W-32DF specific fuel consumption at 75% load (test-bed, MGO) to establish the peak efficiency point."
+  },
+  {
+   "id": "c2",
+   "kind": "value",
+   "bindings": [
+    "F1"
+   ],
+   "intent": "State the W-32DF methane slip in gas operation (2025, Scope 3 Category 11, method cat11 v3) to address the methane slip requirement."
+  },
+  {
+   "id": "c3",
+   "kind": "comparison",
+   "bindings": [],
+   "intent": "Quote the approved claim comparing W-32DF to W-26 at 75% load."
+  }
+ ],
+ "plan_flags": [],
+ "book": [
+  "{{fact:product.W-32DF.methane_slip}}",
+  "{{fact:product.W-32DF.rated_mw}}",
+  "{{fact:product.W-32DF.sfoc@100}}",
+  "{{fact:product.W-32DF.sfoc@25}}",
+  "{{fact:product.W-32DF.sfoc@50}}",
+  "{{fact:product.W-32DF.sfoc@75}}",
+  "{{fact:product.W-32DF.units_delivered}}"
+ ],
+ "consistency": {
+  "ok": true,
+  "flags": []
+ },
+ "citations": [
+  {
+   "marker": "{{fact:product.W-32DF.sfoc@75}}",
+   "status": "ok",
+   "written": "183",
+   "label": "W-32DF specific fuel consumption at 75% load",
+   "sources": [
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "basis": "reported"
+   }
+  },
+  {
+   "marker": "{{fact:product.W-32DF.methane_slip}}",
+   "status": "ok",
+   "written": "3.0",
+   "label": "W-32DF methane slip in gas operation",
+   "sources": [
+    "sustainability/methodology_note_cat11_v3.md",
+    "rnd/FAT_report_W-32DF.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "cat11 v3",
+    "scope": "cat11",
+    "basis": "default_factor"
+   }
+  }
+ ],
+ "traces": [],
+ "removed": [],
+ "overrides": [],
+ "comments": []
+}

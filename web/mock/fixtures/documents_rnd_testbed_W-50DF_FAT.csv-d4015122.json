@@ -1,0 +1,47 @@
+{
+ "id": "rnd/testbed_W-50DF_FAT.csv",
+ "path": "rnd/testbed_W-50DF_FAT.csv",
+ "format": "csv",
+ "doc_type": "testbed_data",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "W-50DF",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Test-bench export",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: testbed_W-50DF_FAT\nLoad_%MCR | SFOC_g/kWh | Fuel | Std\n25 | 207 | MGO | ISO3046\n50 | 194 | MGO | ISO3046\n75 | 184 | MGO | ISO3046\n100 | 187 | MGO | ISO3046",
+ "facts": [
+  {
+   "key": "product.W-50DF.sfoc@100",
+   "value": "187",
+   "unit": "g/kWh",
+   "locator": "testbed_W-50DF_FAT, row 5"
+  },
+  {
+   "key": "product.W-50DF.sfoc@25",
+   "value": "207",
+   "unit": "g/kWh",
+   "locator": "testbed_W-50DF_FAT, row 2"
+  },
+  {
+   "key": "product.W-50DF.sfoc@50",
+   "value": "194",
+   "unit": "g/kWh",
+   "locator": "testbed_W-50DF_FAT, row 3"
+  },
+  {
+   "key": "product.W-50DF.sfoc@75",
+   "value": "184",
+   "unit": "g/kWh",
+   "locator": "testbed_W-50DF_FAT, row 4"
+  }
+ ],
+ "projects": []
+}

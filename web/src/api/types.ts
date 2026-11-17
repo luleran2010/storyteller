@@ -135,3 +135,23 @@ export interface EvidenceFact {
 }
 export interface EvidenceResolved extends Resolved { step?: EvidenceStep; fact?: EvidenceFact }
 export type EvidenceTarget = EvidenceDoc | EvidenceFlag | EvidenceResolved
+
+// --- narratives (plan 3.5) --------------------------------------------------------------------------------------
+export interface PlannedClaim { id: string; kind: 'value' | 'comparison' | 'change' | 'trend' | 'share'; bindings: string[]; intent: string }
+export interface PlanFlag { id: string; check: string; claim?: string; message: string }
+/** Stored narrative citations: no offsets (the frontend locates them in the text). */
+export interface NarrativeCitation {
+  marker: string; status: string; written: string | null; label: string | null; sources: string[]; qualifiers: Record<string, string>
+}
+export interface NarrativeRow {
+  id: string; request: string; audience: string; project_id: string | null; status: string; updated_at: string
+  flags_open?: number; flags_overridden?: number; outdated?: boolean | string[]; approved_at?: string | null; approved_by?: string | null
+}
+export interface Narrative extends NarrativeRow {
+  text: string | null; plan: PlannedClaim[] | null; plan_flags: PlanFlag[] | null; book: string[] | null
+  consistency: ConsistencyReport | null; citations: NarrativeCitation[] | null; traces: string[] | null
+  removed: { claim: string; sentence: string; reason: string }[] | null
+  overrides: { flag_id: string; reason: string; user: string; at: string; check?: string | null }[] | null
+  comments: { user: string; at: string; text: string }[]; created_by: string | null; created_at: string
+  outdated?: string[] | boolean
+}

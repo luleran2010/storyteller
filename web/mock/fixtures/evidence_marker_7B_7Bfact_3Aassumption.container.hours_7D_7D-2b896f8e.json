@@ -1,0 +1,45 @@
+{
+ "kind": "fact",
+ "marker": "{{fact:assumption.container.hours}}",
+ "value": "6000",
+ "unit": "h/yr",
+ "label": "annual running hours assumed for container",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "assumption"
+ },
+ "status": "current",
+ "sources": [
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": null,
+ "is_change": false,
+ "notes": [],
+ "fact": {
+  "key": "assumption.container.hours",
+  "value": "6000",
+  "unit": "h/yr",
+  "rule": "assumption.*",
+  "project": null,
+  "qualifiers": {
+   "period": "2025",
+   "method": "cat11 v3",
+   "scope": "cat11",
+   "basis": "assumption"
+  },
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_cat11_v3.md",
+    "locator": "Use-phase assumptions by segment, line 82",
+    "status": "current",
+    "doc_date": "2025-09-30",
+    "quote": "| Container Vessels | 6000 | 65% | 25 |"
+   }
+  ],
+  "alternatives": [],
+  "conflicts": []
+ }
+}

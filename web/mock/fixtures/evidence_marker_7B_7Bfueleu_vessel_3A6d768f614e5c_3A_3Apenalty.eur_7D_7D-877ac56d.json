@@ -1,0 +1,50 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:6d768f614e5c::penalty.eur}}",
+ "value": "228542.0425360586099788992715",
+ "unit": "EUR",
+ "label": "FuelEU penalty before banking, borrowing and pooling",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "calculated",
+  "entity": "V04",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [
+  "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "penalty.eur",
+  "kind": "calculated",
+  "formula": "|CB| / (GHGIE_actual × 41 000) × 2 400 × (1 + (n - 1) / 10)",
+  "reference": "Annex IV, Part B(a); Art. 23(2)",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "penalty.vlsfo_equivalent_t",
+    "label": "Deficit in t VLSFO equivalent",
+    "marker": "{{fueleu_vessel:6d768f614e5c::penalty.vlsfo_equivalent_t}}"
+   },
+   {
+    "id": "constant.penalty_eur_per_t",
+    "label": "Penalty per t VLSFO equivalent",
+    "marker": "{{fueleu_vessel:6d768f614e5c::constant.penalty_eur_per_t}}"
+   },
+   {
+    "id": "penalty.multiplier",
+    "label": "Repeat-deficit multiplier",
+    "marker": "{{fueleu_vessel:6d768f614e5c::penalty.multiplier}}"
+   }
+  ],
+  "used_by": []
+ }
+}

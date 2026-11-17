@@ -1,0 +1,41 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:326418b5c2c9::wind.f_wind}}",
+ "value": "1",
+ "unit": "-",
+ "label": "Wind reward factor f_wind",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "what_if",
+  "entity": "V13",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [],
+ "step_kind": "factor",
+ "is_change": false,
+ "notes": [
+  "No wind-assisted propulsion declared"
+ ],
+ "step": {
+  "id": "wind.f_wind",
+  "kind": "factor",
+  "formula": null,
+  "reference": "Annex I",
+  "notes": [
+   "No wind-assisted propulsion declared"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "ghg_intensity.actual",
+    "label": "GHG intensity of energy used on board"
+   }
+  ]
+ }
+}

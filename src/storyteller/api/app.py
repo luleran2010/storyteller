@@ -619,7 +619,17 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     @app.get("/api/narratives")
     def narratives(project: str | None = None, user: dict = Depends(me)) -> list[dict]:
-        return ns.list(project)
+        """With sentence-flag counts and, for approved narratives, whether their data changed (plan 3.5)."""
+        out = []
+        for row in ns.list(project):
+            n = ns.get(row["id"])
+            flags = (n["consistency"] or {}).get("flags", [])
+            overridden = {o["flag_id"] for o in n["overrides"] or []}
+            out.append({**row, "flags_open": sum(1 for f in flags if f["id"] not in overridden and not f.get("override")),
+                        "flags_overridden": sum(1 for f in flags if f["id"] in overridden or f.get("override")),
+                        "outdated": bool(ns.outdated(row["id"])) if row["status"] == "approved" else False,
+                        "approved_at": n["approved_at"], "approved_by": n["approved_by"]})
+        return out
 
     @app.post("/api/narratives")
     def narrative_create(req: NarrativeCreate, user: dict = Depends(me)) -> dict:
@@ -631,7 +641,8 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     @app.get("/api/narratives/{nid}")
     def narrative(nid: str, user: dict = Depends(me)) -> dict:
-        return found(ns.get, nid)
+        n = found(ns.get, nid)
+        return {**n, "outdated": ns.outdated(nid) if n["status"] in ("drafted", "approved") else []}
 
     @app.post("/api/narratives/{nid}/plan")
     def narrative_plan(nid: str, user: dict = Depends(me)) -> dict:

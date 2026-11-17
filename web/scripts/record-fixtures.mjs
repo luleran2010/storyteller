@@ -68,19 +68,33 @@ for (const f of streamFiles) {
     if (!/^\{\{\s*F\d+\s*\}\}$/.test(m[0])) markers.add(m[0])
   }
 }
+// narratives: details and every marker they cite or plan with (mock/narratives/planned.json too)
+const shallow = new Set()   // narrative markers: the value and its documents, not the whole calculation tree
+const narrativeList = (await call('GET', '/api/narratives')).body
+for (const n of narrativeList) {
+  const d = await record(`/api/narratives/${n.id}`)
+  for (const m of (d?.text ?? '').match(/\{\{[^{}]+\}\}/g) ?? []) shallow.add(m)
+}
+try {
+  const planned = JSON.parse(readFileSync(new URL('../mock/narratives/planned.json', import.meta.url), 'utf8'))
+  for (const m of planned.book ?? []) shallow.add(m)
+  const draft = readFileSync(new URL('../mock/streams/narrative-draft.sse.txt', import.meta.url), 'utf8')
+  for (const m of draft.matchAll(/\{\{[^{}]+\}\}/g)) markers.add(m[0])
+} catch { /* no recorded narrative */ }
 // (sentence-flag evidence is answered by the mock from its in-memory turns, so flags are not recorded here)
 const extra = (process.env.MARKERS ?? '').split('\n').filter(Boolean)
 // walk the evidence panel's links: depends-on steps down to the inputs, and each evidence document location
-async function evidence(m, depth) {
+async function evidence(m, depth, maxDepth = 6) {
   const body = await record(`/api/evidence?marker=${encodeURIComponent(m)}`)
   if (!body || recorded.size > 600) return
   for (const e of [...(body.step?.evidence ?? []), ...(body.fact?.evidence ?? [])]) {
     await record(`/api/evidence?marker=${encodeURIComponent(`[${e.source}${e.locator ? `#${e.locator}` : ''}]`)}`)
   }
   for (const s of body.sources ?? []) await record(`/api/evidence?marker=${encodeURIComponent(`[${s}]`)}`)
-  if (depth < 6) for (const d of body.step?.depends_on ?? []) await evidence(d.marker, depth + 1)
+  if (depth < maxDepth) for (const d of body.step?.depends_on ?? []) await evidence(d.marker, depth + 1, maxDepth)
 }
 for (const m of [...markers, ...extra]) await evidence(m, 0)
+for (const m of shallow) await evidence(m, 0, 1)
 
 // F2: trace lists per module and status, document details for every cited or project document
 const profile = (await call('GET', '/api/profile')).body

@@ -1,0 +1,53 @@
+{
+ "kind": "fact",
+ "marker": "{{fact:product.W-32DF.methane_slip}}",
+ "value": "3.0",
+ "unit": "g CH4/kWh",
+ "label": "W-32DF methane slip in gas operation",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "default_factor"
+ },
+ "status": "current",
+ "sources": [
+  "sustainability/methodology_note_cat11_v3.md",
+  "rnd/FAT_report_W-32DF.md"
+ ],
+ "step_kind": null,
+ "is_change": false,
+ "notes": [],
+ "fact": {
+  "key": "product.W-32DF.methane_slip",
+  "value": "3.0",
+  "unit": "g CH4/kWh",
+  "rule": "default",
+  "project": null,
+  "qualifiers": {
+   "period": "2025",
+   "method": "cat11 v3",
+   "scope": "cat11",
+   "basis": "default_factor"
+  },
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_cat11_v3.md",
+    "locator": "Emission factors and fuel scenarios, line 105",
+    "status": "current",
+    "doc_date": "2025-09-30",
+    "quote": "| LNG | 2.75 | 3.0 g CH4/kWh (W-32DF) | 29.8 |"
+   },
+   {
+    "source": "rnd/FAT_report_W-32DF.md",
+    "locator": "line 10",
+    "status": "current",
+    "doc_date": "2025-05-20",
+    "quote": "methane slip in gas mode was recorded at 3.0 g CH4/kWh"
+   }
+  ],
+  "alternatives": [],
+  "conflicts": []
+ }
+}

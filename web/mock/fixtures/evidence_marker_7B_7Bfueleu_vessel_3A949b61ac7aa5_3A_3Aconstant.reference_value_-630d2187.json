@@ -1,0 +1,37 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:949b61ac7aa5::constant.reference_value}}",
+ "value": "91.16",
+ "unit": "gCO2eq/MJ",
+ "label": "Reference GHG intensity",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "default_factor",
+  "entity": "V13",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [],
+ "step_kind": "constant",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "constant.reference_value",
+  "kind": "constant",
+  "formula": null,
+  "reference": "Art. 4(2)",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "target.ghg_intensity",
+    "label": "GHG intensity limit 2025"
+   }
+  ]
+ }
+}

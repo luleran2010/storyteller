@@ -1,0 +1,67 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:ad3a7bf82347::compliance_balance.gco2eq}}",
+ "value": "788174022.0085992544251382020",
+ "unit": "gCO2eq",
+ "label": "Compliance balance",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "what_if",
+  "entity": "V02",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [
+  "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [
+  "Positive = compliance surplus, negative = compliance deficit"
+ ],
+ "step": {
+  "id": "compliance_balance.gco2eq",
+  "kind": "calculated",
+  "formula": "CB = (GHGIE_target - GHGIE_actual) × (Σ_i M_i × LCV_i + Σ_k E_k)",
+  "reference": "Annex IV, Part A(a)",
+  "notes": [
+   "Positive = compliance surplus, negative = compliance deficit"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "target.ghg_intensity",
+    "label": "GHG intensity limit 2025",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::target.ghg_intensity}}"
+   },
+   {
+    "id": "ghg_intensity.actual",
+    "label": "GHG intensity of energy used on board",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::ghg_intensity.actual}}"
+   },
+   {
+    "id": "energy.total_mj",
+    "label": "Total in-scope energy used on board",
+    "marker": "{{fueleu_vessel:ad3a7bf82347::energy.total_mj}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "compliance_balance.tco2eq",
+    "label": "Compliance balance"
+   },
+   {
+    "id": "penalty.vlsfo_equivalent_t",
+    "label": "Deficit in t VLSFO equivalent"
+   }
+  ]
+ }
+}

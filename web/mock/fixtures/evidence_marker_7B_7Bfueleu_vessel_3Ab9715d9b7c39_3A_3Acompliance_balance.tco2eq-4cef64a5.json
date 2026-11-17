@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:b9715d9b7c39::compliance_balance.tco2eq}}",
+ "value": "-310.5608597880000000000000003",
+ "unit": "tCO2eq",
+ "label": "Compliance balance",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "calculated",
+  "entity": "V01",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [
+  "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [
+  "a deficit: the ship misses the target"
+ ],
+ "step": {
+  "id": "compliance_balance.tco2eq",
+  "kind": "calculated",
+  "formula": "CB / 10^6",
+  "reference": "Annex IV, Part A(a)",
+  "notes": [
+   "a deficit: the ship misses the target"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "compliance_balance.gco2eq",
+    "label": "Compliance balance",
+    "marker": "{{fueleu_vessel:b9715d9b7c39::compliance_balance.gco2eq}}"
+   },
+   {
+    "id": "constant.g_per_t",
+    "label": "Grams per tonne",
+    "marker": "{{fueleu_vessel:b9715d9b7c39::constant.g_per_t}}"
+   }
+  ],
+  "used_by": []
+ }
+}

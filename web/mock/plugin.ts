@@ -40,6 +40,8 @@ export function createMockState() {
     stale: new Set<string>(),
     resolved: new Map<string, Json>(),
     audit: [] as Json[],
+    narratives: new Map<string, Json>(),
+    fresh: new Set<string>(),     // recomputed in this mock session: current even if recorded as stale
   }
 }
 type MockState = ReturnType<typeof createMockState>
@@ -50,7 +52,10 @@ function patch(data: unknown, state: MockState): unknown {
   if (!data || typeof data !== 'object') return data
   const o = { ...(data as Json) }
   for (const [k, v] of Object.entries(o)) if (v && typeof v === 'object') o[k] = patch(v, state)
-  if (typeof o.trace_id === 'string' && typeof o.status === 'string' && state.stale.has(o.trace_id)) o.status = 'stale'
+  if (typeof o.trace_id === 'string' && typeof o.status === 'string') {
+    if (state.stale.has(o.trace_id)) o.status = 'stale'
+    else if (state.fresh.has(o.trace_id)) o.status = 'current'
+  }
   if (typeof o.id === 'string' && 'summary' in o && state.resolved.has(o.id)) Object.assign(o, state.resolved.get(o.id))
   return o
 }
@@ -146,7 +151,7 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/__mock/state' && method === 'POST') {   // test hook
         const b = await body(req)
         if (typeof b.delay === 'number') state.delay = b.delay
-        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0 }
+        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.fresh.clear() }
         return send(res, 200, { ok: true })
       }
       if (!user) return problem(res, 401, 'Not signed in', 'sign in first')
@@ -207,6 +212,9 @@ export function mockHandler(state = createMockState()) {
       const marker = url.searchParams.get('marker') ?? ''
       if (path === '/api/evidence' && marker.startsWith('flag:')) {   // flags of in-memory turns
         const [owner, flagId] = marker.slice(5).split('/')
+        const nflags = ((state.narratives.get(owner)?.consistency as Json | null)?.flags as Json[] | undefined) ?? []
+        const nf = nflags.find(x => x.id === flagId)
+        if (nf) return send(res, 200, { kind: 'flag', owner, ...nf })
         for (const c of state.conversations.values()) {
           const turn = c.turns.find(t => t.id === owner)
           const flags = ((turn?.done as Json | null)?.consistency as { flags?: Json[] } | undefined)?.flags ?? []
@@ -216,10 +224,104 @@ export function mockHandler(state = createMockState()) {
         return problem(res, 404, 'Not found', `unknown flag ${marker}`)
       }
 
-      // -- review (F3): overrides, issue resolution, recompute, audit -----------------------------------------------
       const audit = (action: string, kind: string, objectId: string, project: unknown, details: Json) =>
         state.audit.unshift({ id: 100000 + state.audit.length, at: now(), actor: user.id, action, object_kind: kind,
           object_id: objectId, project_id: project ?? null, details })
+      // -- narratives (F4): in-memory workflow over a recorded plan and draft --------------------------------------
+      const NAR = `${DIR}narratives/`
+      const flagsOpen = (n: Json) => {
+        const over = new Set(((n.overrides as Json[]) ?? []).map(o => o.flag_id))
+        return (((n.consistency as Json | null)?.flags as Json[]) ?? []).filter(f => !over.has(f.id) && !f.override)
+      }
+      const listRow = (n: Json) => ({ id: n.id, request: n.request, audience: n.audience, project_id: n.project_id, status: n.status,
+        updated_at: n.updated_at, flags_open: flagsOpen(n).length,
+        flags_overridden: ((n.overrides as Json[]) ?? []).length, outdated: false, approved_at: n.approved_at ?? null, approved_by: n.approved_by ?? null })
+      if (path === '/api/narratives' && method === 'GET') {
+        const project = url.searchParams.get('project')
+        const recorded = ((fixture(pq) as Json[] | undefined) ?? []).filter(r => !state.narratives.has(String(r.id)))
+        const mine = [...state.narratives.values()].filter(n => !project || n.project_id === project).map(listRow)
+        return send(res, 200, [...mine.reverse(), ...recorded])
+      }
+      if (path === '/api/narratives' && method === 'POST') {
+        if (!allow('narrative')) return
+        const b = await body(req)
+        const n: Json = { id: randomUUID().replace(/-/g, '').slice(0, 12), request: b.request, audience: b.audience ?? 'customer',
+          project_id: b.project ?? null, status: 'created', text: null, plan: null, plan_flags: null, book: null, consistency: null,
+          citations: null, traces: null, removed: null, overrides: [], comments: [], created_by: user.id, created_at: now(),
+          updated_at: now(), approved_by: null, approved_at: null, outdated: [] }
+        state.narratives.set(String(n.id), n)
+        return send(res, 200, n)
+      }
+      const nar = /^\/api\/narratives\/([^/]+)(?:\/(plan|draft|comments|approve|export))?$/.exec(path)
+      if (nar && (state.narratives.has(nar[1]) || method !== 'GET' || nar[2] === 'export')) {
+        const n = state.narratives.get(nar[1]) ?? (fixture(`/api/narratives/${nar[1]}`) as Json | undefined)
+        if (!n) return problem(res, 404, 'Not found', nar[1])
+        state.narratives.set(nar[1], n)
+        const action = nar[2]
+        if (!action) return send(res, 200, n)
+        if (action === 'export') {
+          res.statusCode = 200
+          res.setHeader('content-type', 'application/pdf')
+          res.setHeader('content-disposition', `attachment; filename="narrative_${nar[1]}.pdf"`)
+          return res.end(readFileSync(NAR + 'sample.pdf'))
+        }
+        if (action === 'comments') {
+          const b = await body(req)
+          ;(n.comments as Json[]).push({ user: user.id, at: now(), text: b.text })
+          return send(res, 200, n)
+        }
+        if (action === 'plan' && method === 'POST') {
+          if (!allow('narrative')) return
+          const planned = readJson(NAR + 'planned.json') as Json
+          Object.assign(n, { status: 'planned', plan: planned.plan, plan_flags: planned.plan_flags, book: planned.book, updated_at: now() })
+          return send(res, 200, n)
+        }
+        if (action === 'plan' && method === 'PUT') {
+          if (!allow('narrative')) return
+          const b = await body(req)
+          const claims = b.claims as Json[]
+          const keep = new Set(claims.map(c => c.id))
+          Object.assign(n, { status: 'planned', plan: claims,
+            plan_flags: ((n.plan_flags as Json[]) ?? []).filter(f => keep.has(f.claim)), updated_at: now() })
+          audit('narrative.plan_edit', 'narrative', String(n.id), n.project_id, {})
+          return send(res, 200, n)
+        }
+        if (action === 'draft') {
+          if (!allow('narrative')) return
+          res.statusCode = 200
+          res.setHeader('content-type', 'text/event-stream')
+          for (const e of events(NAR.replace('narratives/', 'streams/') + 'narrative-draft.sse.txt')) {
+            let out = e
+            if (e.type === 'done') {
+              const d = e.narrative as Json
+              Object.assign(n, { status: 'drafted', text: d.text, consistency: d.consistency, citations: d.citations, traces: d.traces,
+                removed: d.removed, overrides: [], updated_at: now() })
+              out = { ...e, narrative: n }
+            }
+            res.write(`data: ${JSON.stringify(out)}\n\n`)
+            if (state.delay) await new Promise(r => setTimeout(r, state.delay * 4))
+          }
+          return res.end()
+        }
+        if (action === 'approve') {
+          if (!allow('approve')) return
+          const b = await body(req)
+          const given = new Map(((b.consistency_overrides as Json[]) ?? []).filter(o => String(o.reason ?? '').trim())
+            .map(o => [o.flag_id, { flag_id: o.flag_id, reason: o.reason, user: user.id, at: now() }]))
+          const stored = new Map(((n.overrides as Json[]) ?? []).map(o => [o.flag_id, o]))
+          for (const [k, v] of given) stored.set(k, v)
+          const flags = (((n.consistency as Json | null)?.flags as Json[]) ?? [])
+          const open = flags.filter(f => !stored.has(f.id))
+          if (open.length) return problem(res, 409, 'Open sentence flags', { open_flags: open })
+          const overrides = [...stored.values()].map(o => ({ ...o, check: flags.find(f => f.id === o.flag_id)?.check ?? null }))
+          Object.assign(n, { status: 'approved', approved_by: user.id, approved_at: now(), overrides, updated_at: now(),
+            consistency: { ...(n.consistency as Json), flags: flags.map(f => ({ ...f, override: stored.get(f.id) ?? null })) } })
+          audit('narrative.approve', 'narrative', String(n.id), n.project_id, { overrides })
+          return send(res, 200, n)
+        }
+      }
+
+      // -- review (F3): overrides, issue resolution, recompute, audit -----------------------------------------------
       const ov = /^\/api\/facts\/(.+)\/override$/.exec(path)
       if (ov && (method === 'POST' || method === 'DELETE')) {
         const b = await body(req)
@@ -229,7 +331,7 @@ export function mockHandler(state = createMockState()) {
         const key = decodeURIComponent(ov[1])
         const stale = issueDetails().filter(d => d.fact_key === key)
           .flatMap(d => (d.affected_traces as Json[]).map(t => String(t.trace_id)))
-        for (const s of stale) state.stale.add(s)
+        for (const s of stale) { state.stale.add(s); state.fresh.delete(s) }
         audit(method === 'POST' ? (project ? 'project_assumption.set' : 'fact.override') : (project ? 'project_assumption.delete' : 'fact.override_removed'),
           'fact', key, project, { value: b.value, unit: b.unit, reason: b.reason })
         const fact = fixture(`/api/facts/${key}`) as Json | undefined
@@ -249,7 +351,7 @@ export function mockHandler(state = createMockState()) {
         if (!allow('calc')) return
         const b = await body(req)
         const ids = (b.trace_ids as string[] | undefined)?.length ? (b.trace_ids as string[]) : [...state.stale]
-        const done = ids.filter(i => state.stale.delete(i)).map(i => ({ old: i, new: i }))
+        const done = ids.map(i => { state.stale.delete(i); state.fresh.add(i); return { old: i, new: i } })
         if (done.length) audit('calc.recompute', 'trace', done.map(d => d.old).join(','), null, { recomputed: done })
         return send(res, 200, { recomputed: done, failed: [] })
       }

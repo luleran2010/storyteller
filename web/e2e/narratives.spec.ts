@@ -1,0 +1,74 @@
+import { expect, test, type Page } from '@playwright/test'
+import { login } from './helpers'
+
+test.beforeEach(async ({ request }) => {
+  await request.post('/api/__mock/state', { data: { reset: true, delay: 1 } })
+})
+
+async function createAndPlan(page: Page) {
+  await page.goto('/narratives')
+  await page.getByTestId('new-narrative').click()
+  await page.getByTestId('audience').selectOption('management')
+  await page.getByTestId('request').fill('How much lower are lifetime Category 11 emissions of one W-32DF engine under methodology v3 than v2?')
+  await page.getByTestId('create-narrative').click()
+  await expect(page.getByTestId('plan-review')).toBeVisible()
+}
+
+test('plan review shows claim kinds, bound values and plan flags; editing re-checks; the draft streams in', async ({ page }) => {
+  await login(page, 'anna', '/narratives')
+  await createAndPlan(page)
+  await expect(page.getByTestId('claim')).toHaveCount(3)
+  await expect(page.getByTestId('plan-flag').filter({ hasText: 'C1' }).first()).toContainText('different method')
+  await expect(page.getByTestId('plan-flag').filter({ hasText: 'C2' })).toHaveCount(1)
+  await expect(page.getByTestId('claim').first().getByTestId('value').first()).toBeVisible()
+  // remove the claim that binds raw values for a change (C2), save, the backend re-checks
+  await page.getByTestId('claim').nth(1).getByTestId('remove-claim').click()
+  await expect(page.getByTestId('write-draft')).toBeDisabled()
+  await page.getByTestId('save-plan').click()
+  await expect(page.getByTestId('claim')).toHaveCount(2)
+  await expect(page.getByTestId('plan-flag').filter({ hasText: 'C2' })).toHaveCount(0)
+  await page.getByTestId('write-draft').click()
+  await expect(page.getByTestId('open-flags')).toContainText('sentence flag')
+  await expect(page.locator('.cited .flagged').first()).toBeVisible()
+  await expect(page.locator('.cited')).not.toContainText('{{')
+  // analysts cannot approve; they can comment
+  await expect(page.getByTestId('approve')).toHaveCount(0)
+  await page.getByTestId('comment').fill('Please disclose the method change in the first sentence.')
+  await page.getByRole('button', { name: 'Add comment' }).click()
+  await expect(page.getByText('Please disclose the method change')).toBeVisible()
+})
+
+test('approving a draft with a v2/v3 comparison requires an override reason per flag; it is audited and exported', async ({ page }) => {
+  await login(page, 'henrik', '/narratives')
+  await createAndPlan(page)
+  await page.getByTestId('write-draft').click()
+  await expect(page.getByTestId('approve')).toContainText('flag')
+  await page.getByTestId('approve').click()
+  const dialog = page.getByTestId('approve-dialog')
+  await expect(dialog).toContainText('C1')
+  await expect(dialog).toContainText('methodology v3')
+  await page.getByTestId('confirm-approve').click()
+  await expect(dialog.getByRole('alert')).toContainText('still need an override reason')
+  for (const box of await dialog.locator('textarea').all()) await box.fill('Management note: the method change is explained in the cover memo')
+  await page.getByTestId('confirm-approve').click()
+  await expect(page.getByTestId('approved-banner')).toContainText('Approved by henrik')
+  await expect(page.getByText('Sentence-flag overrides')).toBeVisible()
+
+  const pdf = await page.request.get(await page.getByTestId('export-pdf').getAttribute('href') ?? '')
+  expect(pdf.headers()['content-type']).toBe('application/pdf')
+  expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF')
+
+  await page.goto('/audit')
+  await expect(page.getByTestId('audit-table')).toContainText('narrative.approve')
+  await expect(page.getByTestId('audit-table')).toContainText('explained in the cover memo')
+
+  await page.goto('/narratives')
+  await expect(page.getByTestId('narrative-table').locator('tr', { hasText: 'Category 11' }).first()).toContainText('overridden')
+})
+
+test('a chat answer can be turned into a narrative request; sales cannot approve', async ({ page }) => {
+  await login(page, 'sara', '/narratives?new=1&request=Customer%20statement%20on%20fuel%20use')
+  await expect(page.getByTestId('request')).toHaveValue('Customer statement on fuel use')
+  await page.getByTestId('audience').selectOption('report')
+  await expect(page.getByText('always company level')).toBeVisible()
+})

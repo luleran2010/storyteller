@@ -1,0 +1,49 @@
+{
+ "kind": "fact",
+ "marker": "{{fact:product.W-32DF.sfoc@50}}",
+ "value": "195",
+ "unit": "g/kWh",
+ "label": "W-32DF specific fuel consumption at 50% load",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv"
+ ],
+ "step_kind": null,
+ "is_change": false,
+ "notes": [],
+ "fact": {
+  "key": "product.W-32DF.sfoc@50",
+  "value": "195",
+  "unit": "g/kWh",
+  "rule": "default",
+  "project": null,
+  "qualifiers": {
+   "period": "2025",
+   "basis": "reported"
+  },
+  "evidence": [
+   {
+    "source": "rnd/FAT_report_W-32DF.md",
+    "locator": "Key Performance Indicators (MGO), line 16",
+    "status": "current",
+    "doc_date": "2025-05-20",
+    "quote": "| 50% load          | 195 g/kWh                    |"
+   },
+   {
+    "source": "rnd/testbed_W-32DF_FAT.csv",
+    "locator": "testbed_W-32DF_FAT, row 3",
+    "status": "current",
+    "doc_date": null,
+    "quote": "50,195,MGO,ISO3046"
+   }
+  ],
+  "alternatives": [],
+  "conflicts": []
+ }
+}

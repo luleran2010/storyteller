@@ -1,0 +1,65 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:64c5b7bad1c4::constant.g_per_t}}",
+ "value": "1000000",
+ "unit": "g/t",
+ "label": "Grams per tonne",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "what_if",
+  "entity": "V09",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [],
+ "step_kind": "constant",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "constant.g_per_t",
+  "kind": "constant",
+  "formula": null,
+  "reference": null,
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "consumption[MGO EU-to-non-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: MGO in ME"
+   },
+   {
+    "id": "consumption[MGO intra-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: MGO in ME"
+   },
+   {
+    "id": "consumption[MGO non-EU-to-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: MGO in ME"
+   },
+   {
+    "id": "consumption[LNG EU-to-non-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: LNG in ME_LNG"
+   },
+   {
+    "id": "consumption[LNG intra-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: LNG in ME_LNG"
+   },
+   {
+    "id": "consumption[LNG non-EU-to-EU].mass_in_scope_g",
+    "label": "M_i,j in scope: LNG in ME_LNG"
+   },
+   {
+    "id": "compliance_balance.tco2eq",
+    "label": "Compliance balance"
+   },
+   {
+    "id": "fuel.in_scope_t",
+    "label": "Fuel in FuelEU scope (after Art. 2 shares)"
+   }
+  ]
+ }
+}

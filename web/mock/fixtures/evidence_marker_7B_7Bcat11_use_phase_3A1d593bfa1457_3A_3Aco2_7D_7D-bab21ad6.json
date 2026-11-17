@@ -1,0 +1,52 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:1d593bfa1457::co2}}",
+ "value": "506950.35300",
+ "unit": "tCO2",
+ "label": "Lifetime CO2 per engine",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11_use_phase v3",
+  "scope": "cat11",
+  "basis": "calculated",
+  "entity": "W-38",
+  "project": "AR2025"
+ },
+ "status": "current",
+ "sources": [
+  "rnd/FAT_report_W-38.md",
+  "rnd/testbed_W-38_FAT.csv",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "co2",
+  "kind": "calculated",
+  "formula": "fuel x EF_MGO",
+  "reference": "Methodology note v3, section Reporting boundary and calculation method",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "fuel",
+    "label": "Lifetime fuel consumption per engine (diesel-equivalent)",
+    "marker": "{{cat11_use_phase:1d593bfa1457::fuel}}"
+   },
+   {
+    "id": "ef_mgo",
+    "label": "Emission factor MGO",
+    "marker": "{{cat11_use_phase:1d593bfa1457::ef_mgo}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "co2e_per_engine",
+    "label": "Lifetime CO2e per W-38 engine, container"
+   }
+  ]
+ }
+}

@@ -1,0 +1,281 @@
+{
+ "id": "41685c690ba0",
+ "request": "Customer story for the owner of Kvarken Star: what its W-32DF engines mean for the ship's 2025 FuelEU Maritime balance",
+ "audience": "customer",
+ "project_id": null,
+ "status": "drafted",
+ "text": "The current GHG intensity of energy used on board for Kvarken Star is 90.09 gCO2eq/MJ {{fueleu_vessel:a693b2a2bd63::ghg_intensity.actual}} for 2025, resulting in a compliance balance of -351.7 tCO2eq {{fueleu_vessel:a693b2a2bd63::compliance_balance.tco2eq}}. This leads to a FuelEU penalty of 228,542 EUR {{fueleu_vessel:a693b2a2bd63::penalty.eur}} before banking, borrowing and pooling.\n\nThe current GHG intensity of 90.09 gCO2eq/MJ {{fueleu_vessel:a693b2a2bd63::ghg_intensity.actual}} exceeds the 2025 limit of 89.34 gCO2eq/MJ {{fueleu_vessel:a693b2a2bd63::target.ghg_intensity}}, but in a what-if scenario where the engine's test-bed (FAT) methane slip were certified under Art. 10(5) instead of the Annex II default, the intensity would be 87.61 gCO2eq/MJ {{fueleu_vessel:8d3fec6a89cd::ghg_intensity.actual}}. Under this what-if scenario, the compliance balance would shift to a surplus of 807.6 tCO2eq {{fueleu_vessel:8d3fec6a89cd::compliance_balance.tco2eq}}. In this scenario, the avoided penalty would be 0 EUR {{fueleu_vessel:8d3fec6a89cd::penalty.eur}}.",
+ "created_by": "eval",
+ "created_at": "2026-11-17T01:32:56+00:00",
+ "updated_at": "2026-11-17T01:34:59+00:00",
+ "approved_by": null,
+ "approved_at": null,
+ "plan": [
+  {
+   "id": "c1",
+   "kind": "value",
+   "bindings": [
+    "F1",
+    "F2",
+    "F12"
+   ],
+   "intent": "State the current 2025 FuelEU Maritime GHG intensity and the resulting deficit for Kvarken Star."
+  },
+  {
+   "id": "c2",
+   "kind": "value",
+   "bindings": [
+    "F3"
+   ],
+   "intent": "State the financial penalty for the current 2025 FuelEU balance."
+  },
+  {
+   "id": "c3",
+   "kind": "comparison",
+   "bindings": [
+    "F1",
+    "F41",
+    "F12"
+   ],
+   "intent": "Compare the current GHG intensity against the 2025 limit and show the potential improvement if FAT methane slip were certified."
+  },
+  {
+   "id": "c4",
+   "kind": "comparison",
+   "bindings": [
+    "F2",
+    "F42"
+   ],
+   "intent": "Show the shift from a deficit to a surplus in the compliance balance under the what-if scenario."
+  },
+  {
+   "id": "c5",
+   "kind": "value",
+   "bindings": [
+    "F43"
+   ],
+   "intent": "State the avoided penalty in the what-if scenario."
+  }
+ ],
+ "plan_flags": [
+  {
+   "id": "p3-C1",
+   "check": "C1",
+   "claim": "c3",
+   "message": "compares values with different basis without disclosing it"
+  },
+  {
+   "id": "p4-C1",
+   "check": "C1",
+   "claim": "c4",
+   "message": "compares values with different basis without disclosing it"
+  }
+ ],
+ "book": [
+  "{{fueleu_vessel:a693b2a2bd63::ghg_intensity.actual}}",
+  "{{fueleu_vessel:a693b2a2bd63::compliance_balance.tco2eq}}",
+  "{{fueleu_vessel:a693b2a2bd63::penalty.eur}}",
+  "{{fueleu_vessel:a693b2a2bd63::voyage.mgo_t@EU-to-non-EU}}",
+  "{{fueleu_vessel:a693b2a2bd63::voyage.mgo_t@intra-EU}}",
+  "{{fueleu_vessel:a693b2a2bd63::voyage.mgo_t@non-EU-to-EU}}",
+  "{{fueleu_vessel:a693b2a2bd63::voyage.lng_t@EU-to-non-EU}}",
+  "{{fueleu_vessel:a693b2a2bd63::voyage.lng_t@intra-EU}}",
+  "{{fueleu_vessel:a693b2a2bd63::voyage.lng_t@non-EU-to-EU}}",
+  "{{fueleu_vessel:a693b2a2bd63::constant.reference_value}}",
+  "{{fueleu_vessel:a693b2a2bd63::target.reduction_pct}}",
+  "{{fueleu_vessel:a693b2a2bd63::target.ghg_intensity}}",
+  "{{fueleu_vessel:a693b2a2bd63::constant.gwp_co2}}",
+  "{{fueleu_vessel:a693b2a2bd63::constant.gwp_ch4}}",
+  "{{fueleu_vessel:a693b2a2bd63::constant.gwp_n2o}}",
+  "{{fueleu_vessel:a693b2a2bd63::constant.g_per_t}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[MGO EU-to-non-EU].mass_t}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[MGO EU-to-non-EU].scope_share}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[MGO EU-to-non-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[MGO intra-EU].mass_t}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[MGO intra-EU].scope_share}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[MGO intra-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[MGO non-EU-to-EU].mass_t}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[MGO non-EU-to-EU].scope_share}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[MGO non-EU-to-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[LNG EU-to-non-EU].mass_t}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[LNG EU-to-non-EU].scope_share}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[LNG EU-to-non-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[LNG intra-EU].mass_t}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[LNG intra-EU].scope_share}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[LNG intra-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[LNG non-EU-to-EU].mass_t}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[LNG non-EU-to-EU].scope_share}}",
+  "{{fueleu_vessel:a693b2a2bd63::consumption[LNG non-EU-to-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:a693b2a2bd63::fuel[MGO].lcv}}",
+  "{{fueleu_vessel:a693b2a2bd63::fuel[MGO].wtt}}",
+  "{{fueleu_vessel:a693b2a2bd63::fuel[MGO].rwd}}",
+  "{{fueleu_vessel:a693b2a2bd63::fuel[MGO].mass_g}}",
+  "{{fueleu_vessel:a693b2a2bd63::fuel[MGO].energy_mj}}",
+  "{{fueleu_vessel:a693b2a2bd63::fuel[MGO].energy_rewarded_mj}}",
+  "{{fueleu_vessel:8d3fec6a89cd::ghg_intensity.actual}}",
+  "{{fueleu_vessel:8d3fec6a89cd::compliance_balance.tco2eq}}",
+  "{{fueleu_vessel:8d3fec6a89cd::penalty.eur}}"
+ ],
+ "consistency": {
+  "ok": true,
+  "flags": []
+ },
+ "citations": [
+  {
+   "marker": "{{fueleu_vessel:a693b2a2bd63::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "90.09",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V04",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:a693b2a2bd63::compliance_balance.tco2eq}}",
+   "status": "ok",
+   "written": "-351.7",
+   "label": "Compliance balance",
+   "sources": [
+    "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V04",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:a693b2a2bd63::penalty.eur}}",
+   "status": "ok",
+   "written": "228,542",
+   "label": "FuelEU penalty before banking, borrowing and pooling",
+   "sources": [
+    "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V04",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:a693b2a2bd63::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "90.09",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V04",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:a693b2a2bd63::target.ghg_intensity}}",
+   "status": "ok",
+   "written": "89.34",
+   "label": "GHG intensity limit 2025",
+   "sources": [],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V04",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:8d3fec6a89cd::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "87.61",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/service_reports/V04_service_report_2025.md",
+    "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+    "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv",
+    "sustainability/methodology_note_cat11_v3.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V04",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:8d3fec6a89cd::compliance_balance.tco2eq}}",
+   "status": "ok",
+   "written": "807.6",
+   "label": "Compliance balance",
+   "sources": [
+    "fleet/service_reports/V04_service_report_2025.md",
+    "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+    "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv",
+    "sustainability/methodology_note_cat11_v3.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V04",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:8d3fec6a89cd::penalty.eur}}",
+   "status": "ok",
+   "written": "0",
+   "label": "FuelEU penalty before banking, borrowing and pooling",
+   "sources": [
+    "fleet/service_reports/V04_service_report_2025.md",
+    "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+    "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv",
+    "sustainability/methodology_note_cat11_v3.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V04",
+    "project": "FUELEU"
+   }
+  }
+ ],
+ "traces": [
+  "fueleu_vessel:8d3fec6a89cd",
+  "fueleu_vessel:a693b2a2bd63"
+ ],
+ "removed": [],
+ "overrides": [],
+ "comments": []
+}

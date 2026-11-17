@@ -99,3 +99,11 @@ def test_resolve_issue_and_export_audit(client) -> None:
     csv = client.get("/api/audit/export", params={"type": "issue."})
     assert csv.headers["content-type"].startswith("text/csv")
     assert "issue.resolve" in csv.text and "acknowledged, explained in the report" in csv.text
+
+
+def test_narrative_list_has_flag_counts_and_outdated(client) -> None:
+    login(client, "anna")
+    nid = client.post("/api/narratives", json={"request": "Scope 1 paragraph", "audience": "report"}).json()["id"]
+    row = next(n for n in client.get("/api/narratives").json() if n["id"] == nid)
+    assert row["flags_open"] == 0 and row["flags_overridden"] == 0 and row["outdated"] is False
+    assert client.get(f"/api/narratives/{nid}").json()["outdated"] == []

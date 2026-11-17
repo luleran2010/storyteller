@@ -1,0 +1,67 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:6d768f614e5c::ghg_intensity.actual}}",
+ "value": "90.09068350916271222698998675",
+ "unit": "gCO2eq/MJ",
+ "label": "GHG intensity of energy used on board",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "calculated",
+  "entity": "V04",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [
+  "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [
+  "above the 2025 GHG intensity limit of 89.3368 gCO2eq/MJ",
+  "ship identity: the corpus has no IMO number; placeholder 0000000 used",
+  "methane slip: Annex II default"
+ ],
+ "step": {
+  "id": "ghg_intensity.actual",
+  "kind": "calculated",
+  "formula": "GHGIE_actual = f_wind × (WtT + TtW)",
+  "reference": "Annex I, Eq. (1)",
+  "notes": [
+   "above the 2025 GHG intensity limit of 89.3368 gCO2eq/MJ",
+   "ship identity: the corpus has no IMO number; placeholder 0000000 used",
+   "methane slip: Annex II default"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "wind.f_wind",
+    "label": "Wind reward factor f_wind",
+    "marker": "{{fueleu_vessel:6d768f614e5c::wind.f_wind}}"
+   },
+   {
+    "id": "ghg_intensity.wtt",
+    "label": "Well-to-tank GHG intensity",
+    "marker": "{{fueleu_vessel:6d768f614e5c::ghg_intensity.wtt}}"
+   },
+   {
+    "id": "ghg_intensity.ttw",
+    "label": "Tank-to-wake GHG intensity",
+    "marker": "{{fueleu_vessel:6d768f614e5c::ghg_intensity.ttw}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "compliance_balance.gco2eq",
+    "label": "Compliance balance"
+   },
+   {
+    "id": "penalty.vlsfo_equivalent_t",
+    "label": "Deficit in t VLSFO equivalent"
+   }
+  ]
+ }
+}

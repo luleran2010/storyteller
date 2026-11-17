@@ -35,7 +35,7 @@
   "resolved_at": "2026-11-16T21:57:05+00:00",
   "resolution": "no longer detected",
   "impact": 0,
-  "dependent_traces": 0
+  "dependent_traces": 10
  },
  {
   "id": "conflict:assumption.power_plant.lifetime",
@@ -54,7 +54,7 @@
   "resolved_at": "2026-11-16T21:57:05+00:00",
   "resolution": "no longer detected",
   "impact": 0,
-  "dependent_traces": 0
+  "dependent_traces": 10
  },
  {
   "id": "conflict:assumption.power_plant.load",
@@ -73,6 +73,6 @@
   "resolved_at": "2026-11-16T21:57:05+00:00",
   "resolution": "no longer detected",
   "impact": 0,
-  "dependent_traces": 0
+  "dependent_traces": 10
  }
 ]

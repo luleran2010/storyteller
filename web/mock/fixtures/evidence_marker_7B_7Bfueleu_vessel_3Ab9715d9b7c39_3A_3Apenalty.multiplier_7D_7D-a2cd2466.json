@@ -1,0 +1,43 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:b9715d9b7c39::penalty.multiplier}}",
+ "value": "1",
+ "unit": "-",
+ "label": "Repeat-deficit multiplier",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "calculated",
+  "entity": "V01",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "penalty.multiplier",
+  "kind": "calculated",
+  "formula": "1 + (n - 1) / 10",
+  "reference": "Art. 23(2)",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "penalty.consecutive_periods",
+    "label": "Consecutive deficit periods n",
+    "marker": "{{fueleu_vessel:b9715d9b7c39::penalty.consecutive_periods}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "penalty.eur",
+    "label": "FuelEU penalty before banking, borrowing and pooling"
+   }
+  ]
+ }
+}

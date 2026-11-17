@@ -1,0 +1,227 @@
+{
+ "id": "844b794ec641",
+ "request": "Customer story for the owner of Nordic Tern: what its W-32DF engines mean for the ship's 2025 FuelEU Maritime balance",
+ "audience": "customer",
+ "project_id": null,
+ "status": "drafted",
+ "text": "The current GHG intensity of the Nordic Tern for 2025 under the FuelEU Maritime project is 90.01 gCO2eq/MJ {{fueleu_vessel:c610eea4cd5e::ghg_intensity.actual}}. This value is very close to the 2025 GHG intensity limit of 89.34 gCO2eq/MJ {{fueleu_vessel:c610eea4cd5e::target.ghg_intensity}}. Currently, the compliance balance for 2025 shows a negative balance of -310.6 tCO2eq {{fueleu_vessel:c610eea4cd5e::compliance_balance.tco2eq}}. In a what-if scenario where the GHG intensity is reduced to 87.21 gCO2eq/MJ {{fueleu_vessel:f0267f853344::ghg_intensity.actual}}, the projected FuelEU penalty would be 0 EUR {{fueleu_vessel:f0267f853344::penalty.eur}}. In this same scenario, the projected compliance balance would be 988 tCO2eq {{fueleu_vessel:f0267f853344::compliance_balance.tco2eq}}.",
+ "created_by": "eval",
+ "created_at": "2026-11-17T00:55:48+00:00",
+ "updated_at": "2026-11-17T00:57:34+00:00",
+ "approved_by": null,
+ "approved_at": null,
+ "plan": [
+  {
+   "id": "c1",
+   "kind": "value",
+   "bindings": [
+    "F1"
+   ],
+   "intent": "State the current GHG intensity of the Nordic Tern for 2025 under the FuelEU Maritime project."
+  },
+  {
+   "id": "c2",
+   "kind": "comparison",
+   "bindings": [
+    "F1",
+    "F12"
+   ],
+   "intent": "Compare the current GHG intensity (90.01 gCO2eq/MJ) against the 2025 GHG intensity limit (89.34 gCO2eq/MJ) to show the proximity to compliance."
+  },
+  {
+   "id": "c3",
+   "kind": "value",
+   "bindings": [
+    "F2"
+   ],
+   "intent": "State the current compliance balance for 2025, showing a negative balance of -310.6 tCO2eq."
+  },
+  {
+   "id": "c4",
+   "kind": "value",
+   "bindings": [
+    "F43"
+   ],
+   "intent": "State the projected FuelEU penalty of 0 EUR in the what-if scenario where the GHG intensity is reduced to 87.21 gCO2eq/MJ."
+  },
+  {
+   "id": "c5",
+   "kind": "value",
+   "bindings": [
+    "F42"
+   ],
+   "intent": "State the projected compliance balance of 988 tCO2eq in the what-if scenario."
+  }
+ ],
+ "plan_flags": [],
+ "book": [
+  "{{fueleu_vessel:c610eea4cd5e::ghg_intensity.actual}}",
+  "{{fueleu_vessel:c610eea4cd5e::compliance_balance.tco2eq}}",
+  "{{fueleu_vessel:c610eea4cd5e::penalty.eur}}",
+  "{{fueleu_vessel:c610eea4cd5e::voyage.mgo_t@EU-to-non-EU}}",
+  "{{fueleu_vessel:c610eea4cd5e::voyage.mgo_t@intra-EU}}",
+  "{{fueleu_vessel:c610eea4cd5e::voyage.mgo_t@non-EU-to-EU}}",
+  "{{fueleu_vessel:c610eea4cd5e::voyage.lng_t@EU-to-non-EU}}",
+  "{{fueleu_vessel:c610eea4cd5e::voyage.lng_t@intra-EU}}",
+  "{{fueleu_vessel:c610eea4cd5e::voyage.lng_t@non-EU-to-EU}}",
+  "{{fueleu_vessel:c610eea4cd5e::constant.reference_value}}",
+  "{{fueleu_vessel:c610eea4cd5e::target.reduction_pct}}",
+  "{{fueleu_vessel:c610eea4cd5e::target.ghg_intensity}}",
+  "{{fueleu_vessel:c610eea4cd5e::constant.gwp_co2}}",
+  "{{fueleu_vessel:c610eea4cd5e::constant.gwp_ch4}}",
+  "{{fueleu_vessel:c610eea4cd5e::constant.gwp_n2o}}",
+  "{{fueleu_vessel:c610eea4cd5e::constant.g_per_t}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[MGO EU-to-non-EU].mass_t}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[MGO EU-to-non-EU].scope_share}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[MGO EU-to-non-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[MGO intra-EU].mass_t}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[MGO intra-EU].scope_share}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[MGO intra-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[MGO non-EU-to-EU].mass_t}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[MGO non-EU-to-EU].scope_share}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[MGO non-EU-to-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[LNG EU-to-non-EU].mass_t}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[LNG EU-to-non-EU].scope_share}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[LNG EU-to-non-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[LNG intra-EU].mass_t}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[LNG intra-EU].scope_share}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[LNG intra-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[LNG non-EU-to-EU].mass_t}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[LNG non-EU-to-EU].scope_share}}",
+  "{{fueleu_vessel:c610eea4cd5e::consumption[LNG non-EU-to-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:c610eea4cd5e::fuel[MGO].lcv}}",
+  "{{fueleu_vessel:c610eea4cd5e::fuel[MGO].wtt}}",
+  "{{fueleu_vessel:c610eea4cd5e::fuel[MGO].rwd}}",
+  "{{fueleu_vessel:c610eea4cd5e::fuel[MGO].mass_g}}",
+  "{{fueleu_vessel:c610eea4cd5e::fuel[MGO].energy_mj}}",
+  "{{fueleu_vessel:c610eea4cd5e::fuel[MGO].energy_rewarded_mj}}",
+  "{{fueleu_vessel:f0267f853344::ghg_intensity.actual}}",
+  "{{fueleu_vessel:f0267f853344::compliance_balance.tco2eq}}",
+  "{{fueleu_vessel:f0267f853344::penalty.eur}}"
+ ],
+ "consistency": {
+  "ok": true,
+  "flags": []
+ },
+ "citations": [
+  {
+   "marker": "{{fueleu_vessel:c610eea4cd5e::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "90.01",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V01",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:c610eea4cd5e::target.ghg_intensity}}",
+   "status": "ok",
+   "written": "89.34",
+   "label": "GHG intensity limit 2025",
+   "sources": [],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V01",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:c610eea4cd5e::compliance_balance.tco2eq}}",
+   "status": "ok",
+   "written": "-310.6",
+   "label": "Compliance balance",
+   "sources": [
+    "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V01",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:f0267f853344::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "87.21",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/telemetry/V01_Nordic_Tern_2025.csv",
+    "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv",
+    "sustainability/methodology_note_cat11_v3.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V01",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:f0267f853344::penalty.eur}}",
+   "status": "ok",
+   "written": "0",
+   "label": "FuelEU penalty before banking, borrowing and pooling",
+   "sources": [
+    "fleet/telemetry/V01_Nordic_Tern_2025.csv",
+    "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv",
+    "sustainability/methodology_note_cat11_v3.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V01",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:f0267f853344::compliance_balance.tco2eq}}",
+   "status": "ok",
+   "written": "988",
+   "label": "Compliance balance",
+   "sources": [
+    "fleet/telemetry/V01_Nordic_Tern_2025.csv",
+    "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+    "rnd/FAT_report_W-32DF.md",
+    "rnd/testbed_W-32DF_FAT.csv",
+    "sustainability/methodology_note_cat11_v3.md"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V01",
+    "project": "FUELEU"
+   }
+  }
+ ],
+ "traces": [
+  "fueleu_vessel:c610eea4cd5e",
+  "fueleu_vessel:f0267f853344"
+ ],
+ "removed": [],
+ "overrides": [],
+ "comments": []
+}

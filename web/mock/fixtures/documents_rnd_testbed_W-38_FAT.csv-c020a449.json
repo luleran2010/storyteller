@@ -1,0 +1,47 @@
+{
+ "id": "rnd/testbed_W-38_FAT.csv",
+ "path": "rnd/testbed_W-38_FAT.csv",
+ "format": "csv",
+ "doc_type": "testbed_data",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "W-38",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Test-bench export",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: testbed_W-38_FAT\nLoad_%MCR | SFOC_g/kWh | Fuel | Std\n25 | 209 | MGO | ISO3046\n50 | 195 | MGO | ISO3046\n75 | 188 | MGO | ISO3046\n100 | 189 | MGO | ISO3046",
+ "facts": [
+  {
+   "key": "product.W-38.sfoc@100",
+   "value": "189",
+   "unit": "g/kWh",
+   "locator": "testbed_W-38_FAT, row 5"
+  },
+  {
+   "key": "product.W-38.sfoc@25",
+   "value": "209",
+   "unit": "g/kWh",
+   "locator": "testbed_W-38_FAT, row 2"
+  },
+  {
+   "key": "product.W-38.sfoc@50",
+   "value": "195",
+   "unit": "g/kWh",
+   "locator": "testbed_W-38_FAT, row 3"
+  },
+  {
+   "key": "product.W-38.sfoc@75",
+   "value": "188",
+   "unit": "g/kWh",
+   "locator": "testbed_W-38_FAT, row 4"
+  }
+ ],
+ "projects": []
+}

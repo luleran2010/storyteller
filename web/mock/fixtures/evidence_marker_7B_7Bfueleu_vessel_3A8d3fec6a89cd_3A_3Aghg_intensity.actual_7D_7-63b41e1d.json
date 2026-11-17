@@ -1,0 +1,72 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:8d3fec6a89cd::ghg_intensity.actual}}",
+ "value": "87.60577894525260252699815914",
+ "unit": "gCO2eq/MJ",
+ "label": "GHG intensity of energy used on board",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "what_if",
+  "entity": "V04",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [
+  "fleet/service_reports/V04_service_report_2025.md",
+  "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [
+  "at or below the 2025 GHG intensity limit of 89.3368 gCO2eq/MJ",
+  "ship identity: the corpus has no IMO number; placeholder 0000000 used",
+  "methane slip: engine FAT value, would need certification under Art. 10(5) (what-if)"
+ ],
+ "step": {
+  "id": "ghg_intensity.actual",
+  "kind": "calculated",
+  "formula": "GHGIE_actual = f_wind × (WtT + TtW)",
+  "reference": "Annex I, Eq. (1)",
+  "notes": [
+   "at or below the 2025 GHG intensity limit of 89.3368 gCO2eq/MJ",
+   "ship identity: the corpus has no IMO number; placeholder 0000000 used",
+   "methane slip: engine FAT value, would need certification under Art. 10(5) (what-if)"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "wind.f_wind",
+    "label": "Wind reward factor f_wind",
+    "marker": "{{fueleu_vessel:8d3fec6a89cd::wind.f_wind}}"
+   },
+   {
+    "id": "ghg_intensity.wtt",
+    "label": "Well-to-tank GHG intensity",
+    "marker": "{{fueleu_vessel:8d3fec6a89cd::ghg_intensity.wtt}}"
+   },
+   {
+    "id": "ghg_intensity.ttw",
+    "label": "Tank-to-wake GHG intensity",
+    "marker": "{{fueleu_vessel:8d3fec6a89cd::ghg_intensity.ttw}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "compliance_balance.gco2eq",
+    "label": "Compliance balance"
+   },
+   {
+    "id": "penalty.vlsfo_equivalent_t",
+    "label": "Deficit in t VLSFO equivalent"
+   }
+  ]
+ }
+}

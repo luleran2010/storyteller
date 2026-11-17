@@ -1,0 +1,48 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:949b61ac7aa5::target.ghg_intensity}}",
+ "value": "89.3368",
+ "unit": "gCO2eq/MJ",
+ "label": "GHG intensity limit 2025",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "calculated",
+  "entity": "V13",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "target.ghg_intensity",
+  "kind": "calculated",
+  "formula": "GHGIE_target = 91.16 × (1 - reduction / 100)",
+  "reference": "Art. 4(2)",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "constant.reference_value",
+    "label": "Reference GHG intensity",
+    "marker": "{{fueleu_vessel:949b61ac7aa5::constant.reference_value}}"
+   },
+   {
+    "id": "target.reduction_pct",
+    "label": "Required reduction for 2025",
+    "marker": "{{fueleu_vessel:949b61ac7aa5::target.reduction_pct}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "compliance_balance.gco2eq",
+    "label": "Compliance balance"
+   }
+  ]
+ }
+}

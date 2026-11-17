@@ -1,0 +1,52 @@
+{
+ "kind": "trace",
+ "marker": "{{fueleu_vessel:64c5b7bad1c4::compliance_balance.tco2eq}}",
+ "value": "1280.17734696151095634554236",
+ "unit": "tCO2eq",
+ "label": "Compliance balance",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "fueleu_vessel 2023/1805",
+  "scope": "fueleu",
+  "basis": "what_if",
+  "entity": "V09",
+  "project": "FUELEU"
+ },
+ "status": "current",
+ "sources": [
+  "fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "rnd/FAT_report_W-34DF.md",
+  "rnd/testbed_W-34DF_FAT.csv"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [
+  "a surplus: the ship meets the target"
+ ],
+ "step": {
+  "id": "compliance_balance.tco2eq",
+  "kind": "calculated",
+  "formula": "CB / 10^6",
+  "reference": "Annex IV, Part A(a)",
+  "notes": [
+   "a surplus: the ship meets the target"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "compliance_balance.gco2eq",
+    "label": "Compliance balance",
+    "marker": "{{fueleu_vessel:64c5b7bad1c4::compliance_balance.gco2eq}}"
+   },
+   {
+    "id": "constant.g_per_t",
+    "label": "Grams per tonne",
+    "marker": "{{fueleu_vessel:64c5b7bad1c4::constant.g_per_t}}"
+   }
+  ],
+  "used_by": []
+ }
+}

@@ -528,7 +528,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Narratives */
+        /**
+         * Narratives
+         * @description With sentence-flag counts and, for approved narratives, whether their data changed (plan 3.5).
+         */
         get: operations["narratives_api_narratives_get"];
         put?: never;
         /** Narrative Create */

@@ -1,5 +1,13 @@
 [
  {
+  "id": "405c9d89d2a5",
+  "request": "Management note: how much lower are the lifetime Category 11 emissions of one W-32DF engine in a container vessel under methodology v3 than under v2, and what does the change mean?",
+  "audience": "management",
+  "project_id": null,
+  "status": "drafted",
+  "updated_at": "2026-11-17T15:57:36+00:00"
+ },
+ {
   "id": "703d3c2899e9",
   "request": "Customer story for the owner of Elbe Carrier: what its W-50DF engines mean for the ship's 2025 FuelEU Maritime balance",
   "audience": "customer",

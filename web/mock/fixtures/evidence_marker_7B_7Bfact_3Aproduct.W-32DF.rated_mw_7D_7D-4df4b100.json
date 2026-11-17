@@ -1,0 +1,45 @@
+{
+ "kind": "fact",
+ "marker": "{{fact:product.W-32DF.rated_mw}}",
+ "value": "8.6",
+ "unit": "MW",
+ "label": "W-32DF rated power",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "calculated"
+ },
+ "status": "current",
+ "sources": [
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": null,
+ "is_change": false,
+ "notes": [],
+ "fact": {
+  "key": "product.W-32DF.rated_mw",
+  "value": "8.6",
+  "unit": "MW",
+  "rule": "default",
+  "project": null,
+  "qualifiers": {
+   "period": "2025",
+   "method": "cat11 v3",
+   "scope": "cat11",
+   "basis": "calculated"
+  },
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_cat11_v3.md",
+    "locator": "Purpose and scope, line 36",
+    "status": "current",
+    "doc_date": "2025-09-30",
+    "quote": "| W-32DF | 8.6 MW | Dual-Fuel (MGO/LNG) | 30 |"
+   }
+  ],
+  "alternatives": [],
+  "conflicts": []
+ }
+}

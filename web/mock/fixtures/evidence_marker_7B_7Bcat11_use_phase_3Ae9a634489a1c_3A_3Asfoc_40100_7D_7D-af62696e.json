@@ -1,0 +1,58 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:e9a634489a1c::sfoc@100}}",
+ "value": "188",
+ "unit": "g/kWh",
+ "label": "SFOC at 100% load (test bed)",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11_use_phase v3",
+  "scope": "cat11",
+  "basis": "reported",
+  "entity": "W-32DF"
+ },
+ "status": "current",
+ "sources": [
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact product.W-32DF.sfoc@100"
+ ],
+ "step": {
+  "id": "sfoc@100",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact product.W-32DF.sfoc@100"
+  ],
+  "evidence": [
+   {
+    "source": "rnd/FAT_report_W-32DF.md",
+    "locator": "Key Performance Indicators (MGO), line 18",
+    "status": "current",
+    "doc_date": "2025-05-20",
+    "quote": "| 100% load         | 188 g/kWh                    |"
+   },
+   {
+    "source": "rnd/testbed_W-32DF_FAT.csv",
+    "locator": "testbed_W-32DF_FAT, row 5",
+    "status": "current",
+    "doc_date": null,
+    "quote": "100,188,MGO,ISO3046"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "sfoc_at_load",
+    "label": "SFOC at 80% load"
+   }
+  ]
+ }
+}

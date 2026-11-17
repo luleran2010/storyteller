@@ -1,0 +1,229 @@
+{
+ "id": "703d3c2899e9",
+ "request": "Customer story for the owner of Elbe Carrier: what its W-50DF engines mean for the ship's 2025 FuelEU Maritime balance",
+ "audience": "customer",
+ "project_id": null,
+ "status": "drafted",
+ "text": "The Elbe Carrier has a calculated GHG intensity of 90.07 gCO2eq/MJ {{fueleu_vessel:58340ed62e6e::ghg_intensity.actual}} for 2025, resulting in a compliance balance of -591.7 tCO2eq {{fueleu_vessel:58340ed62e6e::compliance_balance.tco2eq}} and a FuelEU penalty of 384,523 EUR {{fueleu_vessel:58340ed62e6e::penalty.eur}} before banking, borrowing and pooling.\n\nThe 2025 GHG intensity limit is 89.34 gCO2eq/MJ {{fueleu_vessel:58340ed62e6e::target.ghg_intensity}}, and the ship currently faces a deficit in its balance.\n\nIn a what-if scenario, the GHG intensity would be 86.41 gCO2eq/MJ {{fueleu_vessel:cc22315d1395::ghg_intensity.actual}} if the engine's FAT methane slip were certified under Art. 10(5) instead of the Annex II default. Under this scenario, the compliance balance would be a surplus of 2,364 tCO2eq {{fueleu_vessel:cc22315d1395::compliance_balance.tco2eq}} and the FuelEU penalty would be 0 EUR {{fueleu_vessel:cc22315d1395::penalty.eur}}.",
+ "created_by": "eval",
+ "created_at": "2026-11-17T01:39:47+00:00",
+ "updated_at": "2026-11-17T01:41:37+00:00",
+ "approved_by": null,
+ "approved_at": null,
+ "plan": [
+  {
+   "id": "c1",
+   "kind": "value",
+   "bindings": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "intent": "State the current 2025 FuelEU Maritime GHG intensity and the resulting deficit for the Elbe Carrier."
+  },
+  {
+   "id": "c2",
+   "kind": "value",
+   "bindings": [
+    "F1",
+    "F12"
+   ],
+   "intent": "State the 2025 GHG intensity limit and the current status of the ship's balance."
+  },
+  {
+   "id": "c3",
+   "kind": "comparison",
+   "bindings": [
+    "F41",
+    "F42",
+    "F43"
+   ],
+   "intent": "Show the potential improvement in GHG intensity and compliance balance if the engine's FAT methane slip were certified under Art. 10(5) instead of the Annex II default."
+  }
+ ],
+ "plan_flags": [],
+ "book": [
+  "{{fueleu_vessel:58340ed62e6e::ghg_intensity.actual}}",
+  "{{fueleu_vessel:58340ed62e6e::compliance_balance.tco2eq}}",
+  "{{fueleu_vessel:58340ed62e6e::penalty.eur}}",
+  "{{fueleu_vessel:58340ed62e6e::voyage.mgo_t@EU-to-non-EU}}",
+  "{{fueleu_vessel:58340ed62e6e::voyage.mgo_t@intra-EU}}",
+  "{{fueleu_vessel:58340ed62e6e::voyage.mgo_t@non-EU-to-EU}}",
+  "{{fueleu_vessel:58340ed62e6e::voyage.lng_t@EU-to-non-EU}}",
+  "{{fueleu_vessel:58340ed62e6e::voyage.lng_t@intra-EU}}",
+  "{{fueleu_vessel:58340ed62e6e::voyage.lng_t@non-EU-to-EU}}",
+  "{{fueleu_vessel:58340ed62e6e::constant.reference_value}}",
+  "{{fueleu_vessel:58340ed62e6e::target.reduction_pct}}",
+  "{{fueleu_vessel:58340ed62e6e::target.ghg_intensity}}",
+  "{{fueleu_vessel:58340ed62e6e::constant.gwp_co2}}",
+  "{{fueleu_vessel:58340ed62e6e::constant.gwp_ch4}}",
+  "{{fueleu_vessel:58340ed62e6e::constant.gwp_n2o}}",
+  "{{fueleu_vessel:58340ed62e6e::constant.g_per_t}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[MGO EU-to-non-EU].mass_t}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[MGO EU-to-non-EU].scope_share}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[MGO EU-to-non-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[MGO intra-EU].mass_t}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[MGO intra-EU].scope_share}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[MGO intra-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[MGO non-EU-to-EU].mass_t}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[MGO non-EU-to-EU].scope_share}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[MGO non-EU-to-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[LNG EU-to-non-EU].mass_t}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[LNG EU-to-non-EU].scope_share}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[LNG EU-to-non-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[LNG intra-EU].mass_t}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[LNG intra-EU].scope_share}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[LNG intra-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[LNG non-EU-to-EU].mass_t}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[LNG non-EU-to-EU].scope_share}}",
+  "{{fueleu_vessel:58340ed62e6e::consumption[LNG non-EU-to-EU].mass_in_scope_g}}",
+  "{{fueleu_vessel:58340ed62e6e::fuel[MGO].lcv}}",
+  "{{fueleu_vessel:58340ed62e6e::fuel[MGO].wtt}}",
+  "{{fueleu_vessel:58340ed62e6e::fuel[MGO].rwd}}",
+  "{{fueleu_vessel:58340ed62e6e::fuel[MGO].mass_g}}",
+  "{{fueleu_vessel:58340ed62e6e::fuel[MGO].energy_mj}}",
+  "{{fueleu_vessel:58340ed62e6e::fuel[MGO].energy_rewarded_mj}}",
+  "{{fueleu_vessel:cc22315d1395::ghg_intensity.actual}}",
+  "{{fueleu_vessel:cc22315d1395::compliance_balance.tco2eq}}",
+  "{{fueleu_vessel:cc22315d1395::penalty.eur}}"
+ ],
+ "consistency": {
+  "ok": true,
+  "flags": []
+ },
+ "citations": [
+  {
+   "marker": "{{fueleu_vessel:58340ed62e6e::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "90.07",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V13",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:58340ed62e6e::compliance_balance.tco2eq}}",
+   "status": "ok",
+   "written": "-591.7",
+   "label": "Compliance balance",
+   "sources": [
+    "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V13",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:58340ed62e6e::penalty.eur}}",
+   "status": "ok",
+   "written": "384,523",
+   "label": "FuelEU penalty before banking, borrowing and pooling",
+   "sources": [
+    "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V13",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:58340ed62e6e::target.ghg_intensity}}",
+   "status": "ok",
+   "written": "89.34",
+   "label": "GHG intensity limit 2025",
+   "sources": [],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "calculated",
+    "entity": "V13",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:cc22315d1395::ghg_intensity.actual}}",
+   "status": "ok",
+   "written": "86.41",
+   "label": "GHG intensity of energy used on board",
+   "sources": [
+    "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+    "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+    "rnd/FAT_report_W-50DF.md",
+    "rnd/testbed_W-50DF_FAT.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V13",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:cc22315d1395::compliance_balance.tco2eq}}",
+   "status": "ok",
+   "written": "2,364",
+   "label": "Compliance balance",
+   "sources": [
+    "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+    "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+    "rnd/FAT_report_W-50DF.md",
+    "rnd/testbed_W-50DF_FAT.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V13",
+    "project": "FUELEU"
+   }
+  },
+  {
+   "marker": "{{fueleu_vessel:cc22315d1395::penalty.eur}}",
+   "status": "ok",
+   "written": "0",
+   "label": "FuelEU penalty before banking, borrowing and pooling",
+   "sources": [
+    "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+    "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+    "rnd/FAT_report_W-50DF.md",
+    "rnd/testbed_W-50DF_FAT.csv"
+   ],
+   "qualifiers": {
+    "period": "2025",
+    "method": "fueleu_vessel 2023/1805",
+    "scope": "fueleu",
+    "basis": "what_if",
+    "entity": "V13",
+    "project": "FUELEU"
+   }
+  }
+ ],
+ "traces": [
+  "fueleu_vessel:58340ed62e6e",
+  "fueleu_vessel:cc22315d1395"
+ ],
+ "removed": [],
+ "overrides": [],
+ "comments": []
+}

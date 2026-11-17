@@ -8,9 +8,9 @@
    "change": "0.000",
    "unit": "tCO2e",
    "qualifiers": {
-    "scope": "scope12 -> scope1",
     "method": "scope12_operations v1",
     "basis": "calculated",
+    "scope": "scope12 -> scope1",
     "period": "2025"
    },
    "marker": "{{scope12_operations:53dc5d8800e2>scope12_operations:181af69ef1dc::scope1_total}}"
@@ -21,9 +21,9 @@
    "change": "0.00000",
    "unit": "tCO2e",
    "qualifiers": {
-    "scope": "scope12 -> scope2",
     "method": "scope12_operations v1",
     "basis": "calculated",
+    "scope": "scope12 -> scope2",
     "period": "2025"
    },
    "marker": "{{scope12_operations:53dc5d8800e2>scope12_operations:181af69ef1dc::scope2_total}}"
