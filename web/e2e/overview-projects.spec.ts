@@ -5,31 +5,38 @@ test.beforeEach(async ({ request }) => {
   await request.post('/api/__mock/state', { data: { reset: true } })
 })
 
-test('the overview is company level for all projects and the project page with its data health in a project; health counts link to filtered lists', async ({ page }) => {
+test('the overview lists the projects for all projects and is the project page with its data health in a project; health counts link to filtered lists', async ({ page }) => {
   await login(page, 'henrik', '/?scope=all')
-  const cards = page.getByTestId('headline-card')
+  const cards = page.getByTestId('project-card')
   await expect(cards.first()).toBeVisible()
   const n = await cards.count()
+  await expect(page.getByTestId('headline-card')).toHaveCount(0)
+  const projectsLink = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Projects' })
+  await expect(projectsLink).toHaveCount(0)
   await page.getByTestId('project-switcher').click()
   await page.getByRole('option', { name: /Customer FuelEU story/ }).first().click()
   await expect(page.getByTestId('project-switcher')).toContainText('Customer FuelEU story')
-  // in a project the overview is the project page: its tabs and the project's data health, no company headline cards
+  // in a project the overview is the project page: its tabs and the project's data health, no project cards
   await expect(page.locator('main h1')).toContainText('Customer FuelEU story')
   await expect(page.getByRole('tab', { name: 'Members' })).toBeVisible()
   await expect(page.getByTestId('data-health')).toBeVisible()
   await expect(cards).toHaveCount(0)
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Projects' })).toHaveCount(0)
   await page.getByTestId('project-switcher').click()
   await page.getByRole('option', { name: 'All projects' }).click()
-  await expect(page.getByTestId('company-level')).toBeVisible()
   await expect(cards).toHaveCount(n)
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Projects' })).toBeVisible()
+  await expect(projectsLink).toHaveCount(0)
+  // a card opens that project's overview
+  await cards.filter({ hasText: 'FUELEU' }).click()
+  await expect(page).toHaveURL(/project=FUELEU/)
+  await expect(page.getByRole('tab', { name: 'Members' })).toBeVisible()
+  await page.getByTestId('project-switcher').click()
+  await page.getByRole('option', { name: 'All projects' }).click()
   await page.getByTestId('health-conflict').click()
   await expect(page).toHaveURL(/\/issues\?type=conflict/)
   await expect(page.locator('select[aria-label="Type"]')).toHaveValue('conflict')
 })
 
-test('a project assumption marks project traces stale and leaves the overview headline cards unchanged', async ({ page }) => {
+test('a project assumption marks project traces stale and is counted on the project card', async ({ page }) => {
   await login(page, 'anna', '/projects/FUELEU?project=FUELEU&tab=assumptions')
   await page.getByRole('button', { name: 'Add assumption' }).click()
   await page.getByTestId('assumption-key').selectOption('assumption.container.hours')
@@ -43,8 +50,8 @@ test('a project assumption marks project traces stale and leaves the overview he
   await expect(page.getByTestId('project-stale')).toContainText('Company-level calculations are not affected')
 
   await page.goto('/?scope=all')
-  await expect(page.getByTestId('headline-card').first()).toBeVisible()
-  await expect(page.getByTestId('headline-card').locator('[data-status="stale"]')).toHaveCount(0)
+  const card = page.getByTestId('project-card').filter({ hasText: 'FUELEU' })
+  await expect(card.getByTestId('card-assumptions')).toHaveText(/^[1-9]\d*$/)
 
   await page.goto('/audit')
   await expect(page.getByTestId('audit-table')).toContainText('project_assumption.set')

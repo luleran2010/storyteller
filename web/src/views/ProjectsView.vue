@@ -12,7 +12,7 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import QueryState from '@/components/QueryState.vue'
 import { t } from '@/strings'
 
-useCrumbs([{ label: t.nav.projects }])
+useCrumbs([{ label: t.nav.overview, to: { name: 'overview' } }, { label: t.nav.projects }])
 const router = useRouter()
 const projects = useProjects()
 const kind = ref('')
@@ -23,7 +23,7 @@ const details = useQueries({ queries: computed(() => rows.value.map(p => ({ quer
 const issues = useQueries({ queries: computed(() => rows.value.map(p => ({ queryKey: ['issues', { project: p.id, status: 'open' }], queryFn: () => get<Issue[]>('/issues', { project: p.id, status: 'open' }) }))) })
 function counts(i: number) {
   const c = details.value[i]?.data?.counts ?? {}
-  return Object.entries(c).map(([k, n]) => `${n} ${k}${n === 1 ? '' : 's'}`).join(' · ')
+  return Object.entries(c).map(([k, n]) => `${n} ${n === 1 ? k : k.endsWith('y') ? `${k.slice(0, -1)}ies` : `${k}s`}`).join(' · ')
 }
 function open(id: string) { router.push({ name: 'project', params: { id }, query: { project: id } }) }
 </script>

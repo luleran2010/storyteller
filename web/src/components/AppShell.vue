@@ -4,7 +4,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  LayoutDashboard, Briefcase, FileText, AlertCircle, Calculator, FilePenLine, MessageSquare, ShieldCheck, Settings,
+  LayoutDashboard, FileText, AlertCircle, Calculator, FilePenLine, MessageSquare, ShieldCheck, Settings,
   LogOut, ChevronRight,
 } from 'lucide-vue-next'
 import ProjectSwitcher from './ProjectSwitcher.vue'
@@ -13,18 +13,17 @@ import HelpButton from './HelpButton.vue'
 import EvidencePanel from './EvidencePanel.vue'
 import { useSession } from '@/stores/session'
 import { useEvidence } from '@/composables/useEvidence'
-import { useScope } from '@/composables/useScope'
 import { crumbs } from '@/composables/useCrumbs'
 import { t } from '@/strings'
 
 const session = useSession()
 const router = useRouter()
 const evidence = useEvidence()
-const { projectId } = useScope()
 
+// no "Projects" item: the all-projects overview lists every project and a selected project's overview is its
+// page; the full list stays under "Manage projects…" in the switcher
 const nav = [
   { name: 'overview', label: t.nav.overview, icon: LayoutDashboard },
-  { name: 'projects', label: t.nav.projects, icon: Briefcase },
   { name: 'documents', label: t.nav.documents, icon: FileText },
   { name: 'issues', label: t.nav.issues, icon: AlertCircle },
   { name: 'calcs', label: t.nav.calcs, icon: Calculator },
@@ -33,13 +32,11 @@ const nav = [
   { name: 'claims', label: t.nav.claims, icon: ShieldCheck },
 ]
 const sections: Record<string, string> = {
-  overview: 'overview', projects: 'projects', project: 'projects', documents: 'documents', document: 'documents',
+  overview: 'overview', projects: 'overview', project: 'overview', documents: 'documents', document: 'documents',
   issues: 'issues', calcs: 'calcs', calc: 'calcs', narratives: 'narratives', narrative: 'narratives', chat: 'chat',
   claims: 'claims', settings: 'settings',
 }
 const current = computed(() => sections[String(router.currentRoute.value.name)] ?? '')
-// with a project selected its overview is the project page, so "Projects" (the list of all projects) is hidden
-const visibleNav = computed(() => nav.filter(n => !(projectId.value && n.name === 'projects')))
 
 async function logout() { await session.logout(); router.push({ name: 'login' }) }
 </script>
@@ -70,7 +67,7 @@ async function logout() { await session.logout(); router.push({ name: 'login' })
         </div>
       </div>
       <nav class="nav" aria-label="Main">
-        <RouterLink v-for="n in visibleNav" :key="n.name" :to="{ name: n.name }" class="nav-item"
+        <RouterLink v-for="n in nav" :key="n.name" :to="{ name: n.name }" class="nav-item"
           :class="{ active: current === n.name }" :aria-current="current === n.name ? 'page' : undefined">
           <component :is="n.icon" class="ico" aria-hidden="true" />{{ n.label }}
         </RouterLink>

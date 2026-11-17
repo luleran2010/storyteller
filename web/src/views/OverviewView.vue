@@ -1,17 +1,18 @@
 <script setup lang="ts">
-// Overview (plan 3.1). All projects: company-level headline figures (rule 6), data health and recent activity.
-// With a project selected the overview is that project's page (summary with its own figures next to the
-// company-level ones, members, assumptions, rules, activity) with the project's data health in its summary.
+// Overview (plan 3.1). All projects: one card per project with what the Projects list shows (name and id, kind,
+// period, status, members, open issues, assumptions); a card opens the project's overview. Then data health and
+// recent activity. With a project selected the overview is that project's page (summary, members, assumptions,
+// rules, activity) with the project's data health in its summary.
 import { computed } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
-import { Building2, ArrowRight } from 'lucide-vue-next'
+import { useRouter } from 'vue-router'
+import { useQueries, useQuery } from '@tanstack/vue-query'
+import { ArrowRight, Briefcase } from 'lucide-vue-next'
 import { get } from '@/api/client'
-import type { Overview, TraceRow } from '@/api/types'
-import { useScope } from '@/composables/useScope'
+import type { Issue, ProjectDetail } from '@/api/types'
+import { useProjects, useScope } from '@/composables/useScope'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useSession } from '@/stores/session'
-import { formatDate, humanize } from '@/lib/format'
-import ValueCell from '@/components/ValueCell.vue'
+import { formatDate } from '@/lib/format'
 import StatusBadge from '@/components/StatusBadge.vue'
 import QueryState from '@/components/QueryState.vue'
 import DataHealth from '@/components/DataHealth.vue'
@@ -19,27 +20,29 @@ import ProjectView from '@/views/ProjectView.vue'
 import { t } from '@/strings'
 
 const session = useSession()
+const router = useRouter()
 const { projectId } = useScope()
 const company = computed(() => !projectId.value)
 // a project's overview sets its own breadcrumb (ProjectView)
 useCrumbs(() => (company.value ? [{ label: t.nav.overview }] : []))
-const q = useQuery({ queryKey: ['overview', ''], queryFn: () => get<Overview>('/overview'), enabled: company })
-// module version and status per headline trace (cards carry trace ids only)
-const rows = useQuery({ queryKey: ['calcs', { scenario: 'reported' }], queryFn: () => get<TraceRow[]>('/calcs', { scenario: 'reported' }), enabled: company })
-const rowOf = (id: string) => rows.data.value?.find(r => r.trace_id === id)
+
+const projects = useProjects()
+// active projects first, then archived, each by name
+const list = computed(() => [...(projects.data.value ?? [])].sort((a, b) =>
+  Number(a.status === 'archived') - Number(b.status === 'archived') || a.name.localeCompare(b.name)))
+// the same queries as the Projects list, so both screens share the cache
+const details = useQueries({ queries: computed(() => list.value.map(p => ({
+  queryKey: ['project', p.id], queryFn: () => get<ProjectDetail>(`/projects/${p.id}`), enabled: company.value }))) })
+const issues = useQueries({ queries: computed(() => list.value.map(p => ({
+  queryKey: ['issues', { project: p.id, status: 'open' }], queryFn: () => get<Issue[]>('/issues', { project: p.id, status: 'open' }), enabled: company.value }))) })
+function members(i: number) { return Object.entries(details.value[i]?.data?.counts ?? {}) }
+const plural = (k: string) => (k.endsWith('y') ? `${k.slice(0, -1)}ies` : `${k}s`)
+function open(id: string) { router.push({ name: 'overview', query: { project: id } }) }
+
 const activity = useQuery({
   queryKey: ['audit', { project: '', recent: true }], enabled: company,
   queryFn: () => get<{ id: number; at: string; actor: string; action: string; object_kind: string; object_id: string; project_id: string | null; details: Record<string, unknown> }[]>('/audit'),
 })
-
-const groups = computed(() => {
-  const by = new Map<string, Overview['cards']>()
-  for (const c of q.data.value?.cards ?? []) by.set(c.module, [...(by.get(c.module) ?? []), c])
-  return [...by.entries()].map(([module, cards]) => ({ module, cards }))
-})
-function params(p: Record<string, unknown>) {
-  return Object.entries(p).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' · ')
-}
 const ACTION: Record<string, string> = {
   'fact.override': 'overrode a value', 'fact.override_removed': 'removed an override', 'project_assumption.set': 'set a project assumption',
   'project_assumption.delete': 'removed a project assumption', 'issue.resolve': 'resolved an issue', 'narrative.approve': 'approved a narrative',
@@ -60,23 +63,37 @@ const ACTION: Record<string, string> = {
 
     <section class="block">
       <div class="row head">
-        <h2>Headline figures</h2>
-        <StatusBadge status="company" data-testid="company-level" />
+        <h2>{{ t.nav.projects }}</h2><span class="count">{{ list.length }}</span>
+        <span class="spacer" /><RouterLink class="caption" :to="{ name: 'projects' }">Manage projects <ArrowRight class="ico" /></RouterLink>
       </div>
-      <QueryState :loading="q.isLoading.value" :error="q.error.value" :empty="!q.data.value?.cards.length" empty-text="No reported calculations yet." @retry="q.refetch()">
-        <div v-for="g in groups" :key="g.module" class="module">
-          <div class="row mhead"><h3>{{ g.module }}</h3><span class="caption">{{ rowOf(g.cards[0].trace_id)?.module_version ? `version ${rowOf(g.cards[0].trace_id)!.module_version}` : '' }}</span>
-            <span class="spacer" /><RouterLink class="caption" :to="{ name: 'calcs', query: { module: g.module } }">All {{ g.module }} traces <ArrowRight class="ico" /></RouterLink></div>
-          <div class="cards">
-            <div v-for="c in g.cards" :key="c.trace_id" class="card panel" data-testid="headline-card">
-              <div class="row ctop"><RouterLink class="caption params" :to="{ name: 'calc', params: { id: c.trace_id } }">{{ params(c.params) || c.module }}</RouterLink>
-                <StatusBadge v-if="rowOf(c.trace_id)?.status === 'stale'" status="stale" /></div>
-              <div v-for="(h, k) in c.headline" :key="k" class="hv">
-                <span class="caption">{{ humanize(String(k)) }}</span>
-                <ValueCell :value="h.value" :unit="h.unit" :marker="`{{${c.trace_id}::${h.id}}}`" from="overview" :status="rowOf(c.trace_id)?.status === 'stale' ? 'stale' : null" />
+      <QueryState :loading="projects.isLoading.value" :error="projects.error.value" :empty="!list.length" empty-text="No projects defined yet." @retry="projects.refetch()">
+        <div class="cards">
+          <article v-for="(p, i) in list" :key="p.id" class="card panel" :class="{ archived: p.status === 'archived' }"
+            data-testid="project-card" @click="open(p.id)">
+            <div class="row ctop">
+              <Briefcase class="ico brief" aria-hidden="true" />
+              <div class="who">
+                <RouterLink class="label name" :to="{ name: 'overview', query: { project: p.id } }" @click.stop>{{ p.name }}</RouterLink>
+                <div class="caption mono">{{ p.id }}</div>
               </div>
+              <StatusBadge :status="p.status" />
             </div>
-          </div>
+            <div class="caption"><span class="kind">{{ p.kind?.replace(/_/g, ' ') ?? 'project' }}</span>
+              · {{ p.period_from ? `${formatDate(p.period_from)} – ${formatDate(p.period_to)}` : 'no period' }}</div>
+            <dl class="figs">
+              <div><dt class="caption">Open issues</dt><dd>
+                <RouterLink v-if="issues[i]?.data" :to="{ name: 'issues', query: { project: p.id } }" @click.stop>{{ issues[i].data!.length }}</RouterLink>
+                <span v-else class="caption">…</span></dd></div>
+              <div><dt class="caption">Assumptions</dt><dd>
+                <RouterLink v-if="details[i]?.data" :to="{ name: 'overview', query: { project: p.id, tab: 'assumptions' } }" data-testid="card-assumptions" @click.stop>{{ details[i].data!.assumptions.length }}</RouterLink>
+                <span v-else class="caption">…</span></dd></div>
+            </dl>
+            <div class="members caption">
+              <span class="caption">Members</span>
+              <RouterLink v-for="[k, n] in members(i)" :key="k" :to="{ name: 'overview', query: { project: p.id, tab: 'members' } }" @click.stop>{{ n }} {{ n === 1 ? k : plural(k) }}</RouterLink>
+              <span v-if="details[i]?.data && !members(i).length">none yet</span>
+            </div>
+          </article>
         </div>
       </QueryState>
     </section>
@@ -96,7 +113,6 @@ const ACTION: Record<string, string> = {
         </QueryState>
       </section>
     </div>
-    <p class="caption foot"><Building2 class="ico" /> Quarter view and trends need per-quarter figures, which the API does not provide yet.</p>
   </div>
 </template>
 
@@ -104,16 +120,21 @@ const ACTION: Record<string, string> = {
 .ico { width: 14px; height: 14px; vertical-align: -2px; }
 .block { margin-bottom: var(--space-6); }
 .head { gap: var(--space-3); margin-bottom: var(--space-3); }
-.module { margin-bottom: var(--space-4); }
-.mhead { gap: var(--space-2); margin-bottom: var(--space-2); }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3); }
-.card { padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); }
-.ctop { justify-content: space-between; flex-wrap: nowrap; }
-.params { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hv { display: flex; justify-content: space-between; gap: var(--space-2); align-items: baseline; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-3); }
+.card { padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); cursor: pointer; }
+.card:hover { background: var(--bg-muted); }
+.card.archived { opacity: .75; }
+.ctop { gap: var(--space-2); flex-wrap: nowrap; align-items: flex-start; }
+.brief { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--status-info-fg); }
+.who { flex: 1; min-width: 0; }
+.name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
+.kind { text-transform: capitalize; }
+.figs { display: flex; gap: var(--space-6); margin: 0; }
+.figs dd { margin: 0; font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+.members { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+.members a { color: var(--text-secondary); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
 @media (max-width: 1100px) { .two { grid-template-columns: 1fr; } }
 .activity { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .activity li { border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--space-2); }
-.foot { margin-top: var(--space-2); }
 </style>
