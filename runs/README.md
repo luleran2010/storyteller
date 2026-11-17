@@ -72,3 +72,20 @@ audiences). Pass = all machine checks (figures within tolerance, no unapproved c
 | Run | Date | Passed | Judge mean | consistency_ok |
 |---|---|---|---|---|
 | `narr_p5` | 2026-11-17 | 4/4 | 2.00 | 4/4 |
+
+## Calculation-module generator (phase 6)
+
+Pipeline: A spec extraction (LLM, section by section, verbatim source quotes) -> human review -> B deterministic
+code generation from the spec's formula language (LLM only for formulas the translator cannot handle) -> C
+validation (import, ruff, one record per quantity, declared dependencies, pint units, worked examples, properties,
+cross-check) -> D registration (module + reviewed spec + VALIDATION.md + generated tests + binding).
+
+| Case | Document | Result |
+|---|---|---|
+| G1 | Category 11 methodology note v3 | generated `cat11_use_phase_gen` validates; identical to the hand-written module for every product, segment and scenario; within 0.5% of `truth/` for all products, baseline and transition (offline test) |
+| G3 | Scope 1/2 methodology note | generated `scope12_operations_gen` validates; reproduces the note's Gdansk worked example and totals; every site within 0.5 tCO2e of `truth/` |
+| G2 | FuelEU Regulation (EU) 2023/1805 | not done: equations in Annex I do not survive PDF text extraction, and the formula language has one item dimension where Annex I needs fuel x consumer sums (see phase 6 notes) |
+
+Stage A with the local stand-in model (no Claude credentials in this environment), coverage of the reviewed spec's
+quantities (label + unit match): Category 11 note 0.40 (71 draft quantities: per-product table values extracted as separate constants), Scope 1/2 note 0.58 (both formulas and the printed worked examples found). The reviewed specs in
+`tests/fixtures/codegen/` were reviewed in the development session and still need the project owner's review.

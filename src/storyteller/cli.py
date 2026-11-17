@@ -29,8 +29,25 @@ def main(argv: list[str] | None = None) -> None:
     ask.add_argument("question")
     ask.add_argument("--project")
     ask.add_argument("--json", action="store_true")
+    cg = sub.add_parser("codegen", help="calculation-module generator (development time, section 6)")
+    cgs = cg.add_subparsers(dest="cg", required=True)
+    sp = cgs.add_parser("spec", help="A: draft a calc spec from a document (for review)")
+    sp.add_argument("document", help="path of the methodology or regulation document (Markdown or text)")
+    sp.add_argument("--module", required=True)
+    sp.add_argument("--name", required=True)
+    sp.add_argument("--version", required=True, help="reference version of the document, e.g. v3")
+    sp.add_argument("--scope", required=True)
+    sp.add_argument("--out", required=True)
+    sp.add_argument("--local-model", help="Ollama model when no Claude credentials are configured")
+    bd = cgs.add_parser("build", help="B-D: generate, validate and (with --register) register a reviewed spec")
+    bd.add_argument("spec")
+    bd.add_argument("--out", default="runs/codegen")
+    bd.add_argument("--register", action="store_true")
     a = p.parse_args(argv)
 
+    if a.cmd == "codegen":
+        _codegen(a)
+        return
     ws = Workspace(a.workspace, embedder=FakeLLM() if getattr(a, "mock", False) else None)
     if a.cmd == "ingest":
         stats = ws.ingest(progress=lambda m: print(f"  {m}", file=sys.stderr))
@@ -66,6 +83,39 @@ def main(argv: list[str] | None = None) -> None:
                 print(f"\n[cited paths not in the catalog: {ans.bad_citations}]")
             if ans.unverified_numbers:
                 print(f"[numbers not found in the evidence: {ans.unverified_numbers}]")
+
+
+
+def _codegen(a) -> None:
+    from pathlib import Path
+
+    from storyteller.codegen.build import build, register
+    from storyteller.codegen.spec import Reference, dump_spec, load_spec
+
+    if a.cg == "spec":
+        from storyteller.codegen.extract import extract_spec
+        from storyteller.codegen.providers import default_provider
+
+        ws = Workspace(a.workspace)
+        provider = default_provider(ws.llm, a.local_model)
+        print(f"provider: {provider.name}", file=sys.stderr)
+        doc = Path(a.document)
+        spec = extract_spec(provider, doc.read_text(encoding="utf-8"), module=a.module, name=a.name,
+                            reference=Reference(document=doc.name, version=a.version), scope=a.scope,
+                            progress=lambda m: print(f"  {m}", file=sys.stderr))
+        dump_spec(spec, Path(a.out))
+        print(f"{len(spec.quantities)} quantities, {len(spec.worked_examples)} worked examples, "
+              f"{len(spec.open_questions)} open questions -> {a.out} (review before building)")
+    elif a.cg == "build":
+        spec = load_spec(Path(a.spec))
+        if not spec.reviewed_by:
+            raise SystemExit("the spec has not been reviewed (set reviewed_by after resolving its open questions)")
+        result = build(spec, Path(a.out))
+        print(result.report.markdown())
+        if a.register:
+            ws = Workspace(a.workspace)
+            for path in register(result, ws.profile.root, tests_dir=Path("tests") / "generated"):
+                print(f"wrote {path}")
 
 
 if __name__ == "__main__":

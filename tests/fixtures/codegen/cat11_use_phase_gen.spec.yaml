@@ -1,0 +1,184 @@
+# Reviewed calculation spec for codegen case G1 (plan 6.2): Scope 3 Category 11 per the v3 methodology note.
+# Stage A drafts a spec like this from the note; a reviewer resolves the open questions and adds the bindings.
+module: cat11_use_phase_gen
+name: Scope 3 Category 11 - use of sold products (generated)
+reference: {document: sustainability/methodology_note_cat11_v3.md, version: v3, date: "2025-09-30"}
+scope: cat11
+version: "1.0"
+reviewed_by: "development session (Claude), pending review by the project owner"
+params:
+  product: {entity_type: product}
+  segment: {entity_type: segment}
+  scenario: {choices: [baseline, transition], default: baseline}
+  units: {number: true, default: 1}
+quantities:
+  - id: rated_power_mw
+    label: Rated power
+    unit: MW
+    kind: input
+    symbol: P
+    binding: "product.{product}.rated_mw"
+    reference: "Methodology note v3, section Purpose and scope"
+    source_quote: "Rated Power:** The nominal power output of the engine model in MW."
+  - id: fuel_type
+    label: Fuel type
+    unit: "-"
+    kind: input
+    structure: text
+    binding: "product.{product}.fuel_type"
+    source_quote: "For dual-fuel engines (W-32DF, W-34DF, W-50DF), the calculation incorporates the baseline fuel scenario (40% LNG) and the transition scenario (70% LNG). For gas-only engines (W-25SG), the calculation is based exclusively on LNG consumption."
+  - id: sfoc_curve
+    label: SFOC test-bed curve
+    unit: g/kWh
+    kind: input
+    structure: curve
+    binding: "product.{product}.sfoc@*"
+    reference: "Methodology note v3, section Emission factors and fuel scenarios"
+    source_quote: "All specific fuel consumption values are sourced from ISO 3046 (MGO / diesel-equivalent, test bed) data."
+  - id: avg_load_pct
+    label: Average load
+    unit: "%"
+    kind: input
+    symbol: L
+    binding: "assumption.{segment}.load"
+    reference: "Methodology note v3, section Use-phase assumptions by segment"
+    source_quote: "Average Load:** The expected percentage of the rated power utilized during operation (e.g., 65% for container vessels)."
+  - id: hours_per_year
+    label: Annual running hours
+    unit: h/yr
+    kind: input
+    symbol: H
+    binding: "assumption.{segment}.hours"
+    reference: "Methodology note v3, section Use-phase assumptions by segment"
+    source_quote: "Annual Running Hours:** The expected number of operational hours per year."
+  - id: lifetime_years
+    label: Lifetime
+    unit: yr
+    kind: input
+    symbol: T
+    binding: "assumption.{segment}.lifetime"
+    reference: "Methodology note v3, section Use-phase assumptions by segment"
+    source_quote: "Lifetime:** The projected operational lifespan of the engine in years."
+  - id: ef_mgo
+    label: Emission factor MGO
+    unit: tCO2/t
+    kind: factor
+    binding: "emission_factor.mgo|scope=cat11"
+    reference: "Methodology note v3, section Emission factors and fuel scenarios"
+    source_quote: "| MGO | 3.206 | N/A | N/A |"
+  - id: ef_lng
+    label: Emission factor LNG
+    unit: tCO2/t
+    kind: factor
+    binding: "emission_factor.lng|scope=cat11"
+    reference: "Methodology note v3, section Emission factors and fuel scenarios"
+    source_quote: "| LNG | 2.75 | 3.0 g CH4/kWh (W-32DF) | 29.8 |"
+  - id: lng_share_scenario
+    label: LNG share of the fuel scenario (dual-fuel engines)
+    unit: "%"
+    kind: input
+    binding: "assumption.lng_share.{scenario}"
+    reference: "Methodology note v3, section Emission factors and fuel scenarios"
+    source_quote: "Baseline Scenario:** Assumes a 40% LNG share over the operational lifetime for dual-fuel engines."
+  - id: methane_slip
+    label: Methane slip in gas operation
+    unit: g CH4/kWh
+    kind: input
+    optional: true
+    default: 0
+    binding: "product.{product}.methane_slip"
+    reference: "Methodology note v3, section Reporting boundary and calculation method"
+    source_quote: "For gas-mode operation, the methane leakage is calculated by multiplying the gas energy output by the methane slip rate, then applying the IPCC AR6 GWP100 value of 29.8."
+  - id: gwp_ch4
+    label: GWP100 of methane
+    unit: "-"
+    kind: factor
+    binding: "gwp_ch4|scope=cat11"
+    reference: "Methodology note v3, section Emission factors and fuel scenarios"
+    source_quote: "utilizing the IPCC AR6 GWP100 value of 29.8 to convert methane emissions into CO2 equivalent (tCO2e)"
+  - id: units
+    label: Units
+    unit: units
+    kind: input
+    optional: true
+    default: 1
+    source_quote: "Units Sold:** The total quantity of a specific engine model delivered in 2025."
+  - id: sfoc_at_load
+    label: SFOC at the average load
+    unit: g/kWh
+    kind: calculated
+    formula: "interp(sfoc_curve, avg_load_pct)"
+    reference: "Methodology note v3, section Reporting boundary and calculation method"
+    source_quote: "Specific Fuel Consumption (SFC):** The amount of fuel consumed per unit of energy produced, derived from test-bed curves (ISO 3046)."
+  - id: energy
+    label: Lifetime energy output per engine
+    unit: kWh
+    kind: calculated
+    formula: "rated_power_mw * 1000 * avg_load_pct / 100 * hours_per_year * lifetime_years"
+    reference: "Methodology note v3, section Reporting boundary and calculation method"
+    source_quote: "Units Sold x Rated Power x Average Load x Annual Running Hours x Lifetime x Specific Fuel Consumption x Emission Factor + Methane Slip"
+  - id: fuel
+    label: Lifetime fuel consumption per engine (diesel-equivalent)
+    unit: t
+    kind: calculated
+    formula: "energy * sfoc_at_load / 1000000"
+    reference: "Methodology note v3, section Reporting boundary and calculation method"
+    source_quote: "Units Sold x Rated Power x Average Load x Annual Running Hours x Lifetime x Specific Fuel Consumption x Emission Factor + Methane Slip"
+  - id: lng_share
+    label: LNG share
+    unit: "%"
+    kind: calculated
+    formula: "when(fuel_type, 'dual', lng_share_scenario, when(fuel_type, 'lng', 100, 0))"
+    reference: "Methodology note v3, section Reporting boundary and calculation method"
+    source_quote: "For gas-only engines (W-25SG), the calculation is based exclusively on LNG consumption."
+  - id: co2
+    label: Lifetime CO2 per engine
+    unit: tCO2
+    kind: calculated
+    formula: "fuel * ((1 - lng_share / 100) * ef_mgo + lng_share / 100 * ef_lng)"
+    reference: "Methodology note v3, section Reporting boundary and calculation method"
+    source_quote: "Emission Factor:** The standard CO2 emission factor for the specific fuel type (MGO or LNG)."
+  - id: ch4_co2e
+    label: Lifetime methane slip per engine (CO2e)
+    unit: tCO2e
+    kind: calculated
+    formula: "energy * lng_share / 100 * methane_slip / 1000000 * gwp_ch4"
+    reference: "Methodology note v3, section Reporting boundary and calculation method"
+    source_quote: "the methane leakage is calculated by multiplying the gas energy output by the methane slip rate, then applying the IPCC AR6 GWP100 value of 29.8."
+  - id: co2e_per_engine
+    label: Lifetime CO2e per engine
+    unit: tCO2e
+    kind: calculated
+    formula: "co2 + ch4_co2e"
+    reference: "Methodology note v3, section Reporting boundary and calculation method"
+    output: true
+  - id: co2e_total
+    label: Lifetime CO2e of the units
+    unit: tCO2e
+    kind: calculated
+    formula: "co2e_per_engine * units"
+    reference: "Methodology note v3, section Reporting boundary and calculation method"
+    output: true
+worked_examples:
+  # Rows of the note's "Category 11 Results by Product (v3 Baseline)" table whose product has one segment
+  - name: W-14 (12 units, cruise)
+    source: "Methodology note v3, section Results summary: | W-14 (0.9 MW) | 12 | 602,731 |"
+    inputs: {rated_power_mw: 0.9, fuel_type: MGO, sfoc_curve: {25: 228, 50: 213, 75: 208, 100: 208},
+             avg_load_pct: 60, hours_per_year: 5500, lifetime_years: 25, ef_mgo: 3.206, ef_lng: 2.75,
+             lng_share_scenario: 40, gwp_ch4: 29.8, units: 12}
+    expected: {co2e_total: 602731}
+    tolerance_pct: 0.001
+  - name: W-25SG (10 units, power plant, gas only)
+    source: "Methodology note v3, section Results summary: | W-25SG (10.6 MW) | 10 | 6,419,835 |; slip from rnd/FAT_report_W-25SG.md"
+    inputs: {rated_power_mw: 10.6, fuel_type: Gas (LNG only), sfoc_curve: {25: 216, 50: 197, 75: 189, 100: 196},
+             avg_load_pct: 80, hours_per_year: 4000, lifetime_years: 30, ef_mgo: 3.206, ef_lng: 2.75,
+             lng_share_scenario: 40, methane_slip: 3.6, gwp_ch4: 29.8, units: 10}
+    expected: {co2e_total: 6419835}
+    tolerance_pct: 0.001
+properties:
+  - {kind: non_negative, output: co2e_total}
+  - {kind: linear_in, output: co2e_total, input: hours_per_year}
+  - {kind: linear_in, output: co2e_total, input: units}
+open_questions:
+  - "Resolved by review: SFOC at the average load is linear interpolation between the bracketing test points (the note says only 'derived from test-bed curves')."
+  - "Resolved by review: methane slip applies to every engine with a stated slip value; the note names only the W-32DF, but its results table includes slip for W-34DF, W-50DF and W-25SG (values from their FAT reports)."

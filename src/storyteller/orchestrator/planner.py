@@ -41,7 +41,7 @@ def plan_schema(ws: Workspace) -> type[BaseModel]:
     series_names = sorted({r[0] for r in ws.store.execute("SELECT series FROM completeness")})
     calc = create_model(
         "CalcRequest",
-        module=(_lit(sorted(ws.profile.calc_modules)), ...),
+        module=(_lit(planner_modules(ws)), ...),
         product=(_lit(by_type("product")) | None, None),
         segment=(_lit(by_type("segment")) | None, None),
         sites=(list[_lit(by_type("facility"))] | None, None),
@@ -58,7 +58,7 @@ def describe_modules(ws: Workspace) -> str:
     from storyteller.calc.registry import get_module
 
     lines = []
-    for mid, cfg in ws.profile.calc_modules.items():
+    for mid, cfg in ((m, ws.profile.calc_modules[m]) for m in planner_modules(ws)):
         spec = get_module(mid).spec
         params = ", ".join(f"{k} ({v.get('entity_type') or ('/'.join(v['choices']) if v.get('choices') else 'number')}"
                            f"{', optional' if 'default' in v or v.get('list') else ''})"
@@ -109,3 +109,8 @@ def _named_only(ws: Workspace, calc: dict, entities: list[str]) -> dict:
         elif v not in entities:
             del out[name]
     return out
+
+
+def planner_modules(ws: Workspace) -> list[str]:
+    """Modules the planner may choose (generated modules stay hidden until a reviewer sets planner: true)."""
+    return sorted(m for m, cfg in ws.profile.calc_modules.items() if cfg.get("planner", True))

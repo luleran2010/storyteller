@@ -1,0 +1,226 @@
+module: scope12_operations_gen
+name: Scope 1 and location-based Scope 2 of own operations (generated)
+reference:
+  document: sustainability/methodology_note_scope12_operations.md
+  version: v1
+  date: '2025-10-01'
+scope: scope12
+version: '1.0'
+items:
+  site: sites
+params:
+  sites:
+    entity_type: facility
+    list: true
+quantities:
+- id: electricity_mwh
+  label: purchased electricity
+  unit: MWh
+  kind: input
+  reference: Scope 1/2 note, section Calculation method
+  source_quote: 'Purchased Electricity MWh**: The total amount of electricity purchased by the site.'
+  output: false
+  optional: false
+  structure: scalar
+  per: site
+  binding: facility.{site}.electricity_mwh
+- id: renewable_pct
+  label: renewable share
+  unit: '%'
+  kind: input
+  reference: Scope 1/2 note, section Calculation method
+  source_quote: 'Renewable Share**: The percentage of the purchased electricity that is certified as renewable'
+  output: false
+  optional: false
+  structure: scalar
+  per: site
+  binding: facility.{site}.renewable_pct
+- id: natural_gas_mwh
+  label: natural gas
+  unit: MWh
+  kind: input
+  reference: Scope 1/2 note, section Calculation method
+  source_quote: 'Natural Gas MWh**: The total volume of natural gas consumed at the site, measured in Megawatt hours.'
+  output: false
+  optional: false
+  structure: scalar
+  per: site
+  binding: facility.{site}.natural_gas_mwh
+- id: testbed_mgo_t
+  label: test-bed fuel (MGO)
+  unit: t
+  kind: input
+  reference: Scope 1/2 note, section Calculation method
+  source_quote: 'Test-bed Fuel MGO t**: The mass of Marine Gas Oil consumed for testing, measured in metric tonnes.'
+  output: false
+  optional: false
+  structure: scalar
+  per: site
+  binding: facility.{site}.testbed_mgo_t
+- id: country
+  label: country
+  unit: '-'
+  kind: input
+  source_quote: 'Grid Factor**: The specific carbon intensity factor for the country where the site is located.'
+  output: false
+  optional: false
+  structure: text
+  per: site
+  binding: facility.{site}.country
+- id: ef_natural_gas
+  label: Emission factor natural gas
+  unit: tCO2/MWh
+  kind: factor
+  reference: Scope 1/2 note, section Emission factors
+  source_quote: '| Natural Gas | MWh | 0.202 tCO2/MWh | Industrial Standard |'
+  output: false
+  optional: false
+  structure: scalar
+  binding: emission_factor.natural_gas|scope=scope12
+- id: ef_mgo
+  label: Emission factor test-bed fuel (MGO)
+  unit: tCO2/t
+  kind: factor
+  reference: Scope 1/2 note, section Emission factors
+  source_quote: '| Test-bed Fuel (MGO) | t | 3.206 tCO2/t | Fuel Specification |'
+  output: false
+  optional: false
+  structure: scalar
+  binding: emission_factor.mgo|scope=scope12
+- id: grid_factor
+  label: Grid factor
+  unit: tCO2/MWh
+  kind: factor
+  reference: Scope 1/2 note, section Emission factors
+  source_quote: 'The applicable grid factors for our sites are:'
+  output: false
+  optional: false
+  structure: table
+  binding: emission_factor.grid_*|scope=scope12
+- id: scope1
+  label: Scope 1
+  unit: tCO2e
+  kind: calculated
+  formula: natural_gas_mwh * ef_natural_gas + testbed_mgo_t * ef_mgo
+  reference: Scope 1/2 note, section Calculation method
+  source_quote: Scope 1 = (Natural Gas MWh x 0.202 tCO2/MWh) + (Test-bed Fuel MGO t x 3.206 tCO2/t)
+  output: false
+  optional: false
+  structure: scalar
+  per: site
+  scope: scope1
+- id: scope2
+  label: Scope 2 (location-based)
+  unit: tCO2e
+  kind: calculated
+  formula: electricity_mwh * (1 - renewable_pct / 100) * lookup(grid_factor, country)
+  reference: Scope 1/2 note, section Calculation method
+  source_quote: Scope 2 = Purchased Electricity MWh x (1 - Renewable Share) x Grid Factor
+  output: false
+  optional: false
+  structure: scalar
+  per: site
+  scope: scope2
+- id: scope1_total
+  label: Scope 1 emissions of the sites
+  unit: tCO2e
+  kind: calculated
+  formula: sum(scope1)
+  reference: Scope 1/2 note, section Results summary
+  output: true
+  optional: false
+  structure: scalar
+  scope: scope1
+- id: scope2_total
+  label: Scope 2 emissions (location-based) of the sites
+  unit: tCO2e
+  kind: calculated
+  formula: sum(scope2)
+  reference: Scope 1/2 note, section Results summary
+  output: true
+  optional: false
+  structure: scalar
+  scope: scope2
+worked_examples:
+- name: Gdansk Assembly (the note's worked example)
+  inputs:
+    ef_natural_gas: 0.202
+    ef_mgo: 3.206
+    grid_factor:
+      grid_FI: 0.072
+      grid_PL: 0.66
+      grid_IT: 0.25
+      grid_NL: 0.33
+    sites:
+      F3:
+        electricity_mwh: 9600
+        renewable_pct: 18
+        natural_gas_mwh: 4100
+        testbed_mgo_t: 650
+        country: PL
+  expected:
+    scope1_total: '2912'
+    scope2_total: '5196'
+  tolerance_pct: '0.05'
+  source: 'Scope 1/2 note, section Worked example: Total Scope 1: 828 tCO2 + 2,084 tCO2 = 2,912 tCO2; Scope 2 Emissions:
+    7,872 MWh x 0.66 tCO2/MWh = 5,196 tCO2'
+- name: All six sites (the note's results summary)
+  inputs:
+    ef_natural_gas: 0.202
+    ef_mgo: 3.206
+    grid_factor:
+      grid_FI: 0.072
+      grid_PL: 0.66
+      grid_IT: 0.25
+      grid_NL: 0.33
+    sites:
+      F1:
+        electricity_mwh: 41000
+        renewable_pct: 62
+        natural_gas_mwh: 18500
+        testbed_mgo_t: 2900
+        country: FI
+      F2:
+        electricity_mwh: 12800
+        renewable_pct: 45
+        natural_gas_mwh: 6200
+        testbed_mgo_t: 0
+        country: FI
+      F3:
+        electricity_mwh: 9600
+        renewable_pct: 18
+        natural_gas_mwh: 4100
+        testbed_mgo_t: 650
+        country: PL
+      F4:
+        electricity_mwh: 5400
+        renewable_pct: 35
+        natural_gas_mwh: 2300
+        testbed_mgo_t: 120
+        country: IT
+      F5:
+        electricity_mwh: 7700
+        renewable_pct: 70
+        natural_gas_mwh: 1900
+        testbed_mgo_t: 0
+        country: FI
+      F6:
+        electricity_mwh: 3100
+        renewable_pct: 50
+        natural_gas_mwh: 800
+        testbed_mgo_t: 0
+        country: NL
+  expected:
+    scope1_total: '18594'
+    scope2_total: '8379'
+  tolerance_pct: '0.05'
+  source: 'Scope 1/2 note, section Results summary: | **Total Company Emissions** | **18,594** | **8,379** |'
+properties:
+- kind: non_negative
+  output: scope1_total
+- kind: non_negative
+  output: scope2_total
+open_questions:
+- 'Resolved by review: the renewable share is stored as a percentage (62), the formula divides by 100 (the note:
+  ''this value is expressed as a decimal, e.g., 62% becomes 0.62'').'
+reviewed_by: development session (Claude), pending review by the project owner

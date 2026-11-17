@@ -22,7 +22,11 @@ pdf = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = [
+    "pint>=0.24",
+    "pytest>=8",
+    "ruff>=0.6",
+]
 
 [project.scripts]
 storyteller = "storyteller.cli:main"
@@ -44,3 +48,5 @@ markers = [
 [tool.ruff]
 line-length = 120
 src = ["src"]
+# generated modules are checked by their own validation (ruff errors and pyflakes), not by the style rules
+extend-exclude = ["src/storyteller/calc/modules/generated"]

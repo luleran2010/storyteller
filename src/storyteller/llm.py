@@ -28,7 +28,8 @@ class LLMError(RuntimeError):
 
 
 class LLM(Protocol):
-    def chat(self, messages: list[dict[str, Any]], *, fmt: dict | None = None, model: str | None = None) -> str: ...
+    def chat(self, messages: list[dict[str, Any]], *, fmt: dict | None = None, model: str | None = None,
+             max_tokens: int | None = None) -> str: ...
 
     def embed(self, texts: list[str]) -> list[list[float]]: ...
 
@@ -48,7 +49,8 @@ class OllamaClient:
             raise LLMError(f"Ollama request to {path} failed: {e}") from e
         return r.json()
 
-    def chat(self, messages: list[dict[str, Any]], *, fmt: dict | None = None, model: str | None = None) -> str:
+    def chat(self, messages: list[dict[str, Any]], *, fmt: dict | None = None, model: str | None = None,
+             max_tokens: int | None = None) -> str:
         body: dict[str, Any] = {
             "model": model or self.cfg.chat_model,
             "stream": False,
@@ -60,7 +62,7 @@ class OllamaClient:
         if fmt is not None:
             body["format"] = fmt
             # schema-constrained generation can run away (endless whitespace) up to num_ctx; cap it
-            body["options"]["num_predict"] = STRUCTURED_MAX_TOKENS
+            body["options"]["num_predict"] = max_tokens or STRUCTURED_MAX_TOKENS
         return _THINK.sub("", self._post("/api/chat", body)["message"]["content"]).strip()
 
     def embed(self, texts: list[str]) -> list[list[float]]:
@@ -101,13 +103,14 @@ def _hash(model: str, text: str) -> str:
     return hashlib.sha256(f"{model}\x00{text}".encode()).hexdigest()
 
 
-def chat_json(llm: LLM, messages: list[dict[str, Any]], schema: type[T], *, retries: int = 1) -> T:
+def chat_json(llm: LLM, messages: list[dict[str, Any]], schema: type[T], *, retries: int = 1,
+              max_tokens: int | None = None) -> T:
     """Chat with JSON-schema constrained output, validated by pydantic; retry with the error message."""
     fmt = schema.model_json_schema()
     msgs = list(messages)
     last: Exception | None = None
     for _ in range(retries + 1):
-        raw = llm.chat(msgs, fmt=fmt)
+        raw = llm.chat(msgs, fmt=fmt, **({"max_tokens": max_tokens} if max_tokens else {}))
         m = _FENCE.search(raw)
         try:
             return schema.model_validate_json(m.group(1) if m else raw)
@@ -129,7 +132,7 @@ class FakeLLM:
         self.dim = dim
         self.calls: list[list[dict[str, Any]]] = []
 
-    def chat(self, messages, *, fmt=None, model=None) -> str:
+    def chat(self, messages, *, fmt=None, model=None, max_tokens=None) -> str:
         self.calls.append(messages)
         if not self.replies:
             raise LLMError("FakeLLM has no scripted reply left")
