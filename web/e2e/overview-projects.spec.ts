@@ -5,7 +5,7 @@ test.beforeEach(async ({ request }) => {
   await request.post('/api/__mock/state', { data: { reset: true } })
 })
 
-test('overview headline figures stay company level in a project scope; health counts link to filtered lists', async ({ page }) => {
+test('the overview is company level for all projects and the project page with its data health in a project; health counts link to filtered lists', async ({ page }) => {
   await login(page, 'henrik', '/?scope=all')
   const cards = page.getByTestId('headline-card')
   await expect(cards.first()).toBeVisible()
@@ -13,10 +13,17 @@ test('overview headline figures stay company level in a project scope; health co
   await page.getByTestId('project-switcher').click()
   await page.getByRole('option', { name: /Customer FuelEU story/ }).first().click()
   await expect(page.getByTestId('project-switcher')).toContainText('Customer FuelEU story')
-  await expect(page.getByTestId('company-level')).toBeVisible()
-  await expect(cards).toHaveCount(n)
+  // in a project the overview is the project page: its tabs and the project's data health, no company headline cards
+  await expect(page.locator('main h1')).toContainText('Customer FuelEU story')
+  await expect(page.getByRole('tab', { name: 'Members' })).toBeVisible()
+  await expect(page.getByTestId('data-health')).toBeVisible()
+  await expect(cards).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Projects' })).toHaveCount(0)
   await page.getByTestId('project-switcher').click()
   await page.getByRole('option', { name: 'All projects' }).click()
+  await expect(page.getByTestId('company-level')).toBeVisible()
+  await expect(cards).toHaveCount(n)
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Projects' })).toBeVisible()
   await page.getByTestId('health-conflict').click()
   await expect(page).toHaveURL(/\/issues\?type=conflict/)
   await expect(page.locator('select[aria-label="Type"]')).toHaveValue('conflict')
@@ -35,7 +42,7 @@ test('a project assumption marks project traces stale and leaves the overview he
   await expect(row.getByTestId('value')).toHaveCount(2)          // project value and the company value it replaces
   await expect(page.getByTestId('project-stale')).toContainText('Company-level calculations are not affected')
 
-  await page.goto('/?project=FUELEU')
+  await page.goto('/?scope=all')
   await expect(page.getByTestId('headline-card').first()).toBeVisible()
   await expect(page.getByTestId('headline-card').locator('[data-status="stale"]')).toHaveCount(0)
 

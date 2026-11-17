@@ -17,6 +17,7 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import ValueCell from '@/components/ValueCell.vue'
 import AuditButton from '@/components/AuditButton.vue'
 import QueryState from '@/components/QueryState.vue'
+import DataHealth from '@/components/DataHealth.vue'
 import Banner from '@/components/Banner.vue'
 import ProjectChip from '@/components/ProjectChip.vue'
 import EntityChip from '@/components/EntityChip.vue'
@@ -27,13 +28,15 @@ const router = useRouter()
 const qc = useQueryClient()
 const session = useSession()
 const ui = useUi()
-const id = computed(() => String(route.params.id))
+// the project comes from the overview (a project selected) or, for old links, the route
+const props = defineProps<{ projectId?: string }>()
+const id = computed(() => props.projectId ?? String(route.params.id))
 const tab = computed(() => (typeof route.query.tab === 'string' ? route.query.tab : 'summary'))
 function setTab(name: string) { router.replace({ query: { ...route.query, tab: name } }) }
 
 const q = useQuery({ queryKey: computed(() => ['project', id.value]), queryFn: () => get<ProjectDetail>(`/projects/${id.value}`) })
 const p = computed(() => q.data.value)
-useCrumbs(() => [{ label: t.nav.projects, to: { name: 'projects' } }, { label: p.value?.name ?? id.value }])
+useCrumbs(() => [{ label: t.nav.overview }, { label: p.value?.name ?? id.value }])
 const def = computed(() => (p.value?.definition ?? {}) as { description?: string; rules?: { paths?: string[]; entities?: { id: string; link?: string }[]; doc_types?: string[] }; assumption_sources?: string[]; aliases?: string[] })
 
 // -- summary ------------------------------------------------------------------------------------------------------
@@ -216,6 +219,7 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
             <div class="card cnt"><div class="cnt-label">Narratives in review</div><div class="cnt-n">{{ inReview.length }}</div><div class="cnt-sub">{{ inReview[0]?.request.slice(0, 60) ?? 'none' }}</div></div>
             <div class="card cnt"><div class="cnt-label">Project assumptions</div><div class="cnt-n">{{ p.assumptions.length }}</div><div class="cnt-sub">{{ p.assumptions.map(k => humanize(k.split('.').pop()!)).join(', ') || 'company-level values' }}</div></div>
           </div>
+          <div class="summary-two">
           <section class="card activity">
             <div class="card-title">Recent activity</div>
             <div v-for="e in (activity.data.value ?? []).slice(0, 5)" :key="e.id" class="act-row">
@@ -226,6 +230,9 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
             </div>
             <div v-if="!activity.isLoading.value && !activity.data.value?.length" class="muted">No recorded changes for this project.</div>
           </section>
+          <!-- the project's data health, as on the all-projects overview -->
+          <DataHealth :project-id="id" />
+          </div>
         </div>
 
         <!-- members (S7c) -->
@@ -374,6 +381,8 @@ a.card:hover { border-color: var(--border-default); }
 .cnt-sub { font-size: var(--font-size-xs); color: var(--text-secondary); }
 /* recent activity */
 .activity { padding: 14px var(--space-4); display: flex; flex-direction: column; }
+.summary-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+@media (max-width: 1100px) { .summary-two { grid-template-columns: minmax(0, 1fr); } }
 .act-row { display: flex; align-items: flex-start; gap: 10px; padding: var(--space-2) 0; }
 .act-ico { margin-top: 2px; color: var(--icon-default); }
 .act-text { flex: 1; min-width: 0; }

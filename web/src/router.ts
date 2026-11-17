@@ -1,13 +1,14 @@
-import { createRouter, createWebHistory, type LocationQuery } from 'vue-router'
+import { createRouter, createWebHistory, type LocationQuery, type RouteRecordRaw } from 'vue-router'
 import { useSession } from '@/stores/session'
 import { lastProjectKey } from '@/composables/useScope'
 import { safeStorage } from '@/lib/storage'
 
-const routes = [
+const routes: RouteRecordRaw[] = [
   { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'), meta: { public: true } },
   { path: '/', name: 'overview', component: () => import('@/views/OverviewView.vue') },
   { path: '/projects', name: 'projects', component: () => import('@/views/ProjectsView.vue') },
-  { path: '/projects/:id', name: 'project', component: () => import('@/views/ProjectView.vue') },
+  // a project's page is its overview (the overview with the project selected); old links and project chips land there
+  { path: '/projects/:id', name: 'project', redirect: to => ({ name: 'overview', query: { ...to.query, project: String(to.params.id) } }) },
   { path: '/documents', name: 'documents', component: () => import('@/views/DocumentsView.vue') },
   { path: '/documents/:id(.*)', name: 'document', component: () => import('@/views/DocumentView.vue') },
   { path: '/issues', name: 'issues', component: () => import('@/views/IssuesView.vue') },

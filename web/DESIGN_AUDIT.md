@@ -470,5 +470,6 @@ not the design's Category 11 / W-32DF story); values, names and counts on screen
 | CitationChip | Project-assumption suffix reads "· project assumption" (design "· project") | The label comes from `lib/citedText.ts`, part of the logic layer that this work keeps as is. Chips built outside cited text (ValueCell, MarkerChip) use "· project". |
 | S2 | Delete button on conversation items | Not in the design; kept (shown on hover and focus) so conversations can still be deleted. |
 | S5c | Up/down buttons instead of drag-and-drop | Same reordering, keyboard accessible; the grip icon marks the row as movable. |
+| S7 | A project's page is its Overview: breadcrumb "Overview › <project>" (boards: "Projects › T1 tender"), the project's Data health card in the Summary, and "Projects" hidden in the sidebar while a project is selected; `/projects/:id` redirects there | Owner's decision (2026-11-17): the Overview stays company level for All projects, and in a project it shows that project. |
 | Theme switch | In Settings › Appearance | The design's sidebar has no theme switch; the Mode tokens (Light/Dark) are still selectable. |
 | Overview, Projects list, Calculations list, Document view, Settings, Audit log, Login | No board | Keep their layout with the redesigned shared components. |
