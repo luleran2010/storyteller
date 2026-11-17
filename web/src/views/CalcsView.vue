@@ -35,8 +35,9 @@ function headline(r: TraceRow) {
   const [key, h] = Object.entries(r.headline)[0] ?? []
   return h ? { key, ...h, marker: `{{${r.trace_id}::${h.id}}}` } : null
 }
-function paramText(r: TraceRow) {
-  return Object.entries(r.params).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' · ')
+/** one line per parameter (key, value) */
+function paramList(r: TraceRow): [string, string][] {
+  return Object.entries(r.params).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v)])
 }
 function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_id } }) }
 </script>
@@ -68,7 +69,9 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
           <tbody>
             <tr v-for="r in traces.data.value" :key="r.trace_id" class="clickable" tabindex="0" @click="open(r)" @keydown.enter="open(r)">
               <td><RouterLink :to="{ name: 'calc', params: { id: r.trace_id } }" @click.stop>{{ r.module }}</RouterLink></td>
-              <td class="params caption">{{ paramText(r) }}</td>
+              <!-- the trace id on top tells apart traces with the same parameters; then one parameter per line -->
+              <td class="params caption"><div class="mono tid" data-testid="trace-id">{{ r.trace_id }}</div>
+                <div v-for="[k, v] in paramList(r)" :key="k" class="param"><span class="pk">{{ k }}:</span> {{ v }}</div></td>
               <td class="num">
                 <template v-if="headline(r)">
                   <span class="caption hk">{{ humanize(headline(r)!.key) }}</span>
@@ -93,6 +96,9 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
 
 <style scoped>
 .ico { width: 16px; height: 16px; }
-.params { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.params { max-width: 280px; vertical-align: top; }
+.params .tid { color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.params .param { overflow-wrap: anywhere; }
+.params .pk { color: var(--text-tertiary); }
 .hk { display: block; }
 </style>
