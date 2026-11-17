@@ -61,7 +61,7 @@ async function run() {
         <label class="field"><span>Module</span>
           <select v-model="module" class="select"><option v-for="(_, m) in modules" :key="m" :value="m">{{ m }}</option></select></label>
         <label v-for="(p, k) in spec" :key="k" class="field"><span>{{ k }}</span>
-          <select v-if="p.choices" v-model="values[k]" class="select"><option v-for="c in p.choices" :key="c" :value="c">{{ c }}</option></select>
+          <select v-if="p.choices" v-model="values[k]" class="select"><option v-for="c in p.choices" :key="String(c)" :value="c">{{ c }}</option></select>
           <select v-else-if="p.entity_type && p.list" v-model="values[k]" class="select" multiple size="5">
             <option v-for="e in options(p.entity_type)" :key="e.id" :value="e.id">{{ e.id }} · {{ e.name }}</option></select>
           <select v-else-if="p.entity_type" v-model="values[k]" class="select"><option value="">—</option>

@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Download, MessageCircle, RefreshCw, CheckCircle2, AlertTriangle, Loader2, FileText, Flag, PenLine } from 'lucide-vue-next'
 import { get, post, stream } from '@/api/client'
-import type { ConsistencyReport, Narrative } from '@/api/types'
+import type { ConsistencyReport, Narrative, NarrativeDraftEvent } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useEvidence } from '@/composables/useEvidence'
 import { useSession } from '@/stores/session'
@@ -67,10 +67,10 @@ async function writeDraft() {
   working.value = 'draft'
   progress.value = 'Writing the draft from the plan…'
   try {
-    for await (const e of stream<{ type: string; step?: string; problems?: string[]; narrative?: Narrative; message?: string; consistency?: ConsistencyReport }>(`/narratives/${id.value}/draft`, {})) {
+    for await (const e of stream<NarrativeDraftEvent>(`/narratives/${id.value}/draft`, {})) {
       if (e.type === 'progress') progress.value = e.step === 'repair' ? 'Repairing numbers and sentences…' : 'Writing the draft from the plan…'
-      else if (e.type === 'repair') progress.value = `Repairing ${e.problems?.length ?? 0} problem(s)…`
-      else if (e.type === 'done' && e.narrative) { set({ ...e.narrative, outdated: [] }); view.value = 'auto' }
+      else if (e.type === 'repair') progress.value = `Repairing ${e.problems.length} problem(s)…`
+      else if (e.type === 'done') { set({ ...e.narrative, outdated: [] }); view.value = 'auto' }
       else if (e.type === 'error') ui.toast('error', 'Draft failed', e.message)
     }
   } catch (e) { ui.fail(e, 'Draft failed') } finally { working.value = null; progress.value = '' }

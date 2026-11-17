@@ -53,7 +53,7 @@ const rows = computed(() => (claims.data.value ?? [])
             <tr v-for="c in rows" :key="c.id">
               <td class="mono">{{ c.id }}</td>
               <td class="text">{{ c.text }}</td>
-              <td><StatusBadge :status="c.status" /></td>
+              <td><StatusBadge :status="c.status ?? 'unknown'" /></td>
               <td class="caption">{{ c.reason ?? c.basis ?? '—' }}</td>
               <td class="caption">
                 <div v-for="u in usedIn(c.id)" :key="u.i.id">

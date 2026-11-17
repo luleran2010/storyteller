@@ -11,7 +11,7 @@ function narrative(flags: Narrative['plan_flags']): Narrative {
     id: 'n1', request: 'r', audience: 'customer', project_id: null, status: 'planned', updated_at: '', text: null,
     plan: [{ id: 'c1', kind: 'value', bindings: [], intent: 'W-32DF is a zero-emission ready engine.' }],
     plan_flags: flags, book: [], consistency: null, citations: null, traces: null, removed: null, overrides: [],
-    comments: [], created_by: 'anna', created_at: '',
+    comments: [], created_by: 'anna', created_at: '', approved_by: null, approved_at: null,
   }
 }
 function render(n: Narrative) {

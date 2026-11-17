@@ -18,7 +18,7 @@ const projects = useProjects()
 const kind = ref('')
 const status = ref('active')
 const rows = computed(() => (projects.data.value ?? []).filter(p => (!kind.value || p.kind === kind.value) && (!status.value || p.status === status.value)))
-const kinds = computed(() => [...new Set((projects.data.value ?? []).map(p => p.kind).filter(Boolean))].sort())
+const kinds = computed(() => [...new Set((projects.data.value ?? []).map(p => p.kind).filter((k): k is string => !!k))].sort())
 const details = useQueries({ queries: computed(() => rows.value.map(p => ({ queryKey: ['project', p.id], queryFn: () => get<ProjectDetail>(`/projects/${p.id}`) }))) })
 const issues = useQueries({ queries: computed(() => rows.value.map(p => ({ queryKey: ['issues', { project: p.id, status: 'open' }], queryFn: () => get<Issue[]>('/issues', { project: p.id, status: 'open' }) }))) })
 function counts(i: number) {

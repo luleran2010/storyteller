@@ -20,8 +20,44 @@ import httpx
 import yaml
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field
 
+from storyteller.api.schemas import (
+    AuditEntry,
+    CalcRunResult,
+    ChatEvent,
+    Claim,
+    Comparison,
+    Conversation,
+    ConversationDetail,
+    Document,
+    DocumentDetail,
+    Entity,
+    EntityDetail,
+    EvidenceFact,
+    EvidenceTarget,
+    Explanation,
+    Issue,
+    IssueDetail,
+    IssueRow,
+    Member,
+    Models,
+    Narrative,
+    NarrativeDraftEvent,
+    NarrativeRow,
+    Ok,
+    OverrideResult,
+    Overview,
+    Profile,
+    Project,
+    ProjectDetail,
+    RecomputeResult,
+    StaleResult,
+    TraceDetail,
+    TraceRow,
+    User,
+)
 from storyteller.chat.conversations import Busy
 from storyteller.chat.markers import MarkerError, parse
 from storyteller.workspace import Workspace
@@ -147,11 +183,35 @@ def _stream(events: Iterator[dict[str, Any]]) -> StreamingResponse:
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
+class _EventStream(StreamingResponse):
+    media_type = "text/event-stream"
+
+
+def _events(model: type[BaseModel]) -> dict[int | str, dict[str, Any]]:
+    """OpenAPI description of a server-sent event stream whose data lines are JSON events of `model`."""
+    return {200: {"model": model, "description": "Server-sent events, one JSON event per data line"}}
+
+
+def _download(media_type: str, description: str) -> dict[int | str, dict[str, Any]]:
+    return {200: {"content": {media_type: {"schema": {"type": "string", "format": "binary"}}},
+                  "description": description}}
+
+
+class _Route(APIRoute):
+    """Responses keep exactly the keys the handler returned: an optional field the handler left out (a key of stored
+    JSON, an absent claim attribute) is not filled in with its default."""
+
+    def __init__(self, *args: Any, **kw: Any) -> None:
+        kw["response_model_exclude_unset"] = True
+        super().__init__(*args, **kw)
+
+
 def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None) -> FastAPI:
     ws = ws or Workspace()
     users = users if users is not None else load_users()
     sessions: dict[str, str] = {}
     app = FastAPI(title="Sustainability Storyteller", version="0.8.0")
+    app.router.route_class = _Route   # before any route is added
 
     @app.exception_handler(HTTPException)
     async def http_problem(_: Request, e: HTTPException) -> JSONResponse:
@@ -176,7 +236,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     # -- session ------------------------------------------------------------------------------------------------------
     @app.post("/api/auth/login")
-    def login(req: LoginRequest, response: Response) -> dict:
+    def login(req: LoginRequest, response: Response) -> User:
         u = users.get(req.user)
         if u is None or not secrets.compare_digest(str(u["password"]), req.password):
             raise HTTPException(401, "unknown user or wrong password")
@@ -186,22 +246,22 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return {k: u[k] for k in ("id", "name", "role")}
 
     @app.post("/api/auth/logout")
-    def logout(request: Request, response: Response) -> dict:
+    def logout(request: Request, response: Response) -> Ok:
         sessions.pop(request.cookies.get(COOKIE, ""), None)
         response.delete_cookie(COOKIE)
         return {"ok": True}
 
     @app.get("/api/auth/users")
-    def demo_users() -> list[dict]:
+    def demo_users() -> list[User]:
         return [{k: u[k] for k in ("id", "name", "role")} for u in users.values()]
 
     @app.get("/api/me")
-    def get_me(user: dict = Depends(me)) -> dict:
+    def get_me(user: dict = Depends(me)) -> User:
         return {k: user[k] for k in ("id", "name", "role")}
 
     # -- workspace ----------------------------------------------------------------------------------------------------
     @app.get("/api/profile")
-    def profile(user: dict = Depends(me)) -> dict:
+    def profile(user: dict = Depends(me)) -> Profile:
         p = ws.profile
         return {"company": p.company, "reporting_year": p.reporting_year,
                 "entity_types": sorted({e.type for e in ws.entity_index.entities.values()}),
@@ -212,7 +272,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                 "assumption_keys": [k for k in ws.facts.find_keys() if ws.facts._rule(k)[1].get("project_override")]}
 
     @app.get("/api/overview")
-    def overview(project: str | None = None, user: dict = Depends(me)) -> dict:
+    def overview(project: str | None = None, user: dict = Depends(me)) -> Overview:
         cards = [{"trace_id": r["trace_id"], "module": r["module"], "params": json.loads(r["params_json"] or "{}"),
                   "headline": json.loads(r["headline_json"])} for r in ws.traces.reported()]   # company level (rule 6)
         q = "SELECT type, COUNT(*) n FROM issues WHERE status='open'"
@@ -226,7 +286,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     # -- projects -----------------------------------------------------------------------------------------------------
     @app.get("/api/projects")
-    def projects(kind: str | None = None, status: str | None = None, user: dict = Depends(me)) -> list[dict]:
+    def projects(kind: str | None = None, status: str | None = None, user: dict = Depends(me)) -> list[Project]:
         q, args = "SELECT id, name, kind, status, period_from, period_to FROM projects WHERE 1=1", []
         for col, v in (("kind", kind), ("status", status)):
             if v:
@@ -234,7 +294,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return [dict(r) for r in ws.catalog.execute(q + " ORDER BY id", args)]
 
     @app.get("/api/projects/{pid}")
-    def project(pid: str, user: dict = Depends(me)) -> dict:
+    def project(pid: str, user: dict = Depends(me)) -> ProjectDetail:
         row = ws.catalog.execute("SELECT * FROM projects WHERE id=?", (pid,)).fetchone()
         if row is None:
             raise HTTPException(404, f"unknown project {pid}")
@@ -247,7 +307,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     @app.get("/api/projects/{pid}/members")
     def project_members(pid: str, kind: str | None = None, origin: str | None = None,
-                        user: dict = Depends(me)) -> list[dict]:
+                        user: dict = Depends(me)) -> list[Member]:
         q, args = "SELECT * FROM project_members WHERE project_id=?", [pid]
         for col, v in (("object_kind", kind), ("origin", origin)):
             if v:
@@ -259,7 +319,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             raise HTTPException(404, f"unknown project {pid}")
 
     @app.post("/api/projects/{pid}/members")
-    def member_add(pid: str, req: MemberRequest, user: dict = Depends(me)) -> dict:
+    def member_add(pid: str, req: MemberRequest, user: dict = Depends(me)) -> Ok:
         """Manual membership with a reason (plan 3.8), audited."""
         from storyteller.facts.store import audit
         from storyteller.projects.index import add_member
@@ -275,7 +335,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return {"ok": True}
 
     @app.delete("/api/projects/{pid}/members/{kind}/{object_id:path}")
-    def member_remove(pid: str, kind: str, object_id: str, req: ReasonRequest, user: dict = Depends(me)) -> dict:
+    def member_remove(pid: str, kind: str, object_id: str, req: ReasonRequest, user: dict = Depends(me)) -> Ok:
         """Removal is stored as an exclusion, so recomputing rules or derived memberships does not re-add it."""
         from storyteller.facts.store import audit
         from storyteller.projects.index import exclude_member
@@ -292,7 +352,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     @app.post("/api/projects/{pid}/members/{kind}/{object_id:path}/confirm")
     def confirm_suggestion(pid: str, kind: str, object_id: str, req: ReasonRequest | None = None,
-                           user: dict = Depends(me)) -> dict:
+                           user: dict = Depends(me)) -> Ok:
         from storyteller.projects.suggest import confirm
 
         allow(user, "project")
@@ -300,7 +360,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return {"ok": True}
 
     @app.post("/api/projects/{pid}/members/{kind}/{object_id:path}/reject")
-    def reject_suggestion(pid: str, kind: str, object_id: str, req: ReasonRequest, user: dict = Depends(me)) -> dict:
+    def reject_suggestion(pid: str, kind: str, object_id: str, req: ReasonRequest, user: dict = Depends(me)) -> Ok:
         from storyteller.projects.suggest import reject
 
         allow(user, "project")
@@ -313,7 +373,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
     # -- documents and entities -----------------------------------------------------------------------------------------
     @app.get("/api/documents")
     def documents(type: str | None = None, status: str | None = None, entity: str | None = None,
-                  project: str | None = None, user: dict = Depends(me)) -> list[dict]:
+                  project: str | None = None, user: dict = Depends(me)) -> list[Document]:
         q = ("SELECT id, doc_type, title, doc_date, version, valid_until, main_entity, status, status_reason, "
              "superseded_by FROM documents WHERE 1=1")
         args: list = []
@@ -329,7 +389,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return [dict(r) for r in ws.catalog.execute(q + " ORDER BY id", args)]
 
     @app.get("/api/documents/{doc_id:path}")
-    def document(doc_id: str, user: dict = Depends(me)) -> dict:
+    def document(doc_id: str, user: dict = Depends(me)) -> DocumentDetail:
         row = ws.catalog.execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone()
         if row is None:
             raise HTTPException(404, f"unknown document {doc_id}")
@@ -341,7 +401,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return {**{k: v for k, v in dict(row).items() if k != "content_hash"}, "facts": facts, "projects": projects_}
 
     @app.get("/api/entities")
-    def entities(type: str | None = None, q: str | None = None, user: dict = Depends(me)) -> list[dict]:
+    def entities(type: str | None = None, q: str | None = None, user: dict = Depends(me)) -> list[Entity]:
         out = []
         for e in sorted(ws.entity_index.entities.values(), key=lambda e: (e.type, e.id)):
             if type and e.type != type:
@@ -352,7 +412,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return out
 
     @app.get("/api/entities/{eid}")
-    def entity(eid: str, user: dict = Depends(me)) -> dict:
+    def entity(eid: str, user: dict = Depends(me)) -> EntityDetail:
         from storyteller.facts.extract import entity_of
 
         e = ws.entity_index.entities.get(eid)
@@ -369,7 +429,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     # -- facts and issues -----------------------------------------------------------------------------------------------
     @app.get("/api/facts/{key:path}")
-    def fact(key: str, project: str | None = None, user: dict = Depends(me)) -> dict:
+    def fact(key: str, project: str | None = None, user: dict = Depends(me)) -> EvidenceFact:
         r = ws.facts.get(key, project=project)
         if r is None:
             raise HTTPException(404, f"no fact {key}")
@@ -390,7 +450,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     @app.get("/api/issues")
     def issues(type: str | None = None, status: str | None = "open", entity: str | None = None,
-               project: str | None = None, user: dict = Depends(me)) -> list[dict]:
+               project: str | None = None, user: dict = Depends(me)) -> list[Issue]:
         from storyteller.facts.issues import issues_for
 
         deps = _dependents()
@@ -402,7 +462,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return out
 
     @app.get("/api/issues/{iid:path}")
-    def issue(iid: str, user: dict = Depends(me)) -> dict:
+    def issue(iid: str, user: dict = Depends(me)) -> IssueDetail:
         row = ws.catalog.execute("SELECT * FROM issues WHERE id=?", (iid,)).fetchone()
         if row is None:
             raise HTTPException(404, f"unknown issue {iid}")
@@ -410,7 +470,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return {**dict(row), "affected_traces": [_row(ws.traces.get_row(t)) for t in used]}
 
     @app.post("/api/issues/{iid:path}/resolve")
-    def issue_resolve(iid: str, req: ResolveRequest, user: dict = Depends(me)) -> dict:
+    def issue_resolve(iid: str, req: ResolveRequest, user: dict = Depends(me)) -> IssueRow:
         from storyteller.facts.issues import resolve_issue
 
         allow(user, "override")
@@ -429,7 +489,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return ws.traces.mark_stale(ws.runner.current_hash)
 
     @app.post("/api/facts/{key:path}/override")
-    def fact_override(key: str, req: OverrideRequest, user: dict = Depends(me)) -> dict:
+    def fact_override(key: str, req: OverrideRequest, user: dict = Depends(me)) -> OverrideResult:
         """A human decision on a value (plan 0 rule 3): a company-level override, or a project assumption."""
         from storyteller.facts.store import add_manual_fact
 
@@ -459,7 +519,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return {"fact": fact(key, project=req.project, user=user), "stale": stale}
 
     @app.delete("/api/facts/{key:path}/override")
-    def fact_override_remove(key: str, req: RemoveOverrideRequest, user: dict = Depends(me)) -> dict:
+    def fact_override_remove(key: str, req: RemoveOverrideRequest, user: dict = Depends(me)) -> StaleResult:
         from storyteller.facts.store import remove_manual_fact
 
         allow(user, "assumption" if req.project else "override")
@@ -478,12 +538,12 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     @app.get("/api/calcs")
     def calcs(module: str | None = None, status: str | None = None, scenario: str | None = None,
-              project: str | None = None, user: dict = Depends(me)) -> list[dict]:
+              project: str | None = None, user: dict = Depends(me)) -> list[TraceRow]:
         return [_row(r) for r in ws.traces.list(module=module, status=status, scenario=scenario,
                                                 project=project if project else False)]
 
     @app.get("/api/calcs/compare")
-    def compare(a: str, b: str, user: dict = Depends(me)) -> dict:
+    def compare(a: str, b: str, user: dict = Depends(me)) -> Comparison:
         from storyteller.chat.book import resolver_for
 
         res = resolver_for(ws)
@@ -507,13 +567,13 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return ws.traces.load(trace_id)
 
     @app.get("/api/calcs/{trace_id}")
-    def calc(trace_id: str, user: dict = Depends(me)) -> dict:
+    def calc(trace_id: str, user: dict = Depends(me)) -> TraceDetail:
         t = _trace(trace_id)
         return {**_row(ws.traces.get_row(trace_id)), "trace": json.loads(t.to_json()),
                 "inputs": [dict(r) for r in ws.traces.inputs_of(trace_id)]}
 
     @app.get("/api/calcs/{trace_id}/explain")
-    def explain(trace_id: str, step: str | None = None, max_depth: int = 4, user: dict = Depends(me)) -> dict:
+    def explain(trace_id: str, step: str | None = None, max_depth: int = 4, user: dict = Depends(me)) -> Explanation:
         t = _trace(trace_id)
         steps = [step] if step else [h["id"] for h in json.loads(ws.traces.get_row(trace_id)["headline_json"]).values()]
         try:
@@ -529,7 +589,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return g.to_html(_trace(trace_id), root=root)
 
     @app.post("/api/calc/run")
-    def calc_run(req: CalcRunRequest, user: dict = Depends(me)) -> dict:
+    def calc_run(req: CalcRunRequest, user: dict = Depends(me)) -> CalcRunResult:
         from storyteller.calc.api import CalcError
 
         allow(user, "calc")
@@ -542,7 +602,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return {**_row(ws.traces.get_row(r.trace_id)), "reused": r.reused}
 
     @app.post("/api/calcs/recompute")
-    def recompute(req: RecomputeRequest, user: dict = Depends(me)) -> dict:
+    def recompute(req: RecomputeRequest, user: dict = Depends(me)) -> RecomputeResult:
         """Re-run stale traces with the current facts; the old traces stay stored (and stale) for comparison."""
         from storyteller.calc.api import CalcError
 
@@ -586,10 +646,10 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
     @app.get("/api/audit")
     def audit_log(actor: str | None = None, type: str | None = None, project: str | None = None,
                   from_: str | None = Query(default=None, alias="from"), to: str | None = None,
-                  user: dict = Depends(me)) -> list[dict]:
+                  user: dict = Depends(me)) -> list[AuditEntry]:
         return _audit_rows(actor, type, project, from_, to)
 
-    @app.get("/api/audit/export")
+    @app.get("/api/audit/export", response_class=Response, responses=_download("text/csv", "The audit log as CSV"))
     def audit_export(actor: str | None = None, type: str | None = None, project: str | None = None,
                      from_: str | None = Query(default=None, alias="from"), to: str | None = None,
                      user: dict = Depends(me)) -> Response:
@@ -608,7 +668,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     # -- evidence (any marker) ------------------------------------------------------------------------------------------
     @app.get("/api/evidence")
-    def evidence(marker: str = Query(...), user: dict = Depends(me)) -> dict:
+    def evidence(marker: str = Query(...), user: dict = Depends(me)) -> EvidenceTarget:
         from storyteller.chat.book import resolver_for
 
         if marker.startswith("flag:"):
@@ -663,7 +723,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
     ns = ws.narratives
 
     @app.get("/api/narratives")
-    def narratives(project: str | None = None, user: dict = Depends(me)) -> list[dict]:
+    def narratives(project: str | None = None, user: dict = Depends(me)) -> list[NarrativeRow]:
         """With sentence-flag counts and, for approved narratives, whether their data changed (plan 3.5)."""
         out = []
         for row in ns.list(project):
@@ -677,7 +737,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return out
 
     @app.post("/api/narratives")
-    def narrative_create(req: NarrativeCreate, user: dict = Depends(me)) -> dict:
+    def narrative_create(req: NarrativeCreate, user: dict = Depends(me)) -> Narrative:
         allow(user, "narrative")
         try:
             return ns.create(req.request, req.audience, req.project, user["id"])
@@ -685,21 +745,21 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             raise HTTPException(422, str(e)) from None
 
     @app.get("/api/narratives/{nid}")
-    def narrative(nid: str, user: dict = Depends(me)) -> dict:
+    def narrative(nid: str, user: dict = Depends(me)) -> Narrative:
         n = found(ns.get, nid)
         return {**n, "outdated": ns.outdated(nid) if n["status"] in ("drafted", "approved") else []}
 
     @app.post("/api/narratives/{nid}/plan")
-    def narrative_plan(nid: str, user: dict = Depends(me)) -> dict:
+    def narrative_plan(nid: str, user: dict = Depends(me)) -> Narrative:
         allow(user, "narrative")
         return found(ns.plan, nid)
 
     @app.put("/api/narratives/{nid}/plan")
-    def narrative_plan_update(nid: str, req: PlanUpdate, user: dict = Depends(me)) -> dict:
+    def narrative_plan_update(nid: str, req: PlanUpdate, user: dict = Depends(me)) -> Narrative:
         allow(user, "narrative")
         return found(ns.update_plan, nid, req.claims, user["id"])
 
-    @app.post("/api/narratives/{nid}/draft")
+    @app.post("/api/narratives/{nid}/draft", response_class=_EventStream, responses=_events(NarrativeDraftEvent))
     def narrative_draft(nid: str, user: dict = Depends(me)) -> StreamingResponse:
         allow(user, "narrative")
         found(ns.get, nid)
@@ -714,21 +774,22 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return _stream(events())
 
     @app.post("/api/narratives/{nid}/comments")
-    def narrative_comment(nid: str, req: CommentRequest, user: dict = Depends(me)) -> dict:
+    def narrative_comment(nid: str, req: CommentRequest, user: dict = Depends(me)) -> Narrative:
         allow(user, "narrative")
         return found(ns.comment, nid, req.text, user["id"])
 
     @app.post("/api/narratives/{nid}/approve")
-    def narrative_approve(nid: str, req: ApproveRequest, user: dict = Depends(me)):
+    def narrative_approve(nid: str, req: ApproveRequest, user: dict = Depends(me)) -> Narrative:
         from storyteller.writer.narrative import ApprovalBlocked
 
         allow(user, "approve")
         try:
             return found(ns.approve, nid, req.consistency_overrides, user["id"])
         except ApprovalBlocked as e:
-            return _problem(409, "Open sentence flags", {"open_flags": e.open_flags})
+            return _problem(409, "Open sentence flags", {"open_flags": e.open_flags})  # type: ignore[return-value]
 
-    @app.get("/api/narratives/{nid}/export")
+    @app.get("/api/narratives/{nid}/export", response_class=Response,
+             responses=_download("application/pdf", "The narrative as PDF"))
     def narrative_export(nid: str, format: str = "pdf", user: dict = Depends(me)) -> Response:
         if format != "pdf":
             raise HTTPException(422, "only format=pdf is supported")
@@ -738,27 +799,27 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     # -- chat ---------------------------------------------------------------------------------------------------------
     @app.get("/api/conversations")
-    def conversations(project: str | None = None, user: dict = Depends(me)) -> list[dict]:
+    def conversations(project: str | None = None, user: dict = Depends(me)) -> list[Conversation]:
         return ws.chat.list(user["id"], project)
 
     @app.post("/api/conversations")
-    def conversation_create(req: ConversationCreate, user: dict = Depends(me)) -> dict:
+    def conversation_create(req: ConversationCreate, user: dict = Depends(me)) -> ConversationDetail:
         allow(user, "chat")
         return found(ws.chat.create, user["id"], req.project, req.title)
 
     @app.get("/api/conversations/{cid}")
-    def conversation(cid: str, user: dict = Depends(me)) -> dict:
+    def conversation(cid: str, user: dict = Depends(me)) -> ConversationDetail:
         return found(ws.chat.get, cid)
 
     @app.delete("/api/conversations/{cid}")
-    def conversation_delete(cid: str, user: dict = Depends(me)) -> dict:
+    def conversation_delete(cid: str, user: dict = Depends(me)) -> Ok:
         conv = found(ws.chat.get, cid)
         if conv["user"] != user["id"]:
             raise HTTPException(403, "only the owner may delete a conversation")
         ws.chat.delete(cid)
         return {"ok": True}
 
-    @app.post("/api/chat")
+    @app.post("/api/chat", response_class=_EventStream, responses=_events(ChatEvent))
     def chat(req: ChatRequest, user: dict = Depends(me)) -> StreamingResponse:
         allow(user, "chat")
         if not req.message.strip():
@@ -770,7 +831,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                                     run=f"chat:{req.conversation_id}"))
 
     @app.post("/api/chat/feedback")
-    def chat_feedback(req: FeedbackRequest, user: dict = Depends(me)) -> dict:
+    def chat_feedback(req: FeedbackRequest, user: dict = Depends(me)) -> Ok:
         try:
             found(ws.chat.feedback, req.message_id, user["id"], req.kind, req.flag_id, req.comment)
         except ValueError as e:
@@ -778,7 +839,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return {"ok": True}
 
     @app.get("/api/models")
-    def models(user: dict = Depends(me)) -> dict:
+    def models(user: dict = Depends(me)) -> Models:
         default = ws.settings.ollama.chat_model
         try:
             tags = httpx.get(f"{ws.settings.ollama.host.rstrip('/')}/api/tags", timeout=5).json()
@@ -790,7 +851,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     # -- claims -------------------------------------------------------------------------------------------------------
     @app.get("/api/claims")
-    def claims(user: dict = Depends(me)) -> list[dict]:
+    def claims(user: dict = Depends(me)) -> list[Claim]:
         return [{"id": e.id, "text": e.name, **e.attrs} for e in ws.entity_index.entities.values() if e.type == "claim"]
 
     return app

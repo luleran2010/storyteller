@@ -418,7 +418,7 @@ export function mockHandler(state = createMockState()) {
         const b = await body(req)
         if (!String(b.reason ?? '').trim()) return problem(res, 422, 'Error', 'A manual membership needs a reason')
         state.members.set(`${memAdd[1]}|${b.kind}|${b.object_id}`, { project_id: memAdd[1], object_kind: b.kind, object_id: b.object_id,
-          origin: 'manual', reason: b.reason, actor: user.id, created_at: now() })
+          origin: 'manual', reason: b.reason, added_by: user.id, added_at: now() })
         audit('project.member_added', String(b.kind), String(b.object_id), memAdd[1], { reason: b.reason })
         return send(res, 200, { ok: true })
       }
@@ -429,7 +429,7 @@ export function mockHandler(state = createMockState()) {
         if (!String(b.reason ?? '').trim()) return problem(res, 422, 'Error', 'Removing a member needs a reason')
         const oid = decodeURIComponent(memDel[3])
         state.members.set(`${memDel[1]}|${memDel[2]}|${oid}`, { project_id: memDel[1], object_kind: memDel[2], object_id: oid,
-          origin: 'excluded', reason: b.reason, actor: user.id, created_at: now() })
+          origin: 'excluded', reason: b.reason, added_by: user.id, added_at: now() })
         audit('project.member_removed', memDel[2], oid, memDel[1], { reason: b.reason })
         return send(res, 200, { ok: true })
       }

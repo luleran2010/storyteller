@@ -777,6 +777,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Alternative
+         * @description A competing value that was rejected, e.g. a questionnaire value overruled by a valid EPD.
+         */
+        Alternative: {
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string;
+            evidence: components["schemas"]["Evidence"];
+            /** Reason */
+            reason: string;
+        };
         /** ApproveRequest */
         ApproveRequest: {
             /**
@@ -786,6 +799,73 @@ export interface components {
             consistency_overrides: {
                 [key: string]: string;
             }[];
+        };
+        /** AuditEntry */
+        AuditEntry: {
+            /** Id */
+            id: number;
+            /** At */
+            at: string;
+            /** Actor */
+            actor: string;
+            /** Action */
+            action: string;
+            /** Object Kind */
+            object_kind: string;
+            /** Object Id */
+            object_id: string;
+            /** Project Id */
+            project_id: string | null;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+        };
+        /** CalcInput */
+        CalcInput: {
+            /** Trace Id */
+            trace_id: string;
+            /** Fact Key */
+            fact_key: string;
+            /** Fact Project Id */
+            fact_project_id: string | null;
+            /** Evidence Source */
+            evidence_source: string | null;
+            /** Value Hash */
+            value_hash: string | null;
+        };
+        /** CalcModule */
+        CalcModule: {
+            /** Params */
+            params: {
+                [key: string]: components["schemas"]["CalcParam"];
+            };
+            /** Planner */
+            planner: boolean;
+        };
+        /**
+         * CalcParam
+         * @description A calculation module parameter as configured in the profile (keys vary by parameter).
+         */
+        CalcParam: {
+            /** Entity Type */
+            entity_type?: string | null;
+            /** List */
+            list?: boolean | null;
+            /** Number */
+            number?: boolean | null;
+            /** Choices */
+            choices?: unknown[] | null;
+            /** Default */
+            default?: unknown;
+            /** Default From */
+            default_from?: unknown;
+            /** Fact Filter */
+            fact_filter?: unknown;
+            /** Sets Method */
+            sets_method?: boolean | null;
+        } & {
+            [key: string]: unknown;
         };
         /** CalcRunRequest */
         CalcRunRequest: {
@@ -801,6 +881,42 @@ export interface components {
             /** Project */
             project?: string | null;
         };
+        /** CalcRunResult */
+        CalcRunResult: {
+            /** Trace Id */
+            trace_id: string;
+            /** Module */
+            module: string;
+            /** Module Version */
+            module_version: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Headline */
+            headline: {
+                [key: string]: components["schemas"]["HeadlineValue"];
+            };
+            /** Period */
+            period: string | null;
+            /** Scope */
+            scope: string | null;
+            /** Scenario */
+            scenario: string;
+            /** Project */
+            project: string | null;
+            /** Status */
+            status: string;
+            /** Created At */
+            created_at: string;
+            /** Reused */
+            reused: boolean;
+        };
+        /**
+         * ChatEvent
+         * @description One event of a chat answer stream (POST /api/chat).
+         */
+        ChatEvent: components["schemas"]["TextEvent"] | components["schemas"]["ThinkingEvent"] | components["schemas"]["ProgressEvent"] | components["schemas"]["ToolCallEvent"] | components["schemas"]["ToolResultEvent"] | components["schemas"]["FactsEvent"] | components["schemas"]["RepairEvent"] | components["schemas"]["DoneEvent"] | components["schemas"]["ErrorEvent"];
         /** ChatRequest */
         ChatRequest: {
             /** Conversation Id */
@@ -813,10 +929,116 @@ export interface components {
              */
             focus?: string | null;
         };
+        /** Citation */
+        Citation: {
+            /** Marker */
+            marker: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "mismatch" | "ref" | "unknown" | "invalid" | "document";
+            /** Written */
+            written?: string | null;
+            /** Written Start */
+            written_start?: number | null;
+            resolved?: components["schemas"]["Resolved"] | null;
+            /** Message */
+            message?: string | null;
+            /**
+             * Auto
+             * @default false
+             */
+            auto: boolean;
+        };
+        /** CitationReport */
+        CitationReport: {
+            /** Citations */
+            citations: components["schemas"]["Citation"][];
+            /** Uncited */
+            uncited: components["schemas"]["UncitedNumber"][];
+        };
+        /**
+         * Claim
+         * @description A claim register entry: id, text and the register's attributes (status, reason, basis, ...).
+         */
+        Claim: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Status */
+            status?: string | null;
+            /** Reason */
+            reason?: string | null;
+            /** Basis */
+            basis?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
         /** CommentRequest */
         CommentRequest: {
             /** Text */
             text: string;
+        };
+        /** CompareStep */
+        CompareStep: {
+            /** Step Id */
+            step_id: string;
+            /** Label */
+            label?: string | null;
+            /** Change */
+            change?: string | null;
+            /** Unit */
+            unit?: string | null;
+            /** Qualifiers */
+            qualifiers?: {
+                [key: string]: string;
+            } | null;
+            /** Marker */
+            marker?: string | null;
+            /**
+             * Error
+             * @description set instead of the change when it cannot be computed
+             */
+            error?: string | null;
+        };
+        /** Comparison */
+        Comparison: {
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /** Steps */
+            steps: components["schemas"]["CompareStep"][];
+        };
+        /** ConsistencyReport */
+        ConsistencyReport: {
+            /** Ok */
+            ok: boolean;
+            /** Flags */
+            flags: components["schemas"]["Flag"][];
+        };
+        /** Conversation */
+        Conversation: {
+            /** Id */
+            id: string;
+            /** Workspace */
+            workspace: string;
+            /** User */
+            user: string;
+            /** Title */
+            title: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
         };
         /** ConversationCreate */
         ConversationCreate: {
@@ -824,6 +1046,460 @@ export interface components {
             project?: string | null;
             /** Title */
             title?: string | null;
+        };
+        /** ConversationDetail */
+        ConversationDetail: {
+            /** Id */
+            id: string;
+            /** Workspace */
+            workspace: string;
+            /** User */
+            user: string;
+            /** Title */
+            title: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+            /** Turns */
+            turns: components["schemas"]["Turn"][];
+        };
+        /** Document */
+        Document: {
+            /** Id */
+            id: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Title */
+            title: string | null;
+            /** Doc Date */
+            doc_date: string | null;
+            /** Version */
+            version: string | null;
+            /** Valid Until */
+            valid_until: string | null;
+            /** Main Entity */
+            main_entity: string | null;
+            /** Status */
+            status: string;
+            /** Status Reason */
+            status_reason: string;
+            /** Superseded By */
+            superseded_by: string | null;
+        };
+        /** DocumentDetail */
+        DocumentDetail: {
+            /** Id */
+            id: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Title */
+            title: string | null;
+            /** Doc Date */
+            doc_date: string | null;
+            /** Version */
+            version: string | null;
+            /** Valid Until */
+            valid_until: string | null;
+            /** Main Entity */
+            main_entity: string | null;
+            /** Status */
+            status: string;
+            /** Status Reason */
+            status_reason: string;
+            /** Superseded By */
+            superseded_by: string | null;
+            /** Path */
+            path: string;
+            /** Format */
+            format: string;
+            /** Doc Type By */
+            doc_type_by: string;
+            /** Is Table */
+            is_table: number;
+            /** Author */
+            author: string | null;
+            /** Series */
+            series: string | null;
+            /** Archived Location */
+            archived_location: number;
+            /** Text */
+            text: string;
+            /** Facts */
+            facts: components["schemas"]["DocumentFact"][];
+            /** Projects */
+            projects: components["schemas"]["DocumentProject"][];
+        };
+        /** DocumentFact */
+        DocumentFact: {
+            /** Key */
+            key: string;
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string | null;
+            /** Locator */
+            locator: string | null;
+        };
+        /** DocumentProject */
+        DocumentProject: {
+            /** Project Id */
+            project_id: string;
+            /** Origin */
+            origin: string;
+            /** Reason */
+            reason: string | null;
+        };
+        /**
+         * DoneEvent
+         * @description The final event of a chat answer (also stored with the turn).
+         */
+        DoneEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "done";
+            /** Text */
+            text: string;
+            citations: components["schemas"]["CitationReport"];
+            /** Citation Ok */
+            citation_ok: boolean;
+            /** Consistency Ok */
+            consistency_ok: boolean;
+            consistency: components["schemas"]["ConsistencyReport"];
+            /** Removed */
+            removed: components["schemas"]["RemovedClaim"][];
+            /** Auto Cited */
+            auto_cited?: number | null;
+            /** Repairs */
+            repairs?: number | null;
+            /** Repair Kinds */
+            repair_kinds?: unknown[] | null;
+            /** First Draft */
+            first_draft?: {
+                [key: string]: unknown;
+            } | null;
+            /** Drafts */
+            drafts?: string[] | null;
+            /** Tool Calls */
+            tool_calls?: unknown;
+            /** Trace Ids */
+            trace_ids?: string[] | null;
+            /** Sources */
+            sources?: string[] | null;
+            /** Facts */
+            facts?: {
+                [key: string]: components["schemas"]["FactRef"];
+            } | null;
+            /** Usage */
+            usage?: unknown;
+            /** Model */
+            model?: string | null;
+            /** Stop Reason */
+            stop_reason?: string | null;
+            /** Turn Id */
+            turn_id?: string | null;
+            /** Project */
+            project?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** Entity */
+        Entity: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Name */
+            name: string;
+            /** Aliases */
+            aliases: string[];
+            /** Attrs */
+            attrs: {
+                [key: string]: unknown;
+            };
+        };
+        /** EntityDetail */
+        EntityDetail: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Name */
+            name: string;
+            /** Aliases */
+            aliases: string[];
+            /** Attrs */
+            attrs: {
+                [key: string]: unknown;
+            };
+            /** Relations */
+            relations: components["schemas"]["EntityRelation"][];
+            /** Documents */
+            documents: components["schemas"]["EntityDocument"][];
+            /** Facts */
+            facts: string[];
+            /** Traces */
+            traces: string[];
+            /** Projects */
+            projects: string[];
+        };
+        /** EntityDocument */
+        EntityDocument: {
+            /** Doc Id */
+            doc_id: string;
+            /** Role */
+            role: string;
+            /** Mentions */
+            mentions: number;
+        };
+        /** EntityRelation */
+        EntityRelation: {
+            /** Relation */
+            relation: string;
+            /** Target */
+            target: string;
+        };
+        /** ErrorEvent */
+        ErrorEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "error";
+            /** Message */
+            message: string;
+        };
+        /**
+         * Evidence
+         * @description Where a value was read from.
+         */
+        Evidence: {
+            /**
+             * Source
+             * @description Corpus-relative path
+             */
+            source: string;
+            /**
+             * Locator
+             * @description Section heading, sheet/cell, line range
+             */
+            locator?: string | null;
+            /**
+             * Status
+             * @default unknown
+             * @enum {string}
+             */
+            status: "current" | "superseded" | "expired" | "unknown";
+            /** Doc Date */
+            doc_date?: string | null;
+            /**
+             * Quote
+             * @description Short verbatim snippet the value was read from
+             */
+            quote?: string | null;
+        };
+        /** EvidenceDoc */
+        EvidenceDoc: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "document";
+            /** Id */
+            id: string;
+            /** Title */
+            title: string | null;
+            /** Status */
+            status: string;
+            /** Status Reason */
+            status_reason: string;
+            /** Doc Date */
+            doc_date: string | null;
+            /** Locator */
+            locator: string | null;
+            /** Passage */
+            passage: string | null;
+        };
+        /**
+         * EvidenceFact
+         * @description A resolved fact with its evidence, rejected alternatives and disagreeing sources.
+         */
+        EvidenceFact: {
+            /** Key */
+            key: string;
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string | null;
+            /** Rule */
+            rule: string;
+            /** Project */
+            project: string | null;
+            /** Qualifiers */
+            qualifiers: {
+                [key: string]: string;
+            };
+            /** Evidence */
+            evidence: components["schemas"]["Evidence"][];
+            /** Alternatives */
+            alternatives: components["schemas"]["Alternative"][];
+            /** Conflicts */
+            conflicts: components["schemas"]["FactConflict"][];
+        };
+        /** EvidenceFlag */
+        EvidenceFlag: {
+            /** Id */
+            id: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Check */
+            check: string;
+            /** Message */
+            message: string;
+            /**
+             * Facts
+             * @default []
+             */
+            facts: string[];
+            override?: components["schemas"]["Override"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "flag";
+            /** Owner */
+            owner: string;
+        };
+        /**
+         * EvidenceResolved
+         * @description A resolved marker; a trace step marker carries the step, a fact marker the fact.
+         */
+        EvidenceResolved: {
+            /** Marker */
+            marker: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "alternative" | "fact" | "trace";
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string;
+            /** Label */
+            label: string;
+            /**
+             * Mode
+             * @default value
+             * @enum {string}
+             */
+            mode: "value" | "delta" | "pct";
+            /**
+             * Qualifiers
+             * @default {}
+             */
+            qualifiers: {
+                [key: string]: string;
+            };
+            /**
+             * Status
+             * @default current
+             */
+            status: string;
+            /**
+             * Sources
+             * @default []
+             */
+            sources: string[];
+            /** Step Kind */
+            step_kind?: string | null;
+            /**
+             * Is Change
+             * @default false
+             */
+            is_change: boolean;
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+            step?: components["schemas"]["EvidenceStep"] | null;
+            fact?: components["schemas"]["EvidenceFact"] | null;
+        };
+        /** EvidenceStep */
+        EvidenceStep: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Formula */
+            formula: string | null;
+            /** Reference */
+            reference: string | null;
+            /** Notes */
+            notes: string[];
+            /** Evidence */
+            evidence: components["schemas"]["Evidence"][];
+            /** Alternatives */
+            alternatives: components["schemas"]["Alternative"][];
+            /** Depends On */
+            depends_on: components["schemas"]["StepDependency"][];
+            /** Used By */
+            used_by: components["schemas"]["StepLink"][];
+        };
+        /**
+         * EvidenceTarget
+         * @description What a marker, document citation or sentence flag points to (GET /api/evidence).
+         */
+        EvidenceTarget: components["schemas"]["EvidenceDoc"] | components["schemas"]["EvidenceFlag"] | components["schemas"]["EvidenceResolved"];
+        /** Explanation */
+        Explanation: {
+            /** Trace Id */
+            trace_id: string;
+            /** Frame */
+            frame: string;
+            /** Explanations */
+            explanations: {
+                [key: string]: string;
+            };
+        };
+        /** FactConflict */
+        FactConflict: {
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string | null;
+            /** Source */
+            source: string;
+        };
+        /** FactRef */
+        FactRef: {
+            /** Display */
+            display: string;
+            /** Marker */
+            marker: string;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit: string;
+        };
+        /** FactsEvent */
+        FactsEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "facts";
+            /** Facts */
+            facts: {
+                [key: string]: components["schemas"]["FactRef"];
+            };
         };
         /** FeedbackRequest */
         FeedbackRequest: {
@@ -839,10 +1515,149 @@ export interface components {
             /** Comment */
             comment?: string | null;
         };
+        /** Flag */
+        Flag: {
+            /** Id */
+            id: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Check */
+            check: string;
+            /** Message */
+            message: string;
+            /**
+             * Facts
+             * @default []
+             */
+            facts: string[];
+            override?: components["schemas"]["Override"] | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HeadlineValue */
+        HeadlineValue: {
+            /** Id */
+            id: string;
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string;
+        };
+        /** Issue */
+        Issue: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Status */
+            status: string;
+            /** Severity */
+            severity: string;
+            /** Fact Key */
+            fact_key: string | null;
+            /** Entity Id */
+            entity_id: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Summary */
+            summary: string;
+            /** Details Json */
+            details_json: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+            /** Resolved By */
+            resolved_by: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** Resolution */
+            resolution: string | null;
+            /**
+             * Impact
+             * @description reported traces that use the issue's fact
+             */
+            impact: number;
+            /**
+             * Dependent Traces
+             * @description current and stale traces that use the issue's fact
+             */
+            dependent_traces: number;
+        };
+        /** IssueDetail */
+        IssueDetail: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Status */
+            status: string;
+            /** Severity */
+            severity: string;
+            /** Fact Key */
+            fact_key: string | null;
+            /** Entity Id */
+            entity_id: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Summary */
+            summary: string;
+            /** Details Json */
+            details_json: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+            /** Resolved By */
+            resolved_by: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** Resolution */
+            resolution: string | null;
+            /** Affected Traces */
+            affected_traces: components["schemas"]["TraceRow"][];
+        };
+        /** IssueRow */
+        IssueRow: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Status */
+            status: string;
+            /** Severity */
+            severity: string;
+            /** Fact Key */
+            fact_key: string | null;
+            /** Entity Id */
+            entity_id: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Summary */
+            summary: string;
+            /** Details Json */
+            details_json: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+            /** Resolved By */
+            resolved_by: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** Resolution */
+            resolution: string | null;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -850,6 +1665,23 @@ export interface components {
             user: string;
             /** Password */
             password: string;
+        };
+        /** Member */
+        Member: {
+            /** Project Id */
+            project_id: string;
+            /** Object Kind */
+            object_kind: string;
+            /** Object Id */
+            object_id: string;
+            /** Origin */
+            origin: string;
+            /** Reason */
+            reason: string | null;
+            /** Added By */
+            added_by: string | null;
+            /** Added At */
+            added_at: string | null;
         };
         /** MemberRequest */
         MemberRequest: {
@@ -859,6 +1691,94 @@ export interface components {
             object_id: string;
             /** Reason */
             reason: string;
+        };
+        /** Models */
+        Models: {
+            /** Models */
+            models: string[];
+            /** Default */
+            default: string;
+            /**
+             * Error
+             * @description set when Ollama is not reachable
+             */
+            error?: string | null;
+        };
+        /** Narrative */
+        Narrative: {
+            /** Id */
+            id: string;
+            /** Request */
+            request: string;
+            /** Audience */
+            audience: string;
+            /** Project Id */
+            project_id: string | null;
+            /** Status */
+            status: string;
+            /** Text */
+            text: string | null;
+            /** Plan */
+            plan: components["schemas"]["PlannedClaim"][] | null;
+            /** Plan Flags */
+            plan_flags: components["schemas"]["PlanFlag"][] | null;
+            /** Book */
+            book: string[] | null;
+            consistency: components["schemas"]["ConsistencyReport"] | null;
+            /** Citations */
+            citations: components["schemas"]["NarrativeCitation"][] | null;
+            /** Traces */
+            traces: string[] | null;
+            /** Removed */
+            removed: components["schemas"]["RemovedClaim"][] | null;
+            /** Overrides */
+            overrides: components["schemas"]["NarrativeOverride"][] | null;
+            /** Created By */
+            created_by: string | null;
+            /** Created At */
+            created_at: string | null;
+            /** Updated At */
+            updated_at: string;
+            /** Approved By */
+            approved_by: string | null;
+            /** Approved At */
+            approved_at: string | null;
+            /** Comments */
+            comments: components["schemas"]["NarrativeComment"][];
+            /**
+             * Outdated
+             * @description why the narrative no longer matches the data (GET /api/narratives/{nid} only)
+             */
+            outdated?: string[] | null;
+        };
+        /**
+         * NarrativeCitation
+         * @description A stored narrative citation: no offsets (the frontend locates them in the text).
+         */
+        NarrativeCitation: {
+            /** Marker */
+            marker: string;
+            /** Status */
+            status: string;
+            /** Written */
+            written: string | null;
+            /** Label */
+            label: string | null;
+            /** Sources */
+            sources: string[];
+            /** Qualifiers */
+            qualifiers: {
+                [key: string]: string;
+            };
+        };
+        /** NarrativeComment */
+        NarrativeComment: {
+            /** User */
+            user: string;
+            /** At */
+            at: string;
+            /** Text */
+            text: string;
         };
         /** NarrativeCreate */
         NarrativeCreate: {
@@ -871,6 +1791,78 @@ export interface components {
             audience: string;
             /** Project */
             project?: string | null;
+        };
+        /** NarrativeDoneEvent */
+        NarrativeDoneEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "done";
+            narrative: components["schemas"]["Narrative"];
+            /** Consistency Ok */
+            consistency_ok: boolean;
+            consistency: components["schemas"]["ConsistencyReport"] | null;
+        };
+        /**
+         * NarrativeDraftEvent
+         * @description One event of a narrative draft stream (POST /api/narratives/{nid}/draft).
+         */
+        NarrativeDraftEvent: components["schemas"]["ProgressEvent"] | components["schemas"]["RepairEvent"] | components["schemas"]["NarrativeDoneEvent"] | components["schemas"]["ErrorEvent"];
+        /** NarrativeOverride */
+        NarrativeOverride: {
+            /** Flag Id */
+            flag_id: string;
+            /** Reason */
+            reason: string;
+            /** User */
+            user: string;
+            /** At */
+            at: string;
+            /** Check */
+            check?: string | null;
+        };
+        /** NarrativeRow */
+        NarrativeRow: {
+            /** Id */
+            id: string;
+            /** Request */
+            request: string;
+            /** Audience */
+            audience: string;
+            /** Project Id */
+            project_id: string | null;
+            /** Status */
+            status: string;
+            /** Updated At */
+            updated_at: string;
+            /** Flags Open */
+            flags_open: number;
+            /** Flags Overridden */
+            flags_overridden: number;
+            /**
+             * Outdated
+             * @description an approved narrative whose cited data changed
+             */
+            outdated: boolean;
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By */
+            approved_by: string | null;
+        };
+        /** Ok */
+        Ok: {
+            /** Ok */
+            ok: boolean;
+        };
+        /** Override */
+        Override: {
+            /** Reason */
+            reason: string;
+            /** User */
+            user: string;
+            /** At */
+            at: string;
         };
         /** OverrideRequest */
         OverrideRequest: {
@@ -886,12 +1878,147 @@ export interface components {
              */
             project?: string | null;
         };
+        /** OverrideResult */
+        OverrideResult: {
+            fact: components["schemas"]["EvidenceFact"];
+            /**
+             * Stale
+             * @description traces marked stale by the change
+             */
+            stale: string[];
+        };
+        /** Overview */
+        Overview: {
+            /** Cards */
+            cards: components["schemas"]["OverviewCard"][];
+            /** Open Issues */
+            open_issues: {
+                [key: string]: number;
+            };
+            /** Stale Traces */
+            stale_traces: number;
+        };
+        /** OverviewCard */
+        OverviewCard: {
+            /** Trace Id */
+            trace_id: string;
+            /** Module */
+            module: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Headline */
+            headline: {
+                [key: string]: components["schemas"]["HeadlineValue"];
+            };
+        };
+        /** PlanFlag */
+        PlanFlag: {
+            /** Id */
+            id: string;
+            /** Check */
+            check: string;
+            /** Claim */
+            claim?: string | null;
+            /** Message */
+            message: string;
+        };
         /** PlanUpdate */
         PlanUpdate: {
             /** Claims */
             claims: {
                 [key: string]: unknown;
             }[];
+        };
+        /** PlannedClaim */
+        PlannedClaim: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "value" | "comparison" | "change" | "trend" | "share";
+            /** Bindings */
+            bindings: string[];
+            /** Intent */
+            intent: string;
+        };
+        /** Profile */
+        Profile: {
+            /** Company */
+            company: string;
+            /** Reporting Year */
+            reporting_year: number;
+            /** Entity Types */
+            entity_types: string[];
+            /** Calc Modules */
+            calc_modules: {
+                [key: string]: components["schemas"]["CalcModule"];
+            };
+            /** Project Kinds */
+            project_kinds: string[];
+            /**
+             * Assumption Keys
+             * @description facts whose attribute allows a project assumption (source rule project_override)
+             */
+            assumption_keys: string[];
+        };
+        /** ProgressEvent */
+        ProgressEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "progress";
+            /**
+             * Step
+             * @description narrative draft: writing | repair
+             */
+            step?: string | null;
+        };
+        /** Project */
+        Project: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string | null;
+            /** Status */
+            status: string;
+            /** Period From */
+            period_from: string | null;
+            /** Period To */
+            period_to: string | null;
+        };
+        /** ProjectDetail */
+        ProjectDetail: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string | null;
+            /** Status */
+            status: string;
+            /** Period From */
+            period_from: string | null;
+            /** Period To */
+            period_to: string | null;
+            /** Updated At */
+            updated_at: string | null;
+            /** Definition */
+            definition: {
+                [key: string]: unknown;
+            };
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Assumptions */
+            assumptions: string[];
         };
         /** ReasonRequest */
         ReasonRequest: {
@@ -900,6 +2027,13 @@ export interface components {
              * @default
              */
             reason: string;
+        };
+        /** RecomputeFailed */
+        RecomputeFailed: {
+            /** Old */
+            old: string;
+            /** Error */
+            error: string;
         };
         /** RecomputeRequest */
         RecomputeRequest: {
@@ -911,6 +2045,20 @@ export interface components {
             /** Project */
             project?: string | null;
         };
+        /** RecomputeResult */
+        RecomputeResult: {
+            /** Recomputed */
+            recomputed: components["schemas"]["Recomputed"][];
+            /** Failed */
+            failed: components["schemas"]["RecomputeFailed"][];
+        };
+        /** Recomputed */
+        Recomputed: {
+            /** Old */
+            old: string;
+            /** New */
+            new: string;
+        };
         /** RemoveOverrideRequest */
         RemoveOverrideRequest: {
             /** Reason */
@@ -918,10 +2066,263 @@ export interface components {
             /** Project */
             project?: string | null;
         };
+        /** RemovedClaim */
+        RemovedClaim: {
+            /** Claim */
+            claim: string;
+            /** Sentence */
+            sentence: string;
+            /** Reason */
+            reason: string;
+        };
+        /** RepairEvent */
+        RepairEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "repair";
+            /** Attempt */
+            attempt?: number | null;
+            /** Kinds */
+            kinds?: string[] | null;
+            /** Problems */
+            problems: string[];
+        };
         /** ResolveRequest */
         ResolveRequest: {
             /** Resolution */
             resolution: string;
+        };
+        /**
+         * Resolved
+         * @description What a marker stands for: value, unit and the frame of the value.
+         */
+        Resolved: {
+            /** Marker */
+            marker: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "trace" | "fact" | "alternative";
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string;
+            /** Label */
+            label: string;
+            /**
+             * Mode
+             * @default value
+             * @enum {string}
+             */
+            mode: "value" | "delta" | "pct";
+            /**
+             * Qualifiers
+             * @default {}
+             */
+            qualifiers: {
+                [key: string]: string;
+            };
+            /**
+             * Status
+             * @default current
+             */
+            status: string;
+            /**
+             * Sources
+             * @default []
+             */
+            sources: string[];
+            /** Step Kind */
+            step_kind?: string | null;
+            /**
+             * Is Change
+             * @default false
+             */
+            is_change: boolean;
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+        };
+        /** StaleResult */
+        StaleResult: {
+            /**
+             * Stale
+             * @description traces marked stale by the change
+             */
+            stale: string[];
+        };
+        /** StepDependency */
+        StepDependency: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Marker */
+            marker: string;
+        };
+        /** StepLink */
+        StepLink: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /** TextEvent */
+        TextEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "text";
+            /** Text */
+            text: string;
+        };
+        /** ThinkingEvent */
+        ThinkingEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "thinking";
+        };
+        /** ToolCallEvent */
+        ToolCallEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tool_call";
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Input */
+            input: unknown;
+        };
+        /** ToolResultEvent */
+        ToolResultEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tool_result";
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Is Error */
+            is_error: boolean;
+            /** Preview */
+            preview: string;
+        };
+        /** TraceDetail */
+        TraceDetail: {
+            /** Trace Id */
+            trace_id: string;
+            /** Module */
+            module: string;
+            /** Module Version */
+            module_version: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Headline */
+            headline: {
+                [key: string]: components["schemas"]["HeadlineValue"];
+            };
+            /** Period */
+            period: string | null;
+            /** Scope */
+            scope: string | null;
+            /** Scenario */
+            scenario: string;
+            /** Project */
+            project: string | null;
+            /** Status */
+            status: string;
+            /** Created At */
+            created_at: string;
+            /**
+             * Trace
+             * @description the stored trace (tracecalc Trace as JSON)
+             */
+            trace: {
+                [key: string]: unknown;
+            };
+            /** Inputs */
+            inputs: components["schemas"]["CalcInput"][];
+        };
+        /** TraceRow */
+        TraceRow: {
+            /** Trace Id */
+            trace_id: string;
+            /** Module */
+            module: string;
+            /** Module Version */
+            module_version: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Headline */
+            headline: {
+                [key: string]: components["schemas"]["HeadlineValue"];
+            };
+            /** Period */
+            period: string | null;
+            /** Scope */
+            scope: string | null;
+            /** Scenario */
+            scenario: string;
+            /** Project */
+            project: string | null;
+            /** Status */
+            status: string;
+            /** Created At */
+            created_at: string;
+        };
+        /** Turn */
+        Turn: {
+            /** Id */
+            id: string;
+            /** Seq */
+            seq: number;
+            /** User */
+            user: string;
+            /** Message */
+            message: string;
+            /** Focus */
+            focus: string | null;
+            /** Created At */
+            created_at: string;
+            done: components["schemas"]["DoneEvent"] | null;
+        };
+        /** UncitedNumber */
+        UncitedNumber: {
+            /** Text */
+            text: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+        };
+        /** User */
+        User: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "analyst" | "head" | "engineer" | "sales" | "auditor" | "admin";
         };
         /** ValidationError */
         ValidationError: {
@@ -964,9 +2365,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["User"];
                 };
             };
             /** @description Validation Error */
@@ -995,9 +2394,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
         };
@@ -1017,9 +2414,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["User"][];
                 };
             };
         };
@@ -1039,9 +2434,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["User"];
                 };
             };
         };
@@ -1061,9 +2454,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Profile"];
                 };
             };
         };
@@ -1085,9 +2476,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Overview"];
                 };
             };
             /** @description Validation Error */
@@ -1119,9 +2508,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["Project"][];
                 };
             };
             /** @description Validation Error */
@@ -1152,9 +2539,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ProjectDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1188,9 +2573,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["Member"][];
                 };
             };
             /** @description Validation Error */
@@ -1225,9 +2608,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description Validation Error */
@@ -1264,9 +2645,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description Validation Error */
@@ -1303,9 +2682,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description Validation Error */
@@ -1342,9 +2719,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description Validation Error */
@@ -1378,9 +2753,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["Document"][];
                 };
             };
             /** @description Validation Error */
@@ -1411,9 +2784,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["DocumentDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1445,9 +2816,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["Entity"][];
                 };
             };
             /** @description Validation Error */
@@ -1478,9 +2847,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["EntityDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1513,9 +2880,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["EvidenceFact"];
                 };
             };
             /** @description Validation Error */
@@ -1549,9 +2914,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["Issue"][];
                 };
             };
             /** @description Validation Error */
@@ -1582,9 +2945,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["IssueDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1619,9 +2980,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["IssueRow"];
                 };
             };
             /** @description Validation Error */
@@ -1656,9 +3015,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["OverrideResult"];
                 };
             };
             /** @description Validation Error */
@@ -1693,9 +3050,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["StaleResult"];
                 };
             };
             /** @description Validation Error */
@@ -1729,9 +3084,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["TraceRow"][];
                 };
             };
             /** @description Validation Error */
@@ -1763,9 +3116,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Comparison"];
                 };
             };
             /** @description Validation Error */
@@ -1796,9 +3147,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["TraceDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1832,9 +3181,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Explanation"];
                 };
             };
             /** @description Validation Error */
@@ -1900,9 +3247,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CalcRunResult"];
                 };
             };
             /** @description Validation Error */
@@ -1935,9 +3280,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["RecomputeResult"];
                 };
             };
             /** @description Validation Error */
@@ -1972,9 +3315,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["AuditEntry"][];
                 };
             };
             /** @description Validation Error */
@@ -2003,13 +3344,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description The audit log as CSV */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "text/csv": string;
                 };
             };
             /** @description Validation Error */
@@ -2040,9 +3381,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["EvidenceTarget"];
                 };
             };
             /** @description Validation Error */
@@ -2073,9 +3412,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["NarrativeRow"][];
                 };
             };
             /** @description Validation Error */
@@ -2108,9 +3445,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Narrative"];
                 };
             };
             /** @description Validation Error */
@@ -2141,9 +3476,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Narrative"];
                 };
             };
             /** @description Validation Error */
@@ -2178,9 +3511,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Narrative"];
                 };
             };
             /** @description Validation Error */
@@ -2211,9 +3542,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Narrative"];
                 };
             };
             /** @description Validation Error */
@@ -2238,13 +3567,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Server-sent events, one JSON event per data line */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "text/event-stream": components["schemas"]["NarrativeDraftEvent"];
                 };
             };
             /** @description Validation Error */
@@ -2279,9 +3608,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Narrative"];
                 };
             };
             /** @description Validation Error */
@@ -2316,7 +3643,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["Narrative"];
                 };
             };
             /** @description Validation Error */
@@ -2343,13 +3670,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description The narrative as PDF */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/pdf": string;
                 };
             };
             /** @description Validation Error */
@@ -2380,9 +3707,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["Conversation"][];
                 };
             };
             /** @description Validation Error */
@@ -2415,9 +3740,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ConversationDetail"];
                 };
             };
             /** @description Validation Error */
@@ -2448,9 +3771,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ConversationDetail"];
                 };
             };
             /** @description Validation Error */
@@ -2481,9 +3802,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description Validation Error */
@@ -2510,13 +3829,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
+            /** @description Server-sent events, one JSON event per data line */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "text/event-stream": components["schemas"]["ChatEvent"];
                 };
             };
             /** @description Validation Error */
@@ -2549,9 +3868,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description Validation Error */
@@ -2580,9 +3897,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Models"];
                 };
             };
         };
@@ -2602,9 +3917,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["Claim"][];
                 };
             };
         };

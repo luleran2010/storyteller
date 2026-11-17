@@ -23,9 +23,9 @@ export function narrativeReport(text: string, stored: NarrativeCitation[] | null
       written_start: ws !== null && ws >= prevEnd ? ws : null,
       resolved: c && c.status !== 'document' ? {
         marker: m.raw, kind: m.raw.includes('fact:') ? 'fact' : 'trace', value: '', unit: '', label: c.label ?? '',
-        qualifiers: c.qualifiers ?? {}, status: 'current', sources: c.sources ?? [],
+        mode: 'value', qualifiers: c.qualifiers ?? {}, status: 'current', sources: c.sources ?? [], is_change: false, notes: [],
       } : null,
-      message: null,
+      message: null, auto: false,
     })
     prevEnd = m.end
   }

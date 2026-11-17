@@ -178,7 +178,7 @@ async function flagWrong() {
         <button v-for="(e, i) in evidenceList" :key="i" class="card" @click="ev.open(docMarker(e))">
           <div class="row"><FileText class="ico" /><span class="label grow">{{ basename(e.source) }}</span>
             <StatusBadge :status="e.status ?? 'unknown'" /></div>
-          <div class="caption">{{ [e.locator, formatDate((e.doc_date ?? e.date) as string | null)].filter(x => x && x !== '—').join(' · ') }}</div>
+          <div class="caption">{{ [e.locator, formatDate(e.doc_date ?? null)].filter(x => x && x !== '—').join(' · ') }}</div>
           <blockquote v-if="e.quote" :class="{ current: e.status === 'current' }">“{{ e.quote }}”</blockquote>
         </button>
       </section>

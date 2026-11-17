@@ -56,7 +56,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDoc))
       <div class="group">{{ t.scope.active }}</div>
       <button v-for="p in active" :key="p.id" role="option" :aria-selected="p.id === projectId" @click="choose(p.id)">
         <Briefcase class="ico" />
-        <span class="grow">{{ p.name }}<span class="caption kind">{{ p.kind.replace(/_/g, ' ') }}</span></span>
+        <span class="grow">{{ p.name }}<span class="caption kind">{{ (p.kind ?? '').replace(/_/g, ' ') }}</span></span>
         <Check v-if="p.id === projectId" class="ico" />
       </button>
     </div>

@@ -188,7 +188,7 @@ const activity = useQuery({
                     <td class="obj"><RouterLink v-if="memberLink(m)" :to="memberLink(m)!">{{ m.object_id }}</RouterLink><span v-else>{{ m.object_id }}</span></td>
                     <td><StatusBadge :status="ORIGIN_TONE[m.origin] ?? 'unknown'" :label="m.origin" /></td>
                     <td class="caption reason">{{ m.reason }}</td>
-                    <td class="caption">{{ m.actor }}</td>
+                    <td class="caption">{{ m.added_by }}</td>
                     <td class="acts">
                       <template v-if="m.origin === 'suggested'">
                         <AuditButton label="Confirm" size="sm" variant="primary" reason-optional :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed" :action="r => decide(m, 'confirm', r)" />

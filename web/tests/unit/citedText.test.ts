@@ -90,9 +90,9 @@ describe('CitedText edge cases', () => {
   it('marks project-assumption values with a label', () => {
     const text = 'The vessel runs 6,000 h {{fact:T1/vessel.V20.running_hours}} per year.'
     const out = buildCited({ text, citations: { uncited: [], citations: [{ marker: '{{fact:T1/vessel.V20.running_hours}}', start: 24, end: 61,
-      status: 'ok', written: '6,000', written_start: 16, message: null,
+      status: 'ok', written: '6,000', written_start: 16, message: null, auto: false,
       resolved: { marker: '{{fact:T1/vessel.V20.running_hours}}', kind: 'fact', value: '6000', unit: 'h', label: 'Running hours',
-        qualifiers: { project: 'T1' }, status: 'current', sources: [] } }] } })
+        mode: 'value', qualifiers: { project: 'T1' }, status: 'current', sources: [], is_change: false, notes: [] } }] } })
     expect(out.chips[0]).toMatchObject({ text: '6,000 h', status: 'project_assumption' })
     expect(dom(out.html).querySelector('.cite-label')?.textContent).toContain('project assumption')
   })
