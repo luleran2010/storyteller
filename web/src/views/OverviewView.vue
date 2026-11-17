@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Overview (plan 3.1). All projects: one card per project with what the Projects list shows (name and id, kind,
-// period, status, members, open issues, assumptions); a card opens the project's overview. Then data health and
-// recent activity. With a project selected the overview is that project's page (summary, members, assumptions,
-// rules, activity) with the project's data health in its summary.
-import { computed } from 'vue'
+// Overview (plan 3.1). All projects: the project list (plan 3.8) as cards (name and id, kind, period, status,
+// members, open issues, assumptions), filtered by kind and status, with New project; a card opens the project's
+// overview. Then data health and recent activity. With a project selected the overview is that project's page
+// (summary, members, assumptions, rules, activity) with the project's data health in its summary.
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQueries, useQuery } from '@tanstack/vue-query'
 import { ArrowRight, Briefcase } from 'lucide-vue-next'
@@ -27,10 +27,13 @@ const company = computed(() => !projectId.value)
 useCrumbs(() => (company.value ? [{ label: t.nav.overview }] : []))
 
 const projects = useProjects()
-// active projects first, then archived, each by name
-const list = computed(() => [...(projects.data.value ?? [])].sort((a, b) =>
-  Number(a.status === 'archived') - Number(b.status === 'archived') || a.name.localeCompare(b.name)))
-// the same queries as the Projects list, so both screens share the cache
+// filter by kind and status (active by default); active projects first, then archived, each by name
+const kind = ref('')
+const status = ref('active')
+const kinds = computed(() => [...new Set((projects.data.value ?? []).map(p => p.kind).filter((k): k is string => !!k))].sort())
+const list = computed(() => (projects.data.value ?? [])
+  .filter(p => (!kind.value || p.kind === kind.value) && (!status.value || p.status === status.value))
+  .sort((a, b) => Number(a.status === 'archived') - Number(b.status === 'archived') || a.name.localeCompare(b.name)))
 const details = useQueries({ queries: computed(() => list.value.map(p => ({
   queryKey: ['project', p.id], queryFn: () => get<ProjectDetail>(`/projects/${p.id}`), enabled: company.value }))) })
 const issues = useQueries({ queries: computed(() => list.value.map(p => ({
@@ -64,9 +67,15 @@ const ACTION: Record<string, string> = {
     <section class="block">
       <div class="row head">
         <h2>{{ t.nav.projects }}</h2><span class="count">{{ list.length }}</span>
-        <span class="spacer" /><RouterLink class="caption" :to="{ name: 'projects' }">Manage projects <ArrowRight class="ico" /></RouterLink>
+        <span class="spacer" />
+        <button class="btn primary" disabled title="Not available yet: project definitions live in the company profile (projects.yaml) and the API has no write path for them">New project</button>
       </div>
-      <QueryState :loading="projects.isLoading.value" :error="projects.error.value" :empty="!list.length" empty-text="No projects defined yet." @retry="projects.refetch()">
+      <div class="toolbar">
+        <select v-model="kind" class="select" aria-label="Kind"><option value="">All kinds</option><option v-for="k in kinds" :key="k" :value="k">{{ k.replace(/_/g, ' ') }}</option></select>
+        <select v-model="status" class="select" aria-label="Status"><option value="active">Active</option><option value="archived">Archived</option><option value="">All</option></select>
+      </div>
+      <QueryState :loading="projects.isLoading.value" :error="projects.error.value" :empty="!list.length"
+        :empty-text="projects.data.value?.length ? 'No projects match these filters.' : 'No projects defined yet.'" @retry="projects.refetch()">
         <div class="cards">
           <article v-for="(p, i) in list" :key="p.id" class="card panel" :class="{ archived: p.status === 'archived' }"
             data-testid="project-card" @click="open(p.id)">
@@ -120,6 +129,7 @@ const ACTION: Record<string, string> = {
 .ico { width: 14px; height: 14px; vertical-align: -2px; }
 .block { margin-bottom: var(--space-6); }
 .head { gap: var(--space-3); margin-bottom: var(--space-3); }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-3); }
 .card { padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); cursor: pointer; }
 .card:hover { background: var(--bg-muted); }

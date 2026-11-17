@@ -21,7 +21,7 @@ const router = useRouter()
 const evidence = useEvidence()
 
 // no "Projects" item: the all-projects overview lists every project and a selected project's overview is its
-// page; the full list stays under "Manage projects…" in the switcher
+// page; "Manage projects…" in the switcher opens the All-projects overview
 const nav = [
   { name: 'overview', label: t.nav.overview, icon: LayoutDashboard },
   { name: 'documents', label: t.nav.documents, icon: FileText },
@@ -32,7 +32,7 @@ const nav = [
   { name: 'claims', label: t.nav.claims, icon: ShieldCheck },
 ]
 const sections: Record<string, string> = {
-  overview: 'overview', projects: 'overview', project: 'overview', documents: 'documents', document: 'documents',
+  overview: 'overview', project: 'overview', documents: 'documents', document: 'documents',
   issues: 'issues', calcs: 'calcs', calc: 'calcs', narratives: 'narratives', narrative: 'narratives', chat: 'chat',
   claims: 'claims', settings: 'settings',
 }

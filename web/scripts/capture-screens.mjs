@@ -124,7 +124,7 @@ for (const tab of ['summary', 'assumptions', 'members', 'rules', 'activity']) {
 await go('/issues?scope=all'); await snap('S8a-issues')
 await go('/claims?scope=all'); await snap('S8b-claims')
 await go('/?scope=all'); await snap('X-overview')
-await go('/projects?scope=all'); await snap('X-projects')
+await go('/?scope=all'); await snap('X-projects')
 await go('/settings?scope=all'); await snap('X-settings')
 await go('/audit?scope=all'); await snap('X-audit')
 await go('/documents/' + 'facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx'.split('/').map(encodeURIComponent).join('/') + '?scope=all'); await snap('X-document')

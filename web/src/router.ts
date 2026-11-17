@@ -6,7 +6,8 @@ import { safeStorage } from '@/lib/storage'
 const routes: RouteRecordRaw[] = [
   { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'), meta: { public: true } },
   { path: '/', name: 'overview', component: () => import('@/views/OverviewView.vue') },
-  { path: '/projects', name: 'projects', component: () => import('@/views/ProjectsView.vue') },
+  // the project list is the All-projects overview
+  { path: '/projects', redirect: { name: 'overview', query: { scope: 'all' } } },
   // a project's page is its overview (the overview with the project selected); old links and project chips land there
   { path: '/projects/:id', name: 'project', redirect: to => ({ name: 'overview', query: { ...to.query, project: String(to.params.id) } }) },
   { path: '/documents', name: 'documents', component: () => import('@/views/DocumentsView.vue') },

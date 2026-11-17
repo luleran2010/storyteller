@@ -29,7 +29,8 @@ function sub(p: Project | null | undefined): string {
 }
 
 function choose(id: string | null) { setProject(id); open.value = false }
-function manage() { open.value = false; router.push({ name: 'projects' }) }
+// the project list (with its filters) is the All-projects overview
+function manage() { open.value = false; router.push({ name: 'overview', query: { scope: 'all' } }) }
 async function toggle() {
   open.value = !open.value
   if (open.value) { await nextTick(); list.value?.querySelector<HTMLElement>('[aria-selected="true"], button')?.focus() }
