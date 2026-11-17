@@ -2,21 +2,21 @@
 // Issue detail (plan 3.3): competing values side by side with their evidence, the applied rule, affected
 // calculations, and the actions for the issue type. Every action carries a reason and an audit entry (rule 3);
 // an override marks dependent traces stale and offers "recompute now".
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { RefreshCw, MessageCircle, FileText } from 'lucide-vue-next'
-import { useRouter } from 'vue-router'
+import { FileText, ArrowLeftRight, AlertCircle, CalendarX, Clock, Ban, Info, CheckCircle2, User, ShieldCheck, LineChart } from 'lucide-vue-next'
 import { get, post } from '@/api/client'
-import type { EvidenceFact, Issue, TraceRow } from '@/api/types'
+import type { Evidence, EvidenceFact, Issue, TraceRow } from '@/api/types'
 import { useSession } from '@/stores/session'
 import { useUi } from '@/stores/ui'
 import { useEvidence } from '@/composables/useEvidence'
 import { basename, formatDate, formatValue, humanize } from '@/lib/format'
 import { docPath } from '@/router'
-import AuditButton from './AuditButton.vue'
+import ReasonField from './ReasonField.vue'
+import EvidenceItem from './EvidenceItem.vue'
+import Banner from './Banner.vue'
 import StatusBadge from './StatusBadge.vue'
 import ValueCell from './ValueCell.vue'
-import EntityChip from './EntityChip.vue'
 import ProjectChip from './ProjectChip.vue'
 import QueryState from './QueryState.vue'
 import { t } from '@/strings'
@@ -26,7 +26,6 @@ const session = useSession()
 const ui = useUi()
 const qc = useQueryClient()
 const ev = useEvidence()
-const router = useRouter()
 
 type Detail = Issue & { affected_traces: TraceRow[]; resolution?: string | null; resolved_by?: string | null; resolved_at?: string | null }
 const q = useQuery({ queryKey: computed(() => ['issue', props.id]), queryFn: () => get<Detail>(`/issues/${encodeURIComponent(props.id)}`) })
@@ -92,117 +91,171 @@ async function recompute() {
 }
 const canAct = computed(() => session.can('override') && issue.value?.status === 'open')
 const noPerm = computed(() => (issue.value?.status !== 'open' ? 'This issue is resolved' : t.common.notAllowed))
-function askInChat() { router.push({ name: 'chat', query: { focus: issue.value?.entity_id ? `entity:${issue.value.entity_id}` : undefined } }) }
+
+// -- presentation (S8a detail) ---------------------------------------------------------------------------------------
+const TYPE: Record<string, { label: string; icon: unknown; tone: string }> = {
+  conflict: { label: 'Conflict', icon: ArrowLeftRight, tone: 'error' },
+  plausibility: { label: 'Plausibility', icon: AlertCircle, tone: 'warning' },
+  coverage: { label: 'Coverage gap', icon: CalendarX, tone: 'warning' },
+  expired_source: { label: 'Expired source', icon: Clock, tone: 'warning' },
+  unsupported_claim: { label: 'Unapproved claim', icon: Ban, tone: 'error' },
+  missing_context: { label: 'Missing context', icon: Info, tone: 'neutral' },
+}
+const typeInfo = computed(() => TYPE[issue.value?.type ?? ''] ?? { label: humanize(issue.value?.type ?? ''), icon: Info, tone: 'neutral' })
+const heading = computed(() => {
+  const i = issue.value
+  if (!i) return ''
+  const attr = i.fact_key ? humanize(i.fact_key.split('.').slice(-1)[0]) : null
+  return [i.entity_id, attr].filter(Boolean).join('  ·  ') || i.summary
+})
+const metaLine = computed(() => {
+  const i = issue.value
+  if (!i) return ''
+  return [i.fact_key, i.project_id ? `project ${i.project_id}` : 'company level', i.status === 'open' ? `open since ${formatDate(i.created_at)}` : null].filter(Boolean).join('  ·  ')
+})
+const factMarker = computed(() => (issue.value?.fact_key ? `{{fact:${issue.value.project_id ? `${issue.value.project_id}/` : ''}${issue.value.fact_key}}}` : null))
+/** marker of a competing value: the matching rejected alternative of the fact ({{fact:key~N}}, 1-based) */
+function altMarker(c: Candidate) {
+  const i = fact.data.value?.alternatives?.findIndex(a => a.evidence?.source === c.doc) ?? -1
+  return i >= 0 && factMarker.value ? factMarker.value.replace(/\}\}$/, `~${i + 1}}}`) : null
+}
+function evidenceOf(c: Candidate): Evidence {
+  return { source: c.doc, status: (c.status as Evidence['status']) ?? 'unknown', quote: c.quote ?? null }
+}
+const headlineTraces = computed(() => (issue.value?.affected_traces ?? []).filter(tr => tr.scenario !== 'what_if'))
+
+// -- decision: one choice, one reason, "Save decision" (every action carries a reason and an audit entry) ---------------
+interface Option { key: string; label: string; disabled?: boolean; title?: string; run?: (reason: string) => Promise<void> }
+const options = computed<Option[]>(() => {
+  const i = issue.value
+  if (!i) return []
+  const out: Option[] = []
+  if (i.type === 'conflict') {
+    const w = candidates.value.find(c => c.role === 'winner')
+    out.push({ key: 'winner', label: `Accept rule winner${w ? ` (${basename(w.doc)})` : ''}`,
+      run: r => resolve(`Accepted rule winner${w ? ` ${formatValue(w.value, w.unit)}` : ''}. ${r}`) })
+    candidates.value.filter(c => c.role === 'competing').forEach((c, k) => out.push({ key: `cand-${k}`, label: `Choose ${basename(c.doc)} value`,
+      run: r => override(c.value, c.unit, r, `Chose ${basename(c.doc)}`) }))
+    out.push({ key: 'contact', label: 'Needs supplier contact', disabled: true, title: 'Not available yet: the API has no way to keep an issue open with a status such as "needs supplier contact"' })
+  } else if (i.type === 'plausibility') {
+    if (converted.value) out.push({ key: 'convert', label: `Accept diagnosis (convert to ${converted.value} ${details.value.unit ?? ''})`,
+      run: r => override(converted.value!.replace(/,/g, ''), String(details.value.unit ?? ''), r, 'Accepted unit diagnosis') })
+    out.push({ key: 'reject', label: 'Reject value', run: r => resolve(`Rejected implausible value. ${r}`) })
+  } else if (i.type === 'coverage') {
+    out.push({ key: 'ack', label: 'Acknowledge with explanation', run: r => resolve(`Acknowledged: ${r}`) })
+  } else if (i.type === 'unsupported_claim') {
+    out.push({ key: 'handled', label: 'Mark as handled', run: r => resolve(r) })
+  } else {
+    out.push({ key: 'resolve', label: 'Resolve', run: r => resolve(r) })
+  }
+  return out
+})
+const choice = ref('')
+watch(options, o => { if (!o.some(x => x.key === choice.value)) choice.value = o.find(x => !x.disabled)?.key ?? '' }, { immediate: true })
+const reason = ref('')
+const reasonError = ref('')
+const saving = ref(false)
+async function save() {
+  const opt = options.value.find(o => o.key === choice.value)
+  if (!opt?.run) return
+  if (!reason.value.trim()) { reasonError.value = t.common.reasonRequired; return }
+  saving.value = true; reasonError.value = ''
+  try { await opt.run(reason.value.trim()); reason.value = '' } catch (e) { reasonError.value = (e as Error).message } finally { saving.value = false }
+}
+const decisionNote = computed(() => {
+  if (issue.value?.type === 'conflict') return `Accepting the rule winner keeps the value, so no trace becomes stale. Choosing another value creates an override and marks the ${issue.value.affected_traces.length} trace${issue.value.affected_traces.length === 1 ? '' : 's'} stale.`
+  if (issue.value?.type === 'plausibility') return 'Converting creates an override and marks dependent traces stale. Rejecting keeps the value now in use.'
+  return 'The decision and its reason are written to the audit log.'
+})
 </script>
 
 <template>
   <QueryState :loading="q.isLoading.value" :error="q.error.value" @retry="q.refetch()">
-    <div v-if="issue" class="detail stack" data-testid="issue-detail">
-      <div class="row">
-        <StatusBadge :status="issue.type === 'conflict' ? 'conflict' : issue.status === 'open' ? 'open' : 'resolved'" :label="humanize(issue.type)" />
-        <StatusBadge :status="issue.severity === 'high' ? 'mismatch' : 'pending'" :label="issue.severity" />
-        <StatusBadge v-if="issue.status !== 'open'" status="resolved" />
-        <EntityChip v-if="issue.entity_id" :id="issue.entity_id" />
+    <div v-if="issue" class="detail" data-testid="issue-detail">
+      <!-- detail header: status + "<entity> · <attribute>", meta line -->
+      <div class="d-head">
+        <span class="status-text" :class="`fg-${typeInfo.tone}`"><component :is="typeInfo.icon" aria-hidden="true" />{{ typeInfo.label }}</span>
+        <h2 class="d-title">{{ heading }}</h2>
         <ProjectChip v-if="issue.project_id" :id="issue.project_id" />
-        <span class="spacer" />
-        <button class="btn sm" @click="askInChat"><MessageCircle class="ico" />Ask in chat</button>
       </div>
-      <h2 class="summary">{{ issue.summary }}</h2>
-      <div v-if="issue.fact_key" class="caption mono">{{ issue.fact_key }}</div>
+      <div class="caption meta">{{ metaLine }}</div>
+      <p class="summary">{{ issue.summary }}</p>
 
-      <div v-if="issue.status !== 'open'" class="panel panel-pad resolved">
+      <div v-if="issue.status !== 'open'" class="resolved">
         <div class="label">Resolved by {{ issue.resolved_by }} · {{ formatDate(issue.resolved_at, true) }}</div>
         <div>{{ issue.resolution }}</div>
       </div>
 
-      <!-- competing values side by side -->
+      <!-- competing values side by side, each with its evidence -->
       <section v-if="candidates.length">
-        <div class="section-label">Values</div>
+        <h3 class="sec">{{ issue.type === 'conflict' ? 'Competing values' : 'Values' }}</h3>
         <div class="values">
-          <div v-for="(c, i) in candidates" :key="i" class="value panel" :class="c.role" data-testid="candidate">
-            <div class="row">
-              <span class="value-headline">{{ formatValue(c.value, c.unit) }}</span>
-              <StatusBadge v-if="c.role === 'winner'" status="current" label="used (rule winner)" />
-              <StatusBadge v-else-if="c.role === 'implausible'" status="mismatch" label="implausible" />
-              <StatusBadge v-else status="conflict" label="competing" />
+          <div v-for="(c, i) in candidates" :key="i" class="value" data-testid="candidate">
+            <div class="value-row">
+              <ValueCell v-if="c.role === 'winner'" :value="c.value" :unit="c.unit" :marker="factMarker" from="data issue" />
+              <ValueCell v-else-if="altMarker(c)" :value="c.value" :unit="c.unit" :marker="altMarker(c)" status="unverified" from="data issue" />
+              <span v-else class="cite st-unverified">{{ formatValue(c.value, c.unit) }}</span>
+              <span v-if="c.role === 'winner'" class="status-text fg-success"><CheckCircle2 aria-hidden="true" />rule winner</span>
+              <span v-else-if="c.role === 'implausible'" class="status-text fg-error"><AlertCircle aria-hidden="true" />implausible</span>
+              <span v-else class="status-text muted"><User aria-hidden="true" />competing</span>
             </div>
-            <button class="btn link sm doc" @click="ev.open(`[${c.doc}]`, 'data issue')"><FileText class="ico" />{{ basename(c.doc) }}</button>
-            <StatusBadge v-if="c.status" :status="c.status" />
-            <blockquote v-if="c.quote">“{{ c.quote }}”</blockquote>
-            <div v-if="c.reason" class="caption">{{ c.reason }}</div>
-            <div v-if="c.role !== 'winner' && issue.type === 'conflict'" class="act">
-              <AuditButton label="Use this value" size="sm" :disabled="!canAct" :disabled-reason="noPerm"
-                title="Use this value instead of the rule winner"
-                :description="`Creates a manual override of ${issue.fact_key} = ${formatValue(c.value, c.unit)}. Dependent calculations become stale.`"
-                :action="r => override(c.value, c.unit, r, `Chose ${basename(c.doc)}`)" />
-            </div>
+            <EvidenceItem v-if="c.doc" :evidence="evidenceOf(c)" :rejection="c.role !== 'winner' ? c.reason : null" @open="m => ev.open(m, 'data issue')" />
           </div>
         </div>
-        <div v-if="fact.data.value?.rule" class="caption rule">Applied rule: <strong>{{ fact.data.value.rule }}</strong></div>
+      </section>
+
+      <section v-if="fact.data.value?.rule">
+        <h3 class="sec">Source rule applied</h3>
+        <div class="rule"><ShieldCheck class="ico" aria-hidden="true" /><div><div class="label">{{ fact.data.value.rule }}</div>
+          <div class="caption">The profile's source rule for {{ issue.fact_key }} decides which value wins.</div></div></div>
       </section>
 
       <!-- other issue types: their facts -->
-      <section v-if="issue.type === 'coverage'" class="panel panel-pad">
-        <div class="label">{{ details.present }} of {{ details.expected }} expected periods present</div>
-        <div class="caption">Missing: {{ (details.missing as string[] ?? []).join(', ') }}</div>
+      <section v-if="issue.type === 'coverage'">
+        <h3 class="sec">Coverage</h3>
+        <div>{{ details.present }} of {{ details.expected }} expected periods present. Missing: {{ (details.missing as string[] ?? []).join(', ') }}</div>
         <button v-if="details.doc" class="btn link sm doc" @click="ev.open(`[${details.doc}]`, 'data issue')"><FileText class="ico" />{{ basename(String(details.doc)) }}</button>
       </section>
-      <section v-if="issue.type === 'missing_context' || issue.type === 'unsupported_claim'" class="panel panel-pad">
+      <section v-if="issue.type === 'missing_context' || issue.type === 'unsupported_claim'">
+        <h3 class="sec">Where it was found</h3>
         <blockquote v-if="details.quote">“{{ details.quote }}”</blockquote>
         <div v-if="details.missing_columns" class="caption">Missing columns: {{ (details.missing_columns as string[]).join(', ') }}</div>
-        <RouterLink v-if="details.doc" :to="{ path: docPath(String(details.doc)) }" class="caption">Open {{ basename(String(details.doc)) }}</RouterLink>
-        <RouterLink v-if="details.claim" :to="{ name: 'claims' }" class="caption"> · claim {{ details.claim }} in the register</RouterLink>
+        <div class="row">
+          <RouterLink v-if="details.doc" :to="{ path: docPath(String(details.doc)) }">Open {{ basename(String(details.doc)) }}</RouterLink>
+          <RouterLink v-if="details.claim" :to="{ name: 'claims' }">Claim {{ details.claim }} in the register</RouterLink>
+        </div>
       </section>
 
-      <!-- actions -->
-      <section class="row actions">
-        <template v-if="issue.type === 'conflict'">
-          <AuditButton label="Accept rule winner" variant="primary" :disabled="!canAct" :disabled-reason="noPerm"
-            title="Accept the rule winner" :action="r => resolve(`Accepted rule winner${candidates[0] ? ` ${formatValue(candidates[0].value, candidates[0].unit)}` : ''}. ${r}`)" />
-        </template>
-        <template v-else-if="issue.type === 'plausibility'">
-          <AuditButton v-if="converted" label="Accept diagnosis (convert)" variant="primary" :disabled="!canAct" :disabled-reason="noPerm"
-            title="Accept the diagnosis" :description="`Uses the converted value ${converted} ${details.unit ?? ''} as a manual override.`"
-            :action="r => override(converted!.replace(/,/g, ''), String(details.unit ?? ''), r, 'Accepted unit diagnosis')" />
-          <AuditButton label="Reject value" :disabled="!canAct" :disabled-reason="noPerm" title="Reject the implausible value"
-            :action="r => resolve(`Rejected implausible value. ${r}`)" />
-        </template>
-        <template v-else-if="issue.type === 'coverage'">
-          <AuditButton label="Acknowledge with explanation" variant="primary" :disabled="!canAct" :disabled-reason="noPerm"
-            title="Acknowledge the coverage gap" :action="r => resolve(`Acknowledged: ${r}`)" />
-        </template>
-        <template v-else-if="issue.type === 'unsupported_claim'">
-          <AuditButton label="Mark as handled" variant="primary" :disabled="!canAct" :disabled-reason="noPerm"
-            title="Mark the claim use as handled" description="Record how the use of this claim was handled, e.g. removed from the document or sent for claim review."
-            :action="r => resolve(r)" />
-        </template>
-        <template v-else>
-          <AuditButton label="Resolve" variant="primary" :disabled="!canAct" :disabled-reason="noPerm" :action="r => resolve(r)" />
-        </template>
-        <button class="btn" disabled title="Not available yet: the API has no way to keep an issue open with a status such as 'needs supplier contact'">Needs supplier contact</button>
+      <section v-if="issue.affected_traces.length" data-testid="affected">
+        <h3 class="sec">Affected calculations  ·  {{ headlineTraces.length }} headline trace{{ headlineTraces.length === 1 ? '' : 's' }}</h3>
+        <div class="affected">
+          <RouterLink v-for="tr in issue.affected_traces" :key="tr.trace_id" class="trace-chip" :to="{ name: 'calc', params: { id: tr.trace_id } }"
+            :title="Object.values(tr.params).map(v => Array.isArray(v) ? v.join('+') : v).join(', ')">
+            <LineChart class="ico" aria-hidden="true" />{{ tr.module }} · {{ Object.values(tr.params).map(v => Array.isArray(v) ? v.join('+') : v).join(', ') || tr.trace_id.split(':')[1] }}
+            <StatusBadge v-if="tr.status !== 'current'" :status="tr.status" />
+            <StatusBadge v-if="tr.scenario === 'what_if'" status="what_if" />
+          </RouterLink>
+        </div>
       </section>
 
-      <div v-if="stale.length" class="banner tone-warning row" role="status" data-testid="stale-banner">
-        <span>{{ stale.length }} dependent calculation(s) are now stale.</span>
-        <button class="btn sm" :disabled="recomputing || !session.can('calc')" data-testid="recompute" @click="recompute"><RefreshCw class="ico" />Recompute now</button>
-      </div>
+      <Banner v-if="stale.length" type="stale" data-testid="stale-banner">
+        {{ stale.length }} dependent calculation{{ stale.length === 1 ? ' is' : 's are' }} now stale.
+        <template #action><button class="b-link" :disabled="recomputing || !session.can('calc')" data-testid="recompute" @click="recompute">Recompute now</button></template>
+      </Banner>
 
-      <section v-if="issue.affected_traces.length">
-        <div class="section-label">Affected calculations ({{ issue.affected_traces.length }})</div>
-        <div class="table-wrap">
-          <table class="data">
-            <thead><tr><th>Calculation</th><th class="num">Headline</th><th>Scenario</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr v-for="tr in issue.affected_traces" :key="tr.trace_id">
-                <td><RouterLink :to="{ name: 'calc', params: { id: tr.trace_id } }">{{ tr.module }}</RouterLink>
-                  <div class="caption">{{ Object.values(tr.params).map(v => Array.isArray(v) ? v.join('+') : v).join(', ') }}</div></td>
-                <td class="num"><template v-for="h in Object.values(tr.headline).slice(0, 1)" :key="h.id">
-                  <ValueCell :value="h.value" :unit="h.unit" :marker="`{{${tr.trace_id}::${h.id}}}`" from="data issue" /></template></td>
-                <td><StatusBadge :status="tr.scenario === 'what_if' ? 'what_if' : 'reported'" /></td>
-                <td><StatusBadge :status="tr.status" /></td>
-              </tr>
-            </tbody>
-          </table>
+      <!-- decision -->
+      <section v-if="issue.status === 'open'" class="decision">
+        <h3 class="sec">Decision</h3>
+        <div class="options" role="radiogroup" aria-label="Decision">
+          <label v-for="o in options" :key="o.key" class="option" :class="{ off: o.disabled || !canAct }" :title="o.disabled ? o.title : !canAct ? noPerm : undefined">
+            <input v-model="choice" type="radio" name="decision" :value="o.key" :disabled="o.disabled || !canAct">{{ o.label }}</label>
+        </div>
+        <ReasonField v-model="reason" :error="reasonError" testid="audit-reason" :disabled="!canAct" />
+        <div class="d-foot">
+          <span class="caption note">{{ decisionNote }}</span>
+          <button class="btn" type="button" :disabled="!reason" @click="reason = ''; reasonError = ''">{{ t.common.cancel }}</button>
+          <button class="btn primary" type="button" :disabled="!canAct || saving || !options.find(o => o.key === choice)?.run" :title="!canAct ? noPerm : undefined"
+            data-testid="audit-confirm" @click="save">Save decision</button>
         </div>
       </section>
     </div>
@@ -210,18 +263,36 @@ function askInChat() { router.push({ name: 'chat', query: { focus: issue.value?.
 </template>
 
 <style scoped>
-.detail { gap: var(--space-4); }
+.detail { display: flex; flex-direction: column; gap: var(--space-3); }
 .ico { width: 14px; height: 14px; flex: none; }
-.summary { font-size: var(--font-size-md); line-height: 1.5; }
-.values { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-3); margin-top: var(--space-2); }
-.value { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
-.value.winner { border-color: var(--status-success-border); }
-.value.implausible { border-color: var(--status-error-border); }
-.doc { height: auto; padding: 0; }
-blockquote { margin: 0; padding-left: var(--space-3); border-left: 2px solid var(--border-default); color: var(--text-secondary); font-size: var(--font-size-xs); }
-.rule { margin-top: var(--space-2); }
-.actions { gap: var(--space-2); }
-.banner { padding: var(--space-2) var(--space-3); border: 1px solid; border-radius: var(--radius-md); gap: var(--space-3); }
-.resolved { border-color: var(--status-success-border); }
-.act { margin-top: auto; }
+.d-head { display: flex; align-items: center; gap: 10px; }
+.d-head .status-text { font-weight: var(--font-weight-semibold); }
+.d-title { font-size: var(--font-size-lg); line-height: 1.33; flex: 1; min-width: 0; }
+.summary { margin: 0; color: var(--text-secondary); }
+.sec { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); margin: var(--space-2) 0 var(--space-2); }
+section { display: flex; flex-direction: column; }
+.values { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-3); }
+.value { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.value-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.rule { display: flex; gap: var(--space-2); align-items: flex-start; }
+.rule .ico { width: 16px; height: 16px; margin-top: 2px; color: var(--icon-default); }
+.affected { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.trace-chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 var(--space-2); font-size: var(--font-size-xs); color: var(--text-primary); background: var(--bg-muted); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); text-decoration: none; }
+.trace-chip:hover { border-color: var(--border-default); text-decoration: none; }
+.trace-chip .badge { height: 16px; padding: 0 4px; }
+.doc { height: auto; padding: 0; align-self: flex-start; }
+blockquote { margin: 0; padding-left: 11px; border-left: 3px solid var(--border-default); color: var(--text-secondary); }
+.resolved { padding: var(--space-3); border: 1px solid var(--status-success-border); background: var(--status-success-bg); border-radius: var(--radius-md); }
+.options { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: var(--space-3); }
+.option { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.option input { width: 18px; height: 18px; margin: 0; accent-color: var(--action-primary); }
+.option.off { color: var(--text-disabled); cursor: not-allowed; }
+.d-foot { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-3); }
+.note { flex: 1; }
+.b-link { font: inherit; font-weight: var(--font-weight-semibold); color: var(--text-link); background: none; border: 0; padding: 0; cursor: pointer; align-self: flex-start; }
+.b-link:disabled { color: var(--text-disabled); cursor: default; }
+.fg-error { color: var(--status-error-fg); }
+.fg-warning { color: var(--status-warning-fg); }
+.fg-success { color: var(--status-success-fg); }
+.fg-neutral { color: var(--status-neutral-fg); }
 </style>

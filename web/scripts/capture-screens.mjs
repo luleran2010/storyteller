@@ -96,7 +96,7 @@ await panel.getByTestId('depends-on').first().click().catch(() => {}); await pag
 await panel.locator('.card').first().click().catch(() => {}); await page.waitForTimeout(500); await snap('S3b-evidence-document')
 await go('/chat?scope=all')
 await ask('How did Category 11 change between methodology v2 and v3?')
-await page.getByTestId('answer').last().getByTestId('flag-note').waitFor({ timeout: 30000 })
+await page.getByTestId('answer').last().locator('.flag-btn').first().waitFor({ timeout: 30000 })
 await page.waitForTimeout(1500)
 await page.getByTestId('answer').last().locator('.flag-btn').first().click(); await page.waitForTimeout(500); await snap('S3c-evidence-flag')
 
@@ -106,7 +106,7 @@ await go(`/calcs/${encodeURIComponent('cat11_use_phase:215b4ccbcd41')}?scope=all
 await go(`/calcs/${encodeURIComponent('cat11_use_phase:215b4ccbcd41')}?project=T1&tab=inputs`); await snap('S4b-trace-inputs-T1')
 await go(`/calcs/${encodeURIComponent(SCOPE12)}?scope=all&tab=compare`); await snap('S4d-trace-compare')
 
-await go('/narratives?project=T1'); await snap('S5a-narratives-list')
+await go('/narratives?scope=all'); await snap('S5a-narratives-list')
 await go('/narratives?project=T1&new=1'); await snap('S5b-narrative-request')
 await go('/narratives/405c9d89d2a5?project=T1'); await snap('S6a-narrative-draft')
 await go('/narratives/8554b821f09a?project=T1'); await snap('S6e-narrative-approved')
