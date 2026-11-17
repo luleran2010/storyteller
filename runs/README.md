@@ -129,6 +129,14 @@ as cited only if the document contains them, wider refusal wording in the claim 
 fact search by words with related entities, coverage and rule notes, voyage counts as facts, diverse document search
 and `read_document`. Next options: a larger local model, or retrieval tests for the Q2 update and meeting-note passages.
 
+## Project suggestions (phase 9)
+
+`storyteller suggest-projects` (and the API's confirm/reject endpoints): for current documents with no project
+membership, the model proposes projects (enum of active project ids, one-line reason) in batches. Stored as
+`suggested`; every scope query ignores them (retrieval scope, facts, traces, issues, member lists) until a user
+confirms one (becomes `manual`, audited) or rejects it (stored as an exclusion, not suggested again). A later rule
+match replaces a pending suggestion. Tested with a scripted model; not yet run on the corpus with the local model.
+
 ## Calculation-module generator (phase 6)
 
 Pipeline: A spec extraction (LLM, section by section, verbatim source quotes) -> human review -> B deterministic

@@ -34,6 +34,7 @@ PERMISSIONS = {   # frontend plan 6
     "approve": {"head"},
     "override": {"analyst", "head"},
     "calc": {"analyst", "head", "engineer", "sales"},
+    "project": {"analyst", "head", "engineer", "sales", "admin"},
 }
 
 
@@ -80,6 +81,10 @@ class PlanUpdate(BaseModel):
 
 class CommentRequest(BaseModel):
     text: str
+
+
+class ReasonRequest(BaseModel):
+    reason: str = ""
 
 
 class ApproveRequest(BaseModel):
@@ -217,6 +222,26 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             if v:
                 q, args = q + f" AND {col}=?", [*args, v]
         return [dict(r) for r in ws.catalog.execute(q + " ORDER BY object_kind, object_id", args)]
+
+    @app.post("/api/projects/{pid}/members/{kind}/{object_id:path}/confirm")
+    def confirm_suggestion(pid: str, kind: str, object_id: str, req: ReasonRequest | None = None,
+                           user: dict = Depends(me)) -> dict:
+        from storyteller.projects.suggest import confirm
+
+        allow(user, "project")
+        found(confirm, ws.catalog, pid, kind, object_id, user["id"], req.reason if req else "")
+        return {"ok": True}
+
+    @app.post("/api/projects/{pid}/members/{kind}/{object_id:path}/reject")
+    def reject_suggestion(pid: str, kind: str, object_id: str, req: ReasonRequest, user: dict = Depends(me)) -> dict:
+        from storyteller.projects.suggest import reject
+
+        allow(user, "project")
+        try:
+            found(reject, ws.catalog, pid, kind, object_id, user["id"], req.reason)
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+        return {"ok": True}
 
     # -- documents and entities -----------------------------------------------------------------------------------------
     @app.get("/api/documents")

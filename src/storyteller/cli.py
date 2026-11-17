@@ -29,6 +29,8 @@ def main(argv: list[str] | None = None) -> None:
     ask.add_argument("question")
     ask.add_argument("--project")
     ask.add_argument("--json", action="store_true")
+    sg = sub.add_parser("suggest-projects", help="LLM project suggestions for unassigned documents (confirm before use)")
+    sg.add_argument("--limit", type=int)
     srv = sub.add_parser("serve", help="run the HTTP API (frontend plan 5)")
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8000)
@@ -52,6 +54,12 @@ def main(argv: list[str] | None = None) -> None:
         _codegen(a)
         return
     ws = Workspace(a.workspace, embedder=FakeLLM() if getattr(a, "mock", False) else None)
+    if a.cmd == "suggest-projects":
+        from storyteller.projects.suggest import suggest
+
+        for row in suggest(ws, limit=a.limit, progress=lambda m: print(f"  {m}", file=sys.stderr)):
+            print(f"{row['project']:<4} {row['document']}  - {row['reason']}")
+        return
     if a.cmd == "serve":
         import uvicorn
 

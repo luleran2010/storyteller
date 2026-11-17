@@ -68,7 +68,8 @@ def recompute_rule_members(con: sqlite3.Connection, profile: Profile, docs: list
         for (kind, oid), reason in members.items():
             if (pid, kind, oid) in excluded:
                 continue
-            con.execute("INSERT INTO project_members VALUES (?,?,?,?,?,?,?)",
+            # a rule match replaces a pending suggestion or a derived membership of the same object
+            con.execute("INSERT OR REPLACE INTO project_members VALUES (?,?,?,?,?,?,?)",
                         (pid, kind, oid, "rule", reason, "profile", now))
 
 
