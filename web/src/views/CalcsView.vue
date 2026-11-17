@@ -64,7 +64,7 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
       <div class="table-wrap">
         <table class="data" data-testid="calc-table">
           <thead><tr><th>Module</th><th>Parameters</th><th class="num">Headline</th><th>Period</th><th>Version</th>
-            <th>Scenario</th><th>Project</th><th>Status</th><th>Created</th></tr></thead>
+            <th>Scenario</th><th v-if="!projectId">Project</th><th>Status</th><th>Created</th></tr></thead>
           <tbody>
             <tr v-for="r in traces.data.value" :key="r.trace_id" class="clickable" tabindex="0" @click="open(r)" @keydown.enter="open(r)">
               <td><RouterLink :to="{ name: 'calc', params: { id: r.trace_id } }" @click.stop>{{ r.module }}</RouterLink></td>
@@ -78,7 +78,8 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
               <td>{{ r.period ?? '—' }}</td>
               <td class="caption">{{ r.module_version }}</td>
               <td><StatusBadge :status="r.scenario === 'what_if' ? 'what_if' : 'reported'" /></td>
-              <td><ProjectChip v-if="r.project" :id="r.project" /><StatusBadge v-else status="company" /></td>
+              <!-- in a project every trace is computed in its scope, so the project column is shown for all projects only -->
+              <td v-if="!projectId"><ProjectChip v-if="r.project" :id="r.project" /><StatusBadge v-else status="company" /></td>
               <td><StatusBadge :status="r.status" /></td>
               <td class="caption">{{ formatDate(r.created_at, true) }}</td>
             </tr>
