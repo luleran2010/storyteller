@@ -108,6 +108,12 @@ class ResolveRequest(BaseModel):
     resolution: str
 
 
+class MemberRequest(BaseModel):
+    kind: str
+    object_id: str
+    reason: str
+
+
 class RecomputeRequest(BaseModel):
     trace_ids: list[str] | None = Field(default=None, description="stale traces to re-run; all stale traces if empty")
     project: str | None = None
@@ -200,7 +206,10 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return {"company": p.company, "reporting_year": p.reporting_year,
                 "entity_types": sorted({e.type for e in ws.entity_index.entities.values()}),
                 "calc_modules": {m: {"params": c.get("params", {}), "planner": c.get("planner", True)}
-                                 for m, c in p.calc_modules.items()}}
+                                 for m, c in p.calc_modules.items()},
+                "project_kinds": sorted({pr.kind for pr in p.projects if pr.kind}),
+                # facts whose attribute allows a project assumption (source rule project_override, BP 5.4)
+                "assumption_keys": [k for k in ws.facts.find_keys() if ws.facts._rule(k)[1].get("project_override")]}
 
     @app.get("/api/overview")
     def overview(project: str | None = None, user: dict = Depends(me)) -> dict:
@@ -244,6 +253,42 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             if v:
                 q, args = q + f" AND {col}=?", [*args, v]
         return [dict(r) for r in ws.catalog.execute(q + " ORDER BY object_kind, object_id", args)]
+
+    def _project_exists(pid: str) -> None:
+        if not ws.catalog.execute("SELECT 1 FROM projects WHERE id=?", (pid,)).fetchone():
+            raise HTTPException(404, f"unknown project {pid}")
+
+    @app.post("/api/projects/{pid}/members")
+    def member_add(pid: str, req: MemberRequest, user: dict = Depends(me)) -> dict:
+        """Manual membership with a reason (plan 3.8), audited."""
+        from storyteller.facts.store import audit
+        from storyteller.projects.index import add_member
+
+        allow(user, "project")
+        _project_exists(pid)
+        try:
+            with ws.catalog:
+                add_member(ws.catalog, pid, req.kind, req.object_id, req.reason, user["id"])
+                audit(ws.catalog, user["id"], "project.member_added", req.kind, req.object_id, pid, reason=req.reason)
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+        return {"ok": True}
+
+    @app.delete("/api/projects/{pid}/members/{kind}/{object_id:path}")
+    def member_remove(pid: str, kind: str, object_id: str, req: ReasonRequest, user: dict = Depends(me)) -> dict:
+        """Removal is stored as an exclusion, so recomputing rules or derived memberships does not re-add it."""
+        from storyteller.facts.store import audit
+        from storyteller.projects.index import exclude_member
+
+        allow(user, "project")
+        _project_exists(pid)
+        try:
+            with ws.catalog:
+                exclude_member(ws.catalog, pid, kind, object_id, req.reason, user["id"])
+                audit(ws.catalog, user["id"], "project.member_removed", kind, object_id, pid, reason=req.reason)
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+        return {"ok": True}
 
     @app.post("/api/projects/{pid}/members/{kind}/{object_id:path}/confirm")
     def confirm_suggestion(pid: str, kind: str, object_id: str, req: ReasonRequest | None = None,

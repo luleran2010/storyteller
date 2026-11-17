@@ -107,3 +107,20 @@ def test_narrative_list_has_flag_counts_and_outdated(client) -> None:
     row = next(n for n in client.get("/api/narratives").json() if n["id"] == nid)
     assert row["flags_open"] == 0 and row["flags_overridden"] == 0 and row["outdated"] is False
     assert client.get(f"/api/narratives/{nid}").json()["outdated"] == []
+
+
+def test_member_add_and_remove_are_audited_and_removal_sticks(client) -> None:
+    login(client, "sara")
+    doc = client.get("/api/documents").json()[0]["id"]
+    assert client.post("/api/projects/T1/members", json={"kind": "document", "object_id": doc, "reason": ""}).status_code == 422
+    assert client.post("/api/projects/T1/members", json={"kind": "document", "object_id": doc, "reason": "tender input"}).status_code == 200
+    assert doc in [d["id"] for d in client.get("/api/documents", params={"project": "T1"}).json()]
+    r = client.request("DELETE", f"/api/projects/T1/members/document/{doc}", json={"reason": "not relevant"})
+    assert r.status_code == 200
+    assert doc not in [d["id"] for d in client.get("/api/documents", params={"project": "T1"}).json()]
+    actions = [e["action"] for e in client.get("/api/audit", params={"project": "T1"}).json()]
+    assert "project.member_added" in actions and "project.member_removed" in actions
+    keys = client.get("/api/profile").json()["assumption_keys"]
+    assert "assumption.container.hours" in keys and not any(k.startswith("supplier.") for k in keys)
+    login(client, "aud")
+    assert client.post("/api/projects/T1/members", json={"kind": "document", "object_id": doc, "reason": "x"}).status_code == 403

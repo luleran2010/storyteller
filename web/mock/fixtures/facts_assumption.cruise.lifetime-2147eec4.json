@@ -1,0 +1,24 @@
+{
+ "key": "assumption.cruise.lifetime",
+ "value": "25",
+ "unit": "yr",
+ "rule": "assumption.*",
+ "project": null,
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "assumption"
+ },
+ "evidence": [
+  {
+   "source": "sustainability/methodology_note_cat11_v3.md",
+   "locator": "Use-phase assumptions by segment, line 83",
+   "status": "current",
+   "doc_date": "2025-09-30",
+   "quote": "| Cruise Ships | 5500 | 60% | 25 |"
+  }
+ ],
+ "alternatives": [],
+ "conflicts": []
+}

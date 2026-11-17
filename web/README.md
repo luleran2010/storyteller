@@ -18,3 +18,19 @@ npm run build        # type check and production build into dist/
 - `mock/fixtures/` is recorded with `node scripts/record-fixtures.mjs` against a running API;
   `mock/streams/*.sse` are recorded chat and draft streams (`<name>.match.txt` lists the keywords that select one).
 - Demo accounts come from `config/demo_users.yaml` (password `demo`).
+
+## Known gaps (need backend work)
+
+The screens follow `docs/storyteller_frontend_plan.md` phases F0-F5. These parts are shown disabled or read-only
+because the API has no endpoint for them yet:
+
+- response models: the API returns plain dicts, so response types live in `src/api/types.ts` instead of being generated
+- profile editing (source rules, plausibility, lexicon, project definitions and rules with preview, create/archive
+  project), claim decisions, document upload with job progress, users management
+- chat: creating an issue from an answer, model selection, starter questions from the profile
+- data issues: keeping an issue open with a status such as "needs supplier contact"
+- narratives: templates, entities/length/language in the request, regenerate with instructions, version diff for
+  outdated narratives; stored narrative citations have no offsets or uncited list (uncited numbers are not greyed)
+- overview: per-quarter figures and trends
+- backend bug: `written_start` in chat citation reports can include a leading space (`chat/citations.py` number
+  pattern); the frontend re-aligns the number

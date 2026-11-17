@@ -14,6 +14,9 @@ export interface Profile {
   reporting_year: number
   entity_types: string[]
   calc_modules: Record<string, { params: Record<string, CalcParam>; planner: boolean }>
+  project_kinds?: string[]
+  /** facts whose attribute allows a project assumption (source rule project_override) */
+  assumption_keys?: string[]
 }
 
 export interface Project {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Trace list (plan 3.4): stored calculation traces with module, headline, period, version, scenario, project, status.
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { FlaskConical } from 'lucide-vue-next'
 import { get } from '@/api/client'
@@ -19,11 +19,12 @@ import { t } from '@/strings'
 
 useCrumbs([{ label: t.nav.calcs }])
 const router = useRouter()
+const route = useRoute()
 const session = useSession()
 const { projectId, project } = useScope()
-const module = ref('')
-const status = ref('')
-const scenario = ref('')
+const module = ref(typeof route.query.module === 'string' ? route.query.module : '')
+const status = ref(typeof route.query.status === 'string' ? route.query.status : '')
+const scenario = ref(typeof route.query.scenario === 'string' ? route.query.scenario : '')
 const whatIf = ref(false)
 
 const query = computed(() => ({ module: module.value, status: status.value, scenario: scenario.value, project: projectId.value ?? '' }))
@@ -45,7 +46,7 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
     <div class="page-header">
       <div>
         <h1>{{ t.nav.calcs }}</h1>
-        <div class="sub">{{ projectId ? `Traces computed in the scope of ${project?.name ?? projectId}.` : 'Company-level traces. Select a project to see its project-scope traces.' }}</div>
+        <div class="sub">{{ projectId ? `Traces computed in the scope of ${project?.name ?? projectId}.` : 'All traces, company level and project scope. Select a project to see only its traces.' }}</div>
       </div>
       <button class="btn" :disabled="!session.can('calc')" :title="session.can('calc') ? undefined : t.common.notAllowed" @click="whatIf = true">
         <FlaskConical class="ico" />Run what-if</button>

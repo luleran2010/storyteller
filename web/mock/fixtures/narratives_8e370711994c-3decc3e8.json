@@ -268,5 +268,9 @@
  ],
  "removed": [],
  "overrides": [],
- "comments": []
+ "comments": [],
+ "outdated": [
+  "trace fueleu_vessel:64c5b7bad1c4 is stale (an input changed)",
+  "trace fueleu_vessel:f94f68a2f6f3 is stale (an input changed)"
+ ]
 }

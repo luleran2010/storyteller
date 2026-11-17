@@ -8,11 +8,11 @@
    "change": "-0.57141394909907163535876099",
    "unit": "gCO2eq/MJ",
    "qualifiers": {
-    "method": "fueleu_vessel 2023/1805",
+    "entity": "V01 -> V09",
     "basis": "what_if",
+    "method": "fueleu_vessel 2023/1805",
     "scope": "fueleu",
-    "period": "2025",
-    "entity": "V01 -> V09"
+    "period": "2025"
    },
    "marker": "{{fueleu_vessel:fe10871c255b>fueleu_vessel:cacb6e471ea6::ghg_intensity.actual}}"
   },
@@ -22,11 +22,11 @@
    "change": "292.012062311883476527335622",
    "unit": "tCO2eq",
    "qualifiers": {
-    "method": "fueleu_vessel 2023/1805",
+    "entity": "V01 -> V09",
     "basis": "what_if",
+    "method": "fueleu_vessel 2023/1805",
     "scope": "fueleu",
-    "period": "2025",
-    "entity": "V01 -> V09"
+    "period": "2025"
    },
    "marker": "{{fueleu_vessel:fe10871c255b>fueleu_vessel:cacb6e471ea6::compliance_balance.tco2eq}}"
   },
@@ -36,11 +36,11 @@
    "change": "0",
    "unit": "EUR",
    "qualifiers": {
-    "method": "fueleu_vessel 2023/1805",
+    "entity": "V01 -> V09",
     "basis": "what_if",
+    "method": "fueleu_vessel 2023/1805",
     "scope": "fueleu",
-    "period": "2025",
-    "entity": "V01 -> V09"
+    "period": "2025"
    },
    "marker": "{{fueleu_vessel:fe10871c255b>fueleu_vessel:cacb6e471ea6::penalty.eur}}"
   },
@@ -50,11 +50,11 @@
    "change": "4.30991913777730901345385521",
    "unit": "%",
    "qualifiers": {
-    "method": "fueleu_vessel 2023/1805",
+    "entity": "V01 -> V09",
     "basis": "what_if",
+    "method": "fueleu_vessel 2023/1805",
     "scope": "fueleu",
-    "period": "2025",
-    "entity": "V01 -> V09"
+    "period": "2025"
    },
    "marker": "{{fueleu_vessel:fe10871c255b>fueleu_vessel:cacb6e471ea6::fuel.in_scope_share_pct}}"
   }

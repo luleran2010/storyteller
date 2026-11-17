@@ -5,7 +5,12 @@
   "audience": "management",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T15:57:36+00:00"
+  "updated_at": "2026-11-17T15:57:36+00:00",
+  "flags_open": 3,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "703d3c2899e9",
@@ -13,7 +18,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:41:37+00:00"
+  "updated_at": "2026-11-17T01:41:37+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "54a681786d00",
@@ -21,7 +31,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:39:34+00:00"
+  "updated_at": "2026-11-17T01:39:34+00:00",
+  "flags_open": 1,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "8e370711994c",
@@ -29,7 +44,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:37:07+00:00"
+  "updated_at": "2026-11-17T01:37:07+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "41685c690ba0",
@@ -37,7 +57,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:34:59+00:00"
+  "updated_at": "2026-11-17T01:34:59+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "54b0a0c86c98",
@@ -45,7 +70,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:32:44+00:00"
+  "updated_at": "2026-11-17T01:32:44+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "00b1eebfedc2",
@@ -53,7 +83,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:30:17+00:00"
+  "updated_at": "2026-11-17T01:30:17+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "3fb582224a4a",
@@ -61,7 +96,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:27:35+00:00"
+  "updated_at": "2026-11-17T01:27:35+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "0cbe48600b23",
@@ -69,7 +109,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:25:29+00:00"
+  "updated_at": "2026-11-17T01:25:29+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "7c095ef05421",
@@ -77,7 +122,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:23:24+00:00"
+  "updated_at": "2026-11-17T01:23:24+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "c892eaa8520d",
@@ -85,7 +135,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:21:14+00:00"
+  "updated_at": "2026-11-17T01:21:14+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "320240a68784",
@@ -93,7 +148,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:18:51+00:00"
+  "updated_at": "2026-11-17T01:18:51+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "14e7019023e5",
@@ -101,7 +161,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:16:41+00:00"
+  "updated_at": "2026-11-17T01:16:41+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "a67208be318f",
@@ -109,7 +174,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:08:39+00:00"
+  "updated_at": "2026-11-17T01:08:39+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "786d8285c67d",
@@ -117,7 +187,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:06:25+00:00"
+  "updated_at": "2026-11-17T01:06:25+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "0fddde46cea7",
@@ -125,7 +200,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:04:22+00:00"
+  "updated_at": "2026-11-17T01:04:22+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "efdc37adf749",
@@ -133,7 +213,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:02:21+00:00"
+  "updated_at": "2026-11-17T01:02:21+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "aa91b76c09da",
@@ -141,7 +226,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T01:00:13+00:00"
+  "updated_at": "2026-11-17T01:00:13+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "844b794ec641",
@@ -149,7 +239,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-17T00:57:34+00:00"
+  "updated_at": "2026-11-17T00:57:34+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "1f8ab7d92ed4",
@@ -157,7 +252,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T23:18:16+00:00"
+  "updated_at": "2026-11-16T23:18:16+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "ba2fda0e96ea",
@@ -165,7 +265,12 @@
   "audience": "management",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T23:16:53+00:00"
+  "updated_at": "2026-11-16T23:16:53+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "6a3fd8c8f9e8",
@@ -173,7 +278,12 @@
   "audience": "report",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T23:15:28+00:00"
+  "updated_at": "2026-11-16T23:15:28+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "63bb546251d7",
@@ -181,7 +291,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T23:13:47+00:00"
+  "updated_at": "2026-11-16T23:13:47+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "f456b30e21d5",
@@ -189,7 +304,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T23:12:04+00:00"
+  "updated_at": "2026-11-16T23:12:04+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "99a20f9dbbbb",
@@ -197,7 +317,12 @@
   "audience": "management",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T23:10:38+00:00"
+  "updated_at": "2026-11-16T23:10:38+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "5c40a58f9f02",
@@ -205,7 +330,12 @@
   "audience": "report",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T23:09:07+00:00"
+  "updated_at": "2026-11-16T23:09:07+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "314db3656b46",
@@ -213,7 +343,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T23:07:10+00:00"
+  "updated_at": "2026-11-16T23:07:10+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "88ff1f066517",
@@ -221,7 +356,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T23:02:25+00:00"
+  "updated_at": "2026-11-16T23:02:25+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "6faee1572615",
@@ -229,7 +369,12 @@
   "audience": "management",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T23:01:02+00:00"
+  "updated_at": "2026-11-16T23:01:02+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "2e2f9cfda210",
@@ -237,7 +382,12 @@
   "audience": "report",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T22:59:50+00:00"
+  "updated_at": "2026-11-16T22:59:50+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "e04536c204d5",
@@ -245,7 +395,12 @@
   "audience": "customer",
   "project_id": null,
   "status": "drafted",
-  "updated_at": "2026-11-16T22:58:09+00:00"
+  "updated_at": "2026-11-16T22:58:09+00:00",
+  "flags_open": 0,
+  "flags_overridden": 0,
+  "outdated": false,
+  "approved_at": null,
+  "approved_by": null
  },
  {
   "id": "8554b821f09a",
@@ -253,6 +408,11 @@
   "audience": "customer",
   "project_id": null,
   "status": "approved",
-  "updated_at": "2026-11-16T22:53:31+00:00"
+  "updated_at": "2026-11-16T22:53:31+00:00",
+  "flags_open": 0,
+  "flags_overridden": 1,
+  "outdated": false,
+  "approved_at": "2026-11-16T22:53:31+00:00",
+  "approved_by": "heidi"
  }
 ]

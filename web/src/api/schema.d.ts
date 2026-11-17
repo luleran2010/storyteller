@@ -150,8 +150,32 @@ export interface paths {
         /** Project Members */
         get: operations["project_members_api_projects__pid__members_get"];
         put?: never;
-        post?: never;
+        /**
+         * Member Add
+         * @description Manual membership with a reason (plan 3.8), audited.
+         */
+        post: operations["member_add_api_projects__pid__members_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{pid}/members/{kind}/{object_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Member Remove
+         * @description Removal is stored as an exclusion, so recomputing rules or derived memberships does not re-add it.
+         */
+        delete: operations["member_remove_api_projects__pid__members__kind___object_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -827,6 +851,15 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MemberRequest */
+        MemberRequest: {
+            /** Kind */
+            kind: string;
+            /** Object Id */
+            object_id: string;
+            /** Reason */
+            reason: string;
+        };
         /** NarrativeCreate */
         NarrativeCreate: {
             /** Request */
@@ -1158,6 +1191,82 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    member_add_api_projects__pid__members_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    member_remove_api_projects__pid__members__kind___object_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: string;
+                kind: string;
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

@@ -6,11 +6,11 @@
  "label": "Change in Lifetime CO2e, 1 x W-32DF, container",
  "mode": "pct",
  "qualifiers": {
-  "method": "cat11_use_phase v2 -> cat11_use_phase v3",
+  "entity": "W-32DF",
   "basis": "what_if",
+  "method": "cat11_use_phase v2 -> cat11_use_phase v3",
   "scope": "cat11",
-  "period": "2025",
-  "entity": "W-32DF"
+  "period": "2025"
  },
  "status": "current",
  "sources": [

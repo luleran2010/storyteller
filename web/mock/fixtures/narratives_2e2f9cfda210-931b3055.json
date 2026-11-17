@@ -208,5 +208,8 @@
  ],
  "removed": [],
  "overrides": [],
- "comments": []
+ "comments": [],
+ "outdated": [
+  "trace cat11_use_phase:c4f24f0f8272 is stale (an input changed)"
+ ]
 }

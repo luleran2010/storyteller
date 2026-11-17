@@ -41,7 +41,9 @@ export function createMockState() {
     resolved: new Map<string, Json>(),
     audit: [] as Json[],
     narratives: new Map<string, Json>(),
-    fresh: new Set<string>(),     // recomputed in this mock session: current even if recorded as stale
+    fresh: new Set<string>(),
+    assumptions: new Map<string, Map<string, Json>>(),   // project -> key -> manual project value
+    members: new Map<string, Json>(),                    // "project|kind|id" -> manual or excluded membership     // recomputed in this mock session: current even if recorded as stale
   }
 }
 type MockState = ReturnType<typeof createMockState>
@@ -151,7 +153,7 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/__mock/state' && method === 'POST') {   // test hook
         const b = await body(req)
         if (typeof b.delay === 'number') state.delay = b.delay
-        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.fresh.clear() }
+        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
         return send(res, 200, { ok: true })
       }
       if (!user) return problem(res, 401, 'Not signed in', 'sign in first')
@@ -329,8 +331,17 @@ export function mockHandler(state = createMockState()) {
         if (!allow(project ? 'assumption' : 'override')) return
         if (!String(b.reason ?? '').trim()) return problem(res, 422, 'Error', 'A manual value needs a reason')
         const key = decodeURIComponent(ov[1])
-        const stale = issueDetails().filter(d => d.fact_key === key)
-          .flatMap(d => (d.affected_traces as Json[]).map(t => String(t.trace_id)))
+        let stale: string[]
+        if (project) {
+          // a project assumption affects project-scope traces only (rule 6); the mock marks all of the project's
+          const pa = state.assumptions.get(project) ?? new Map<string, Json>()
+          if (method === 'POST') pa.set(key, { value: b.value, unit: b.unit, reason: b.reason, user: user.id, at: now() })
+          else if (!pa.delete(key)) return problem(res, 404, 'Not found', `no manual value for ${key}`)
+          state.assumptions.set(project, pa)
+          stale = ((fixture(`/api/calcs?project=${encodeURIComponent(project)}`) as Json[] | undefined) ?? []).map(t => String(t.trace_id))
+        } else {
+          stale = issueDetails().filter(d => d.fact_key === key).flatMap(d => (d.affected_traces as Json[]).map(t => String(t.trace_id)))
+        }
         for (const s of stale) { state.stale.add(s); state.fresh.delete(s) }
         audit(method === 'POST' ? (project ? 'project_assumption.set' : 'fact.override') : (project ? 'project_assumption.delete' : 'fact.override_removed'),
           'fact', key, project, { value: b.value, unit: b.unit, reason: b.reason })
@@ -378,6 +389,78 @@ export function mockHandler(state = createMockState()) {
           : [...resolved, ...open.filter(i => state.resolved.has(String(i.id)))])
           .filter(i => (!p.get('type') || i.type === p.get('type')) && (!p.get('entity') || i.entity_id === p.get('entity')))
         return send(res, 200, patch(list, state))
+      }
+
+      // -- projects (F5): assumptions and membership changes on top of the recordings ----------------------------
+      const factM = /^\/api\/facts\/(.+)$/.exec(path)
+      if (factM && method === 'GET' && url.searchParams.get('project')) {
+        const pid = url.searchParams.get('project')!
+        const key = decodeURIComponent(factM[1])
+        const company = fixture(`/api/facts/${key}`) as Json | undefined
+        const pa = state.assumptions.get(pid)?.get(key)
+        if (!pa) return company ? send(res, 200, company) : problem(res, 404, 'Not found', `no fact ${key}`)
+        return send(res, 200, { key, value: pa.value, unit: pa.unit ?? company?.unit ?? null, rule: 'manual', project: pid,
+          qualifiers: { ...((company?.qualifiers as Json) ?? {}), basis: 'project_assumption', project: pid },
+          evidence: [{ source: '', locator: null, quote: pa.reason, status: 'current' }],
+          alternatives: company ? [{ value: company.value, unit: company.unit, reason: `overridden for project ${pid}: manual entry`,
+            evidence: (company.evidence as Json[])[0] }] : [], conflicts: [] })
+      }
+      const projM = /^\/api\/projects\/([^/]+)$/.exec(path)
+      if (projM && method === 'GET') {
+        const data = fixture(pq) as Json | undefined
+        if (!data) return problem(res, 404, 'Not found', projM[1])
+        const keys = [...new Set([...(data.assumptions as string[]), ...(state.assumptions.get(projM[1])?.keys() ?? [])])].sort()
+        return send(res, 200, { ...data, assumptions: keys })
+      }
+      const memAdd = /^\/api\/projects\/([^/]+)\/members$/.exec(path)
+      if (memAdd && method === 'POST') {
+        if (!allow('project')) return
+        const b = await body(req)
+        if (!String(b.reason ?? '').trim()) return problem(res, 422, 'Error', 'A manual membership needs a reason')
+        state.members.set(`${memAdd[1]}|${b.kind}|${b.object_id}`, { project_id: memAdd[1], object_kind: b.kind, object_id: b.object_id,
+          origin: 'manual', reason: b.reason, actor: user.id, created_at: now() })
+        audit('project.member_added', String(b.kind), String(b.object_id), memAdd[1], { reason: b.reason })
+        return send(res, 200, { ok: true })
+      }
+      const memDel = /^\/api\/projects\/([^/]+)\/members\/([^/]+)\/(.+)$/.exec(path)
+      if (memDel && method === 'DELETE') {
+        if (!allow('project')) return
+        const b = await body(req)
+        if (!String(b.reason ?? '').trim()) return problem(res, 422, 'Error', 'Removing a member needs a reason')
+        const oid = decodeURIComponent(memDel[3])
+        state.members.set(`${memDel[1]}|${memDel[2]}|${oid}`, { project_id: memDel[1], object_kind: memDel[2], object_id: oid,
+          origin: 'excluded', reason: b.reason, actor: user.id, created_at: now() })
+        audit('project.member_removed', memDel[2], oid, memDel[1], { reason: b.reason })
+        return send(res, 200, { ok: true })
+      }
+      const memList = /^\/api\/projects\/([^/]+)\/members$/.exec(path)
+      if (memList && method === 'GET') {
+        const base = `/api/projects/${memList[1]}/members`
+        const kind = url.searchParams.get('kind')
+        const rows = ((fixture(base) as Json[] | undefined) ?? []).filter(m => !kind || m.object_kind === kind)
+        const changed = [...state.members.values()].filter(m => m.project_id === memList[1] && (!kind || m.object_kind === kind))
+        const keyOf = (m: Json) => `${m.object_kind}|${m.object_id}`
+        const over = new Map(changed.map(m => [keyOf(m), m]))
+        return send(res, 200, [...rows.filter(m => !over.has(keyOf(m))), ...changed])
+      }
+      if (path === '/api/documents' && method === 'GET' && url.searchParams.get('project')) {
+        const pid = url.searchParams.get('project')!
+        const rows = (fixture(pq) as Json[] | undefined) ?? []
+        const all = (fixture('/api/documents') as Json[] | undefined) ?? []
+        const ch = [...state.members.values()].filter(m => m.project_id === pid && m.object_kind === 'document')
+        const out = rows.filter(d => !ch.some(m => m.object_id === d.id && m.origin === 'excluded'))
+        for (const m of ch.filter(m => m.origin === 'manual')) if (!out.some(d => d.id === m.object_id)) out.push(all.find(d => d.id === m.object_id) ?? { id: m.object_id })
+        return send(res, 200, patch(out, state))
+      }
+      if (path.startsWith('/api/documents/') && method === 'GET') {
+        const data = fixture(pq) as Json | undefined
+        if (data) {
+          const id = String(data.id)
+          const ch = [...state.members.values()].filter(m => m.object_kind === 'document' && m.object_id === id)
+          const projects = [...(data.projects as Json[]).filter(p => !ch.some(m => m.project_id === p.project_id)),
+            ...ch.map(m => ({ project_id: m.project_id, origin: m.origin, reason: m.reason }))]
+          return send(res, 200, { ...data, projects })
+        }
       }
 
       // -- everything else: recorded fixtures --------------------------------------------------------------------

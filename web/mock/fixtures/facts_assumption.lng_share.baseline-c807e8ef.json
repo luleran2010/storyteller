@@ -1,0 +1,24 @@
+{
+ "key": "assumption.lng_share.baseline",
+ "value": "40",
+ "unit": "%",
+ "rule": "assumption.*",
+ "project": null,
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "assumption"
+ },
+ "evidence": [
+  {
+   "source": "sustainability/methodology_note_cat11_v3.md",
+   "locator": "line 110",
+   "status": "current",
+   "doc_date": "2025-09-30",
+   "quote": "Baseline Scenario:** Assumes a 40% LNG share"
+  }
+ ],
+ "alternatives": [],
+ "conflicts": []
+}

@@ -8,7 +8,8 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import { MessageCircle, AlertTriangle } from 'lucide-vue-next'
-import { get, post } from '@/api/client'
+import { api, get, post } from '@/api/client'
+import { useProjects } from '@/composables/useScope'
 import type { DocumentDetail } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useEvidence } from '@/composables/useEvidence'
@@ -85,6 +86,22 @@ async function decide(pid: string, verb: 'confirm' | 'reject', reason: string) {
   qc.invalidateQueries({ queryKey: ['members'] })
   ui.toast('success', verb === 'confirm' ? 'Membership confirmed' : 'Suggestion rejected')
 }
+const projects = useProjects()
+const addTo = ref('')
+function membersChanged() {
+  for (const k of ['document', 'members', 'documents', 'project', 'audit']) qc.invalidateQueries({ queryKey: [k] })
+}
+async function addToProject(reason: string) {
+  await post(`/projects/${addTo.value}/members`, { kind: 'document', object_id: id.value, reason })
+  addTo.value = ''
+  membersChanged()
+  ui.toast('success', 'Added to project')
+}
+async function removeFrom(pid: string, reason: string) {
+  await api('DELETE', `/projects/${pid}/members/document/${id.value}`, { body: { reason } })
+  membersChanged()
+  ui.toast('success', 'Removed from project; it stays excluded')
+}
 function askInChat() {
   router.push({ name: 'chat', query: { focus: `document:${id.value}`, ...(typeof route.query.project === 'string' ? { project: route.query.project } : {}) } })
 }
@@ -132,9 +149,18 @@ function askInChat() {
                   <AuditButton label="Reject" size="sm" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
                     title="Reject suggested membership" :action="r => decide(p.project_id, 'reject', r)" />
                 </div>
+                <div v-else-if="p.origin !== 'excluded'">
+                  <AuditButton label="Remove from project" size="sm" variant="link" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
+                    title="Remove from project" description="Stored as an exclusion, so rules and derived memberships do not add it again." :action="r => removeFrom(p.project_id, r)" />
+                </div>
               </div>
               <div class="row actions">
-                <button class="btn sm" disabled title="Not available yet: the API has no endpoint to add or remove a project member">Add to project</button>
+                <select v-model="addTo" class="select sm" aria-label="Project" data-testid="add-to-project">
+                  <option value="" disabled>Add to project…</option>
+                  <option v-for="pr in (projects.data.value ?? []).filter(x => !d!.projects.some(m => m.project_id === x.id && m.origin !== 'excluded'))" :key="pr.id" :value="pr.id">{{ pr.name }}</option>
+                </select>
+                <AuditButton label="Add" size="sm" :disabled="!addTo || !session.can('project')" :disabled-reason="t.common.notAllowed"
+                  title="Add to project" :description="`Adds this document to ${addTo} as a manual member.`" :action="addToProject" />
               </div>
             </section>
             <section class="panel panel-pad">

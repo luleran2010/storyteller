@@ -111,5 +111,23 @@
    },
    "planner": true
   }
- }
+ },
+ "project_kinds": [
+  "customer_engagement",
+  "reporting",
+  "tender"
+ ],
+ "assumption_keys": [
+  "assumption.container.hours",
+  "assumption.container.lifetime",
+  "assumption.container.load",
+  "assumption.cruise.hours",
+  "assumption.cruise.lifetime",
+  "assumption.cruise.load",
+  "assumption.lng_share.baseline",
+  "assumption.lng_share.transition",
+  "assumption.power_plant.hours",
+  "assumption.power_plant.lifetime",
+  "assumption.power_plant.load"
+ ]
 }

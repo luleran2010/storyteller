@@ -126,6 +126,8 @@ for (const s of ['open', 'resolved']) {
 }
 for (const p of projects ?? []) for (const s of ['open']) await record(`/api/issues?status=${s}&project=${p.id}`)
 await record('/api/audit')
+// F5: company values of every attribute that allows a project assumption (the Assumptions tab)
+for (const k of profile.assumption_keys ?? []) await record(`/api/facts/${k}`)
 
 const calcs = (await call('GET', '/api/calcs')).body
 const overview = (await call('GET', '/api/overview')).body
