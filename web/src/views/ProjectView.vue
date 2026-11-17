@@ -46,11 +46,27 @@ const staleTraces = computed(() => (traces.data.value ?? []).filter(r => r.statu
 
 // -- members ------------------------------------------------------------------------------------------------------
 const members = useQuery({ queryKey: computed(() => ['members', id.value, 'all']), queryFn: () => get<Member[]>(`/projects/${id.value}/members`), enabled: computed(() => tab.value === 'members' || tab.value === 'rules') })
+// where each trace was computed (company level, this project or another project): a trace is a member when it was
+// computed in this project's scope or when its evidence uses this project's documents
+const allTraces = useQuery({ queryKey: ['calcs', { all: true }], queryFn: () => get<TraceRow[]>('/calcs'), enabled: computed(() => tab.value === 'members') })
+const traceScope = computed(() => new Map((allTraces.data.value ?? []).map(r => [r.trace_id, r.project ?? null])))
+// every trace computed in this project's scope is listed, also one the stored memberships miss
+const memberList = computed(() => {
+  const list = members.data.value ?? []
+  const have = new Set(list.filter(m => m.object_kind === 'trace').map(m => m.object_id))
+  const owned: Member[] = (traces.data.value ?? []).filter(r => !have.has(r.trace_id)).map(r => ({
+    project_id: id.value, object_kind: 'trace', object_id: r.trace_id, origin: 'derived', reason: "calculated in this project's scope", added_by: null, added_at: r.created_at ?? null }))
+  return [...list, ...owned]
+})
+const ownFirst = (a: Member, b: Member) => Number(traceScope.value.get(b.object_id) === id.value) - Number(traceScope.value.get(a.object_id) === id.value)
 const memberGroups = computed(() => {
   const by = new Map<string, Member[]>()
-  for (const m of members.data.value ?? []) by.set(m.object_kind, [...(by.get(m.object_kind) ?? []), m])
+  for (const m of memberList.value) by.set(m.object_kind, [...(by.get(m.object_kind) ?? []), m])
+  const trace = by.get('trace')
+  if (trace) by.set('trace', [...trace].sort(ownFirst))
   return [...by.entries()].sort()
 })
+const ownCount = (list: readonly Member[]) => list.filter(m => traceScope.value.get(m.object_id) === id.value).length
 const docs = useQuery({ queryKey: ['documents', {}], queryFn: () => get<Document[]>('/documents'), enabled: computed(() => tab.value === 'members' || tab.value === 'rules') })
 const addDoc = ref('')
 function invalidateMembers() {
@@ -161,7 +177,7 @@ const period = computed(() => {
 const originFilter = ref('')
 const KIND_ICON: Record<string, unknown> = { document: FileText, entity: Layers, trace: Calculator, narrative: FilePenLine, conversation: MessageSquare, issue: AlertCircle, fact: Hash }
 const KIND_LABEL: Record<string, string> = { document: 'Documents', entity: 'Entities', trace: 'Calculations', narrative: 'Narratives', conversation: 'Conversations', issue: 'Issues', fact: 'Facts' }
-const originCount = (o: string) => (members.data.value ?? []).filter(m => m.origin === o).length
+const originCount = (o: string) => memberList.value.filter(m => m.origin === o).length
 const visibleGroups = computed(() => memberGroups.value.map(([k, list]) => [k, list.filter(m => !originFilter.value || m.origin === originFilter.value)] as const).filter(([, l]) => l.length))
 // a fact member opens its evidence in the project's scope (a project assumption shows the project value)
 const evidence = useEvidence()
@@ -258,13 +274,18 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
           </div>
           <QueryState :loading="members.isLoading.value" :error="members.error.value" :empty="!members.data.value?.length">
             <table v-for="[kind, list] in visibleGroups" :key="kind" class="data members" :data-testid="`members-${kind}`">
-              <thead><tr><th colspan="4" class="group">{{ KIND_LABEL[kind] ?? humanize(kind) }} · {{ list.filter(m => m.origin !== 'suggested').length }}<template v-if="list.some(m => m.origin === 'suggested')"> (+{{ list.filter(m => m.origin === 'suggested').length }} suggested)</template></th></tr></thead>
+              <thead><tr><th colspan="4" class="group">{{ KIND_LABEL[kind] ?? humanize(kind) }} · {{ list.filter(m => m.origin !== 'suggested').length }}<template v-if="list.some(m => m.origin === 'suggested')"> (+{{ list.filter(m => m.origin === 'suggested').length }} suggested)</template><span v-if="kind === 'trace' && allTraces.data.value" class="group-sub"> · {{ ownCount(list) }} computed in this project, the others use its data</span></th></tr></thead>
               <tbody>
                 <tr v-for="m in list" :key="m.object_id" :class="{ excluded: m.origin === 'excluded' }">
                   <td class="obj"><span class="obj-cell"><component :is="KIND_ICON[kind] ?? FileText" class="ico" aria-hidden="true" />
                     <RouterLink v-if="memberLink(m)" :to="memberLink(m)!" :title="m.object_id">{{ memberTitle(m) }}</RouterLink>
                     <button v-else-if="m.object_kind === 'fact'" type="button" class="obj-link" :title="`${m.object_id}: open its evidence`" data-testid="member-fact" @click="openFact(m)">{{ memberTitle(m) }}</button>
-                    <span v-else>{{ memberTitle(m) }}</span></span></td>
+                    <span v-else>{{ memberTitle(m) }}</span>
+                    <template v-if="m.object_kind === 'trace' && traceScope.has(m.object_id)">
+                      <span v-if="traceScope.get(m.object_id) === id" class="kind-tag scope-tag" data-testid="trace-scope" title="Computed in this project's scope, with its assumptions">this project</span>
+                      <span v-else-if="traceScope.get(m.object_id) === null" class="scope-tag" data-testid="trace-scope" title="Computed at company level; a member because its evidence uses this project's documents"><StatusBadge status="company" /></span>
+                      <span v-else class="scope-tag" data-testid="trace-scope" title="Computed in another project's scope; a member because its evidence uses this project's documents"><ProjectChip :id="traceScope.get(m.object_id)!" link /></span>
+                    </template></span></td>
                   <td class="chip-cell"><ProjectChip :id="id" :origin="m.origin" :reason="m.reason" /></td>
                   <td class="reason">{{ m.origin }}{{ m.reason ? `: ${m.reason}` : '' }}{{ m.added_by ? ` · ${m.added_by}` : '' }}</td>
                   <td class="acts">
@@ -402,13 +423,18 @@ a.card:hover { border-color: var(--border-default); }
 table.members { table-layout: fixed; margin-bottom: var(--space-2); }
 .members th.group { background: var(--bg-muted); color: var(--text-primary); padding-left: var(--space-4); }
 .members td { height: 40px; }
-.obj { width: 380px; }
+.obj { width: 440px; }
 .obj-cell { display: flex; align-items: center; gap: 10px; min-width: 0; padding-left: var(--space-2); }
 .obj-cell a, .obj-cell span, .obj-cell .obj-link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .obj-link { font: inherit; color: var(--text-link); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; min-width: 0; }
 .obj-link:hover { text-decoration: underline; }
 .obj-link:focus-visible { outline: var(--border-width-focus) solid var(--focus-ring); outline-offset: 2px; }
 .obj-cell .ico { color: var(--icon-default); }
+/* the name keeps at least ~6em; the scope tag shrinks (ellipsis) before it */
+.obj-cell > a, .obj-cell > .obj-link, .obj-cell > span:not(.scope-tag) { flex: 0 1 auto; min-width: 6em; }
+.obj-cell .scope-tag { flex: 0 1 auto; min-width: 0; display: inline-flex; }
+.obj-cell .scope-tag > * { min-width: 0; }
+.group-sub { font-weight: var(--font-weight-regular); color: var(--text-secondary); }
 .chip-cell { width: 170px; }
 .reason { font-size: var(--font-size-xs); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acts { text-align: right; white-space: nowrap; width: 190px; }

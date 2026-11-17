@@ -81,7 +81,12 @@ test('switching to T1 filters documents and calculations and keeps the scope in 
   await expect(page.getByTestId('doc-table').locator('tbody tr')).toHaveCount(all)
   await page.getByRole('link', { name: 'Calculations' }).click()
   await expect(page).toHaveURL(/\/calcs\?project=T1/)
-  await expect(page.getByText('Traces computed in the scope of')).toBeVisible()
+  await expect(page.getByText('the traces computed in its scope and the traces that use its documents')).toBeVisible()
+  // two lists: the traces computed in the project, and its calculation members computed elsewhere
+  await expect(page.getByRole('heading', { name: 'Computed in this project' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Calculation members' })).toBeVisible()
+  const members = page.getByTestId('calc-members-table')
+  if (await members.count()) await expect(members.locator('tbody tr').first().locator('[data-testid="trace-scope"]')).not.toContainText('Tender T1')
 
   // a shared link opens with the same scope for another user
   const url = page.url()

@@ -105,3 +105,13 @@ test('a fact in the project members opens its evidence in the project scope', as
   await expect(page).toHaveURL(new RegExp(`ev=.*fact.*T1(/|%2F)${key.replace(/\./g, '\.')}`))
   await expect(page.getByTestId('evidence-panel')).toContainText('project members')
 })
+
+test('calculation members say where each trace was computed; the project own runs come first', async ({ page }) => {
+  await login(page, 'anna', '/?project=AR2025&tab=members')
+  const traces = page.getByTestId('members-trace')
+  await expect(traces.locator('tbody tr').first()).toBeVisible()
+  await expect(traces.locator('th.group')).toContainText('computed in this project')
+  const tags = traces.getByTestId('trace-scope')
+  expect(await tags.count()).toBe(await traces.locator('tbody tr').count())
+  await expect(tags.first()).toHaveText('this project')
+})
