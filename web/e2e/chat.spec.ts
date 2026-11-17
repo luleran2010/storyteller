@@ -14,7 +14,7 @@ test('a recorded stream with a repair and sentence flags renders the underline a
   await login(page, 'anna', '/chat')
   await ask(page, 'How did Category 11 change between methodology v2 and v3?')
   const answer = page.getByTestId('answer').last()
-  await expect(answer.getByTestId('flag-note')).toBeVisible()
+  await expect(answer.locator('.flag-btn').first()).toBeVisible()
   await expect(answer.locator('.flagged').first()).toBeVisible()
   await expect(answer.locator('.st-what_if').first()).toContainText('what-if')
   await expect(page).toHaveURL(/\/chat\/[a-z0-9-]+/)
@@ -25,7 +25,12 @@ test('a recorded stream with a repair and sentence flags renders the underline a
   // clicking opens the flag in the evidence panel, with "flag is wrong" feedback
   await answer.locator('.flag-btn').click()
   await expect(page.getByTestId('evidence-title')).toContainText('Sentence flag · C1')
+  // "Flag is wrong" is an audited action: it needs a reason
   await page.getByTestId('flag-wrong').click()
+  await page.getByTestId('audit-confirm').click()
+  await expect(page.getByRole('alert')).toContainText('A reason is required')
+  await page.getByTestId('audit-reason').fill('Both values use the same method after the v3 restatement')
+  await page.getByTestId('audit-confirm').click()
   await expect(page.getByTestId('flag-wrong')).toBeDisabled()
   // no raw marker is ever shown
   await expect(answer).not.toContainText('{{')
