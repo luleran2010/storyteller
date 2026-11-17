@@ -1,0 +1,80 @@
+{
+ "id": "sustainability/methodology_note_scope12_operations.md",
+ "path": "sustainability/methodology_note_scope12_operations.md",
+ "format": "md",
+ "doc_type": "methodology_note",
+ "doc_type_by": "rule",
+ "is_table": 0,
+ "title": "Methodology note: Scope 1 and Scope 2 emissions of own operations (v1)",
+ "author": "Anna Virtanen, Sustainability Analyst",
+ "doc_date": "2025-10-01",
+ "version": "1",
+ "valid_until": null,
+ "main_entity": null,
+ "series": "methodology note: scope 1 and scope 2 emissions of own operations",
+ "status": "current",
+ "status_reason": "Current Methodology note, version 1, dated 2025-10-01",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "# Methodology note: Scope 1 and Scope 2 emissions of own operations (v1)\n\nAuthor: Anna Virtanen, Sustainability Analyst  \nDate: 2025-10-01  \n\n## Document control\n\nThis document establishes the official methodology for calculating Scope 1 and Scope 2 emissions for Wartsilli Oyj’s own operations. It serves as a controlled internal reference to ensure consistency across all manufacturing and service sites during the 2025 reporting cycle. All calculations must adhere to the formulas and emission factors specified herein to maintain audit readiness and compliance with corporate sustainability targets.\n\n| Attribute | Details |\n| :--- | :--- |\n| Document Owner | Anna Virtanen, Sustainability Analyst |\n| Approver | Heidi Nieminen, Head of Sustainability |\n| Version | v1 |\n| Approval Date | 2025-10-01 |\n| Status | Approved |\n\n**Related Documents**\n- Annual Site Energy Files (Facilities Department)\n- Corporate Greenhouse Gas Protocol Alignment Guide\n- 2025 Sustainability Reporting Framework\n\n## Purpose and scope\n\nThe primary objective of this methodology note is to standardize the calculation of Scope 1 and Scope 2 greenhouse gas emissions for Wartsilli Oyj’s own operations. By establishing a uniform framework, the company ensures that all operational data is recorded consistently, facilitating accurate climate reporting and supporting our long-term sustainability targets. This document provides the necessary formulas, emission factors, and data sources required to maintain audit-ready records for external reviewers and internal stakeholders.\n\nThe scope of this methodology covers all direct and indirect emissions from the company’s own operations across its six global manufacturing and service facilities. These emissions are categorized as follows:\n- **Scope 1:** Direct emissions from the combustion of natural gas and test-bed fuel (MGO) at the production sites.\n- **Scope 2 (Location-based):** Indirect emissions from purchased electricity, calculated by isolating the non-renewable portion of the grid electricity at each site.\n\nThe following table lists the specific sites included in the 2025 reporting cycle:\n\n| Site Name | Location | Electricity (MWh) | Natural Gas (MWh) | Test-bed Fuel (t) |\n| :--- | :--- | :--- | :--- | :--- |\n| Ostrobothnia Engine Works | FI | 41,000 | 18,500 | 2,900 |\n| Saimaa Components | FI | 12,800 | 6,200 | 0 |\n| Gdansk Assembly | PL | 9,600 | 4,100 | 650 |\n| Trieste Service Centre | IT | 5,400 | 2,300 | 120 |\n| Turku Propulsion | FI | 7,700 | 1,900 | 0 |\n| Rotterdam Parts Hub | NL | 3,100 | 800 | 0 |\n\nAll figures described in this document pertain exclusively to the reporting year 2025. Data for these calculations is sourced from the annual site energy files provided by the Facilities department.\n\n## Calculation method\n\nThe calculation of Scope 1 and Scope 2 emissions for Wartsilli Oyj’s own operations follows a standardized methodology to ensure that all six manufacturing and service sites report data in a comparable format. All calculations are based on primary data provided by the Facilities department in annual site energy files. \n\nThe reporting year is 2025. All calculations must be performed using the specific emission factors and formulas detailed below.\n\n#### Scope 1 Emissions\nScope 1 emissions represent direct emissions from sources owned or controlled by Wartsilli Oyj. For our operations, this primarily consists of emissions from the combustion of natural gas and the consumption of test-bed fuel (MGO) during engine testing and prototype development.\n\nThe total Scope 1 emissions are calculated by summing the emissions from natural gas and test-bed fuel using the following formula:\n\nScope 1 = (Natural Gas MWh x 0.202 tCO2/MWh) + (Test-bed Fuel MGO t x 3.206 tCO2/t)\n\nIn this equation:\n*   **Natural Gas MWh**: The total volume of natural gas consumed at the site, measured in Megawatt hours.\n*   **0.202 tCO2/MWh**: The fixed emission factor for natural gas combustion.\n*   **Test-bed Fuel MGO t**: The mass of Marine Gas Oil consumed for testing, measured in metric tonnes.\n*   **3.206 tCO2/t**: The fixed emission factor for test-bed fuel.\n\n#### Scope 2 Emissions (Location-based)\nScope 2 emissions represent indirect emissions from the generation of purchased electricity. Wartsilli Oyj utilizes a location-based approach, which accounts for the carbon intensity of the local grid. To ensure accuracy, we subtract the renewable share (verified via guarantees of origin) from the total purchased electricity before applying the national grid factor.\n\nThe Scope 2 emissions are calculated as follows:\n\nScope 2 = Purchased Electricity MWh x (1 - Renewable Share) x Grid Factor\n\nIn this equation:\n*   **Purchased Electricity MWh**: The total amount of electricity purchased by the site.\n*   **Renewable Share**: The percentage of the purchased electricity that is certified as renewable (this value is expressed as a decimal, e.g., 62% becomes 0.62).\n*   **Grid Factor**: The specific carbon intensity factor for the country where the site is located.\n\nThe applicable grid factors for our sites are:\n*   Finland (FI): 0.072 tCO2/MWh\n*   Poland (PL): 0.66 tCO2/MWh\n*   Italy (IT): 0.25 tCO2/MWh\n*   Netherlands (NL): 0.33 tCO2/MWh\n\nRenewable electricity is treated as having a zero emission value in this calculation.\n\n## Emission factors\n\nTo ensure consistency across all six manufacturing and service sites, Wartsilli Oyj utilizes specific emission factors for the 2025 reporting year. These factors are derived from standardized industrial benchmarks and national grid averages.\n\n### Emission Factor Reference Table\n\n| Emission Source | Unit | Emission Factor | Source Type |\n| :--- | :--- | :--- | :--- |\n| Natural Gas | MWh | 0.202 tCO2/MWh | Industrial Standard |\n| Test-bed Fuel (MGO) | t | 3.206 tCO2/t | Fuel Specification |\n| Finland (FI) Grid | MWh | 0.072 tCO2/MWh | National Grid Factor |\n| Poland (PL) Grid | MWh | 0.66 tCO2/MWh | National Grid Factor |\n| Italy (IT) Grid | MWh | 0.25 tCO2/MWh | National Grid Factor |\n| Netherlands (NL) Grid | MWh | 0.33 tCO2/MWh | National Grid Factor |\n\n### Explanation of Factors\nThe factors for Scope 1 emissions are fixed based on the chemical properties of natural gas and Marine Gas Oil (MGO) used during engine testing. For Scope 2 (location-based) emissions, the grid factors reflect the specific carbon intensity of the electricity infrastructure in Finland, Poland, Italy, and the Netherlands. \n\nAs per the methodology, renewable electricity—verified via guarantees of origin—is treated as having a zero emission factor. Therefore, the grid factor is only applied to the non-renewable portion of the total electricity consumed at each site. This ensures that the 2025 reporting accurately reflects the carbon footprint of our direct operations.\n\nAuthor: Anna Virtanen, Sustainability Analyst\nDate: 2025-10-01\n\n## Worked example\n\nTo ensure the accuracy of the reporting process, this section provides a step-by-step calculation for the Gdansk Assembly (PL) site. This example demonstrates how to apply the emission factors and formulas defined in the previous sections to the primary data provided by the Facilities department.\n\n### Step-by-Step Calculation: Gdansk Assembly (PL)\n\nThe following calculations utilize the data provided in the annual site energy files for the 2025 reporting year.\n\n#### Scope 1 Calculation\nScope 1 emissions are calculated by summing the emissions from natural gas combustion and test-bed fuel (MGO) consumption.\n\n1.  **Natural Gas:** 4,100 MWh x 0.202 tCO2/MWh = 828 tCO2\n2.  **Test-bed Fuel:** 650 t x 3.206 tCO2/t = 2,084 tCO2\n3.  **Total Scope 1:** 828 tCO2 + 2,084 tCO2 = 2,912 tCO2\n\n#### Scope 2 Calculation (Location-based)\nScope 2 emissions are calculated by identifying the non-renewable portion of the purchased electricity and applying the specific grid factor for Poland (PL).\n\n1.  **Total Electricity Purchased:** 9,600 MWh\n2.  **Renewable Share:** 18%\n3.  **Fossil Fuel Share:** 9,600 MWh x (1 - 0.18) = 7,872 MWh\n4.  **Scope 2 Emissions:** 7,872 MWh x 0.66 tCO2/MWh = 5,196 tCO2\n\n### Summary Table for Gdansk Assembly (PL)\n\n| Emission Category | Input Data | Calculation | Result (tCO2) |\n| :--- | :--- | :--- | :--- |\n| Scope 1 (Natural Gas) | 4,100 MWh | 4,100 x 0.202 | 828 |\n| Scope 1 (Test-bed Fuel) | 650 t | 650 x 3.206 | 2,084 |\n| **Total Scope 1** | | | **2,912** |\n| Scope 2 (Electricity) | 9,600 MWh | 7,872 x 0.66 | **5,196** |\n\nThis example confirms the methodology used to aggregate the total emissions for all six sites. For further inquiries regarding these calculations, please contact Anna Virtanen, Sustainability Analyst, as of 2025-10-01.\n\n## Results summary\n\nBased on the calculations performed using the methodology outlined in this document and the data provided by the Facilities department in the annual site energy files, the following results represent the Scope 1 and Scope 2 emissions for the 2025 reporting year. \n\nThe figures below reflect the total greenhouse gas emissions in tonnes of CO2 equivalent (tCO2e) for each of the six manufacturing and service sites. Scope 1 emissions are derived from direct natural gas combustion and test-bed fuel consumption, while Scope 2 emissions are calculated on a location-based basis, excluding the renewable share of electricity.\n\n### 2025 Emissions Results by Site\n\n| Site Location | Scope 1 (tCO2e) | Scope 2 (tCO2e) |\n| :--- | :--- | :--- |\n| Ostrobothnia Engine Works (FI) | 13,034 | 1,122 |\n| Saimaa Components (FI) | 1,252 | 507 |\n| Gdansk Assembly (PL) | 2,912 | 5,196 |\n| Trieste Service Centre (IT) | 849 | 878 |\n| Turku Propulsion (FI) | 384 | 166 |\n| Rotterdam Parts Hub (NL) | 162 | 512 |\n| **Total Company Emissions** | **18,594** | **8,379** |\n\nThe total Scope 1 emissions for Wartsilli Oyj across all sites amount to 18,594 tCO2e, while the total location-based Scope 2 emissions are recorded at 8,379 tCO2e. These figures serve as the primary data points for the 2025 corporate sustainability report.\n\nAuthor: Anna Virtanen, Sustainability Analyst\nDate: 2025-10-01\n\n## Limitations and review cycle\n\nWhile this methodology provides a robust framework for quantifying the carbon footprint of Wartsilli Oyj’s own operations, several limitations must be noted for the 2025 reporting period. Currently, this document only covers Scope 1 and location-based Scope 2 emissions. Market-based Scope 2 emissions, which account for specific power purchase agreements and certificates, are not yet included in these calculations and will be integrated into future reporting cycles.\n\nFurthermore, the accuracy of the results is contingent upon the data quality provided by the Facilities department. Discrepancies in meter readings or inconsistencies in fuel records at specific sites may impact the precision of the final figures. To mitigate these risks, a systematic audit of the annual site energy files will be conducted.\n\nThis methodology will undergo a formal review on 2025-10-01 to assess the inclusion of new emission factors or changes in local grid factors.\n\n| Review Element | Frequency | Responsibility |\n| --- | --- | --- |\n| Methodology Audit | Annual | Sustainability Department |\n| Data Validation | Quarterly | Facilities Department |\n| Emission Factor Update | Annual | Sustainability Analyst |\n\n---\nSYNTHETIC - Wartsilli test corpus | job P13 | model gemma4:12b",
+ "facts": [
+  {
+   "key": "emission_factor.grid_FI",
+   "value": "0.072",
+   "unit": "tCO2/MWh",
+   "locator": "Emission Factor Reference Table, line 93"
+  },
+  {
+   "key": "emission_factor.grid_IT",
+   "value": "0.25",
+   "unit": "tCO2/MWh",
+   "locator": "Emission Factor Reference Table, line 95"
+  },
+  {
+   "key": "emission_factor.grid_NL",
+   "value": "0.33",
+   "unit": "tCO2/MWh",
+   "locator": "Emission Factor Reference Table, line 96"
+  },
+  {
+   "key": "emission_factor.grid_PL",
+   "value": "0.66",
+   "unit": "tCO2/MWh",
+   "locator": "Emission Factor Reference Table, line 94"
+  },
+  {
+   "key": "emission_factor.mgo",
+   "value": "3.206",
+   "unit": "tCO2/t",
+   "locator": "Emission Factor Reference Table, line 92"
+  },
+  {
+   "key": "emission_factor.natural_gas",
+   "value": "0.202",
+   "unit": "tCO2/MWh",
+   "locator": "Emission Factor Reference Table, line 91"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "T1",
+   "origin": "rule",
+   "reason": "shared doc type methodology_note"
+  },
+  {
+   "project_id": "T2",
+   "origin": "rule",
+   "reason": "shared doc type methodology_note"
+  },
+  {
+   "project_id": "T3",
+   "origin": "rule",
+   "reason": "shared doc type methodology_note"
+  },
+  {
+   "project_id": "AR2025",
+   "origin": "rule",
+   "reason": "path sustainability/**"
+  }
+ ]
+}

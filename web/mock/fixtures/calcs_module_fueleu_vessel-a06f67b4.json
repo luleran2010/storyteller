@@ -1,0 +1,2685 @@
+[
+ {
+  "trace_id": "fueleu_vessel:831c71d13eb4",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.00599329342009478509793664",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-310.5608597880000000000000003",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "201977.3530081375433257695770",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "82.76780341838643053454977151",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:fe10871c255b",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.20776767674816959429844988",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "988.04652605873980540331732",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "82.76780341838643053454977151",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:00472b26b438",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.38625616664980273470987707",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "788.2499508675683524624045098",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "81.18421772678353185822951059",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:4dda5474ec17",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.09068350916271222698998675",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-351.7374423869999999999999993",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "228542.0425360586099788992715",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "85.74547178284516740681602714",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:b251f8f0923d",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.60550520315169777073636290",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "807.7656514037226758311610521",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "85.74547178284516740681602714",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:7c64a2134d1e",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "89.97949375195226209247476504",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-304.6480373640000000000000017",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "198190.2220394593153400906199",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "87.07772255616373954800362672",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:cacb6e471ea6",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.63635372764909795893968889",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "1280.058588370623281930652942",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "87.07772255616373954800362672",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:b18c06d4fc41",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.13735135502587965560825373",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-366.8788845029999999999999982",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "238256.8027437559532031200573",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "75.49573493492898982175071827",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:c776c7463da4",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.49484322227237232354076799",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "844.137035897723739820123873",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "75.49573493492898982175071827",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:6f47a5b3ee55",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.07052845974502720116484502",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-591.6666444839999999999999964",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "384522.5029233041144446510452",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "69.89061634389844293308501986",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:15131ec02cb6",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.40555031727978570326302538",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "2363.711862182013574188159135",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "69.89061634389844293308501986",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T10:27:53+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:12ba9cc73275",
+  "module": "fueleu_vessel",
+  "module_version": "1.4/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.05352566904709327007524831",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-289.6417725929999999999999996",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "188272.9212537084624606456377",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "81.18421772678353185822951059",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T08:53:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:6fcc182251c3",
+  "module": "fueleu_vessel",
+  "module_version": "1.3/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.05352566904709327007524831",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-289.6417725929999999999999996",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "188272.9212537084624606456377",
+    "unit": "EUR"
+   },
+   "in_scope_share_pct": {
+    "id": "fuel.in_scope_share_pct",
+    "value": "81.18421772678353185822951059",
+    "unit": "%"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T08:25:22+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:58340ed62e6e",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.07052845974502720116484502",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-591.6666444839999999999999964",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "384522.5029233041144446510452",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:39:56+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:cc22315d1395",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.40566002302244468025249106",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "2363.623397263176681478243134",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:39:56+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:884033dcaf79",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.13735135502587965560825373",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-366.8788845029999999999999982",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "238256.8027437559532031200573",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:37:29+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:aeb823af87e6",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.49468982797371987781708975",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "844.2073338602784469271213342",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:37:29+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:f94f68a2f6f3",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "89.97949375195226209247476504",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-304.6480373640000000000000017",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "198190.2220394593153400906199",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:35:21+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:64c5b7bad1c4",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.63610319130881959382496886",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "1280.17734696151095634554236",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:35:21+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:a693b2a2bd63",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.09068350916271222698998675",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-351.7374423869999999999999993",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "228542.0425360586099788992715",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:33:05+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:8d3fec6a89cd",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.60577894525260252699815914",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "807.6379322730139795861275302",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:33:05+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:6d3e225fc611",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.05352566904709327007524831",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-289.6417725929999999999999996",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "188272.9212537084624606456377",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:30:38+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:801cc7fe7651",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.38644405447329385635657789",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "788.174022008599254425138202",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:30:38+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:b9715d9b7c39",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.00599329342009478509793664",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-310.5608597880000000000000003",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "201977.3530081375433257695770",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:28:26+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:9f75792f66f7",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.20787023307630430323204592",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "987.9989314672288273920507271",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:28:26+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:949b61ac7aa5",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.07052845974502720116484502",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-591.6666444839999999999999964",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "384522.5029233041144446510452",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:25:50+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:326418b5c2c9",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.40566002302244468025249106",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "2363.623397263176681478243134",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:25:50+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:db661ea4fdac",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.13735135502587965560825373",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-366.8788845029999999999999982",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "238256.8027437559532031200573",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:23:44+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:4d6918497afb",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.49468982797371987781708975",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "844.2073338602784469271213342",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:23:44+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:c608abcd1003",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.00599329342009478509793664",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-310.5608597880000000000000003",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "201977.3530081375433257695770",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:b7f33dd44418",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.20787023307630430323204592",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "987.9989314672288273920507271",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:3f8d9878814e",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.05352566904709327007524831",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-289.6417725929999999999999996",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "188272.9212537084624606456377",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:4e0a0dda40e1",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.38644405447329385635657789",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "788.174022008599254425138202",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:f48e40eea084",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.09068350916271222698998675",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-351.7374423869999999999999993",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "228542.0425360586099788992715",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:61bad9177f13",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.60577894525260252699815914",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "807.6379322730139795861275302",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:b64ecf2f9802",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "89.97949375195226209247476504",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-304.6480373640000000000000017",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "198190.2220394593153400906199",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:14b54652914a",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.63610319130881959382496886",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "1280.17734696151095634554236",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:9c8023912c29",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.13735135502587965560825373",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-366.8788845029999999999999982",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "238256.8027437559532031200573",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:48c1d8912728",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.49468982797371987781708975",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "844.2073338602784469271213342",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:7f1aad674715",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.07052845974502720116484502",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-591.6666444839999999999999964",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "384522.5029233041144446510452",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:406844dacfd3",
+  "module": "fueleu_vessel",
+  "module_version": "1.2/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.40566002302244468025249106",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "2363.623397263176681478243134",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:22:37+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:e6d429d2ece9",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "89.97949375195226209247476504",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-304.6480373640000000000000017",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "198190.2220394593153400906199",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:21:35+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:c21b7666a0ba",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.63610319130881959382496886",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "1280.17734696151095634554236",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:21:35+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:6d768f614e5c",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.09068350916271222698998675",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-351.7374423869999999999999993",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "228542.0425360586099788992715",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:19:11+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:10d80e428a15",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.60577894525260252699815914",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "807.6379322730139795861275302",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:19:11+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:8b57d0c1a995",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.05352566904709327007524831",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-289.6417725929999999999999996",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "188272.9212537084624606456377",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:17:01+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:ad3a7bf82347",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.38644405447329385635657789",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "788.174022008599254425138202",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:17:01+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:b53541b54435",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.00599329342009478509793664",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-310.5608597880000000000000003",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "201977.3530081375433257695770",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:14:54+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:c005b6cbc110",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.20787023307630430323204592",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "987.9989314672288273920507271",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:14:54+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:c5e1a47a2d31",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.63610319130881959382496886",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "1280.17734696151095634554236",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:14:28+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:b3140bad497f",
+  "module": "fueleu_vessel",
+  "module_version": "1.1/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "89.97949375195226209247476504",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-304.6480373640000000000000017",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "198190.2220394593153400906199",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T01:14:28+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:0665447fa1d1",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.07052845974502720116484502",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-591.6666444839999999999999964",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "384522.5029233041144446510452",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:06:46+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:996c1b4ec48e",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.40566002302244468025249106",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "2363.623397263176681478243134",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:06:46+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:7b2591c85da4",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.13735135502587965560825373",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-366.8788845029999999999999982",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "238256.8027437559532031200573",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:04:43+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:7e630cb5ec4e",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.49468982797371987781708975",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "844.2073338602784469271213342",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:04:43+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:02d77fb2e9d7",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.63610319130881959382496886",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "1280.17734696151095634554236",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:02:40+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:9a247fc7db43",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.09068350916271222698998675",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-351.7374423869999999999999993",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "228542.0425360586099788992715",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:00:33+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:41e6867dd34d",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.60577894525260252699815914",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "807.6379322730139795861275302",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T01:00:33+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:4bb2c58c8d84",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.05352566904709327007524831",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-289.6417725929999999999999996",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "188272.9212537084624606456377",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T00:57:54+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:ff6f6d9c0b1a",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.38644405447329385635657789",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "788.174022008599254425138202",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T00:57:54+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:f0267f853344",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.20787023307630430323204592",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "987.9989314672288273920507271",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T00:55:56+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:40477ef35a7e",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.20787023307630430323204592",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "987.9989314672288273920507271",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "what_if",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:55:40+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:a1433bb7395d",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "89.97949375195226209247476504",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-304.6480373640000000000000017",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "198190.2220394593153400906199",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T00:54:23+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:855458f41085",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.40566002302244468025249106",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "2363.623397263176681478243134",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T00:54:16+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:c610eea4cd5e",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.00599329342009478509793664",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-310.5608597880000000000000003",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "201977.3530081375433257695770",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": "FUELEU",
+  "status": "stale",
+  "created_at": "2026-11-17T00:54:09+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:c327e8688a6c",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.00599329342009478509793664",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-310.5608597880000000000000003",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "201977.3530081375433257695770",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:21245854add7",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V01",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.20787023307630430323204592",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "987.9989314672288273920507271",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:28a15f7a5f86",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.05352566904709327007524831",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-289.6417725929999999999999996",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "188272.9212537084624606456377",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:eb583bcdaede",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V02",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.38644405447329385635657789",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "788.174022008599254425138202",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:f489b19d9c2f",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.09068350916271222698998675",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-351.7374423869999999999999993",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "228542.0425360586099788992715",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:d1cbf03f1f01",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V04",
+   "engine": "W-32DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.60577894525260252699815914",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "807.6379322730139795861275302",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:58b6065203c8",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "89.97949375195226209247476504",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-304.6480373640000000000000017",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "198190.2220394593153400906199",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:eade672ed248",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V09",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.63610319130881959382496886",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "1280.17734696151095634554236",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:e88ffb3fab92",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.13735135502587965560825373",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-366.8788845029999999999999982",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "238256.8027437559532031200573",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:03d55bf343b3",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V10",
+   "engine": "W-34DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "87.49468982797371987781708975",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "844.2073338602784469271213342",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:5b2cdc2677bc",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "annex_ii",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "90.07052845974502720116484502",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "-591.6666444839999999999999964",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "384522.5029233041144446510452",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ },
+ {
+  "trace_id": "fueleu_vessel:af8595004333",
+  "module": "fueleu_vessel",
+  "module_version": "1.0/2023/1805",
+  "params": {
+   "vessel": "V13",
+   "engine": "W-50DF",
+   "slip_source": "test_report",
+   "year": "2025"
+  },
+  "headline": {
+   "ghg_intensity": {
+    "id": "ghg_intensity.actual",
+    "value": "86.40566002302244468025249106",
+    "unit": "gCO2eq/MJ"
+   },
+   "compliance_balance_t": {
+    "id": "compliance_balance.tco2eq",
+    "value": "2363.623397263176681478243134",
+    "unit": "tCO2eq"
+   },
+   "penalty_eur": {
+    "id": "penalty.eur",
+    "value": "0",
+    "unit": "EUR"
+   }
+  },
+  "period": "2025",
+  "scope": "fueleu",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-17T00:52:12+00:00"
+ }
+]

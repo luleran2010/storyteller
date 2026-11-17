@@ -1,0 +1,35 @@
+{
+ "id": "fleet/service_reports/V04_service_report_2025.md",
+ "path": "fleet/service_reports/V04_service_report_2025.md",
+ "format": "md",
+ "doc_type": "service_report",
+ "doc_type_by": "rule",
+ "is_table": 0,
+ "title": "Service visit report: Kvarken Star (W-32DF)",
+ "author": "Mikko Laine, Manager Fleet Services",
+ "doc_date": "2025-11-26",
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V04",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Service report, dated 2025-11-26",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "# Service visit report: Kvarken Star (W-32DF)\n\nAuthor: Mikko Laine, Manager Fleet Services  \nDate: 2025-11-26  \n\n## Visit summary\n\nThis report details the scheduled fleet service visit conducted on 2025-11-26 for the vessel Kvarken Star. The vessel is operated by Hanse Container GmbH and is equipped with two W-32DF marine engines. The primary objective of this visit was to perform routine maintenance, assess the current mechanical integrity of the power plants, and address specific component wear identified during previous operational logs.\n\n### Visit Overview\n\n| Parameter | Details |\n| :--- | :--- |\n| Vessel Name | Kvarken Star |\n| Owner | Hanse Container GmbH |\n| Engine Type | 2 x W-32DF |\n| Visit Date | 2025-11-26 |\n| Service Engineer | Mikko Laine, Manager Fleet Services |\n\nAt the time of the inspection, the engine hours counter stood at 38,040 h. The engines have logged a total of 5,833 h of running hours so far in 2025. The overall condition of the machinery is satisfactory, with minor component wear necessitating standard corrective actions.\n\n## Engine operating profile\n\nDuring the inspection conducted on 2025-11-26, the operational data for the twin W-32DF power plants was extracted from the engine control systems to establish a baseline for the current maintenance cycle. The vessel, Kvarken Star, has shown consistent utilization figures since the beginning of the calendar year.\n\n### Operational Data Summary\n\n| Parameter | Value |\n| :--- | :--- |\n| Total Engine Hours | 38,040 h |\n| 2025 Running Hours (to date) | 5,833 h |\n| Average Engine Load (2025) | 63.6% |\n\nThe accumulated engine hours counter of 38,040 h indicates that the power plants are entering a mid-life maintenance phase where component fatigue becomes a more prominent factor. The 5,833 h of running time recorded in 2025 suggests a high-frequency operational schedule for Hanse Container GmbH. \n\nWith an average engine load of 63.6%, the engines are being utilized in a high-demand maritime environment, likely involving heavy cargo transport which puts significant thermal and mechanical stress on the fuel delivery systems. This load profile explains the observed wear on the fuel injectors. For future maintenance planning, this high-utilization profile suggests that we should monitor the fuel pump calibration more frequently than the standard interval to ensure optimal combustion efficiency and prevent premature wear on the cylinder liners.\n\n## Findings and actions\n\nDuring the inspection conducted on 2025-11-26, several key mechanical issues were identified that required immediate intervention to ensure the continued reliability of the twin W-32DF power plants. The following findings were documented and addressed during the service window.\n\n### Technical Findings and Corrective Actions\n\n| Component | Finding | Action Taken |\n| :--- | :--- | :--- |\n| Fuel Injectors | Significant wear and spray pattern degradation identified on two cylinders. | Replaced fuel injectors on the two affected cylinders to restore optimal combustion. |\n| Fuel Pump | Deviation from factory specifications in pressure output and timing. | Performed full fuel pump calibration to align with W-32DF manufacturer standards. |\n\n### Detailed Service Log\n\n*   **Fuel Injector Replacement:** Upon inspecting the fuel delivery system, it was determined that the injectors on two specific cylinders were no longer meeting the performance requirements for a 63.6% average engine load. We performed a full removal and replacement of these units. New components were installed, and a post-installation test run was conducted to confirm proper atomization.\n*   **Fuel Pump Calibration:** We observed inconsistencies in the fuel pressure delivery. Our team performed a comprehensive calibration of the fuel pump system. This was necessary to ensure that the 5,833 h of running hours recorded in 2025 do not lead to premature wear on the high-pressure lines. \n\nAll actions were completed successfully on 2025-11-26. The engines were tested under load following the repairs, and the performance parameters now align with the expected Wartsilli Oyj specifications for the Kvarken Star.\n\n## Recommendations and next visit\n\nBased on the technical findings identified during the service visit on 2025-11-26, I recommend that Hanse Container GmbH maintains a strict monitoring schedule for the fuel injection system on both W-32DF power plants. Since we have already replaced the fuel injectors on two cylinders and performed the necessary fuel pump calibration, it is vital to observe the combustion stability and fuel consumption rates over the next operational cycle.\n\nWe advise the vessel's technical team to perform a secondary inspection of the fuel spray patterns during the next scheduled port stay to ensure the new components are seating correctly under the 63.6% average engine load.\n\n### Scheduled Maintenance Plan\n\n| Action Item | Recommended Timeline | Responsibility |\n| :--- | :--- | :--- |\n| Performance monitoring | Immediate | Vessel Crew |\n| Follow-up inspection | Next scheduled port call | Wartsilli Service Team |\n| Full systems audit | Upon reaching next major milestone | Wartsilli Fleet Services |\n\nThe next full service visit should be scheduled once the vessel reaches the next major maintenance interval or if any deviations in engine performance are noted by the crew. We will continue to track the 38,040 h baseline to ensure all components remain within specified tolerances.\n\n---\nSYNTHETIC - Wartsilli test corpus | job SERV-V04 | model gemma4:12b",
+ "facts": [
+  {
+   "key": "vessel.V04.avg_load",
+   "value": "63.6",
+   "unit": "%",
+   "locator": "Operational Data Summary, line 32"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "entity V04 (main)"
+  }
+ ]
+}

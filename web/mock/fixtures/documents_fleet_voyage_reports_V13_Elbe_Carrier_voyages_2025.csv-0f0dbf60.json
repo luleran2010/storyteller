@@ -1,0 +1,101 @@
+{
+ "id": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+ "path": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+ "format": "csv",
+ "doc_type": "voyage_report",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V13",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Voyage report",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V13_Elbe_Carrier_voyages_2025\nVessel | Voyage No | Departure | Port of departure | Port of arrival | MRV scope | MGO consumed (t) | LNG consumed (t)\nElbe Carrier | V13-001 | 2025-01-01 | Gdansk | Gothenburg | intra-EU | 208.2 | 219.9\nElbe Carrier | V13-002 | 2025-01-10 | Gothenburg | Felixstowe | EU-to-non-EU | 273.9 | 289.3\nElbe Carrier | V13-003 | 2025-01-17 | Felixstowe | Southampton | non-EU | 241.5 | 255.1\nElbe Carrier | V13-004 | 2025-01-23 | Southampton | Gothenburg | non-EU-to-EU | 227.0 | 239.8\nElbe Carrier | V13-005 | 2025-02-03 | Gothenburg | Gdansk | intra-EU | 229.2 | 194.1\nElbe Carrier | V13-006 | 2025-02-09 | Gdansk | Le Havre | intra-EU | 317.4 | 268.8\nElbe Carrier | V13-007 | 2025-02-17 | Le Havre | Helsinki | intra-EU | 211.4 | 179.0\nElbe Carrier | V13-008 | 2025-02-24 | Helsinki | Antwerp | intra-EU | 321.4 | 272.2\nElbe Carrier | V13-009 | 2025-03-03 | Antwerp | Southampton | EU-to-non-EU | 669.3 | 525.1\nElbe Carrier | V13-010 | 2025-03-17 | Southampton | Felixstowe | non-EU | 470.8 | 369.4\nElbe Carrier | V13-011 | 2025-04-01 | Felixstowe | Gothenburg | non-EU-to-EU | 511.2 | 370.8\nElbe Carrier | V13-012 | 2025-04-10 | Gothenburg | Southampton | EU-to-non-EU | 416.4 | 302.1\nElbe Carrier | V13-013 | 2025-04-20 | Southampton | Felixstowe | non-EU | 430.9 | 312.6\nElbe Carrier | V13-014 | 2025-05-03 | Felixstowe | Gothenburg | non-EU-to-EU | 921.6 | 536.3\nElbe Carrier | V13-015 | 2025-05-15 | Gothenburg | Le Havre | intra-EU | 668.2 | 388.9\nElbe Carrier | V13-016 | 2025-06-03 | Le Havre | Bremerhaven | intra-EU | 230.9 | 132.0\nElbe Carrier | V13-017 | 2025-06-09 | Bremerhaven | Antwerp | intra-EU | 291.0 | 166.4\nElbe Carrier | V13-018 | 2025-06-16 | Antwerp | Hamburg | intra-EU | 407.1 | 232.7\nElbe Carrier | V13-019 | 2025-06-25 | Hamburg | Bremerhaven | intra-EU | 323.9 | 185.1\nElbe Carrier | V13-020 | 2025-07-04 | Bremerhaven | Hamburg | intra-EU | 313.2 | 306.8\nElbe Carrier | V13-021 | 2025-07-10 | Hamburg | Antwerp | intra-EU | 243.5 | 238.5\nElbe Carrier | V13-022 | 2025-07-21 | Antwerp | Rotterdam | intra-EU | 499.2 | 488.8\nElbe Carrier | V13-023 | 2025-08-01 | Rotterdam | Bremerhaven | intra-EU | 399.5 | 178.9\nElbe Carrier | V13-024 | 2025-08-17 | Bremerhaven | Hamburg | intra-EU | 759.2 | 340.0\nElbe Carrier | V13-025 | 2025-09-02 | Hamburg | Helsinki | intra-EU | 429.4 | 357.9\nElbe Carrier | V13-026 | 2025-09-11 | Helsinki | Felixstowe | EU-to-non-EU | 422.4 | 352.0\nElbe Carrier | V13-027 | 2025-09-21 | Felixstowe | Antwerp | non-EU-to-EU | 295.1 | 246.0\nElbe Carrier | V13-028 | 2025-10-03 | Antwerp | Gothenburg | intra-EU | 321.5 | 196.9\nElbe Carrier | V13-029 | 2025-10-10 | Gothenburg | Gdansk | intra-EU | 222.0 | 135.9\nElbe Carrier | V13-030 | 2025-10-15 | Gdansk | Helsinki | intra-EU | 442.1 | 270.7\nElbe Carrier | V13-031 | 2025-10-24 | Helsinki | Hamburg | intra-EU | 343.0 | 209.9\nElbe Carrier | V13-032 | 2025-11-04 | Hamburg | Felixstowe | EU-to-non-EU | 763.4 | 346.1\nElbe Carrier | V13-033 | 2025-11-16 | Felixstowe | Halifax | non-EU | 726.8 | 329.5\nElbe Carrier | V13-034 | 2025-12-01 | Halifax | Gdansk | non-EU-to-EU | 782.8 | 562.9\nElbe Carrier | V13-035 | 2025-12-15 | Gdansk | Bremerhaven | intra-EU | 649.7 | 467.2",
+ "facts": [
+  {
+   "key": "vessel.V13.voyage_lng_t@EU-to-non-EU",
+   "value": "1814.6",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V13.voyage_lng_t@intra-EU",
+   "value": "5430.6",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V13.voyage_lng_t@non-EU",
+   "value": "1266.6",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V13.voyage_lng_t@non-EU-to-EU",
+   "value": "1955.8",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V13.voyage_mgo_t@EU-to-non-EU",
+   "value": "2545.4",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V13.voyage_mgo_t@intra-EU",
+   "value": "7831",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V13.voyage_mgo_t@non-EU",
+   "value": "1870",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V13.voyage_mgo_t@non-EU-to-EU",
+   "value": "2737.7",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V13.voyages@EU-to-non-EU",
+   "value": "5",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V13.voyages@intra-EU",
+   "value": "21",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V13.voyages@non-EU",
+   "value": "4",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V13.voyages@non-EU-to-EU",
+   "value": "5",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "path fleet/voyage_reports/**"
+  }
+ ]
+}

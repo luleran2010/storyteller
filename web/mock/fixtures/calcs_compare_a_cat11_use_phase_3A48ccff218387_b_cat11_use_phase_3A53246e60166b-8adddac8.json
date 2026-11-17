@@ -1,0 +1,34 @@
+{
+ "a": "cat11_use_phase:48ccff218387",
+ "b": "cat11_use_phase:53246e60166b",
+ "steps": [
+  {
+   "step_id": "co2e_total",
+   "label": "Change in Lifetime CO2e, 1 x W-32DF, container",
+   "change": "838.393920",
+   "unit": "tCO2e",
+   "qualifiers": {
+    "method": "cat11_use_phase v3",
+    "entity": "W-32DF -> W-38",
+    "basis": "calculated",
+    "scope": "cat11",
+    "period": "2025"
+   },
+   "marker": "{{cat11_use_phase:48ccff218387>cat11_use_phase:53246e60166b::co2e_total}}"
+  },
+  {
+   "step_id": "co2e_per_engine",
+   "label": "Change in Lifetime CO2e per W-32DF engine, container",
+   "change": "838.393920",
+   "unit": "tCO2e",
+   "qualifiers": {
+    "method": "cat11_use_phase v3",
+    "entity": "W-32DF -> W-38",
+    "basis": "calculated",
+    "scope": "cat11",
+    "period": "2025"
+   },
+   "marker": "{{cat11_use_phase:48ccff218387>cat11_use_phase:53246e60166b::co2e_per_engine}}"
+  }
+ ]
+}

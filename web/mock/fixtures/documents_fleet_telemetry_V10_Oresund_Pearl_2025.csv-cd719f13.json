@@ -1,0 +1,53 @@
+{
+ "id": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+ "path": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+ "format": "csv",
+ "doc_type": "telemetry",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V10",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Vessel telemetry",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V10_Oresund_Pearl_2025\nVessel | EngineType | Engines | Month | RunHrs | AvgLoad_% | MGO_t | LNG_t\nOresund Pearl | W-34DF | 2 | 2025-01 | 575 | 60.1 | 779.3 | 479.8\nOresund Pearl | W-34DF | 2 | 2025-02 | 416 | 63.7 | 616.9 | 342.7\nOresund Pearl | W-34DF | 2 | 2025-03 | 431 | 68.2 | 553.0 | 503.3\nOresund Pearl | W-34DF | 2 | 2025-04 | 558 | 65.8 | 656.5 | 668.4\nOresund Pearl | W-34DF | 2 | 2025-05 | 463 | 68.1 | 765.6 | 367.8\nOresund Pearl | W-34DF | 2 | 2025-06 | 553 | 70.0 | 847.3 | 539.6\nOresund Pearl | W-34DF | 2 | 2025-07 | 506 | 64.1 | 736.0 | 437.8\nOresund Pearl | W-34DF | 2 | 2025-08 | 414 | 63.4 | 656.3 | 294.7\nOresund Pearl | W-34DF | 2 | 2025-09 | 459 | 63.0 | 662.0 | 386.4\nOresund Pearl | W-34DF | 2 | 2025-10 | 451 | 58.6 | 538.5 | 426.9\nOresund Pearl | W-34DF | 2 | 2025-11 | 491 | 67.5 | 833.3 | 359.2\nOresund Pearl | W-34DF | 2 | 2025-12 | 414 | 68.5 | 691.3 | 327.3",
+ "facts": [
+  {
+   "key": "vessel.V10.avg_load",
+   "value": "65.1",
+   "unit": "%",
+   "locator": "column AvgLoad_%"
+  },
+  {
+   "key": "vessel.V10.telemetry_lng_t",
+   "value": "5133.9",
+   "unit": "t",
+   "locator": "column LNG_t"
+  },
+  {
+   "key": "vessel.V10.telemetry_mgo_t",
+   "value": "8336",
+   "unit": "t",
+   "locator": "column MGO_t"
+  },
+  {
+   "key": "vessel.V10.telemetry_months",
+   "value": "12",
+   "unit": "months",
+   "locator": "column Month"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "entity V10 (main)"
+  }
+ ]
+}

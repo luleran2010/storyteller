@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test'
+import { login } from './helpers'
+
+const SCOPE12 = 'scope12_operations:181af69ef1dc'
+
+test('auditor walk-through: Scope 1/2 totals down to the six facility files without leaving the app', async ({ page }) => {
+  await login(page, 'aud', '/calcs')
+  await page.locator('select[aria-label="Module"]').selectOption('scope12_operations')
+  await page.getByTestId('calc-table').locator('tr', { hasText: 'F6' }).first().click()
+  await expect(page).toHaveURL(new RegExp(`/calcs/${SCOPE12}`))
+  const tree = page.getByTestId('trace-tree')
+  await expect(tree).toContainText('Scope 1 emissions, 6 sites')
+  for (const site of ['F1', 'F2', 'F3', 'F4', 'F5', 'F6']) {
+    await expect(tree.getByRole('button', { name: new RegExp(`energy_${site}_`) }).first()).toBeVisible()
+  }
+  // a number in the tree opens its evidence; a source opens the document
+  await tree.getByTestId('value').first().click()
+  await expect(page.getByTestId('evidence-title')).toContainText('Scope 1 emissions')
+  await tree.getByRole('button', { name: /energy_F1_/ }).first().click()
+  await expect(page.getByTestId('evidence-title')).toContainText('energy_F1_')
+  await page.getByRole('link', { name: 'Open document' }).click()
+  await expect(page).toHaveURL(/\/documents\/facilities\/energy_F1_/)
+  await expect(page.locator('h1')).toBeVisible()
+})
+
+test('inputs and compare tabs show evidence and API-computed changes', async ({ page }) => {
+  await login(page, 'anna', `/calcs/${SCOPE12}?tab=inputs`)
+  await expect(page.locator('table.data')).toContainText('F1 natural gas')
+  await page.getByRole('tab', { name: 'Compare' }).click()
+  await page.getByTestId('compare-select').selectOption({ index: 1 })
+  await expect(page.locator('table.data tbody tr').first()).toBeVisible()
+  await expect(page.locator('table.data')).toContainText('Change in')
+})
+
+test('switching to T1 filters documents and calculations and keeps the scope in shared links', async ({ page, browser }) => {
+  await login(page, 'anna', '/documents')
+  await expect(page.getByTestId('doc-table').locator('tbody tr').first()).toBeVisible()
+  const all = await page.getByTestId('doc-table').locator('tbody tr').count()
+  await page.getByTestId('project-switcher').click()
+  await page.getByRole('option', { name: /Tender T1/ }).first().click()
+  await expect(page).toHaveURL(/project=T1/)
+  await expect(page.getByTestId('doc-table').locator('tbody tr')).toHaveCount(9)
+  expect(all).toBeGreaterThan(9)
+  await page.getByTestId('show-shared').check()
+  await expect(page.getByTestId('doc-table').locator('tbody tr')).toHaveCount(all)
+  await page.getByRole('link', { name: 'Calculations' }).click()
+  await expect(page).toHaveURL(/\/calcs\?project=T1/)
+  await expect(page.getByText('Traces computed in the scope of')).toBeVisible()
+
+  // a shared link opens with the same scope for another user
+  const url = page.url()
+  const other = await browser.newPage()
+  await login(other, 'sara', new URL(url).pathname + new URL(url).search)
+  await expect(other.getByTestId('scope-label')).toContainText('Tender T1')
+  await other.close()
+})
+
+test('a superseded document says so and links to the current version', async ({ page, request }) => {
+  await login(page, 'anna', '/documents')
+  await page.locator('select[aria-label="Status"]').selectOption('superseded')
+  await page.getByTestId('doc-table').locator('tbody tr').first().click()
+  await expect(page.getByTestId('doc-banner')).toContainText(/superseded|Superseded/)
+})

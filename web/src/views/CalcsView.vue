@@ -1,5 +1,96 @@
 <script setup lang="ts">
-import PhasePlaceholder from '@/components/PhasePlaceholder.vue'
+// Trace list (plan 3.4): stored calculation traces with module, headline, period, version, scenario, project, status.
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { FlaskConical } from 'lucide-vue-next'
+import { get } from '@/api/client'
+import type { TraceRow } from '@/api/types'
+import { useScope } from '@/composables/useScope'
+import { useCrumbs } from '@/composables/useCrumbs'
+import { useSession } from '@/stores/session'
+import { formatDate, humanize } from '@/lib/format'
+import ValueCell from '@/components/ValueCell.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
+import ProjectChip from '@/components/ProjectChip.vue'
+import QueryState from '@/components/QueryState.vue'
+import WhatIfDialog from '@/components/WhatIfDialog.vue'
+import { t } from '@/strings'
+
+useCrumbs([{ label: t.nav.calcs }])
+const router = useRouter()
+const session = useSession()
+const { projectId, project } = useScope()
+const module = ref('')
+const status = ref('')
+const scenario = ref('')
+const whatIf = ref(false)
+
+const query = computed(() => ({ module: module.value, status: status.value, scenario: scenario.value, project: projectId.value ?? '' }))
+const traces = useQuery({ queryKey: computed(() => ['calcs', query.value]), queryFn: () => get<TraceRow[]>('/calcs', query.value) })
+const modules = computed(() => Object.keys(session.profile?.calc_modules ?? {}))
+
+function headline(r: TraceRow) {
+  const [key, h] = Object.entries(r.headline)[0] ?? []
+  return h ? { key, ...h, marker: `{{${r.trace_id}::${h.id}}}` } : null
+}
+function paramText(r: TraceRow) {
+  return Object.entries(r.params).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' · ')
+}
+function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_id } }) }
 </script>
 
-<template><PhasePlaceholder title="Calculations" phase="F2" /></template>
+<template>
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <h1>{{ t.nav.calcs }}</h1>
+        <div class="sub">{{ projectId ? `Traces computed in the scope of ${project?.name ?? projectId}.` : 'Company-level traces. Select a project to see its project-scope traces.' }}</div>
+      </div>
+      <button class="btn" :disabled="!session.can('calc')" :title="session.can('calc') ? undefined : t.common.notAllowed" @click="whatIf = true">
+        <FlaskConical class="ico" />Run what-if</button>
+    </div>
+    <div class="toolbar">
+      <select v-model="module" class="select" aria-label="Module"><option value="">All modules</option>
+        <option v-for="m in modules" :key="m" :value="m">{{ m }}</option></select>
+      <select v-model="status" class="select" aria-label="Status"><option value="">Any status</option>
+        <option value="current">current</option><option value="stale">stale</option></select>
+      <select v-model="scenario" class="select" aria-label="Scenario"><option value="">Any scenario</option>
+        <option value="reported">reported</option><option value="what_if">what-if</option></select>
+      <span class="caption">{{ traces.data.value?.length ?? 0 }} traces</span>
+    </div>
+    <QueryState :loading="traces.isLoading.value" :error="traces.error.value" :empty="!traces.data.value?.length" @retry="traces.refetch()">
+      <div class="table-wrap">
+        <table class="data" data-testid="calc-table">
+          <thead><tr><th>Module</th><th>Parameters</th><th class="num">Headline</th><th>Period</th><th>Version</th>
+            <th>Scenario</th><th>Project</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody>
+            <tr v-for="r in traces.data.value" :key="r.trace_id" class="clickable" tabindex="0" @click="open(r)" @keydown.enter="open(r)">
+              <td><RouterLink :to="{ name: 'calc', params: { id: r.trace_id } }" @click.stop>{{ r.module }}</RouterLink></td>
+              <td class="params caption">{{ paramText(r) }}</td>
+              <td class="num">
+                <template v-if="headline(r)">
+                  <span class="caption hk">{{ humanize(headline(r)!.key) }}</span>
+                  <ValueCell :value="headline(r)!.value" :unit="headline(r)!.unit" :marker="headline(r)!.marker" from="trace list" />
+                </template>
+              </td>
+              <td>{{ r.period ?? '—' }}</td>
+              <td class="caption">{{ r.module_version }}</td>
+              <td><StatusBadge :status="r.scenario === 'what_if' ? 'what_if' : 'reported'" /></td>
+              <td><ProjectChip v-if="r.project" :id="r.project" /><StatusBadge v-else status="company" /></td>
+              <td><StatusBadge :status="r.status" /></td>
+              <td class="caption">{{ formatDate(r.created_at, true) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </QueryState>
+    <WhatIfDialog v-if="whatIf" :project="projectId" @close="whatIf = false" />
+  </div>
+</template>
+
+<style scoped>
+.ico { width: 16px; height: 16px; }
+.params { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk { display: block; }
+</style>

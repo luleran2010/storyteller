@@ -1,0 +1,128 @@
+[
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+  "origin": "rule",
+  "reason": "path facilities/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+  "origin": "rule",
+  "reason": "path facilities/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+  "origin": "rule",
+  "reason": "path facilities/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+  "origin": "rule",
+  "reason": "path facilities/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+  "origin": "rule",
+  "reason": "path facilities/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
+  "origin": "rule",
+  "reason": "path facilities/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "sustainability/FY2025_sustainability_summary.md",
+  "origin": "rule",
+  "reason": "path sustainability/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "sustainability/Q1_2025_sustainability_update.md",
+  "origin": "rule",
+  "reason": "path sustainability/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "sustainability/Q2_2025_sustainability_update.md",
+  "origin": "rule",
+  "reason": "path sustainability/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "sustainability/Q3_2025_sustainability_update.md",
+  "origin": "rule",
+  "reason": "path sustainability/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "sustainability/archive/methodology_note_cat11_v2.md",
+  "origin": "rule",
+  "reason": "path sustainability/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "sustainability/claim_register.xlsx",
+  "origin": "rule",
+  "reason": "path sustainability/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "sustainability/methodology_note_cat11_v3.md",
+  "origin": "rule",
+  "reason": "path sustainability/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "document",
+  "object_id": "sustainability/methodology_note_scope12_operations.md",
+  "origin": "rule",
+  "reason": "path sustainability/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ }
+]

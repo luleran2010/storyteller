@@ -1,0 +1,83 @@
+[
+ {
+  "project_id": "T3",
+  "object_kind": "document",
+  "object_id": "fleet/service_reports/V18_service_report_2025.md",
+  "origin": "rule",
+  "reason": "entity K4 (mention)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T3",
+  "object_kind": "document",
+  "object_id": "meetings/2025-12-08_tender_kickoff_Kvarken.txt",
+  "origin": "rule",
+  "reason": "path meetings/*Kvarken*",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T3",
+  "object_kind": "document",
+  "object_id": "rnd/FAT_report_W-31.md",
+  "origin": "rule",
+  "reason": "entity W-31 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T3",
+  "object_kind": "document",
+  "object_id": "rnd/testbed_W-31_FAT.csv",
+  "origin": "rule",
+  "reason": "entity W-31 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T3",
+  "object_kind": "document",
+  "object_id": "sales/email_customer_K4_W-26.eml",
+  "origin": "rule",
+  "reason": "entity K4 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T3",
+  "object_kind": "document",
+  "object_id": "sales/tender_answer_Kvarken_DRAFT.md",
+  "origin": "rule",
+  "reason": "path sales/*Kvarken*",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T3",
+  "object_kind": "document",
+  "object_id": "sales/tender_request_Kvarken.md",
+  "origin": "rule",
+  "reason": "path sales/*Kvarken*",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T3",
+  "object_kind": "document",
+  "object_id": "sustainability/methodology_note_cat11_v3.md",
+  "origin": "rule",
+  "reason": "shared doc type methodology_note",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T3",
+  "object_kind": "document",
+  "object_id": "sustainability/methodology_note_scope12_operations.md",
+  "origin": "rule",
+  "reason": "shared doc type methodology_note",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ }
+]

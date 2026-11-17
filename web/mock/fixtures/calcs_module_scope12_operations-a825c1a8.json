@@ -1,0 +1,98 @@
+[
+ {
+  "trace_id": "scope12_operations:181af69ef1dc",
+  "module": "scope12_operations",
+  "module_version": "1.2/v1",
+  "params": {
+   "sites": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6"
+   ]
+  },
+  "headline": {
+   "scope1_total": {
+    "id": "scope1_total",
+    "value": "18593.620",
+    "unit": "tCO2e"
+   },
+   "scope2_total": {
+    "id": "scope2_total",
+    "value": "8379.48000",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "scope12",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-16T23:09:27+00:00"
+ },
+ {
+  "trace_id": "scope12_operations:a2d3a8bd313d",
+  "module": "scope12_operations",
+  "module_version": "1.1/v1",
+  "params": {
+   "sites": [
+    "F1",
+    "F2",
+    "F3"
+   ]
+  },
+  "headline": {
+   "scope1_total": {
+    "id": "scope1_total",
+    "value": "17198.900",
+    "unit": "tCO2e"
+   },
+   "scope2_total": {
+    "id": "scope2_total",
+    "value": "6824.16000",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "scope12",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-16T23:00:08+00:00"
+ },
+ {
+  "trace_id": "scope12_operations:53dc5d8800e2",
+  "module": "scope12_operations",
+  "module_version": "1.0/v1",
+  "params": {
+   "sites": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6"
+   ]
+  },
+  "headline": {
+   "scope1_total": {
+    "id": "scope1_total",
+    "value": "18593.620",
+    "unit": "tCO2e"
+   },
+   "scope2_total": {
+    "id": "scope2_total",
+    "value": "8379.48000",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "scope12",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ }
+]

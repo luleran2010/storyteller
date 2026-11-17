@@ -55,3 +55,8 @@ router.beforeEach(async (to, from) => {
   if (project) return { path: to.path, query: { ...to.query, project }, hash: to.hash, replace: true }
   return true
 })
+
+/** Route path of a document: corpus paths keep their slashes, so links stay readable and shareable. */
+export function docPath(id: string): string {
+  return '/documents/' + id.split('/').map(encodeURIComponent).join('/')
+}

@@ -1,0 +1,53 @@
+{
+ "id": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+ "path": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+ "format": "csv",
+ "doc_type": "telemetry",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V02",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Vessel telemetry",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V02_Baltic_Swift_2025\nVessel | EngineType | Engines | Month | RunHrs | AvgLoad_% | MGO_t | LNG_t\nBaltic Swift | W-32DF | 2 | 2025-01 | 481 | 57.9 | 482.8 | 433.1\nBaltic Swift | W-32DF | 2 | 2025-02 | 495 | 63.8 | 614.0 | 409.2\nBaltic Swift | W-32DF | 2 | 2025-03 | 514 | 55.0 | 480.4 | 456.1\nBaltic Swift | W-32DF | 2 | 2025-04 | 474 | 56.9 | 546.1 | 343.1\nBaltic Swift | W-32DF | 2 | 2025-05 | 372 | 56.7 | 448.0 | 247.8\nBaltic Swift | W-32DF | 2 | 2025-06 | 498 | 63.7 | 680.4 | 347.7\nBaltic Swift | W-32DF | 2 | 2025-07 | 499 | 61.2 | 550.9 | 445.1\nBaltic Swift | W-32DF | 2 | 2025-08 | 468 | 59.7 | 520.0 | 394.7\nBaltic Swift | W-32DF | 2 | 2025-09 | 513 | 57.5 | 589.0 | 382.1\nBaltic Swift | W-32DF | 2 | 2025-10 | 489 | 57.0 | 546.6 | 372.1\nBaltic Swift | W-32DF | 2 | 2025-11 | 411 | 57.5 | 396.0 | 382.0\nBaltic Swift | W-32DF | 2 | 2025-12 | 469 | 58.2 | 421.9 | 475.1",
+ "facts": [
+  {
+   "key": "vessel.V02.avg_load",
+   "value": "58.8",
+   "unit": "%",
+   "locator": "column AvgLoad_%"
+  },
+  {
+   "key": "vessel.V02.telemetry_lng_t",
+   "value": "4688.1",
+   "unit": "t",
+   "locator": "column LNG_t"
+  },
+  {
+   "key": "vessel.V02.telemetry_mgo_t",
+   "value": "6276.1",
+   "unit": "t",
+   "locator": "column MGO_t"
+  },
+  {
+   "key": "vessel.V02.telemetry_months",
+   "value": "12",
+   "unit": "months",
+   "locator": "column Month"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "entity V02 (main)"
+  }
+ ]
+}

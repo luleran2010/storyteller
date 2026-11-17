@@ -1,0 +1,101 @@
+{
+ "id": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+ "path": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+ "format": "csv",
+ "doc_type": "voyage_report",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V02",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Voyage report",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V02_Baltic_Swift_voyages_2025\nVessel | Voyage No | Departure | Port of departure | Port of arrival | MRV scope | MGO consumed (t) | LNG consumed (t)\nBaltic Swift | V02-001 | 2025-01-01 | Bremerhaven | Helsinki | intra-EU | 225.1 | 201.9\nBaltic Swift | V02-002 | 2025-01-15 | Helsinki | Gdansk | intra-EU | 257.7 | 231.2\nBaltic Swift | V02-003 | 2025-02-01 | Gdansk | Hamburg | intra-EU | 197.0 | 131.3\nBaltic Swift | V02-004 | 2025-02-13 | Hamburg | Felixstowe | EU-to-non-EU | 207.1 | 138.0\nBaltic Swift | V02-005 | 2025-02-20 | Felixstowe | Antwerp | non-EU-to-EU | 209.9 | 139.9\nBaltic Swift | V02-006 | 2025-03-02 | Antwerp | Le Havre | intra-EU | 316.5 | 300.5\nBaltic Swift | V02-007 | 2025-03-15 | Le Havre | Bremerhaven | intra-EU | 163.9 | 155.6\nBaltic Swift | V02-008 | 2025-04-01 | Bremerhaven | Rotterdam | intra-EU | 109.4 | 68.7\nBaltic Swift | V02-009 | 2025-04-10 | Rotterdam | Hamburg | intra-EU | 109.8 | 69.0\nBaltic Swift | V02-010 | 2025-04-15 | Hamburg | Antwerp | intra-EU | 203.9 | 128.1\nBaltic Swift | V02-011 | 2025-04-23 | Antwerp | Felixstowe | EU-to-non-EU | 123.0 | 77.3\nBaltic Swift | V02-012 | 2025-05-03 | Felixstowe | Antwerp | non-EU-to-EU | 88.0 | 48.7\nBaltic Swift | V02-013 | 2025-05-08 | Antwerp | Gdansk | intra-EU | 104.0 | 57.5\nBaltic Swift | V02-014 | 2025-05-17 | Gdansk | Helsinki | intra-EU | 151.1 | 83.6\nBaltic Swift | V02-015 | 2025-05-25 | Helsinki | Le Havre | intra-EU | 104.9 | 58.0\nBaltic Swift | V02-016 | 2025-06-04 | Le Havre | Hamburg | intra-EU | 331.7 | 169.5\nBaltic Swift | V02-017 | 2025-06-17 | Hamburg | Le Havre | intra-EU | 348.7 | 178.2\nBaltic Swift | V02-018 | 2025-07-03 | Le Havre | Rotterdam | intra-EU | 227.0 | 183.4\nBaltic Swift | V02-019 | 2025-07-17 | Rotterdam | Le Havre | intra-EU | 323.9 | 261.7\nBaltic Swift | V02-020 | 2025-08-04 | Le Havre | Gothenburg | intra-EU | 144.7 | 109.8\nBaltic Swift | V02-021 | 2025-08-10 | Gothenburg | Felixstowe | EU-to-non-EU | 115.3 | 87.5\nBaltic Swift | V02-022 | 2025-08-17 | Felixstowe | Hamburg | non-EU-to-EU | 109.8 | 83.3\nBaltic Swift | V02-023 | 2025-08-22 | Hamburg | Antwerp | intra-EU | 150.2 | 114.1\nBaltic Swift | V02-024 | 2025-09-04 | Antwerp | Gdansk | intra-EU | 150.3 | 97.5\nBaltic Swift | V02-025 | 2025-09-13 | Gdansk | Gothenburg | intra-EU | 241.4 | 156.6\nBaltic Swift | V02-026 | 2025-09-20 | Gothenburg | Rotterdam | intra-EU | 197.3 | 128.0\nBaltic Swift | V02-027 | 2025-10-01 | Rotterdam | Southampton | EU-to-non-EU | 127.6 | 86.9\nBaltic Swift | V02-028 | 2025-10-08 | Southampton | Halifax | non-EU | 127.0 | 86.5\nBaltic Swift | V02-029 | 2025-10-16 | Halifax | Le Havre | non-EU-to-EU | 139.3 | 94.8\nBaltic Swift | V02-030 | 2025-10-24 | Le Havre | Gdansk | intra-EU | 152.7 | 103.9\nBaltic Swift | V02-031 | 2025-11-02 | Gdansk | Southampton | EU-to-non-EU | 105.8 | 102.0\nBaltic Swift | V02-032 | 2025-11-08 | Southampton | Gothenburg | non-EU-to-EU | 108.5 | 104.7\nBaltic Swift | V02-033 | 2025-11-16 | Gothenburg | Halifax | EU-to-non-EU | 65.5 | 63.2\nBaltic Swift | V02-034 | 2025-11-25 | Halifax | Gothenburg | non-EU-to-EU | 116.2 | 112.1\nBaltic Swift | V02-035 | 2025-12-03 | Gothenburg | Felixstowe | EU-to-non-EU | 107.8 | 121.4\nBaltic Swift | V02-036 | 2025-12-11 | Felixstowe | Halifax | non-EU | 132.5 | 149.2\nBaltic Swift | V02-037 | 2025-12-15 | Halifax | Le Havre | non-EU-to-EU | 118.5 | 133.5\nBaltic Swift | V02-038 | 2025-12-25 | Le Havre | Helsinki | intra-EU | 63.1 | 71.0",
+ "facts": [
+  {
+   "key": "vessel.V02.voyage_lng_t@EU-to-non-EU",
+   "value": "676.3",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V02.voyage_lng_t@intra-EU",
+   "value": "3059.1",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V02.voyage_lng_t@non-EU",
+   "value": "235.7",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V02.voyage_lng_t@non-EU-to-EU",
+   "value": "717",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V02.voyage_mgo_t@EU-to-non-EU",
+   "value": "852.1",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V02.voyage_mgo_t@intra-EU",
+   "value": "4274.3",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V02.voyage_mgo_t@non-EU",
+   "value": "259.5",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V02.voyage_mgo_t@non-EU-to-EU",
+   "value": "890.2",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V02.voyages@EU-to-non-EU",
+   "value": "7",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V02.voyages@intra-EU",
+   "value": "22",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V02.voyages@non-EU",
+   "value": "2",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V02.voyages@non-EU-to-EU",
+   "value": "7",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "path fleet/voyage_reports/**"
+  }
+ ]
+}

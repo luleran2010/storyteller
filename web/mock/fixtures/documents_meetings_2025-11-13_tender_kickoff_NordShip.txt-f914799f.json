@@ -1,0 +1,28 @@
+{
+ "id": "meetings/2025-11-13_tender_kickoff_NordShip.txt",
+ "path": "meetings/2025-11-13_tender_kickoff_NordShip.txt",
+ "format": "txt",
+ "doc_type": "meeting_notes",
+ "doc_type_by": "rule",
+ "is_table": 0,
+ "title": "TENDER KICKOFF - NORDSHIP AS",
+ "author": "Sanna Heikkinen, Project Coordinator",
+ "doc_date": "2025-11-13",
+ "version": null,
+ "valid_until": null,
+ "main_entity": null,
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Meeting notes, dated 2025-11-13",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "TENDER KICKOFF - NORDSHIP AS\nAuthor: Sanna Heikkinen, Project Coordinator\nDate: 2025-11-13\n\nHEADER AND ATTENDEES\nDate: 2025-11-13\nMeeting: NordShip AS Tender Kickoff\nLocation: Microsoft Teams (Virtual)\n\n| Name | Role |\n| :--- | :--- |\n| Jussi Koskinen | Sales Manager Marine |\n| Anna Virtanen | Sustainability Analyst |\n| Petri Salo | Senior Test Engineer |\n| Sanna Heikkinen | Project Coordinator (Note taker) |\n\nStarted at 14:00. Ended at 15:00.\n\n1. CUSTOMER REQUEST\nNordShip AS sent over the tender request on 2025-11-10. They are looking for a propulsion solution for a 1,800 TEU container feeder. They want us to provide a quote for 2 engines, and we are proposing the W-32DF model.\n\nThe deadline for the final submission is 2026-01-31.\n\nKey requirements from NordShip AS:\n- Full technical specs for the W-32DF.\n- Lifetime tCO2e per engine.\n- Must include all underlying assumptions.\n- Must include methane slip data.\n\nAnna noted that we need to stick to the methodology v3 for the calculations. This means using a 65% average load for container vessels and a 25 years lifetime. Based on these parameters, the per-engine lifetime is 506,112 tCO2e.\n\nPetri clarified that fuel consumption must be pulled strictly from FAT test-bed data. For the W-32DF, the figure is 183 g/kWh at 75% load. We need to make sure the standard and load point are clearly cited in the response.\n\n2. ENGINE DATA AND FIGURES\nDiscussed the specific figures for the W-32DF units. NordShip is very strict on the data transparency, so we need to be careful about which datasets we pull from the archives.\n\nAnna emphasized that we must use methodology v3 for all calculations. This is non-negotiable because it aligns with their sustainability reporting standards. The basis for this calculation is a 65% average load for container vessels and a 25 years lifetime.\n\nBased on these parameters, the per-engine lifetime figure is 506,112 tCO2e. \n\nPetri spoke about the fuel consumption data. He insisted on using only the FAT test-bed data to ensure we are providing the most accurate and verifiable numbers. We agreed to use the standard W-32DF 183 g/kWh at 75% load. \n\nSummary of figures to be used in the proposal:\n\n| Parameter | Value | Basis/Reference |\n| :--- | :--- | :--- |\n| Average Load | 65% | Methodology v3 |\n| Design Lifetime | 25 years | Methodology v3 |\n| Lifetime Emissions | 506,112 tCO2e | Per engine |\n| Fuel Consumption | 183 g/kWh | FAT test-bed (75% load) |\n\nPetri reminded us to ensure the methane slip data is explicitly linked to these fuel consumption figures. We need to make sure the math adds up perfectly before Jussi starts drafting the final response. Also, we confirmed that only approved claims C01 and C04 are included in these figures. C02 'zero-emission ready' is officially rejected for this tender.\n\n3. CLAIMS AND WORDING\nDiscussed specific phrasing for the proposal. NordShip is sensitive to \"greenwashing\" terminology, so we need to be extremely precise. Sanna highlighted that we can only use pre-approved claims to avoid legal issues.\n\nApproved claims for this tender:\n- C01: High efficiency maritime propulsion.\n- C04: Optimized for container feeder operations.\n\nForbidden wording:\n- C02 'zero-emission ready' is strictly prohibited for this bid. We need to remove any mention of this from the draft.\n\nPetri noted that when we mention fuel consumption, we must explicitly reference the FAT test-bed data. We can only quote the W-32DF 183 g/kWh at 75% load. No other load points should be mentioned as the primary standard.\n\nJussi to ensure the \"lifetime tCO2e\" section clearly links back to methodology v3. We must be transparent about the 65% average load and the 25 years lifetime period to avoid any ambiguity.\n\nDECISIONS AND ACTION ITEMS\nSummary of agreed actions from the 2025-11-13 kickoff meeting. All team members need to adhere to these points to ensure the NordShip AS bid is compliant with both technical requirements and sustainability standards.\n\n| Action Item | Owner | Deadline |\n| --- | --- | --- |\n| Draft the formal response for the 1,800 TEU container feeder tender | Jussi Koskinen | 2025-12-15 |\n| Final audit of all emissions figures (ensure methodology v3 and 506,112 tCO2e figure are correct) | Anna Virtanen | 2025-12-20 |\n| Extract and verify FAT test-bed data for W-32DF (183 g/kWh at 75% load) | Petri Salo | 2025-12-10 |\n| Scrub draft of all \"zero-emission ready\" (C02) terminology | Sanna Heikkinen | 2025-12-15 |\n\nJussi to ensure that only claims C01 and C04 are included in the final documentation. We need to be 100% sure that the methane slip assumptions are clearly stated as requested by NordShip. Final submission must be completed before the 2026-01-31 deadline.\n\n[SYNTHETIC - Wartsilli test corpus | job KICK-T1 | model gemma4:12b]",
+ "facts": [],
+ "projects": [
+  {
+   "project_id": "T1",
+   "origin": "rule",
+   "reason": "path meetings/*NordShip*"
+  }
+ ]
+}

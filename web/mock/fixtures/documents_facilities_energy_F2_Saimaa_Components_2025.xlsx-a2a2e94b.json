@@ -1,0 +1,59 @@
+{
+ "id": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+ "path": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+ "format": "xlsx",
+ "doc_type": "facility_energy",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "F2",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Facility energy data",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: Sheet1\nItem | Value\nSite | Saimaa Components\nCountry | FI\nElectricity purchased (MWh) | 12800\nof which renewable (%) | 45\nNatural gas (MWh) | 6200\nTest-bed fuel MGO (t) | 0\nYear | 2025",
+ "facts": [
+  {
+   "key": "facility.F2.country",
+   "value": "FI",
+   "unit": null,
+   "locator": "Sheet1, Country"
+  },
+  {
+   "key": "facility.F2.electricity_mwh",
+   "value": "12800",
+   "unit": "MWh",
+   "locator": "Sheet1, Electricity purchased (MWh)"
+  },
+  {
+   "key": "facility.F2.natural_gas_mwh",
+   "value": "6200",
+   "unit": "MWh",
+   "locator": "Sheet1, Natural gas (MWh)"
+  },
+  {
+   "key": "facility.F2.renewable_pct",
+   "value": "45",
+   "unit": "%",
+   "locator": "Sheet1, of which renewable (%)"
+  },
+  {
+   "key": "facility.F2.testbed_mgo_t",
+   "value": "0",
+   "unit": "t",
+   "locator": "Sheet1, Test-bed fuel MGO (t)"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "AR2025",
+   "origin": "rule",
+   "reason": "path facilities/**"
+  }
+ ]
+}

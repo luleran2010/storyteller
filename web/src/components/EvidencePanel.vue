@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Evidence panel (plan 4.1): resolves any marker through GET /api/evidence and shows its evidence, with a back-stack.
+import { docPath } from '@/router'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
@@ -259,7 +260,7 @@ async function flagWrong() {
 
     <footer v-if="data && !flag" class="foot">
       <button v-if="traceId" class="btn" @click="openGraph"><Network class="ico" />{{ t.evidence.openGraph }}</button>
-      <RouterLink v-if="doc" class="btn" :to="{ name: 'document', params: { id: doc.id }, query: { ...projectQuery(), ...(doc.locator ? { loc: doc.locator } : {}) } }">
+      <RouterLink v-if="doc" class="btn" :to="{ path: docPath(doc.id), query: { ...projectQuery(), ...(doc.locator ? { loc: doc.locator } : {}) } }">
         <FileText class="ico" />{{ t.evidence.openDocument }}</RouterLink>
       <button class="btn link" @click="askInChat"><MessageCircle class="ico" />{{ t.evidence.askInChat }}</button>
     </footer>

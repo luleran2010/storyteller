@@ -1,0 +1,14 @@
+[
+ {
+  "id": "sustainability/archive/methodology_note_cat11_v2.md",
+  "doc_type": "methodology_note",
+  "title": "Methodology note: Scope 3 Category 11 - use of sold products (v2)",
+  "doc_date": "2024-03-15",
+  "version": "2",
+  "valid_until": null,
+  "main_entity": null,
+  "status": "superseded",
+  "status_reason": "Superseded by sustainability/methodology_note_cat11_v3.md (v3 replaces v2)",
+  "superseded_by": "sustainability/methodology_note_cat11_v3.md"
+ }
+]

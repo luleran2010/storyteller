@@ -1,0 +1,53 @@
+{
+ "id": "fleet/telemetry/V09_Skagen_Light_2025.csv",
+ "path": "fleet/telemetry/V09_Skagen_Light_2025.csv",
+ "format": "csv",
+ "doc_type": "telemetry",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V09",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Vessel telemetry",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V09_Skagen_Light_2025\nVessel | EngineType | Engines | Month | RunHrs | AvgLoad_% | MGO_t | LNG_t\nSkagen Light | W-34DF | 2 | 2025-01 | 428 | 55.5 | 500.7 | 371.5\nSkagen Light | W-34DF | 2 | 2025-02 | 499 | 55.7 | 484.7 | 535.5\nSkagen Light | W-34DF | 2 | 2025-03 | 397 | 61.2 | 427.6 | 456.0\nSkagen Light | W-34DF | 2 | 2025-04 | 404 | 63.1 | 527.1 | 397.1\nSkagen Light | W-34DF | 2 | 2025-05 | 519 | 59.3 | 528.5 | 594.4\nSkagen Light | W-34DF | 2 | 2025-06 | 519 | 57.6 | 734.1 | 359.7\nSkagen Light | W-34DF | 2 | 2025-07 | 499 | 56.5 | 470.8 | 562.7\nSkagen Light | W-34DF | 2 | 2025-08 | 380 | 62.4 | 543.1 | 317.5\nSkagen Light | W-34DF | 2 | 2025-09 | 456 | 54.2 | 508.8 | 400.7\nSkagen Light | W-34DF | 2 | 2025-10 | 454 | 62.0 | 506.0 | 516.3\nSkagen Light | W-34DF | 2 | 2025-11 | 456 | 63.0 | 473.9 | 567.7\nSkagen Light | W-34DF | 2 | 2025-12 | 525 | 58.8 | 737.8 | 389.4",
+ "facts": [
+  {
+   "key": "vessel.V09.avg_load",
+   "value": "59",
+   "unit": "%",
+   "locator": "column AvgLoad_%"
+  },
+  {
+   "key": "vessel.V09.telemetry_lng_t",
+   "value": "5468.5",
+   "unit": "t",
+   "locator": "column LNG_t"
+  },
+  {
+   "key": "vessel.V09.telemetry_mgo_t",
+   "value": "6443.1",
+   "unit": "t",
+   "locator": "column MGO_t"
+  },
+  {
+   "key": "vessel.V09.telemetry_months",
+   "value": "12",
+   "unit": "months",
+   "locator": "column Month"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "entity V09 (main)"
+  }
+ ]
+}

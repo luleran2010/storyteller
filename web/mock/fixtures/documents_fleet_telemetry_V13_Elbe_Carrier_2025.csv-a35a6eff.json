@@ -1,0 +1,53 @@
+{
+ "id": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+ "path": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+ "format": "csv",
+ "doc_type": "telemetry",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V13",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Vessel telemetry",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V13_Elbe_Carrier_2025\nVessel | EngineType | Engines | Month | RunHrs | AvgLoad_% | MGO_t | LNG_t\nElbe Carrier | W-50DF | 2 | 2025-01 | 493 | 58.8 | 950.6 | 1004.1\nElbe Carrier | W-50DF | 2 | 2025-02 | 489 | 60.7 | 1079.4 | 914.1\nElbe Carrier | W-50DF | 2 | 2025-03 | 466 | 65.7 | 1140.1 | 894.5\nElbe Carrier | W-50DF | 2 | 2025-04 | 559 | 62.7 | 1358.5 | 985.5\nElbe Carrier | W-50DF | 2 | 2025-05 | 545 | 70.1 | 1589.8 | 925.2\nElbe Carrier | W-50DF | 2 | 2025-06 | 439 | 67.8 | 1252.9 | 716.2\nElbe Carrier | W-50DF | 2 | 2025-07 | 487 | 64.4 | 1055.9 | 1034.1\nElbe Carrier | W-50DF | 2 | 2025-08 | 404 | 62.0 | 1158.7 | 518.9\nElbe Carrier | W-50DF | 2 | 2025-09 | 490 | 64.4 | 1146.9 | 955.9\nElbe Carrier | W-50DF | 2 | 2025-10 | 530 | 60.1 | 1328.6 | 813.4\nElbe Carrier | W-50DF | 2 | 2025-11 | 529 | 61.0 | 1490.2 | 675.6\nElbe Carrier | W-50DF | 2 | 2025-12 | 533 | 70.2 | 1432.5 | 1030.1",
+ "facts": [
+  {
+   "key": "vessel.V13.avg_load",
+   "value": "64",
+   "unit": "%",
+   "locator": "column AvgLoad_%"
+  },
+  {
+   "key": "vessel.V13.telemetry_lng_t",
+   "value": "10467.6",
+   "unit": "t",
+   "locator": "column LNG_t"
+  },
+  {
+   "key": "vessel.V13.telemetry_mgo_t",
+   "value": "14984.1",
+   "unit": "t",
+   "locator": "column MGO_t"
+  },
+  {
+   "key": "vessel.V13.telemetry_months",
+   "value": "12",
+   "unit": "months",
+   "locator": "column Month"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "entity V13 (main)"
+  }
+ ]
+}

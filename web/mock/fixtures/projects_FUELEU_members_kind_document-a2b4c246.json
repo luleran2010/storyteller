@@ -1,0 +1,119 @@
+[
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/service_reports/V04_service_report_2025.md",
+  "origin": "rule",
+  "reason": "entity V04 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "origin": "rule",
+  "reason": "entity V01 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "origin": "rule",
+  "reason": "entity V02 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "origin": "rule",
+  "reason": "entity V04 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "origin": "rule",
+  "reason": "entity V09 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "origin": "rule",
+  "reason": "entity V10 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "origin": "rule",
+  "reason": "entity V13 (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "FUELEU",
+  "object_kind": "document",
+  "object_id": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "origin": "rule",
+  "reason": "path fleet/voyage_reports/**",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ }
+]

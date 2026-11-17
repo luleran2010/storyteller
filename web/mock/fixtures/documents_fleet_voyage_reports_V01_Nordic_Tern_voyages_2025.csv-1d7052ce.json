@@ -1,0 +1,101 @@
+{
+ "id": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+ "path": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+ "format": "csv",
+ "doc_type": "voyage_report",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V01",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Voyage report",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V01_Nordic_Tern_voyages_2025\nVessel | Voyage No | Departure | Port of departure | Port of arrival | MRV scope | MGO consumed (t) | LNG consumed (t)\nNordic Tern | V01-001 | 2025-01-03 | Antwerp | Bremerhaven | intra-EU | 142.0 | 125.5\nNordic Tern | V01-002 | 2025-01-11 | Bremerhaven | Hamburg | intra-EU | 228.7 | 202.2\nNordic Tern | V01-003 | 2025-01-18 | Hamburg | Rotterdam | intra-EU | 132.4 | 117.1\nNordic Tern | V01-004 | 2025-01-24 | Rotterdam | Helsinki | intra-EU | 149.4 | 132.1\nNordic Tern | V01-005 | 2025-02-02 | Helsinki | Bremerhaven | intra-EU | 214.3 | 164.8\nNordic Tern | V01-006 | 2025-02-10 | Bremerhaven | Hamburg | intra-EU | 226.5 | 174.2\nNordic Tern | V01-007 | 2025-02-22 | Hamburg | Halifax | EU-to-non-EU | 218.0 | 167.7\nNordic Tern | V01-008 | 2025-03-03 | Halifax | Rotterdam | non-EU-to-EU | 207.7 | 235.3\nNordic Tern | V01-009 | 2025-03-15 | Rotterdam | Hamburg | intra-EU | 302.2 | 342.3\nNordic Tern | V01-010 | 2025-04-01 | Hamburg | Antwerp | intra-EU | 116.1 | 121.4\nNordic Tern | V01-011 | 2025-04-08 | Antwerp | Gdansk | intra-EU | 104.4 | 109.2\nNordic Tern | V01-012 | 2025-04-15 | Gdansk | Helsinki | intra-EU | 141.1 | 147.5\nNordic Tern | V01-013 | 2025-04-25 | Helsinki | Gdansk | intra-EU | 141.7 | 148.2\nNordic Tern | V01-014 | 2025-05-04 | Gdansk | Le Havre | intra-EU | 245.2 | 122.1\nNordic Tern | V01-015 | 2025-05-09 | Le Havre | Antwerp | intra-EU | 137.8 | 68.6\nNordic Tern | V01-016 | 2025-05-17 | Antwerp | Hamburg | intra-EU | 135.6 | 67.5\nNordic Tern | V01-017 | 2025-05-22 | Hamburg | Felixstowe | EU-to-non-EU | 121.6 | 60.7\nNordic Tern | V01-018 | 2025-06-04 | Felixstowe | Rotterdam | non-EU-to-EU | 258.2 | 251.4\nNordic Tern | V01-019 | 2025-06-15 | Rotterdam | Gothenburg | intra-EU | 321.6 | 313.3\nNordic Tern | V01-020 | 2025-07-04 | Gothenburg | Rotterdam | intra-EU | 189.6 | 186.8\nNordic Tern | V01-021 | 2025-07-13 | Rotterdam | Antwerp | intra-EU | 118.1 | 116.4\nNordic Tern | V01-022 | 2025-07-19 | Antwerp | Gdansk | intra-EU | 135.4 | 133.4\nNordic Tern | V01-023 | 2025-08-02 | Gdansk | Bremerhaven | intra-EU | 181.8 | 181.1\nNordic Tern | V01-024 | 2025-08-15 | Bremerhaven | Rotterdam | intra-EU | 239.4 | 238.5\nNordic Tern | V01-025 | 2025-09-02 | Rotterdam | Halifax | EU-to-non-EU | 247.8 | 107.5\nNordic Tern | V01-026 | 2025-09-16 | Halifax | Southampton | non-EU | 300.2 | 130.1\nNordic Tern | V01-027 | 2025-10-02 | Southampton | Hamburg | non-EU-to-EU | 317.3 | 238.5\nNordic Tern | V01-028 | 2025-10-18 | Hamburg | Helsinki | intra-EU | 388.0 | 291.5\nNordic Tern | V01-029 | 2025-11-02 | Helsinki | Halifax | EU-to-non-EU | 155.1 | 143.9\nNordic Tern | V01-030 | 2025-11-09 | Halifax | Hamburg | non-EU-to-EU | 124.8 | 115.8\nNordic Tern | V01-031 | 2025-11-17 | Hamburg | Southampton | EU-to-non-EU | 120.8 | 112.1\nNordic Tern | V01-032 | 2025-11-22 | Southampton | Gothenburg | non-EU-to-EU | 90.0 | 83.7\nNordic Tern | V01-033 | 2025-12-04 | Gothenburg | Le Havre | intra-EU | 198.8 | 102.4\nNordic Tern | V01-034 | 2025-12-13 | Le Havre | Gdansk | intra-EU | 236.9 | 122.0\nNordic Tern | V01-035 | 2025-12-21 | Gdansk | Gothenburg | intra-EU | 221.1 | 113.8",
+ "facts": [
+  {
+   "key": "vessel.V01.voyage_lng_t@EU-to-non-EU",
+   "value": "591.9",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V01.voyage_lng_t@intra-EU",
+   "value": "3841.9",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V01.voyage_lng_t@non-EU",
+   "value": "130.1",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V01.voyage_lng_t@non-EU-to-EU",
+   "value": "924.7",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V01.voyage_mgo_t@EU-to-non-EU",
+   "value": "863.3",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V01.voyage_mgo_t@intra-EU",
+   "value": "4648.1",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V01.voyage_mgo_t@non-EU",
+   "value": "300.2",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V01.voyage_mgo_t@non-EU-to-EU",
+   "value": "998",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V01.voyages@EU-to-non-EU",
+   "value": "5",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V01.voyages@intra-EU",
+   "value": "24",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V01.voyages@non-EU",
+   "value": "1",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V01.voyages@non-EU-to-EU",
+   "value": "5",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "path fleet/voyage_reports/**"
+  }
+ ]
+}

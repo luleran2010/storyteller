@@ -1,0 +1,59 @@
+{
+ "id": "rnd/FAT_report_W-32DF.md",
+ "path": "rnd/FAT_report_W-32DF.md",
+ "format": "md",
+ "doc_type": "fat_report",
+ "doc_type_by": "rule",
+ "is_table": 0,
+ "title": "Factory acceptance test report: W-32DF specific fuel consumption",
+ "author": "Petri Salo, Senior Test Engineer",
+ "doc_date": "2025-05-20",
+ "version": null,
+ "valid_until": null,
+ "main_entity": "W-32DF",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Factory acceptance test report, dated 2025-05-20",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "# Factory acceptance test report: W-32DF specific fuel consumption\n\nAuthor: Petri Salo, Senior Test Engineer  \nDate: 2025-05-20  \n\n## Summary\n\nOn 2025-05-20, the R&D department conducted a formal factory acceptance test for the W-32DF engine at Test bed 2 within the Wartsilli Oyj engine laboratory. The primary objective of this evaluation was to verify the specific fuel consumption (SFC) performance of the 8.6 MW unit across the operational load spectrum, utilizing both MGO and LNG fuels. This testing is critical for the production cycle, as 30 units of the W-32DF engine are scheduled for delivery in 2025.\n\nThe results confirm that the W-32DF achieves high efficiency, particularly at the 75% load point. The specific fuel consumption at 75% load was measured at 183 g/kWh, which aligns with our internal performance targets for this power class. Additionally, the methane slip in gas mode was recorded at 3.0 g CH4/kWh. Based on these results, the W-32DF meets the technical requirements for production.\n\n### Key Performance Indicators (MGO)\n| Load Percentage | Specific Fuel Consumption (g/kWh) |\n|-------------------|--------------------------------|\n| 25% load          | 211 g/kWh                    |\n| 50% load          | 195 g/kWh                    |\n| 75% load          | 183 g/kWh                    |\n| 100% load         | 188 g/kWh                    |\n\n## Test object and setup\n\nThe test object for this evaluation is the W-32DF engine, a high-performance marine power plant designed for dual-fuel operation. The unit has a rated power output of 8.6 MW and is capable of operating on both Marine Gas Oil (MGO) and Liquefied Natural Gas (LNG). This specific unit was selected for the factory acceptance test to ensure that the engineering specifications meet the requirements for the upcoming production cycle, which includes the delivery of 30 units of the W-32DF engine in 2025.\n\nThe testing was conducted on 2025-05-20 at Test bed 2 within the Wartsilli Oyj engine laboratory. This facility is equipped with the necessary infrastructure to simulate full-scale maritime operating conditions, including standardized cooling water systems and exhaust gas treatment monitoring.\n\nThe measurement protocol adhered to the ISO 3046 standard for the determination of specific fuel consumption. To ensure high precision, the test bed was equipped with flow meters for both MGO and LNG, as well as a high-accuracy power measurement system. The following parameters were monitored during the test:\n\n| Parameter | Specification / Fuel Type |\n| --- | --- |\n| Engine Model | W-32DF |\n| Rated Power | 8.6 MW |\n| Primary Fuels | MGO, LNG |\n| Measurement Standard | ISO 3046 |\n| Testing Location | Test bed 2, Wartsilli Oyj engine laboratory |\n| Test Date | 2025-05-20 |\n\nThe instrumentation setup allowed for the simultaneous monitoring of fuel flow rates, thermal loads, and methane slip, which was recorded as 3.0 g CH4/kWh in gas mode. All sensors were calibrated prior to the commencement of the test on 2025-05-20 to ensure data integrity across the full load range.\n\n## Results\n\nThe following results were recorded during the factory acceptance test conducted on 2025-05-20 at Test bed 2. The measurements were performed under standard laboratory conditions to determine the specific fuel consumption (SFC) of the W-32DF engine, which has a rated power output of 8.6 MW. The data represents the MGO fuel consumption in diesel-equivalent terms, measured in accordance with ISO 3046 standards.\n\n### Specific Fuel Consumption Table\n\n| Engine Load (%) | Specific Fuel Consumption (g/kWh) |\n| :--- | :--- |\n| 25% | 211 |\n| 50% | 195 |\n| 75% | 183 |\n| 100% | 188 |\n\nThe results demonstrate a clear downward trend in specific fuel consumption as the engine load increases from 25% to 75%. At the 25% load mark, the SFC is highest at 211 g/kWh, which is expected due to the lower thermal efficiency at partial loads. As the load increases, the efficiency improves significantly, reaching the peak performance point at 75% load with an SFC of 183 g/kWh. \n\nBeyond the 75% load point, a slight increase in SFC is observed, moving to 188 g/kWh at 100% load. This characteristic curve confirms that the W-32DF engine achieves its optimum efficiency at the 75% load level. Furthermore, during the gas mode operation, the methane slip was measured at 3.0 g CH4/kWh, which aligns with our internal targets for dual-fuel performance. These figures are essential for the validation of the 30 units of the W-32DF engine scheduled for delivery in 2025.\n\n## Comparison with the portfolio\n\nTo provide a clear overview of the W-32DF performance relative to our current product lineup, the following section compares the specific fuel consumption (SFC) of the W-32DF at a standard 75% load against other models in the Wartsilli Oyj portfolio. These figures are essential for establishing the competitive positioning of the W-32DF, especially given the commitment to deliver 30 units in 2025.\n\nThe W-32DF demonstrated an SFC of 183 g/kWh at 75% load during the factory acceptance test on 2025-05-20 at Test bed 2. When placed alongside our broader portfolio, the W-32DF sits as a mid-to-high performance option, offering a significant efficiency improvement over the smaller W-20 and W-26 models, while remaining slightly behind the larger W-46F unit.\n\n### Portfolio Comparison at 75% Load\n\n| Engine Model | Specific Fuel Consumption (g/kWh) |\n| :--- | :--- |\n| W-20 | 199 g/kWh |\n| W-26 | 190 g/kWh |\n| W-32DF | 183 g/kWh |\n| W-46F | 179 g/kWh |\n\nThe data confirms that the W-32DF maintains a highly competitive fuel efficiency profile. By achieving 183 g/kWh, the engine successfully balances the power requirements of the 8.6 MW output with the stringent fuel economy standards required by our customers. These results validate the engineering choices made during the design phase for the 2025 production cycle.\n\n## Conclusions and distribution\n\n### Conclusions\n\nBased on the factory acceptance test conducted on 2025-05-20 at Test bed 2 in the Wartsilli Oyj engine laboratory, the W-32DF engine demonstrates a highly efficient performance profile across the tested load range. The specific fuel consumption (SFC) values for MGO (diesel-equivalent) confirm that the engine achieves its optimal efficiency at 75% load, recording 183 g/kWh. Furthermore, the methane slip in gas mode was measured at 3.0 g CH4/kWh, meeting our internal technical requirements for LNG operation.\n\nThese results validate that the W-32DF is positioned competitively within our portfolio. For sales and engineering purposes, these figures must always be cited alongside the specific load point and the ISO 3046 standard to ensure accurate performance forecasting. As we prepare to deliver 30 units in 2025, these verified metrics will serve as the baseline for all technical specifications and client estimates.\n\n### Distribution List\n\n| Department | Contact Person | Purpose |\n| :--- | :--- | :--- |\n| R&D Engineering | Engineering Lead | Technical Validation |\n| Sales & Marketing | Regional Managers | Competitive Positioning |\n| Production Planning | Factory Manager | 2025 Delivery Schedule |\n| Quality Assurance | QA Inspector | Compliance Verification |\n\n**Author:** Petri Salo, Senior Test Engineer\n**Date:** 2025-05-20\n\n---\nSYNTHETIC - Wartsilli test corpus | job FAT-W-32DF | model gemma4:12b",
+ "facts": [
+  {
+   "key": "product.W-32DF.methane_slip",
+   "value": "3.0",
+   "unit": "g CH4/kWh",
+   "locator": "line 10"
+  },
+  {
+   "key": "product.W-32DF.sfoc@100",
+   "value": "188",
+   "unit": "g/kWh",
+   "locator": "Key Performance Indicators (MGO), line 18"
+  },
+  {
+   "key": "product.W-32DF.sfoc@25",
+   "value": "211",
+   "unit": "g/kWh",
+   "locator": "Key Performance Indicators (MGO), line 15"
+  },
+  {
+   "key": "product.W-32DF.sfoc@50",
+   "value": "195",
+   "unit": "g/kWh",
+   "locator": "Key Performance Indicators (MGO), line 16"
+  },
+  {
+   "key": "product.W-32DF.sfoc@75",
+   "value": "183",
+   "unit": "g/kWh",
+   "locator": "Key Performance Indicators (MGO), line 17"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "T1",
+   "origin": "rule",
+   "reason": "entity W-32DF (main)"
+  }
+ ]
+}

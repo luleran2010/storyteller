@@ -1,0 +1,83 @@
+[
+ {
+  "project_id": "T1",
+  "object_kind": "document",
+  "object_id": "fleet/service_reports/V11_service_report_2025.md",
+  "origin": "rule",
+  "reason": "entity K1 (mention)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T1",
+  "object_kind": "document",
+  "object_id": "meetings/2025-11-13_tender_kickoff_NordShip.txt",
+  "origin": "rule",
+  "reason": "path meetings/*NordShip*",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T1",
+  "object_kind": "document",
+  "object_id": "rnd/FAT_report_W-32DF.md",
+  "origin": "rule",
+  "reason": "entity W-32DF (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T1",
+  "object_kind": "document",
+  "object_id": "rnd/testbed_W-32DF_FAT.csv",
+  "origin": "rule",
+  "reason": "entity W-32DF (main)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T1",
+  "object_kind": "document",
+  "object_id": "sales/email_customer_W-32DF_offer.eml",
+  "origin": "rule",
+  "reason": "entity K1 (mention)",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T1",
+  "object_kind": "document",
+  "object_id": "sales/tender_answer_NordShip_DRAFT.md",
+  "origin": "rule",
+  "reason": "path sales/*NordShip*",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T1",
+  "object_kind": "document",
+  "object_id": "sales/tender_request_NordShip.md",
+  "origin": "rule",
+  "reason": "path sales/*NordShip*",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T1",
+  "object_kind": "document",
+  "object_id": "sustainability/methodology_note_cat11_v3.md",
+  "origin": "rule",
+  "reason": "shared doc type methodology_note",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ },
+ {
+  "project_id": "T1",
+  "object_kind": "document",
+  "object_id": "sustainability/methodology_note_scope12_operations.md",
+  "origin": "rule",
+  "reason": "shared doc type methodology_note",
+  "added_by": "profile",
+  "added_at": "2026-11-17T07:30:20+00:00"
+ }
+]

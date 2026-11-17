@@ -1,0 +1,101 @@
+{
+ "id": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+ "path": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+ "format": "csv",
+ "doc_type": "voyage_report",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V10",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Voyage report",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V10_Oresund_Pearl_voyages_2025\nVessel | Voyage No | Departure | Port of departure | Port of arrival | MRV scope | MGO consumed (t) | LNG consumed (t)\nOresund Pearl | V10-001 | 2025-01-02 | Hamburg | Halifax | EU-to-non-EU | 171.5 | 105.6\nOresund Pearl | V10-002 | 2025-01-08 | Halifax | Rotterdam | non-EU-to-EU | 209.2 | 128.8\nOresund Pearl | V10-003 | 2025-01-16 | Rotterdam | Southampton | EU-to-non-EU | 255.1 | 157.1\nOresund Pearl | V10-004 | 2025-01-25 | Southampton | Rotterdam | non-EU-to-EU | 143.5 | 88.3\nOresund Pearl | V10-005 | 2025-02-02 | Rotterdam | Southampton | EU-to-non-EU | 282.1 | 156.7\nOresund Pearl | V10-006 | 2025-02-18 | Southampton | Gothenburg | non-EU-to-EU | 334.8 | 186.0\nOresund Pearl | V10-007 | 2025-03-02 | Gothenburg | Southampton | EU-to-non-EU | 128.8 | 117.2\nOresund Pearl | V10-008 | 2025-03-11 | Southampton | Felixstowe | non-EU | 150.6 | 137.1\nOresund Pearl | V10-009 | 2025-03-18 | Felixstowe | Rotterdam | non-EU-to-EU | 120.6 | 109.7\nOresund Pearl | V10-010 | 2025-03-23 | Rotterdam | Halifax | EU-to-non-EU | 153.0 | 139.3\nOresund Pearl | V10-011 | 2025-04-01 | Halifax | Gothenburg | non-EU-to-EU | 212.3 | 216.1\nOresund Pearl | V10-012 | 2025-04-11 | Gothenburg | Halifax | EU-to-non-EU | 191.6 | 195.1\nOresund Pearl | V10-013 | 2025-04-20 | Halifax | Rotterdam | non-EU-to-EU | 252.6 | 257.2\nOresund Pearl | V10-014 | 2025-05-01 | Rotterdam | Antwerp | intra-EU | 217.6 | 104.5\nOresund Pearl | V10-015 | 2025-05-12 | Antwerp | Halifax | EU-to-non-EU | 271.6 | 130.5\nOresund Pearl | V10-016 | 2025-05-21 | Halifax | Le Havre | non-EU-to-EU | 276.4 | 132.8\nOresund Pearl | V10-017 | 2025-06-01 | Le Havre | Rotterdam | intra-EU | 356.6 | 227.1\nOresund Pearl | V10-018 | 2025-06-12 | Rotterdam | Bremerhaven | intra-EU | 246.2 | 156.8\nOresund Pearl | V10-019 | 2025-06-19 | Bremerhaven | Gothenburg | intra-EU | 244.5 | 155.7\nOresund Pearl | V10-020 | 2025-07-02 | Gothenburg | Gdansk | intra-EU | 467.3 | 278.0\nOresund Pearl | V10-021 | 2025-07-15 | Gdansk | Bremerhaven | intra-EU | 268.7 | 159.8\nOresund Pearl | V10-022 | 2025-08-01 | Bremerhaven | Gdansk | intra-EU | 336.8 | 151.2\nOresund Pearl | V10-023 | 2025-08-18 | Gdansk | Gothenburg | intra-EU | 319.5 | 143.5\nOresund Pearl | V10-024 | 2025-09-04 | Gothenburg | Helsinki | intra-EU | 180.6 | 105.4\nOresund Pearl | V10-025 | 2025-09-10 | Helsinki | Gothenburg | intra-EU | 166.7 | 97.3\nOresund Pearl | V10-026 | 2025-09-17 | Gothenburg | Gdansk | intra-EU | 155.1 | 90.5\nOresund Pearl | V10-027 | 2025-09-25 | Gdansk | Hamburg | intra-EU | 159.6 | 93.2\nOresund Pearl | V10-028 | 2025-10-04 | Hamburg | Halifax | EU-to-non-EU | 161.5 | 128.0\nOresund Pearl | V10-029 | 2025-10-09 | Halifax | Gothenburg | non-EU-to-EU | 139.3 | 110.4\nOresund Pearl | V10-030 | 2025-10-17 | Gothenburg | Antwerp | intra-EU | 127.1 | 100.8\nOresund Pearl | V10-031 | 2025-10-24 | Antwerp | Hamburg | intra-EU | 110.6 | 87.7\nOresund Pearl | V10-032 | 2025-11-03 | Hamburg | Antwerp | intra-EU | 475.1 | 204.8\nOresund Pearl | V10-033 | 2025-11-16 | Antwerp | Hamburg | intra-EU | 358.2 | 154.4\nOresund Pearl | V10-034 | 2025-12-03 | Hamburg | Gothenburg | intra-EU | 212.4 | 100.6\nOresund Pearl | V10-035 | 2025-12-11 | Gothenburg | Bremerhaven | intra-EU | 232.3 | 110.0\nOresund Pearl | V10-036 | 2025-12-20 | Bremerhaven | Southampton | EU-to-non-EU | 246.6 | 116.7",
+ "facts": [
+  {
+   "key": "vessel.V10.voyage_lng_t@EU-to-non-EU",
+   "value": "1246.2",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V10.voyage_lng_t@intra-EU",
+   "value": "2521.3",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V10.voyage_lng_t@non-EU",
+   "value": "137.1",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V10.voyage_lng_t@non-EU-to-EU",
+   "value": "1229.3",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V10.voyage_mgo_t@EU-to-non-EU",
+   "value": "1861.8",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V10.voyage_mgo_t@intra-EU",
+   "value": "4634.9",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V10.voyage_mgo_t@non-EU",
+   "value": "150.6",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V10.voyage_mgo_t@non-EU-to-EU",
+   "value": "1688.7",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V10.voyages@EU-to-non-EU",
+   "value": "9",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V10.voyages@intra-EU",
+   "value": "18",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V10.voyages@non-EU",
+   "value": "1",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V10.voyages@non-EU-to-EU",
+   "value": "8",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "path fleet/voyage_reports/**"
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "id": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+ "path": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+ "format": "csv",
+ "doc_type": "voyage_report",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V04",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Voyage report",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V04_Kvarken_Star_voyages_2025\nVessel | Voyage No | Departure | Port of departure | Port of arrival | MRV scope | MGO consumed (t) | LNG consumed (t)\nKvarken Star | V04-001 | 2025-01-04 | Rotterdam | Le Havre | intra-EU | 180.3 | 81.0\nKvarken Star | V04-002 | 2025-01-11 | Le Havre | Felixstowe | EU-to-non-EU | 247.3 | 111.1\nKvarken Star | V04-003 | 2025-01-17 | Felixstowe | Helsinki | non-EU-to-EU | 212.5 | 95.5\nKvarken Star | V04-004 | 2025-01-22 | Helsinki | Hamburg | intra-EU | 198.9 | 89.4\nKvarken Star | V04-005 | 2025-02-03 | Hamburg | Gdansk | intra-EU | 268.5 | 194.4\nKvarken Star | V04-006 | 2025-02-10 | Gdansk | Helsinki | intra-EU | 203.8 | 147.5\nKvarken Star | V04-007 | 2025-02-21 | Helsinki | Le Havre | intra-EU | 118.9 | 86.1\nKvarken Star | V04-008 | 2025-03-01 | Le Havre | Rotterdam | intra-EU | 96.7 | 86.3\nKvarken Star | V04-009 | 2025-03-09 | Rotterdam | Bremerhaven | intra-EU | 102.9 | 91.9\nKvarken Star | V04-010 | 2025-03-18 | Bremerhaven | Gothenburg | intra-EU | 171.4 | 153.0\nKvarken Star | V04-011 | 2025-03-22 | Gothenburg | Bremerhaven | intra-EU | 125.9 | 112.4\nKvarken Star | V04-012 | 2025-04-02 | Bremerhaven | Gdansk | intra-EU | 226.7 | 116.6\nKvarken Star | V04-013 | 2025-04-08 | Gdansk | Le Havre | intra-EU | 162.8 | 83.7\nKvarken Star | V04-014 | 2025-04-16 | Le Havre | Helsinki | intra-EU | 185.6 | 95.4\nKvarken Star | V04-015 | 2025-04-22 | Helsinki | Halifax | EU-to-non-EU | 129.4 | 66.5\nKvarken Star | V04-016 | 2025-05-04 | Halifax | Gothenburg | non-EU-to-EU | 289.8 | 320.1\nKvarken Star | V04-017 | 2025-05-17 | Gothenburg | Antwerp | intra-EU | 184.5 | 203.8\nKvarken Star | V04-018 | 2025-06-02 | Antwerp | Felixstowe | EU-to-non-EU | 154.3 | 167.6\nKvarken Star | V04-019 | 2025-06-11 | Felixstowe | Le Havre | non-EU-to-EU | 158.7 | 172.4\nKvarken Star | V04-020 | 2025-06-20 | Le Havre | Gdansk | intra-EU | 152.1 | 165.2\nKvarken Star | V04-021 | 2025-07-03 | Gdansk | Gothenburg | intra-EU | 127.7 | 94.6\nKvarken Star | V04-022 | 2025-07-08 | Gothenburg | Le Havre | intra-EU | 129.1 | 95.6\nKvarken Star | V04-023 | 2025-07-16 | Le Havre | Gdansk | intra-EU | 77.3 | 57.3\nKvarken Star | V04-024 | 2025-07-23 | Gdansk | Helsinki | intra-EU | 144.6 | 107.1\nKvarken Star | V04-025 | 2025-08-01 | Helsinki | Hamburg | intra-EU | 225.8 | 146.1\nKvarken Star | V04-026 | 2025-08-16 | Hamburg | Southampton | EU-to-non-EU | 354.3 | 229.2\nKvarken Star | V04-027 | 2025-09-03 | Southampton | Antwerp | non-EU-to-EU | 202.2 | 93.6\nKvarken Star | V04-028 | 2025-09-11 | Antwerp | Halifax | EU-to-non-EU | 178.6 | 82.7\nKvarken Star | V04-029 | 2025-09-16 | Halifax | Gothenburg | non-EU-to-EU | 110.9 | 51.4\nKvarken Star | V04-030 | 2025-09-24 | Gothenburg | Helsinki | intra-EU | 143.4 | 66.4\nKvarken Star | V04-031 | 2025-10-04 | Helsinki | Antwerp | intra-EU | 114.9 | 91.3\nKvarken Star | V04-032 | 2025-10-10 | Antwerp | Gothenburg | intra-EU | 195.5 | 155.3\nKvarken Star | V04-033 | 2025-10-21 | Gothenburg | Gdansk | intra-EU | 209.0 | 166.0\nKvarken Star | V04-034 | 2025-11-03 | Gdansk | Rotterdam | intra-EU | 223.6 | 129.7\nKvarken Star | V04-035 | 2025-11-10 | Rotterdam | Le Havre | intra-EU | 195.4 | 113.3\nKvarken Star | V04-036 | 2025-11-21 | Le Havre | Helsinki | intra-EU | 264.5 | 153.4\nKvarken Star | V04-037 | 2025-12-01 | Helsinki | Antwerp | intra-EU | 383.4 | 169.7\nKvarken Star | V04-038 | 2025-12-18 | Antwerp | Helsinki | intra-EU | 367.9 | 162.9",
+ "facts": [
+  {
+   "key": "vessel.V04.voyage_lng_t@EU-to-non-EU",
+   "value": "657.1",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V04.voyage_lng_t@intra-EU",
+   "value": "3415.4",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V04.voyage_lng_t@non-EU-to-EU",
+   "value": "733",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V04.voyage_mgo_t@EU-to-non-EU",
+   "value": "1063.9",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V04.voyage_mgo_t@intra-EU",
+   "value": "5181.1",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V04.voyage_mgo_t@non-EU-to-EU",
+   "value": "974.1",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V04.voyages@EU-to-non-EU",
+   "value": "5",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V04.voyages@intra-EU",
+   "value": "28",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V04.voyages@non-EU-to-EU",
+   "value": "5",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "path fleet/voyage_reports/**"
+  }
+ ]
+}

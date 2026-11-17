@@ -1,0 +1,53 @@
+{
+ "id": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+ "path": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+ "format": "csv",
+ "doc_type": "telemetry",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V04",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Vessel telemetry",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V04_Kvarken_Star_2025\nVessel | EngineType | Engines | Month | RunHrs | AvgLoad_% | MGO_t | LNG_t\nKvarken Star | W-32DF | 2 | 2025-01 | 574 | 65.7 | 839.0 | 377.0\nKvarken Star | W-32DF | 2 | 2025-02 | 462 | 69.0 | 591.2 | 428.0\nKvarken Star | W-32DF | 2 | 2025-03 | 455 | 63.8 | 496.9 | 443.6\nKvarken Star | W-32DF | 2 | 2025-04 | 487 | 68.4 | 704.5 | 362.2\nKvarken Star | W-32DF | 2 | 2025-05 | 481 | 64.1 | 474.3 | 523.9\nKvarken Star | W-32DF | 2 | 2025-06 | 470 | 63.7 | 465.1 | 505.2\nKvarken Star | W-32DF | 2 | 2025-07 | 430 | 59.1 | 478.7 | 354.6\nKvarken Star | W-32DF | 2 | 2025-08 | 429 | 69.8 | 580.1 | 375.3\nKvarken Star | W-32DF | 2 | 2025-09 | 483 | 58.6 | 635.1 | 294.1\nKvarken Star | W-32DF | 2 | 2025-10 | 465 | 61.5 | 519.4 | 412.6\nKvarken Star | W-32DF | 2 | 2025-11 | 544 | 60.8 | 683.5 | 396.4\nKvarken Star | W-32DF | 2 | 2025-12 | 553 | 59.9 | 751.3 | 332.6",
+ "facts": [
+  {
+   "key": "vessel.V04.avg_load",
+   "value": "63.6",
+   "unit": "%",
+   "locator": "column AvgLoad_%"
+  },
+  {
+   "key": "vessel.V04.telemetry_lng_t",
+   "value": "4805.5",
+   "unit": "t",
+   "locator": "column LNG_t"
+  },
+  {
+   "key": "vessel.V04.telemetry_mgo_t",
+   "value": "7219.1",
+   "unit": "t",
+   "locator": "column MGO_t"
+  },
+  {
+   "key": "vessel.V04.telemetry_months",
+   "value": "12",
+   "unit": "months",
+   "locator": "column Month"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "entity V04 (main)"
+  }
+ ]
+}

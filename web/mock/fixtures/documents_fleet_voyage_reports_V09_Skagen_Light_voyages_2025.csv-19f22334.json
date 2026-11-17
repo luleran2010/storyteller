@@ -1,0 +1,83 @@
+{
+ "id": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+ "path": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+ "format": "csv",
+ "doc_type": "voyage_report",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V09",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Voyage report",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V09_Skagen_Light_voyages_2025\nVessel | Voyage No | Departure | Port of departure | Port of arrival | MRV scope | MGO consumed (t) | LNG consumed (t)\nSkagen Light | V09-001 | 2025-01-04 | Hamburg | Southampton | EU-to-non-EU | 204.7 | 151.9\nSkagen Light | V09-002 | 2025-01-18 | Southampton | Helsinki | non-EU-to-EU | 296.0 | 219.6\nSkagen Light | V09-003 | 2025-02-01 | Helsinki | Rotterdam | intra-EU | 194.9 | 215.3\nSkagen Light | V09-004 | 2025-02-11 | Rotterdam | Helsinki | intra-EU | 123.7 | 136.6\nSkagen Light | V09-005 | 2025-02-22 | Helsinki | Hamburg | intra-EU | 166.1 | 183.6\nSkagen Light | V09-006 | 2025-03-03 | Hamburg | Le Havre | intra-EU | 178.7 | 190.5\nSkagen Light | V09-007 | 2025-03-13 | Le Havre | Hamburg | intra-EU | 125.4 | 133.7\nSkagen Light | V09-008 | 2025-03-22 | Hamburg | Antwerp | intra-EU | 123.5 | 131.8\nSkagen Light | V09-009 | 2025-04-04 | Antwerp | Hamburg | intra-EU | 146.7 | 110.5\nSkagen Light | V09-010 | 2025-04-10 | Hamburg | Halifax | EU-to-non-EU | 120.7 | 90.9\nSkagen Light | V09-011 | 2025-04-18 | Halifax | Hamburg | non-EU-to-EU | 128.3 | 96.7\nSkagen Light | V09-012 | 2025-04-23 | Hamburg | Rotterdam | intra-EU | 131.4 | 99.0\nSkagen Light | V09-013 | 2025-05-03 | Rotterdam | Antwerp | intra-EU | 313.3 | 352.3\nSkagen Light | V09-014 | 2025-05-17 | Antwerp | Helsinki | intra-EU | 215.2 | 242.1\nSkagen Light | V09-015 | 2025-06-01 | Helsinki | Antwerp | intra-EU | 482.9 | 236.6\nSkagen Light | V09-016 | 2025-06-15 | Antwerp | Gothenburg | intra-EU | 251.2 | 123.1\nSkagen Light | V09-017 | 2025-07-03 | Gothenburg | Rotterdam | intra-EU | 199.0 | 237.8\nSkagen Light | V09-018 | 2025-07-15 | Rotterdam | Hamburg | intra-EU | 271.8 | 324.9\nSkagen Light | V09-019 | 2025-08-04 | Hamburg | Bremerhaven | intra-EU | 193.0 | 112.8\nSkagen Light | V09-020 | 2025-08-10 | Bremerhaven | Antwerp | intra-EU | 182.9 | 106.9\nSkagen Light | V09-021 | 2025-08-19 | Antwerp | Southampton | EU-to-non-EU | 167.2 | 97.8\nSkagen Light | V09-022 | 2025-09-03 | Southampton | Gdansk | non-EU-to-EU | 211.2 | 166.3\nSkagen Light | V09-023 | 2025-09-18 | Gdansk | Le Havre | intra-EU | 297.6 | 234.4\nSkagen Light | V09-024 | 2025-10-03 | Le Havre | Gothenburg | intra-EU | 139.5 | 142.4\nSkagen Light | V09-025 | 2025-10-10 | Gothenburg | Rotterdam | intra-EU | 95.4 | 97.3\nSkagen Light | V09-026 | 2025-10-16 | Rotterdam | Gothenburg | intra-EU | 139.9 | 142.7\nSkagen Light | V09-027 | 2025-10-24 | Gothenburg | Helsinki | intra-EU | 131.2 | 133.9\nSkagen Light | V09-028 | 2025-11-01 | Helsinki | Gothenburg | intra-EU | 160.3 | 192.1\nSkagen Light | V09-029 | 2025-11-10 | Gothenburg | Helsinki | intra-EU | 188.5 | 225.8\nSkagen Light | V09-030 | 2025-11-20 | Helsinki | Gothenburg | intra-EU | 125.1 | 149.8\nSkagen Light | V09-031 | 2025-12-04 | Gothenburg | Halifax | EU-to-non-EU | 379.4 | 200.2\nSkagen Light | V09-032 | 2025-12-15 | Halifax | Rotterdam | non-EU-to-EU | 358.4 | 189.2",
+ "facts": [
+  {
+   "key": "vessel.V09.voyage_lng_t@EU-to-non-EU",
+   "value": "540.8",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V09.voyage_lng_t@intra-EU",
+   "value": "4255.9",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V09.voyage_lng_t@non-EU-to-EU",
+   "value": "671.8",
+   "unit": "t",
+   "locator": "column LNG consumed (t)"
+  },
+  {
+   "key": "vessel.V09.voyage_mgo_t@EU-to-non-EU",
+   "value": "872",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V09.voyage_mgo_t@intra-EU",
+   "value": "4577.2",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V09.voyage_mgo_t@non-EU-to-EU",
+   "value": "993.9",
+   "unit": "t",
+   "locator": "column MGO consumed (t)"
+  },
+  {
+   "key": "vessel.V09.voyages@EU-to-non-EU",
+   "value": "4",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V09.voyages@intra-EU",
+   "value": "24",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  },
+  {
+   "key": "vessel.V09.voyages@non-EU-to-EU",
+   "value": "4",
+   "unit": "voyages",
+   "locator": "column MRV scope"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "path fleet/voyage_reports/**"
+  }
+ ]
+}

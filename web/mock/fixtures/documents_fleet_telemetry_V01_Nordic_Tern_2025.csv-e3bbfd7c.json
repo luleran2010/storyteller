@@ -1,0 +1,53 @@
+{
+ "id": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
+ "path": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
+ "format": "csv",
+ "doc_type": "telemetry",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": "V01",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Vessel telemetry",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: V01_Nordic_Tern_2025\nVessel | EngineType | Engines | Month | RunHrs | AvgLoad_% | MGO_t | LNG_t\nNordic Tern | W-32DF | 2 | 2025-01 | 560 | 68.6 | 652.5 | 576.9\nNordic Tern | W-32DF | 2 | 2025-02 | 553 | 65.3 | 658.8 | 506.7\nNordic Tern | W-32DF | 2 | 2025-03 | 562 | 59.0 | 509.9 | 577.6\nNordic Tern | W-32DF | 2 | 2025-04 | 502 | 63.2 | 503.3 | 526.3\nNordic Tern | W-32DF | 2 | 2025-05 | 464 | 63.8 | 640.2 | 318.9\nNordic Tern | W-32DF | 2 | 2025-06 | 575 | 61.0 | 579.8 | 564.7\nNordic Tern | W-32DF | 2 | 2025-07 | 433 | 62.5 | 443.1 | 436.6\nNordic Tern | W-32DF | 2 | 2025-08 | 423 | 60.9 | 421.2 | 419.6\nNordic Tern | W-32DF | 2 | 2025-09 | 406 | 59.0 | 548.0 | 237.6\nNordic Tern | W-32DF | 2 | 2025-10 | 564 | 68.4 | 705.3 | 530.0\nNordic Tern | W-32DF | 2 | 2025-11 | 476 | 60.9 | 490.7 | 455.5\nNordic Tern | W-32DF | 2 | 2025-12 | 465 | 66.5 | 656.8 | 338.2",
+ "facts": [
+  {
+   "key": "vessel.V01.avg_load",
+   "value": "63.4",
+   "unit": "%",
+   "locator": "column AvgLoad_%"
+  },
+  {
+   "key": "vessel.V01.telemetry_lng_t",
+   "value": "5488.6",
+   "unit": "t",
+   "locator": "column LNG_t"
+  },
+  {
+   "key": "vessel.V01.telemetry_mgo_t",
+   "value": "6809.6",
+   "unit": "t",
+   "locator": "column MGO_t"
+  },
+  {
+   "key": "vessel.V01.telemetry_months",
+   "value": "12",
+   "unit": "months",
+   "locator": "column Month"
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "FUELEU",
+   "origin": "rule",
+   "reason": "entity V01 (main)"
+  }
+ ]
+}

@@ -1,5 +1,172 @@
 <script setup lang="ts">
-import PhasePlaceholder from '@/components/PhasePlaceholder.vue'
+// Document view (plan 3.2): rendered text or table preview, extracted facts highlighted and clickable, superseded
+// banner, project membership chips with origin and reason, confirm/reject for suggested memberships.
+import { docPath } from '@/router'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import MarkdownIt from 'markdown-it'
+import DOMPurify from 'dompurify'
+import { MessageCircle, AlertTriangle } from 'lucide-vue-next'
+import { get, post } from '@/api/client'
+import type { DocumentDetail } from '@/api/types'
+import { useCrumbs } from '@/composables/useCrumbs'
+import { useEvidence } from '@/composables/useEvidence'
+import { useSession } from '@/stores/session'
+import { useUi } from '@/stores/ui'
+import { basename, formatDate, formatValue, humanize } from '@/lib/format'
+import StatusBadge from '@/components/StatusBadge.vue'
+import ProjectChip from '@/components/ProjectChip.vue'
+import EntityChip from '@/components/EntityChip.vue'
+import AuditButton from '@/components/AuditButton.vue'
+import QueryState from '@/components/QueryState.vue'
+import { t } from '@/strings'
+
+const route = useRoute()
+const router = useRouter()
+const session = useSession()
+const ui = useUi()
+const qc = useQueryClient()
+const ev = useEvidence()
+const id = computed(() => String(route.params.id))
+const q = useQuery({ queryKey: computed(() => ['document', id.value]), queryFn: () => get<DocumentDetail>(`/documents/${id.value}`) })
+const d = computed(() => q.data.value)
+useCrumbs(() => [{ label: t.nav.documents, to: { name: 'documents' } }, { label: d.value?.title ?? basename(id.value) }])
+
+const md = new MarkdownIt({ html: false, linkify: true })
+const body = ref<HTMLElement>()
+const text = computed(() => String(d.value?.text ?? ''))
+const isMarkdown = computed(() => ['md', 'txt', 'eml'].includes(String(d.value?.format ?? '')))
+const html = computed(() => (isMarkdown.value ? DOMPurify.sanitize(md.render(text.value)) : ''))
+
+// highlight each extracted fact's value in the rendered text (first occurrence after its locator heading)
+async function highlight() {
+  await nextTick()
+  const root = body.value
+  if (!root || !d.value) return
+  for (const f of d.value.facts) {
+    const variants = [...new Set([f.value, Number(f.value).toLocaleString('en-US'), Number(f.value).toString()])].filter(v => v && v !== 'NaN')
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    let node: Text | null
+    let afterLocator = !f.locator
+    while ((node = walker.nextNode() as Text | null)) {
+      if (node.parentElement?.closest('mark')) continue
+      if (!afterLocator && f.locator && node.data.toLowerCase().includes(f.locator.split(',')[0].trim().toLowerCase())) afterLocator = true
+      if (!afterLocator) continue
+      const v = variants.find(x => new RegExp(`(?<![\\d.,])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\d])`).test(node!.data))
+      if (!v) continue
+      const i = node.data.search(new RegExp(`(?<![\\d.,])${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\d])`))
+      const range = document.createRange()
+      range.setStart(node, i); range.setEnd(node, i + v.length)
+      const mark = document.createElement('mark')
+      mark.className = 'fact'
+      mark.dataset.fact = f.key
+      mark.title = `${f.key} = ${formatValue(f.value, f.unit)}`
+      mark.tabIndex = 0
+      range.surroundContents(mark)
+      break
+    }
+  }
+  if (typeof route.query.loc === 'string') {
+    const loc = route.query.loc.split(',')[0].trim().toLowerCase()
+    const h = [...root.querySelectorAll('h1,h2,h3,h4,th,td,p')].find(e => e.textContent?.toLowerCase().includes(loc))
+    h?.scrollIntoView({ block: 'center' }); h?.classList.add('located')
+  }
+}
+watch([html, () => d.value?.facts], highlight)
+function onBodyClick(e: Event) {
+  const m = (e.target as HTMLElement).closest<HTMLElement>('mark.fact')
+  if (m?.dataset.fact) ev.open(`{{fact:${m.dataset.fact}}}`, 'document')
+}
+
+async function decide(pid: string, verb: 'confirm' | 'reject', reason: string) {
+  await post(`/projects/${pid}/members/document/${encodeURIComponent(id.value)}/${verb}`, { reason })
+  qc.invalidateQueries({ queryKey: ['document', id.value] })
+  qc.invalidateQueries({ queryKey: ['members'] })
+  ui.toast('success', verb === 'confirm' ? 'Membership confirmed' : 'Suggestion rejected')
+}
+function askInChat() {
+  router.push({ name: 'chat', query: { focus: `document:${id.value}`, ...(typeof route.query.project === 'string' ? { project: route.query.project } : {}) } })
+}
 </script>
 
-<template><PhasePlaceholder title="Document" phase="F2" /></template>
+<template>
+  <div class="page">
+    <QueryState :loading="q.isLoading.value" :error="q.error.value" @retry="q.refetch()">
+      <template v-if="d">
+        <div class="page-header">
+          <div>
+            <h1>{{ d.title ?? basename(d.id) }}</h1>
+            <div class="row sub">
+              <StatusBadge :status="d.status" :title="d.status_reason ?? undefined" />
+              <span class="caption">{{ humanize(d.doc_type) }} · {{ formatDate(d.doc_date) }}{{ d.version ? ` · version ${d.version}` : '' }}{{ d.author ? ` · ${d.author}` : '' }}</span>
+              <EntityChip v-if="d.main_entity" :id="d.main_entity" />
+            </div>
+            <div class="caption mono">{{ d.id }}</div>
+          </div>
+          <button class="btn" @click="askInChat"><MessageCircle class="ico" />Ask about this document</button>
+        </div>
+
+        <div v-if="d.superseded_by || d.status !== 'current'" class="banner tone-warning" role="status" data-testid="doc-banner">
+          <AlertTriangle class="ico" />
+          <span>{{ d.status_reason ?? `This document is ${d.status}.` }}</span>
+          <RouterLink v-if="d.superseded_by" :to="{ path: docPath(d.superseded_by) }">Superseded by {{ basename(d.superseded_by) }}, open current</RouterLink>
+        </div>
+
+        <div class="layout">
+          <article class="panel panel-pad doc">
+            <div v-if="isMarkdown" ref="body" class="prose" @click="onBodyClick" @keydown.enter="onBodyClick" v-html="html" />
+            <pre v-else ref="body" class="table-text" @click="onBodyClick">{{ text }}</pre>
+          </article>
+          <aside class="side stack">
+            <section class="panel panel-pad">
+              <div class="section-label">Projects</div>
+              <div v-if="!d.projects.length" class="caption">Not a member of any project.</div>
+              <div v-for="p in d.projects" :key="p.project_id" class="member">
+                <div class="row"><ProjectChip :id="p.project_id" :origin="p.origin" :reason="p.reason" link />
+                  <StatusBadge v-if="p.origin === 'excluded'" status="rejected" label="excluded" /></div>
+                <div v-if="p.reason" class="caption">{{ p.reason }}</div>
+                <div v-if="p.origin === 'suggested'" class="row">
+                  <AuditButton label="Confirm" size="sm" variant="primary" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
+                    title="Confirm suggested membership" reason-optional :action="r => decide(p.project_id, 'confirm', r)" />
+                  <AuditButton label="Reject" size="sm" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
+                    title="Reject suggested membership" :action="r => decide(p.project_id, 'reject', r)" />
+                </div>
+              </div>
+              <div class="row actions">
+                <button class="btn sm" disabled title="Not available yet: the API has no endpoint to add or remove a project member">Add to project</button>
+              </div>
+            </section>
+            <section class="panel panel-pad">
+              <div class="section-label">Extracted facts ({{ d.facts.length }})</div>
+              <div v-if="!d.facts.length" class="caption">No facts extracted.</div>
+              <button v-for="f in d.facts" :key="f.key + f.locator" class="fact-row" @click="ev.open(`{{fact:${f.key}}}`, 'document')">
+                <span class="caption mono key">{{ f.key }}</span>
+                <span class="label">{{ formatValue(f.value, f.unit) }}</span>
+                <span v-if="f.locator" class="caption">{{ f.locator }}</span>
+              </button>
+            </section>
+          </aside>
+        </div>
+      </template>
+    </QueryState>
+  </div>
+</template>
+
+<style scoped>
+.ico { width: 16px; height: 16px; flex: none; }
+.sub { margin: var(--space-2) 0 var(--space-1); }
+.banner { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-2) var(--space-3); border: 1px solid; border-radius: var(--radius-md); margin-bottom: var(--space-4); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-4); align-items: start; }
+@media (max-width: 1200px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.doc { min-width: 0; overflow-x: auto; }
+.doc .prose { font-size: var(--font-size-sm); }
+.table-text { white-space: pre-wrap; font-size: var(--font-size-xs); margin: 0; }
+.member { display: flex; flex-direction: column; gap: 4px; padding: var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); }
+.actions { margin-top: var(--space-2); }
+.fact-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 100%; padding: var(--space-2) 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
+.fact-row:hover .label { color: var(--text-link); }
+.key { word-break: break-all; }
+:deep(mark.fact) { background: var(--status-success-bg); color: var(--status-success-fg); border-bottom: 1px solid var(--status-success-border); padding: 0 2px; border-radius: 2px; cursor: pointer; }
+:deep(.located) { outline: 2px solid var(--status-info-border); outline-offset: 2px; }
+</style>

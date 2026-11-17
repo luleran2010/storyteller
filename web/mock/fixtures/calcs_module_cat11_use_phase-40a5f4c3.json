@@ -1,0 +1,1166 @@
+[
+ {
+  "trace_id": "cat11_use_phase:48ccff218387",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "1",
+   "methodology": "v3"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "506111.959080",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "506111.959080",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T15:24:00+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:215b4ccbcd41",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "1",
+   "methodology": "v2"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "538490.902320",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "538490.902320",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "what_if",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T15:23:50+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:36394f16a106",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-38",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "1",
+   "methodology": "v2"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "541940.63700",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "541940.63700",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "what_if",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T07:41:44+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:ab51d4e4077e",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-38",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "1",
+   "methodology": "v3"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "506950.35300",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "506950.35300",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T01:17:03+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:53246e60166b",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-38",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "1"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "506950.35300",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "506950.35300",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-16T23:22:51+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:1d593bfa1457",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-38",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "1"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "506950.35300",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "506950.35300",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": "AR2025",
+  "status": "current",
+  "created_at": "2026-11-16T23:07:28+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:e9a634489a1c",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "power_plant",
+   "scenario": "baseline",
+   "units": "1"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "488839.74144",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "488839.74144",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T23:01:20+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:c4f24f0f8272",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-38",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "1"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "506950.35300",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "506950.35300",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": "AR2025",
+  "status": "stale",
+  "created_at": "2026-11-16T22:58:27+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:b7b3c350cf78",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "cruise",
+   "scenario": "baseline",
+   "units": "1"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "433397.166840",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "433397.166840",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T22:09:25+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:0f9d4cf8169a",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-38",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "1"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "506950.35300",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "506950.35300",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T22:07:37+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:9a1be89c63f5",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "cruise",
+   "scenario": "baseline",
+   "units": "1"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "433397.166840",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "433397.166840",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T20:17:53+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:f7a8479e8b00",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "10"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "5061119.590800",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "506111.959080",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:16ae41ad9553",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "cruise",
+   "scenario": "baseline",
+   "units": "8"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "3467177.334720",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "433397.166840",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:ba1f117d2d80",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "power_plant",
+   "scenario": "baseline",
+   "units": "12"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "5866076.89728",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "488839.74144",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:81d443927b1f",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-34DF",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "6"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "3376482.520320",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "562747.086720",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:b7bfca702c3e",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-34DF",
+   "segment": "cruise",
+   "scenario": "baseline",
+   "units": "6"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "2880012.706560",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "480002.117760",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:54d36045a104",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-34DF",
+   "segment": "power_plant",
+   "scenario": "baseline",
+   "units": "8"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "4383672.23808",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "547959.02976",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:cda6c08648b3",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-50DF",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "4"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "4096715.12640",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "1024178.78160",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:6f1995b4bfee",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-50DF",
+   "segment": "power_plant",
+   "scenario": "baseline",
+   "units": "6"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "5945724.006912",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "990954.001152",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:a46d22f3c64e",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-25SG",
+   "segment": "power_plant",
+   "scenario": "baseline",
+   "units": "10"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "6419834.88000",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "641983.48800",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:52+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:6cd0322e9d63",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-14",
+   "segment": "cruise",
+   "scenario": "baseline",
+   "units": "12"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "602731.20600",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "50227.60050",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:d489d71dcbcd",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-20",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "14"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "1324672.71300",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "94619.47950",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:b814ae477fc5",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-20",
+   "segment": "cruise",
+   "scenario": "baseline",
+   "units": "10"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "806180.76000",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "80618.07600",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:45397ed85fd3",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-26",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "18"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "4239477.82440",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "235526.54580",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:b3b48da89a74",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-26",
+   "segment": "cruise",
+   "scenario": "baseline",
+   "units": "6"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "1205652.84840",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "200942.14140",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:edaf01053d9d",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-31",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "8"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "3398274.07920",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "424784.25990",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:27d4373de219",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-31",
+   "segment": "cruise",
+   "scenario": "baseline",
+   "units": "4"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "1446745.33080",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "361686.33270",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:46491be1d4cb",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "10"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "5061119.590800",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "506111.959080",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:c4974e286ab9",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "cruise",
+   "scenario": "baseline",
+   "units": "8"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "3467177.334720",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "433397.166840",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:35d2fd50aaeb",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "power_plant",
+   "scenario": "baseline",
+   "units": "12"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "5866076.89728",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "488839.74144",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:134c626f2974",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-34DF",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "6"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "3195737.176320",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "532622.862720",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:320e3b322eca",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-34DF",
+   "segment": "cruise",
+   "scenario": "baseline",
+   "units": "6"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "2727074.338560",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "454512.389760",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:a93b3c2d2c76",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-34DF",
+   "segment": "power_plant",
+   "scenario": "baseline",
+   "units": "8"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "4146386.04288",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "518298.25536",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:af446cc80e0f",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-38",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "6"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "3041702.11800",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "506950.35300",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:9f609e08ad7e",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-38",
+   "segment": "cruise",
+   "scenario": "baseline",
+   "units": "2"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "864210.96300",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "432105.48150",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:e49796cac674",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-46F",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "6"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "4908022.11900",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "818003.68650",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:82b8812f0dc5",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-46F",
+   "segment": "power_plant",
+   "scenario": "baseline",
+   "units": "4"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "3165340.73856",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "791335.18464",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:4732ae09a363",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-50DF",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "4"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "3923919.23040",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "980979.80760",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:a01ad910c6cd",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-50DF",
+   "segment": "power_plant",
+   "scenario": "baseline",
+   "units": "6"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "5690517.760512",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "948419.626752",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:1726fb57a4cc",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-25SG",
+   "segment": "power_plant",
+   "scenario": "baseline",
+   "units": "10"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "5328153.60000",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "532815.36000",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "stale",
+  "created_at": "2026-11-16T19:46:11+00:00"
+ }
+]

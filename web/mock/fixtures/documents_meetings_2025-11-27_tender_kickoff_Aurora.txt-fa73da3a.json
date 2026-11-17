@@ -1,0 +1,28 @@
+{
+ "id": "meetings/2025-11-27_tender_kickoff_Aurora.txt",
+ "path": "meetings/2025-11-27_tender_kickoff_Aurora.txt",
+ "format": "txt",
+ "doc_type": "meeting_notes",
+ "doc_type_by": "rule",
+ "is_table": 0,
+ "title": "TENDER KICKOFF - AURORA CRUISES OY",
+ "author": "Sanna Heikkinen, Project Coordinator",
+ "doc_date": "2025-11-27",
+ "version": null,
+ "valid_until": null,
+ "main_entity": null,
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Meeting notes, dated 2025-11-27",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "TENDER KICKOFF - AURORA CRUISES OY\nAuthor: Sanna Heikkinen, Project Coordinator\nDate: 2025-11-27\n\nHEADER AND ATTENDEES\nDate: 2025-11-27\nMeeting: Aurora Cruises Oy Tender Kickoff\nLocation: Microsoft Teams\n\n| Name | Role |\n| :--- | :--- |\n| Jussi Koskinen | Sales Manager Marine |\n| Anna Virtanen | Sustainability Analyst |\n| Petri Salo | Senior Test Engineer |\n| Sanna Heikkinen | Project Coordinator (Note taker) |\n\n1. CUSTOMER REQUEST\nAurora Cruises Oy is looking to outfit a new 3,200-passenger cruise ship with a total of 4 engines. Based on the initial request received on 2025-11-24, we are proposing the W-34DF model for this project. \n\nThe submission deadline is 2026-02-27, so we need to move fast on the technical specs. Key requirements from the customer:\n- Full lifetime tCO2e per engine.\n- Explicit list of all underlying assumptions.\n- Detailed methane slip data.\n\nAnna noted that we must stick to methodology v3 for these calculations. This assumes a 60% average load specifically for cruise ship operations and a 25 years lifetime. Based on this, the per-engine lifetime figure is 480,002 tCO2e.\n\nPetri highlighted that fuel consumption figures must come strictly from FAT test-bed data. For the W-34DF, we are looking at 185 g/kWh at 75% load as the standard reference point.\n\n2. ENGINE DATA AND FIGURES\nDiscussion on the specific figures for the W-34DF. We need to be very careful here because Aurora is asking for the full lifetime tCO2e per engine. \n\nAnna confirmed we are sticking to methodology v3 for the calculations. This means we use the 60% average load specifically for cruise ships and a 25 years lifetime. Based on this, the figure to present is 480,002 tCO2e per engine. \n\nPetri was firm about the fuel consumption data. He insists we only quote figures from the FAT test-bed data. We cannot use any estimated figures or older lab data. The specific data point for the W-34DF is 185 g/kWh at 75% load. \n\n| Parameter | Value | Basis / Source |\n| :--- | :--- | :--- |\n| Engine Model | W-34DF | Proposed for Aurora |\n| Average Load | 60% | Cruise ship standard (v3) |\n| Lifetime | 25 years | Methodology v3 |\n| Lifetime Emissions | 480,002 tCO2e | Per engine calculation |\n| Fuel Consumption | 185 g/kWh | FAT test-bed data at 75% load |\n\nPetri mentioned we need to double-check the methane slip figures against the FAT results before the 2026-02-27 deadline. We need to make sure the assumptions listed in the proposal align perfectly with these test-bed results to avoid any discrepancies during the audit.\n\n3. CLAIMS AND WORDING\nDiscussed specific phrasing for the proposal. We need to be very careful not to overpromise on the \"green\" aspects since Aurora is quite strict on the technical audit.\n\nJussi and Anna agreed on the following constraints for the wording:\n\n| Claim ID | Description | Status | Instruction |\n| --- | --- | --- | --- |\n| C01 | High-efficiency marine power | Approved | Use in primary pitch |\n| C04 | Optimized methane slip control | Approved | Include in technical specs |\n| C02 | Zero-emission ready | Rejected | **Do not use** in any part of the tender |\n\nPetri was very clear: we cannot use any \"estimated\" performance ranges that aren't backed by the FAT test-bed data. Every performance claim must link back to the W-34DF 185 g/kWh at 75% load figure. \n\nRegarding the methane slip, Anna warned that we should only use the specific methodology v3 values. We shouldn't use any marketing fluff about \"minimal\" slip; it has to be the hard data.\n\nJussi to draft the initial response draft by next week. Anna needs to do a final sanity check on every single emission number before we hit send on 2026-02-27.\n\nDECISIONS AND ACTION ITEMS\nSummary of key decisions and the immediate roadmap for the Aurora Cruises Oy tender (deadline 2026-02-27).\n\n### Finalized Technical Positions\n- **Emissions Methodology:** Confirmed use of methodology v3. All figures must reflect the 60% average load and 25 years lifetime.\n- **Core Figure:** The 480,002 tCO2e per engine figure is locked for the proposal.\n- **Fuel Data Source:** Only FAT test-bed data to be used. Specifically, the W-34DF 185 g/kWh at 75% load standard is the only permitted reference.\n- **Marketing/Claims:** C01 and C04 are approved for the pitch. C02 (Zero-emission ready) is strictly forbidden from the final documentation.\n\n### Action Items\n\n| Task | Owner | Deadline |\n| --- | --- | --- |\n| Draft full tender response based on agreed claims and figures | Jussi | 2025-12-15 |\n| Verify all emissions calculations against methodology v3 | Anna | 2025-12-20 |\n| Final technical review of W-34DF specs | Petri | 2025-12-22 |\n| Internal sign-off before submission | Sanna | 2026-02-10 |\n\n[SYNTHETIC - Wartsilli test corpus | job KICK-T2 | model gemma4:12b]",
+ "facts": [],
+ "projects": [
+  {
+   "project_id": "T2",
+   "origin": "rule",
+   "reason": "path meetings/*Aurora*"
+  }
+ ]
+}

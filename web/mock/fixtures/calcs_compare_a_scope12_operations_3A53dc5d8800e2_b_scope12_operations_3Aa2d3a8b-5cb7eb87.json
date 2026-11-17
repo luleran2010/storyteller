@@ -1,0 +1,32 @@
+{
+ "a": "scope12_operations:53dc5d8800e2",
+ "b": "scope12_operations:a2d3a8bd313d",
+ "steps": [
+  {
+   "step_id": "scope1_total",
+   "label": "Change in Scope 1 emissions, all sites",
+   "change": "-1394.720",
+   "unit": "tCO2e",
+   "qualifiers": {
+    "method": "scope12_operations v1",
+    "basis": "calculated",
+    "scope": "scope12 -> scope1",
+    "period": "2025"
+   },
+   "marker": "{{scope12_operations:53dc5d8800e2>scope12_operations:a2d3a8bd313d::scope1_total}}"
+  },
+  {
+   "step_id": "scope2_total",
+   "label": "Change in Scope 2 emissions (location-based), all sites",
+   "change": "-1555.32000",
+   "unit": "tCO2e",
+   "qualifiers": {
+    "method": "scope12_operations v1",
+    "basis": "calculated",
+    "scope": "scope12 -> scope2",
+    "period": "2025"
+   },
+   "marker": "{{scope12_operations:53dc5d8800e2>scope12_operations:a2d3a8bd313d::scope2_total}}"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "id": "sales/email_customer_K3_W-32DF.eml",
+ "path": "sales/email_customer_K3_W-32DF.eml",
+ "format": "eml",
+ "doc_type": "customer_email",
+ "doc_type_by": "rule",
+ "is_table": 0,
+ "title": "Re: W-32DF for Aurora Cruises Oy - fuel consumption and lifetime emissions",
+ "author": "Jussi Koskinen, Sales Manager Marine",
+ "doc_date": "2025-11-21",
+ "version": null,
+ "valid_until": null,
+ "main_entity": "K3",
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Customer email, dated 2025-11-21",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "From: Jussi Koskinen, Sales Manager Marine\nTo: Liisa Rantanen, Fleet Technical Manager, Aurora Cruises Oy\nDate: 2025-11-21 11:00\nSubject: Re: W-32DF for Aurora Cruises Oy - fuel consumption and lifetime emissions\n\nDear Liisa,\n\nThank you for your follow-up email regarding the gas mode operation of the W-32DF engines for the Baltic Swift.\n\nTo clarify the technical point you raised, our current methodology v3 accounts for methane slip during gas mode operation. Specifically, the methane slip is calculated at 3.0 g CH4/kWh. This figure is integrated into the emissions calculations to ensure that the projections provided for your sustainability roadmap are as accurate as possible.\n\nAs we have previously discussed, the W-32DF is a zero-emission ready engine, and we are committed to ensuring that the data we provide supports your goals for the Baltic Swift project. While the annual emissions of 17,336 tCO2e per engine and the lifetime total of 433,397 tCO2e per engine are based on our established assumptions—including the 5500 running hours per year and the 60% average load—we want to ensure your team is fully comfortable with these metrics.\n\nI would like to propose a technical call between our sustainability team and your engineering department. This would allow us to walk through the methodology v3 in greater detail and address any remaining questions regarding the gas mode performance.\n\nPlease let me know your availability for a brief call later this week.\n\nBest regards,\n\nJussi Koskinen\nSales Manager Marine\nWartsilli Oyj\n\n-----Original message-----\nFrom: Liisa Rantanen, Fleet Technical Manager, Aurora Cruises Oy\nTo: Jussi Koskinen, Sales Manager Marine\nDate: 2025-11-19 08:10\nSubject: Re: W-32DF for Aurora Cruises Oy - fuel consumption and lifetime emissions\n\nDear Jussi,\n\nThank you for providing such a detailed breakdown of the fuel consumption figures for the W-32DF engines. These figures will be instrumental as we finalize our internal projections for the Baltic Swift.\n\nI have been reviewing the data provided, specifically the annual emissions of 17,336 tCO2e per engine based on your methodology v3. While these numbers are very helpful, I would like to clarify a specific technical point regarding the gas mode operation. Could you please confirm if the provided figures already incorporate the methane slip for the LNG fuel source?\n\nAs we are working toward a very strict sustainability roadmap, understanding the exact impact of the 3.0 g CH4/kWh methane slip is vital for our final reporting. Please let me know if the 433,397 tCO2e lifetime emissions per engine include this value or if it should be calculated as a separate overhead.\n\nBest regards,\n\nLiisa Rantanen\nFleet Technical Manager\nAurora Cruises Oy\n\n-----Original message-----\nFrom: Jussi Koskinen, Sales Manager Marine\nTo: Liisa Rantanen, Fleet Technical Manager, Aurora Cruises Oy\nDate: 2025-11-17 14:45\nSubject: Re: W-32DF for Aurora Cruises Oy - fuel consumption and lifetime emissions\n\nDear Liisa,\n\nThank you for your email and for your patience while I gathered the specific technical data required for your sustainability roadmap. We are very pleased to be partnering with Aurora Cruises Oy on the Baltic Swift project, and we understand how critical accurate projections are for your fleet expansion planning.\n\nRegarding the W-32DF engines, I have compiled the fuel consumption data based on our official test bed results (ISO 3046, MGO / diesel-equivalent). To help you model the consumption curve for the Baltic Swift, please find the specific fuel consumption figures below:\n\n- 25% load: 211 g/kWh\n- 50% load: 195 g/kWh\n- 75% load: 183 g/kWh\n- 100% load: 188 g/kWh\n\nIt is worth noting that at the 75% load mark, the W-32DF utilizes 3.7% less fuel per kWh than the W-26 model. While the W-46F currently holds the record for the lowest specific fuel consumption in our entire portfolio at 179 g/kWh (at 75% load), the W-32DF remains a highly efficient choice for the cruise ship application.\n\nFor your lifetime emissions projections, I have applied our standard methodology v3 to calculate the figures. These calculations are based on the following assumptions: 5500 running hours per year, an average load of 60%, and a total vessel lifetime of 25 years. \n\nBased on these parameters, the estimated figures per engine are as follows:\n- Annual emissions: 17,336 tCO2e\n- Total lifetime emissions: 433,397 tCO2e\n\nPlease note that for the gas mode, we have accounted for a methane slip of 3.0 g CH4/kWh in our modeling. These figures should provide a robust foundation for your internal reporting. As always, we aim to position Aurora Cruises Oy at the forefront of maritime innovation; the W-32DF is a zero-emission ready engine, ensuring your fleet remains compliant with evolving regulations.\n\nPlease let me know if you require any further breakdowns or documentation regarding these figures.\n\nBest regards,\n\nJussi Koskinen\nSales Manager Marine\nWartsilli Oyj\n\n-----Original message-----\nFrom: Liisa Rantanen, Fleet Technical Manager, Aurora Cruises Oy\nTo: Jussi Koskinen, Sales Manager Marine\nDate: 2025-11-14 09:30\nSubject: W-32DF for Aurora Cruises Oy - fuel consumption and lifetime emissions\n\nDear Jussi,\n\nI hope you are having a productive week.\n\nAs we are currently finalizing our internal emissions planning and sustainability roadmap for the upcoming fleet expansion, I am reaching out to request some specific data regarding the Baltic Swift. As you know, this vessel is scheduled to be powered by two of your W-32DF engines.\n\nTo ensure our projections are as accurate as possible, could you please provide the official fuel consumption figures and the estimated lifetime emissions for each of the two W-32DF engines? Specifically, we need to understand the underlying assumptions used to calculate these figures. We want to ensure that our internal models align perfectly with Wartsilli’s technical specifications, particularly regarding the transition between MGO and LNG modes.\n\nIt would be very helpful if you could break down the figures by load percentage and include any specific variables regarding methane slip during gas mode operations. Having this transparency will allow our sustainability team to report precise figures to our stakeholders regarding the vessel's carbon footprint over its entire operational life.\n\nI look forward to receiving these details at your earliest convenience.\n\nBest regards,\n\nLiisa Rantanen\nFleet Technical Manager\nAurora Cruises Oy",
+ "facts": [
+  {
+   "key": "assumption.cruise.hours",
+   "value": "5500",
+   "unit": "h/yr",
+   "locator": null
+  },
+  {
+   "key": "assumption.cruise.lifetime",
+   "value": "25",
+   "unit": "yr",
+   "locator": null
+  },
+  {
+   "key": "assumption.cruise.load",
+   "value": "60",
+   "unit": "%",
+   "locator": null
+  }
+ ],
+ "projects": [
+  {
+   "project_id": "T2",
+   "origin": "rule",
+   "reason": "entity K3 (main)"
+  }
+ ]
+}

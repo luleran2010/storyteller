@@ -82,10 +82,32 @@ async function evidence(m, depth) {
 }
 for (const m of [...markers, ...extra]) await evidence(m, 0)
 
+// F2: trace lists per module and status, document details for every cited or project document
+const profile = (await call('GET', '/api/profile')).body
+for (const m of Object.keys(profile.calc_modules)) await record(`/api/calcs?module=${m}`)
+for (const s of ['stale', 'current']) await record(`/api/calcs?status=${s}`)
+await record('/api/calcs?scenario=what_if')
+for (const p of projects ?? []) await record(`/api/projects/${p.id}/members?kind=document`)
+const docIds = new Set()
+for (const f of readdirSync(OUT)) {
+  if (!f.startsWith('evidence_')) continue
+  const body = JSON.parse(readFileSync(new URL(f, OUT), 'utf8'))
+  if (body.kind === 'document') docIds.add(body.id)
+  for (const s of body.sources ?? []) docIds.add(s)
+}
+for (const p of projects ?? []) for (const d of (await call('GET', `/api/documents?project=${p.id}`)).body) docIds.add(d.id)
+for (const d of (await call('GET', '/api/documents?status=superseded')).body.slice(0, 3)) docIds.add(d.id)
+await record('/api/documents?status=superseded')
+for (const id of docIds) await record(`/api/documents/${id}`)
+
 const calcs = (await call('GET', '/api/calcs')).body
 const overview = (await call('GET', '/api/overview')).body
 const wanted = new Set([...overview.cards.map(c => c.trace_id), ...calcs.slice(0, 12).map(c => c.trace_id)])
 for (const c of calcs.filter(c => wanted.has(c.trace_id))) {
   for (const p of [`/api/calcs/${c.trace_id}`, `/api/calcs/${c.trace_id}/explain`]) await record(p)
+  // compare with the first few other traces of the same module (the Compare tab's choices)
+  for (const o of calcs.filter(o => o.module === c.module && o.trace_id !== c.trace_id).slice(0, 3)) {
+    await record(`/api/calcs/compare?a=${encodeURIComponent(o.trace_id)}&b=${encodeURIComponent(c.trace_id)}`)
+  }
 }
 console.log(`recorded ${recorded.size} fixtures into mock/fixtures/`)

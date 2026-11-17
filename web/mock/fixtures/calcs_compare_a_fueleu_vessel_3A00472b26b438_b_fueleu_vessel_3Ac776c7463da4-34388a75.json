@@ -1,0 +1,62 @@
+{
+ "a": "fueleu_vessel:00472b26b438",
+ "b": "fueleu_vessel:c776c7463da4",
+ "steps": [
+  {
+   "step_id": "ghg_intensity.actual",
+   "label": "Change in GHG intensity of energy used on board",
+   "change": "0.10858705562256958883089092",
+   "unit": "gCO2eq/MJ",
+   "qualifiers": {
+    "method": "fueleu_vessel 2023/1805",
+    "entity": "V02 -> V10",
+    "basis": "what_if",
+    "scope": "fueleu",
+    "period": "2025"
+   },
+   "marker": "{{fueleu_vessel:00472b26b438>fueleu_vessel:c776c7463da4::ghg_intensity.actual}}"
+  },
+  {
+   "step_id": "compliance_balance.tco2eq",
+   "label": "Change in Compliance balance",
+   "change": "55.8870850301553873577193632",
+   "unit": "tCO2eq",
+   "qualifiers": {
+    "method": "fueleu_vessel 2023/1805",
+    "entity": "V02 -> V10",
+    "basis": "what_if",
+    "scope": "fueleu",
+    "period": "2025"
+   },
+   "marker": "{{fueleu_vessel:00472b26b438>fueleu_vessel:c776c7463da4::compliance_balance.tco2eq}}"
+  },
+  {
+   "step_id": "penalty.eur",
+   "label": "Change in FuelEU penalty before banking, borrowing and pooling",
+   "change": "0",
+   "unit": "EUR",
+   "qualifiers": {
+    "method": "fueleu_vessel 2023/1805",
+    "entity": "V02 -> V10",
+    "basis": "what_if",
+    "scope": "fueleu",
+    "period": "2025"
+   },
+   "marker": "{{fueleu_vessel:00472b26b438>fueleu_vessel:c776c7463da4::penalty.eur}}"
+  },
+  {
+   "step_id": "fuel.in_scope_share_pct",
+   "label": "Change in Share of the year's fuel in FuelEU scope",
+   "change": "-5.68848279185454203647879232",
+   "unit": "%",
+   "qualifiers": {
+    "method": "fueleu_vessel 2023/1805",
+    "entity": "V02 -> V10",
+    "basis": "what_if",
+    "scope": "fueleu",
+    "period": "2025"
+   },
+   "marker": "{{fueleu_vessel:00472b26b438>fueleu_vessel:c776c7463da4::fuel.in_scope_share_pct}}"
+  }
+ ]
+}

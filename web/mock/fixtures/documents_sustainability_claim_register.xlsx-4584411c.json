@@ -1,0 +1,28 @@
+{
+ "id": "sustainability/claim_register.xlsx",
+ "path": "sustainability/claim_register.xlsx",
+ "format": "xlsx",
+ "doc_type": "claim_register",
+ "doc_type_by": "rule",
+ "is_table": 1,
+ "title": null,
+ "author": null,
+ "doc_date": null,
+ "version": null,
+ "valid_until": null,
+ "main_entity": null,
+ "series": null,
+ "status": "current",
+ "status_reason": "Current Claim register",
+ "superseded_by": null,
+ "archived_location": 0,
+ "text": "Sheet: Sheet1\nid | status | approved_by | date | text | basis | type | reason\nC01 | approved | Head of Sustainability | 2025-10-14 | At 75% load, W-32DF uses 3.7% less fuel per kWh than W-26. | Test-bed SFOC, ISO 3046, MGO | product comparison | \nC02 | rejected |  | 2025-10-20 | W-32DF is a zero-emission ready engine. |  |  | No zero-carbon fuel validated; capability claim without reduction evidence.\nC03 | pending |  | 2025-11-03 | Switching to LNG cuts lifecycle GHG emissions by 20%. |  |  | Methane slip not yet included in calculation.\nC04 | approved | Head of Sustainability | 2025-10-14 | W-46F has the lowest specific fuel consumption in the Wartsilli portfolio: 179 g/kWh at 75% load. | Test-bed SFOC, ISO 3046, MGO | product claim | ",
+ "facts": [],
+ "projects": [
+  {
+   "project_id": "AR2025",
+   "origin": "rule",
+   "reason": "path sustainability/**"
+  }
+ ]
+}
