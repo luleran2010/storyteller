@@ -113,5 +113,5 @@ test('calculation members say where each trace was computed; the project own run
   await expect(traces.locator('th.group')).toContainText('computed in this project')
   const tags = traces.getByTestId('trace-scope')
   expect(await tags.count()).toBe(await traces.locator('tbody tr').count())
-  await expect(tags.first()).toHaveText('this project')
+  await expect(tags.first()).toHaveText('· this project')
 })

@@ -20,7 +20,7 @@ import AuditButton from '@/components/AuditButton.vue'
 import QueryState from '@/components/QueryState.vue'
 import DataHealth from '@/components/DataHealth.vue'
 import Banner from '@/components/Banner.vue'
-import ProjectChip from '@/components/ProjectChip.vue'
+import { useProjects } from '@/composables/useScope'
 import EntityChip from '@/components/EntityChip.vue'
 import { t } from '@/strings'
 
@@ -66,6 +66,24 @@ const memberGroups = computed(() => {
   if (trace) by.set('trace', [...trace].sort(ownFirst))
   return [...by.entries()].sort()
 })
+const allProjects = useProjects()
+/** where a calculation member was computed: "this project", "company level" or the other project's short name */
+function scopeLabel(m: Member): string | null {
+  if (m.object_kind !== 'trace' || !traceScope.value.has(m.object_id)) return null
+  const pid = traceScope.value.get(m.object_id)
+  if (pid === id.value) return 'this project'
+  if (!pid) return 'company level'
+  const name = allProjects.data.value?.find(p => p.id === pid)?.name ?? pid
+  return name.split(': ')[0].trim() || name
+}
+function memberTip(m: Member): string {
+  const pid = traceScope.value.get(m.object_id)
+  const where = m.object_kind !== 'trace' || !traceScope.value.has(m.object_id) ? null
+    : pid === id.value ? "Computed in this project's scope, with its assumptions"
+      : !pid ? "Computed at company level; a member because its evidence uses this project's documents"
+        : `Computed in ${allProjects.data.value?.find(p => p.id === pid)?.name ?? pid}; a member because its evidence uses this project's documents`
+  return [`origin: ${m.origin}`, m.reason, where].filter(Boolean).join('\n')
+}
 const ownCount = (list: readonly Member[]) => list.filter(m => traceScope.value.get(m.object_id) === id.value).length
 const docs = useQuery({ queryKey: ['documents', {}], queryFn: () => get<Document[]>('/documents'), enabled: computed(() => tab.value === 'members' || tab.value === 'rules') })
 const addDoc = ref('')
@@ -280,13 +298,10 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
                   <td class="obj"><span class="obj-cell"><component :is="KIND_ICON[kind] ?? FileText" class="ico" aria-hidden="true" />
                     <RouterLink v-if="memberLink(m)" :to="memberLink(m)!" :title="m.object_id">{{ memberTitle(m) }}</RouterLink>
                     <button v-else-if="m.object_kind === 'fact'" type="button" class="obj-link" :title="`${m.object_id}: open its evidence`" data-testid="member-fact" @click="openFact(m)">{{ memberTitle(m) }}</button>
-                    <span v-else>{{ memberTitle(m) }}</span>
-                    <template v-if="m.object_kind === 'trace' && traceScope.has(m.object_id)">
-                      <span v-if="traceScope.get(m.object_id) === id" class="kind-tag scope-tag" data-testid="trace-scope" title="Computed in this project's scope, with its assumptions">this project</span>
-                      <span v-else-if="traceScope.get(m.object_id) === null" class="scope-tag" data-testid="trace-scope" title="Computed at company level; a member because its evidence uses this project's documents"><StatusBadge status="company" /></span>
-                      <span v-else class="scope-tag" data-testid="trace-scope" title="Computed in another project's scope; a member because its evidence uses this project's documents"><ProjectChip :id="traceScope.get(m.object_id)!" link /></span>
-                    </template></span></td>
-                  <td class="chip-cell"><ProjectChip :id="id" :origin="m.origin" :reason="m.reason" /></td>
+                    <span v-else>{{ memberTitle(m) }}</span></span></td>
+                  <!-- every row is in this project, so the chip names only the origin and, for a calculation, where it was computed -->
+                  <td class="chip-cell"><span class="chip member" :class="{ suggested: m.origin === 'suggested' }" :title="memberTip(m)" data-testid="member-chip">
+                    <span class="chip-text">{{ m.origin }}</span><span v-if="scopeLabel(m)" class="origin scope" data-testid="trace-scope">· {{ scopeLabel(m) }}</span></span></td>
                   <td class="reason">{{ m.origin }}{{ m.reason ? `: ${m.reason}` : '' }}{{ m.added_by ? ` · ${m.added_by}` : '' }}</td>
                   <td class="acts">
                     <template v-if="m.origin === 'suggested'">
@@ -423,19 +438,19 @@ a.card:hover { border-color: var(--border-default); }
 table.members { table-layout: fixed; margin-bottom: var(--space-2); }
 .members th.group { background: var(--bg-muted); color: var(--text-primary); padding-left: var(--space-4); }
 .members td { height: 40px; }
-.obj { width: 440px; }
+.obj { width: 380px; }
 .obj-cell { display: flex; align-items: center; gap: 10px; min-width: 0; padding-left: var(--space-2); }
 .obj-cell a, .obj-cell span, .obj-cell .obj-link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .obj-link { font: inherit; color: var(--text-link); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; min-width: 0; }
 .obj-link:hover { text-decoration: underline; }
 .obj-link:focus-visible { outline: var(--border-width-focus) solid var(--focus-ring); outline-offset: 2px; }
 .obj-cell .ico { color: var(--icon-default); }
-/* the name keeps at least ~6em; the scope tag shrinks (ellipsis) before it */
-.obj-cell > a, .obj-cell > .obj-link, .obj-cell > span:not(.scope-tag) { flex: 0 1 auto; min-width: 6em; }
-.obj-cell .scope-tag { flex: 0 1 auto; min-width: 0; display: inline-flex; }
-.obj-cell .scope-tag > * { min-width: 0; }
 .group-sub { font-weight: var(--font-weight-regular); color: var(--text-secondary); }
-.chip-cell { width: 170px; }
+.chip-cell { width: 220px; }
+.chip.member { background: var(--bg-surface); border-color: var(--border-default); }
+.chip.member.suggested { border: 1px dotted var(--border-strong); }
+.chip.member .chip-text { flex: none; }
+.chip.member .scope { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .reason { font-size: var(--font-size-xs); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acts { text-align: right; white-space: nowrap; width: 190px; }
 .acts > * + * { margin-left: var(--space-2); }
