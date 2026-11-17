@@ -220,6 +220,8 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
             <div class="card cnt"><div class="cnt-label">Project assumptions</div><div class="cnt-n">{{ p.assumptions.length }}</div><div class="cnt-sub">{{ p.assumptions.map(k => humanize(k.split('.').pop()!)).join(', ') || 'company-level values' }}</div></div>
           </div>
           <div class="summary-two">
+          <!-- the project's data health, first, as on the all-projects overview -->
+          <DataHealth :project-id="id" />
           <section class="card activity">
             <div class="card-title">Recent activity</div>
             <div v-for="e in (activity.data.value ?? []).slice(0, 5)" :key="e.id" class="act-row">
@@ -230,8 +232,6 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
             </div>
             <div v-if="!activity.isLoading.value && !activity.data.value?.length" class="muted">No recorded changes for this project.</div>
           </section>
-          <!-- the project's data health, as on the all-projects overview -->
-          <DataHealth :project-id="id" />
           </div>
         </div>
 
