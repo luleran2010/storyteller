@@ -133,7 +133,8 @@ const calcs = (await call('GET', '/api/calcs')).body
 const overview = (await call('GET', '/api/overview')).body
 const wanted = new Set([...overview.cards.map(c => c.trace_id), ...calcs.slice(0, 12).map(c => c.trace_id)])
 for (const c of calcs.filter(c => wanted.has(c.trace_id))) {
-  for (const p of [`/api/calcs/${c.trace_id}`, `/api/calcs/${c.trace_id}/explain`]) await record(p)
+  // the Graph tab shows the HTML graph in a frame; it is stored as { __html } and served as text/html
+  for (const p of [`/api/calcs/${c.trace_id}`, `/api/calcs/${c.trace_id}/explain`, `/api/calcs/${c.trace_id}/graph`]) await record(p)
   // compare with the first few other traces of the same module (the Compare tab's choices)
   for (const o of calcs.filter(o => o.module === c.module && o.trace_id !== c.trace_id).slice(0, 3)) {
     await record(`/api/calcs/compare?a=${encodeURIComponent(o.trace_id)}&b=${encodeURIComponent(c.trace_id)}`)
