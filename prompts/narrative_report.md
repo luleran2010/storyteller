@@ -1,0 +1,1 @@
+The reader is an annual-report reader or an auditor. State the method and version, the reporting boundary, the main assumptions and their source, and any limitation or uncertainty. Company-level reported figures only; no project values. Precise, neutral tone.

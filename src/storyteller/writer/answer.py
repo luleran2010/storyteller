@@ -44,6 +44,11 @@ class Answer:
     traces: list[str] = field(default_factory=list)   # trace ids of every calculation the answer relies on
     route: str | None = None
     tool_calls: list[dict] = field(default_factory=list)
+    answer_marked: str = ""                             # with citation markers, for the UI
+    citation_ok: bool | None = None
+    consistency: dict | None = None                     # sentence check report (5.10)
+    consistency_ok: bool | None = None
+    claim_violations: list[str] = field(default_factory=list)
 
 
 def load_prompt(name: str) -> Template:
@@ -142,6 +147,21 @@ def _matches_computed(n: str, computed: list[Decimal]) -> bool:
     return any(abs(v - x) <= half for v in computed)
 
 
+def label_outdated_citations(text: str, docs_meta: dict) -> str:
+    """An answer may mention an outdated document, but not cite it as a source: in plain text a citation of a
+    superseded or expired document becomes a status label naming the file."""
+    def repl(m: re.Match) -> str:
+        parts = []
+        for part in re.split(r"[;,]\s*", m.group(1)):
+            path = part.strip().split("#")[0].replace("\\", "/")
+            status = docs_meta.get(path, {}).get("status")
+            parts.append(f"outdated source: {status}" if status in ("superseded", "expired")
+                         else part.strip())
+        return "[" + "; ".join(parts) + "]"
+
+    return _BRACKET.sub(repl, text)
+
+
 def format_tools(tool_results: list[ToolResult]) -> str:
     if not tool_results:
         return "(none)"
@@ -150,23 +170,49 @@ def format_tools(tool_results: list[ToolResult]) -> str:
 
 def write_answer(llm, question: str, result: RetrievalResult, index: EntityIndex, profile: Profile,
                  docs_meta: dict, prompt_file: Path | str = "answer.md",
-                 tool_results: list[ToolResult] | None = None) -> Answer:
+                 tool_results: list[ToolResult] | None = None, book=None, resolver=None, checker=None,
+                 guard=None) -> Answer:
+    """Write an answer. With a FactBook the model may write {{F3}} references: code expands them, runs the
+    citation check, the sentence checks (5.10) and the claim guard, and renders markers as [path] citations
+    in ``answer`` (``answer_marked`` keeps the markers for the UI)."""
     tool_results = tool_results or []
+    facts_text = book.lines() if book is not None and len(book) else "(none)"
     prompt = load_prompt(str(prompt_file)).substitute(
         company=profile.company,
         source_rules=format_source_rules(profile),
         entities=format_entities(result, index, docs_meta),
+        facts=facts_text,
         tools=format_tools(tool_results),
         evidence=format_evidence(result.hits),
         question=question,
     )
-    text = llm.chat([{"role": "user", "content": prompt}])
+    raw = llm.chat([{"role": "user", "content": prompt}])
+    marked, consistency, citation_ok, claims = raw, None, None, []
+    text = raw
+    if book is not None and resolver is not None:
+        from storyteller.chat.facts import finalise, render_citations
+
+        fin = finalise(raw, book, resolver)
+        marked = fin.text
+        citation_ok = all(c.status in ("ok", "ref") for c in fin.report.citations)
+        if checker is not None:
+            consistency = checker.check(marked, fin.report)
+        text = render_citations(marked, resolver)
+    text = label_outdated_citations(text, docs_meta)
+    if guard is not None:
+        claims = [u.message() for u in guard.violations(text)]
     computed = [s.value for t in tool_results if t.tool == "run_calc" and t.ok for s in t.data.trace]
+    computed += [f.resolved.value for f in (book.facts.values() if book is not None else [])]
     cited, bad, unverified = check_answer(text, result.hits, set(docs_meta), computed,
                                           " ".join(t.text for t in tool_results if t.tool != "run_calc"))
     # retrieved = every evidence source used: tool sources first, then retrieved chunks
     retrieved = [{"file": s, "score": 1.0} for t in tool_results for s in t.sources]
     retrieved += [{"file": h.doc_id, "score": round(h.score, 3)} for h in result.hits]
     traces = [tid for t in tool_results for tid in t.trace_ids]
-    return Answer(question, text, retrieved, cited, bad, unverified, result.entities, result.project,
-                  traces=traces)
+    ans = Answer(question, text, retrieved, cited, bad, unverified, result.entities, result.project, traces=traces)
+    ans.answer_marked = marked
+    ans.citation_ok = citation_ok
+    ans.consistency = consistency.model_dump() if consistency is not None else None
+    ans.consistency_ok = consistency.ok if consistency is not None else None
+    ans.claim_violations = claims
+    return ans

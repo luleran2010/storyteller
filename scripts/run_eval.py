@@ -53,6 +53,8 @@ def main() -> None:
             "id": q["id"], "question": q["question"], "answer": ans.answer, "retrieved": ans.retrieved,
             "cited": ans.cited, "bad_citations": ans.bad_citations, "unverified_numbers": ans.unverified_numbers,
             "entities": ans.entities, "route": ans.route, "tool_calls": ans.tool_calls, "traces": ans.traces,
+            "answer_marked": ans.answer_marked, "citation_ok": ans.citation_ok, "consistency_ok": ans.consistency_ok,
+            "consistency": ans.consistency, "claim_violations": ans.claim_violations,
             "seconds": round(time.time() - t0, 1),
         })
         for tid in ans.traces:   # plan 4c: the run keeps a copy of every trace its answers rely on

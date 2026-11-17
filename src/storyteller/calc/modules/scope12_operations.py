@@ -10,16 +10,17 @@ from decimal import Decimal
 from typing import Any
 
 from storyteller.calc.api import CalcError, CalcModuleSpec, ModuleResult, record_input
-from storyteller.tracecalc import Trace
+from storyteller.tracecalc import Qualifiers, Trace
 
 REF = "Methodology note Scope 1 and 2"
 SEC = f"{REF}, section Calculation method"
 SEC_EF = f"{REF}, section Emission factors"
+SCOPE1, SCOPE2 = Qualifiers(scope="scope1"), Qualifiers(scope="scope2")   # step-level scopes (check C5)
 
 
 class Scope12Operations:
     spec = CalcModuleSpec(
-        id="scope12_operations", name="Scope 1 and location-based Scope 2 of own operations", version="1.0",
+        id="scope12_operations", name="Scope 1 and location-based Scope 2 of own operations", version="1.2",
         reference_document="sustainability/methodology_note_scope12_operations.md", reference_version="v1",
         outputs=["scope1_total", "scope2_total"], scope="scope12",
     )
@@ -47,18 +48,20 @@ class Scope12Operations:
                                                    kind="factor", legal_ref=SEC_EF)
             gf = grid_steps[country]
             s1 = t.record(f"{site}.scope1", f"{site} Scope 1", gas.value * ef_gas.value + mgo.value * ef_mgo.value,
-                          "tCO2e", formula="gas x EF_gas + MGO x EF_MGO", legal_ref=SEC, deps=[gas, ef_gas, mgo, ef_mgo])
+                          "tCO2e", formula="gas x EF_gas + MGO x EF_MGO", legal_ref=SEC, deps=[gas, ef_gas, mgo, ef_mgo],
+                          qualifiers=SCOPE1)
             s2 = t.record(f"{site}.scope2", f"{site} Scope 2 (location-based)",
                           el.value * (1 - ren.value / 100) * gf.value, "tCO2e",
                           formula="electricity x (1 - renewable/100) x grid factor", legal_ref=SEC,
-                          deps=[el, ren, gf], notes=(f"country {country}",))
+                          deps=[el, ren, gf], notes=(f"country {country}",), qualifiers=SCOPE2)
             s1_parts.append(s1)
             s2_parts.append(s2)
+        where = f"{len(inputs['sites'])} sites ({', '.join(inputs['sites'])})"   # truthful about what was summed
         if not s1_parts:
             raise CalcError("no sites")
-        s1t = t.record("scope1_total", "Scope 1 emissions, all sites", sum((s.value for s in s1_parts), Decimal(0)),
-                       "tCO2e", formula="sum of site Scope 1", legal_ref=SEC, deps=s1_parts)
-        s2t = t.record("scope2_total", "Scope 2 emissions (location-based), all sites",
+        s1t = t.record("scope1_total", f"Scope 1 emissions, {where}", sum((s.value for s in s1_parts), Decimal(0)),
+                       "tCO2e", formula="sum of site Scope 1", legal_ref=SEC, deps=s1_parts, qualifiers=SCOPE1)
+        s2t = t.record("scope2_total", f"Scope 2 emissions (location-based), {where}",
                        sum((s.value for s in s2_parts), Decimal(0)), "tCO2e", formula="sum of site Scope 2",
-                       legal_ref=SEC, deps=s2_parts)
+                       legal_ref=SEC, deps=s2_parts, qualifiers=SCOPE2)
         return ModuleResult(headline={"scope1_total": s1t, "scope2_total": s2t}, trace=t)

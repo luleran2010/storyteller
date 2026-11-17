@@ -201,7 +201,10 @@ class FactStore:
             if diag is not None:
                 implausible.append((f, diag))
             if _agrees(win, f, tol) and diag is None:
-                if ev.status == "current" and all(e.source != ev.source or e.locator != ev.locator for e in evidence):
+                # only sources the rule recognises for this attribute corroborate (a customer email that repeats
+                # the methodology's assumption is not evidence for it)
+                if ev.status == "current" and self._doc_type(f) in precedence \
+                        and all(e.source != ev.source or e.locator != ev.locator for e in evidence):
                     evidence.append(ev)
                 continue
             if not f.is_text and not win.is_text:
@@ -247,6 +250,9 @@ class FactStore:
             if pattern != "default" and fnmatch.fnmatchcase(at, pattern):
                 return pattern, rule
         return "default", rules.get("default", {})
+
+    def _doc_type(self, f: Fact) -> str:
+        return self.docs.get(f.doc_id, {}).get("doc_type", "")
 
     def _rank(self, f: Fact, precedence: list[str]) -> tuple:
         if f.extracted_by in MANUAL:

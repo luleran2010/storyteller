@@ -123,9 +123,17 @@ def test_planner_keeps_only_plan_parts_that_fit_the_route(ws) -> None:
     ws._llm = FakeLLM([junk, calc, '{"route": "teleport"}', '{"route": "nope"}'])
     p = make_plan(ws, "What load is assumed?", [])
     assert (p.route, p.calculations, p.coverage) == ("lookup", [], [])
-    p = make_plan(ws, "Estimate W-38 lifetime CO2", ["W-38"])
+    p = make_plan(ws, "Estimate W-38 lifetime CO2 on a container vessel", ["W-38", "container"])
     assert p.calculations == [{"module": "cat11_use_phase", "product": "W-38", "segment": "container"}]
     assert p.coverage == []
+    # an entity parameter the question does not name is dropped rather than trusted
+    ws._llm = FakeLLM([calc])
+    p = make_plan(ws, "Estimate W-38 lifetime CO2", ["W-38"])
+    assert p.calculations == [{"module": "cat11_use_phase", "product": "W-38"}]
+    ws._llm = FakeLLM([('{"route": "calculate", "calculations": [{"module": "scope12_operations", '
+                       '"sites": ["F1", "F2", "F3"]}]}'), '{"route": "teleport"}', '{"route": "nope"}'])
+    p = make_plan(ws, "What are the 2025 Scope 1 and 2 emissions?", [])
+    assert p.calculations == [{"module": "scope12_operations"}]   # all sites, not a model-chosen subset
     p = make_plan(ws, "x", [])                         # invalid twice -> safe fallback, error recorded
     assert p.route == "lookup" and p.error
     ws._llm = FakeLLM()

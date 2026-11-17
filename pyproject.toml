@@ -16,7 +16,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-pdf = ["weasyprint>=62"]
+pdf = [
+    "weasyprint>=62",
+    "xhtml2pdf>=0.2.16",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]

@@ -115,3 +115,15 @@ def test_citations_and_display_rounding() -> None:
     vals = [D("506950.353"), D("18593.62")]
     assert _matches_computed("506,950", vals) and _matches_computed("18,594", vals)
     assert _matches_computed("506,950.35", vals) and not _matches_computed("507,000", vals)
+
+
+def test_outdated_documents_are_labelled_not_cited() -> None:
+    from storyteller.writer.answer import label_outdated_citations
+
+    meta = {"procurement/archive/EPD_summary_S31_2021.md": {"status": "expired"},
+            "procurement/EPD_summary_S31.md": {"status": "current"}}
+    text = "Use 1.73 [procurement/EPD_summary_S31.md]; the old EPD [procurement/archive/EPD_summary_S31_2021.md]."
+    out = label_outdated_citations(text, meta)
+    assert "[procurement/EPD_summary_S31.md]" in out
+    assert "procurement/archive/EPD_summary_S31_2021.md" not in out
+    assert "[outdated source: expired]" in out and "EPD_summary_S31_2021" not in out

@@ -1,12 +1,14 @@
-"""Answer pipeline (plan 5.6): retrieve -> plan -> resolved facts + tools -> write -> post-check."""
+"""Answer pipeline (plan 5.6): retrieve -> plan -> resolved facts + tools -> write -> post-checks."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from storyteller.facts.extract import entity_of
 from storyteller.facts.issues import issues_for
-from storyteller.orchestrator.planner import make_plan
+from storyteller.orchestrator.planner import PlanResult, make_plan
+from storyteller.orchestrator.retrieval import RetrievalResult
 from storyteller.orchestrator.tools import CompletenessArgs, RunCalcArgs, ToolResult, completeness, run_calc
 from storyteller.writer.answer import Answer, write_answer
 
@@ -36,8 +38,7 @@ def resolved_facts(ws: Workspace, entities: list[str], project: str | None = Non
         if r is None:
             continue
         srcs = ", ".join(f"[{e.source}]" for e in r.evidence)
-        frame = r.qualifiers.describe()
-        line = f"- {key} = {_fmt(r.value, r.unit)} ({frame}; rule {r.rule}) from {srcs}"
+        line = f"- {key} = {_fmt(r.value, r.unit)} ({r.qualifiers.describe()}; rule {r.rule}) from {srcs}"
         for a in r.alternatives:
             line += f"\n    rejected: {_fmt(a.value, a.unit)} from [{a.evidence.source}] ({a.evidence.status}): {a.reason}"
         lines.append(line)
@@ -57,30 +58,54 @@ def resolved_facts(ws: Workspace, entities: list[str], project: str | None = Non
     return ToolResult("resolved_facts", head + ":\n" + "\n".join(lines), list(dict.fromkeys(sources)))
 
 
-def answer_question(ws: Workspace, question: str, *, project: str | None = None, detect_project: bool = True,
-                    top_k: int = 8, run: str = "interactive") -> Answer:
-    result = ws.retriever.search(question, top_k=top_k, project=project, detect_project=detect_project)
-    plan = make_plan(ws, question, result.entities)
-    tool_results: list[ToolResult] = []
+@dataclass
+class Gathered:
+    result: RetrievalResult
+    plan: PlanResult
+    tools: list[ToolResult]
+
+    @property
+    def runs(self) -> list:
+        return [t.data for t in self.tools if t.tool == "run_calc" and t.ok]
+
+
+def gather(ws: Workspace, text: str, *, project: str | None = None, detect_project: bool = True, top_k: int = 8,
+           run: str = "interactive") -> Gathered:
+    """Evidence for a question or narrative request: retrieval, a plan, resolved facts and tool results."""
+    result = ws.retriever.search(text, top_k=top_k, project=project, detect_project=detect_project)
+    plan = make_plan(ws, text, result.entities)
+    tools: list[ToolResult] = []
     rf = resolved_facts(ws, result.entities, result.project)
     if rf:
-        tool_results.append(rf)
+        tools.append(rf)
     for c in plan.calculations:
+        c = dict(c)
         module = c.pop("module")
-        tool_results.append(run_calc(ws, RunCalcArgs(module=module, params=c, project=result.project), run=run))
+        tools.append(run_calc(ws, RunCalcArgs(module=module, params=c, project=result.project), run=run))
     for c in plan.coverage:
-        tool_results.append(completeness(ws, CompletenessArgs(**c)))
+        tools.append(completeness(ws, CompletenessArgs(**c)))
     if plan.route == "coverage" and not plan.coverage:
-        # deterministic fallback: check every detected entity that has a registered series
-        for e in result.entities:
+        for e in result.entities:   # deterministic fallback: every detected entity with a registered series
             r = completeness(ws, CompletenessArgs(entity=e))
             if r.ok:
-                tool_results.append(r)
-    ans = write_answer(ws.llm, question, result, ws.entity_index, ws.profile, ws.retriever.docs,
-                       tool_results=tool_results)
-    ans.route = plan.route
-    ans.tool_calls = [{"tool": t.tool, "ok": t.ok, "trace_ids": t.trace_ids, "sources": t.sources}
-                      for t in tool_results]
-    if plan.error:
-        ans.tool_calls.append({"tool": "planner", "ok": False, "error": plan.error})
+                tools.append(r)
+    return Gathered(result, plan, tools)
+
+
+def answer_question(ws: Workspace, question: str, *, project: str | None = None, detect_project: bool = True,
+                    top_k: int = 8, run: str = "interactive") -> Answer:
+    from storyteller.chat.book import build_book
+    from storyteller.chat.consistency import default_checker
+    from storyteller.writer.claims import ClaimGuard
+
+    g = gather(ws, question, project=project, detect_project=detect_project, top_k=top_k, run=run)
+    book, resolver = build_book(ws, g.result.entities, g.result.project, g.runs)
+    guard = ClaimGuard(ws.entity_index)
+    ans = write_answer(ws.llm, question, g.result, ws.entity_index, ws.profile, ws.retriever.docs,
+                       tool_results=g.tools, book=book, resolver=resolver,
+                       checker=default_checker(ws.profile.root, guard.approved_texts()), guard=guard)
+    ans.route = g.plan.route
+    ans.tool_calls = [{"tool": t.tool, "ok": t.ok, "trace_ids": t.trace_ids, "sources": t.sources} for t in g.tools]
+    if g.plan.error:
+        ans.tool_calls.append({"tool": "planner", "ok": False, "error": g.plan.error})
     return ans

@@ -10,6 +10,7 @@ project scope. The held-out set is not used during development.
 | `st_entities` | 2026-11-16 | 12/13 | 0.88 | 0.75 | 0 | 1.69 | phase 2: catalog status, entity expansion, status-labelled evidence, source rules in prompt |
 | `st_calc` | 2026-11-16 | 13/13 | 0.95 | 0.78 | 0 | 1.77 | phase 3: structured store, completeness checks, calc modules with stored traces, JSON-plan orchestrator |
 | `st_facts` | 2026-11-17 | 13/13 | 0.95 | 0.79 | 0 | 1.92 | phase 4: LLM extraction from emails, conflicts, plausibility, issues, resolved facts in the answer context |
+| `st_checks` | 2026-11-17 | 13/13 | 0.95 | 0.88 | 0 | 2.00 | phase 5: fact references ({{F3}}) in answers, sentence checks (consistency_ok 13/13), claim guard, outdated documents labelled not cited |
 
 ## Per question
 
@@ -45,3 +46,29 @@ issues by design: the tacit fact in meeting notes (answered through retrieval, Q
 v3 methodology note's results table to within 1 tCO2e (total 66,499,826 vs 66,499,825 stated).
 `scope12_operations` reproduces the note's Gdansk worked example (2,912 / 5,196) and its company totals.
 Both are tests (`tests/test_corpus_phase3.py`, `tests/test_phase3_units.py`).
+
+## Sentence consistency checks (phase 5)
+
+Fixtures `tests/fixtures/consistency/fixtures.json` (66 sentences: 32 correct, 34 with planted framing errors;
+at least 5 per check), scored by `tests/test_consistency.py`:
+
+| Check | Recall | Precision |
+|---|---|---|
+| C1 frame match | 1.00 | 1.00 |
+| C2 computed changes only | 1.00 | 1.00 |
+| C3 direction | 1.00 | 1.00 |
+| C4 basis wording | 1.00 | 1.00 |
+| C5 mentioned frame | 1.00 | 1.00 |
+| C6 status | 1.00 | 1.00 |
+
+False-flag rate on the correct sentences: 0%. Caveat: the fixtures were written together with the checker, so
+they show the rules work as designed; real model prose will score lower, and the judge rubric is the backstop.
+
+## Narrative rubric set (phase 5)
+
+`scripts/run_narratives.py`, requests in `tests/fixtures/narratives.yaml` (customer, report, management
+audiences). Pass = all machine checks (figures within tolerance, no unapproved claim, citation checks) and judge >= 1.
+
+| Run | Date | Passed | Judge mean | consistency_ok |
+|---|---|---|---|---|
+| `narr_p5` | 2026-11-17 | 4/4 | 2.00 | 4/4 |

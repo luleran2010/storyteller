@@ -1,0 +1,353 @@
+"""Narrative generation (plan 5.7): content plan first, then prose from the bound plan only.
+
+    create -> plan (LLM proposes claims bound to fact references; code checks C1/C2/C4 and the claim guard)
+           -> [edit plan] -> draft (LLM writes with {{Fn}} references; citation check, sentence checks,
+              claim guard; one repair round; remaining unapproved claims are removed)
+           -> approve (soft gate: every remaining sentence flag needs an override with a reason)
+           -> export (PDF with an appendix of sources, calculation steps, project assumptions, overrides)
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+import uuid
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Literal
+
+from pydantic import BaseModel, create_model
+
+from storyteller.chat.book import build_book, resolver_for
+from storyteller.chat.consistency import ConsistencyChecker, ConsistencyReport, Flag, Lexicon, Override, default_checker
+from storyteller.chat.facts import FactBook, finalise, problem_lines
+from storyteller.chat.markers import MARKER, MarkerError
+from storyteller.facts.issues import issues_for
+from storyteller.facts.store import audit, now
+from storyteller.llm import LLMError, chat_json
+from storyteller.writer.answer import format_evidence, load_prompt
+from storyteller.writer.claims import ClaimGuard
+
+if TYPE_CHECKING:
+    from storyteller.workspace import Workspace
+
+AUDIENCES = {"customer": "Customer", "report": "Annual report / auditor", "management": "Management"}
+KINDS = ("value", "comparison", "change", "trend", "share")
+
+NARRATIVES_SCHEMA = """
+CREATE TABLE IF NOT EXISTS narratives (
+  id TEXT PRIMARY KEY, request TEXT NOT NULL, audience TEXT NOT NULL, project_id TEXT,
+  status TEXT NOT NULL,                 -- created | planned | drafted | approved
+  plan_json TEXT, plan_flags_json TEXT, book_json TEXT, text TEXT, consistency_json TEXT,
+  citations_json TEXT, traces_json TEXT, removed_json TEXT, overrides_json TEXT NOT NULL DEFAULT '[]',
+  created_by TEXT, created_at TEXT, updated_at TEXT, approved_by TEXT, approved_at TEXT
+);
+CREATE TABLE IF NOT EXISTS narrative_comments (
+  id INTEGER PRIMARY KEY, narrative_id TEXT NOT NULL, user TEXT NOT NULL, at TEXT NOT NULL, text TEXT NOT NULL
+);
+"""
+
+
+class PlannedClaim(BaseModel):
+    id: str
+    kind: Literal["value", "comparison", "change", "trend", "share"]
+    bindings: list[str]
+    intent: str
+
+
+class ApprovalBlocked(Exception):
+    """Approval refused (HTTP 409): sentence flags without an override."""
+
+    def __init__(self, open_flags: list[dict]):
+        super().__init__(f"{len(open_flags)} flag(s) need an override with a reason")
+        self.open_flags = open_flags
+
+
+@dataclass
+class _Ctx:
+    book: FactBook
+    resolver: object
+    guard: ClaimGuard
+    lexicon: Lexicon
+
+
+class NarrativeService:
+    def __init__(self, ws: Workspace):
+        self.ws = ws
+        self.con: sqlite3.Connection = ws.app
+
+    # -- storage --------------------------------------------------------------------------------------------
+    def get(self, nid: str) -> dict:
+        row = self.con.execute("SELECT * FROM narratives WHERE id=?", (nid,)).fetchone()
+        if row is None:
+            raise KeyError(nid)
+        d = dict(row)
+        for k in ("plan", "plan_flags", "book", "consistency", "citations", "traces", "removed", "overrides"):
+            raw = d.pop(f"{k}_json", None)
+            d[k] = json.loads(raw) if raw else None
+        d["comments"] = [dict(r) for r in self.con.execute(
+            "SELECT user, at, text FROM narrative_comments WHERE narrative_id=? ORDER BY id", (nid,))]
+        return d
+
+    def list(self, project: str | None = None) -> list[dict]:
+        q, args = "SELECT id, request, audience, project_id, status, updated_at FROM narratives", []
+        if project:
+            q, args = q + " WHERE project_id=?", [project]
+        return [dict(r) for r in self.con.execute(q + " ORDER BY updated_at DESC", args)]
+
+    def _save(self, nid: str, **fields) -> None:
+        cols = {k if k in ("status", "text", "approved_by", "approved_at") else f"{k}_json":
+                (v if k in ("status", "text", "approved_by", "approved_at") else json.dumps(v, default=str))
+                for k, v in fields.items()}
+        cols["updated_at"] = now()
+        with self.con:
+            self.con.execute(f"UPDATE narratives SET {', '.join(f'{c}=?' for c in cols)} WHERE id=?",
+                             [*cols.values(), nid])
+
+    def create(self, request: str, audience: str = "customer", project: str | None = None,
+               user: str = "system") -> dict:
+        if audience not in AUDIENCES:
+            raise ValueError(f"audience must be one of {sorted(AUDIENCES)}")
+        nid = uuid.uuid4().hex[:12]
+        t = now()
+        with self.con:
+            self.con.execute("INSERT INTO narratives(id, request, audience, project_id, status, created_by, "
+                             "created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
+                             (nid, request, audience, project, "created", user, t, t))
+        if project:
+            self._member(project, nid)
+        return self.get(nid)
+
+    def _member(self, project: str, nid: str) -> None:
+        with self.ws.catalog:
+            self.ws.catalog.execute("INSERT OR IGNORE INTO project_members VALUES (?,?,?,?,?,?,?)",
+                                    (project, "narrative", nid, "derived", "created in this project", "system", now()))
+
+    # -- context ----------------------------------------------------------------------------------------------
+    def _ctx(self, book_markers: list[str] | None = None) -> _Ctx:
+        resolver = resolver_for(self.ws)
+        book = FactBook()
+        for m in book_markers or []:
+            try:
+                book.add_marker(resolver, m)
+            except MarkerError:
+                continue
+        return _Ctx(book, resolver, ClaimGuard(self.ws.entity_index), Lexicon.load(self.ws.profile.root))
+
+    @staticmethod
+    def _claims_text(guard: ClaimGuard) -> str:
+        return "\n".join(f"- {cid}: \"{text}\" (basis: {basis})" for cid, text, basis in guard.approved()) or "(none)"
+
+    # -- plan -----------------------------------------------------------------------------------------------------
+    def plan(self, nid: str) -> dict:
+        from storyteller.orchestrator.pipeline import gather
+
+        n = self.get(nid)
+        g = gather(self.ws, n["request"], project=n["project_id"], detect_project=n["project_id"] is None,
+                   run=f"narrative:{nid}")
+        book, resolver = build_book(self.ws, g.result.entities, g.result.project, g.runs)
+        ctx = _Ctx(book, resolver, ClaimGuard(self.ws.entity_index), Lexicon.load(self.ws.profile.root))
+        issues = [i["summary"] for e in g.result.entities for i in issues_for(self.ws.catalog, entity=e)]
+        refs = list(book.facts) or ["F0"]
+        item = create_model("Claim", id=(str, ...), kind=(Literal[KINDS], ...),
+                            bindings=(list[Literal[tuple(refs)]], []), intent=(str, ...))
+        schema = create_model("ContentPlan", claims=(list[item], ...))
+        prompt = load_prompt("narrative_plan.md").substitute(
+            company=self.ws.profile.company, request=n["request"], audience_name=AUDIENCES[n["audience"]],
+            audience=load_prompt(f"narrative_{n['audience']}.md").template.strip(),
+            facts=book.lines() or "(none)", claims=self._claims_text(ctx.guard),
+            issues="\n".join(f"- {i}" for i in issues) or "(none)", evidence=format_evidence(g.result.hits[:5]),
+        )
+        try:
+            plan = chat_json(self.ws.llm, [{"role": "user", "content": prompt}], schema)
+            claims = [c.model_dump() for c in plan.claims]
+        except LLMError as e:
+            claims = []
+            self._save(nid, plan_flags=[{"id": "p0-plan", "check": "plan", "message": f"planning failed: {e}"}])
+        flags = self.check_plan(claims, ctx)
+        self._save(nid, status="planned", plan=claims, plan_flags=flags, book=list(book.by_marker))
+        return self.get(nid)
+
+    def update_plan(self, nid: str, claims: list[dict], user: str) -> dict:
+        n = self.get(nid)
+        claims = [PlannedClaim.model_validate(c).model_dump() for c in claims]
+        ctx = self._ctx(n["book"])
+        flags = self.check_plan(claims, ctx)
+        self._save(nid, status="planned", plan=claims, plan_flags=flags)
+        audit(self.ws.catalog, user, "narrative.plan_edit", "narrative", nid, n["project_id"])
+        return self.get(nid)
+
+    def check_plan(self, claims: list[dict], ctx: _Ctx) -> list[dict]:
+        """Checks before any prose is written: bindings exist (and C2), frames match (C1), labels (C4), claims."""
+        flags: list[dict] = []
+        lx = ctx.lexicon
+        for i, c in enumerate(claims, 1):
+            resolved = []
+            for ref in c.get("bindings", []):
+                f = ctx.book.facts.get(ref)
+                if f is None:
+                    flags.append({"id": f"p{i}-binding", "check": "binding", "claim": c["id"],
+                                  "message": f"{ref} is not a fact reference"})
+                else:
+                    resolved.append(f.resolved)
+            intent = c.get("intent", "")
+            if c["kind"] in ("change", "share") and not any(r.is_change for r in resolved):
+                flags.append({"id": f"p{i}-C2", "check": "C2", "claim": c["id"],
+                              "message": f"a {c['kind']} must bind a computed change or share step, not raw values"})
+            if c["kind"] in ("comparison", "change", "trend") and len(resolved) >= 2 and not lx.disclose.search(intent):
+                a, b = resolved[0].qualifiers, resolved[1].qualifiers
+                # same rule as the prose check C1: method and scope count when both are known, project always
+                diff = [k for k in ("method", "scope", "project") if a.get(k) != b.get(k) and (a.get(k) or b.get(k))
+                        and (k == "project" or (a.get(k) and b.get(k)))]
+                if (a.get("basis") == "what_if") != (b.get("basis") == "what_if"):
+                    diff.append("basis")
+                named = ConsistencyChecker(lx).mentioned_scopes(intent)
+                if diff == ["scope"] and {a.get("scope"), b.get("scope")} <= named:
+                    diff = []   # the intent names both scopes: the difference is the point of the claim
+                if diff:
+                    flags.append({"id": f"p{i}-C1", "check": "C1", "claim": c["id"],
+                                  "message": f"compares values with different {diff[0]} without disclosing it"})
+            for r in resolved:
+                basis = r.qualifiers.get("basis")
+                if basis in lx.labels and not lx.labels[basis].search(intent):
+                    flags.append({"id": f"p{i}-C4", "check": "C4", "claim": c["id"],
+                                  "message": f"binds a {basis.replace('_', ' ')} value; the intent needs a hedge or label"})
+                    break
+            for use in ctx.guard.violations(intent):
+                flags.append({"id": f"p{i}-claim", "check": "claim", "claim": c["id"], "message": use.message()})
+        return flags
+
+    # -- draft ----------------------------------------------------------------------------------------------------
+    def draft(self, nid: str, progress=None) -> dict:
+        say = progress or (lambda event, data=None: None)
+        n = self.get(nid)
+        if not n["plan"]:
+            raise ValueError("plan the narrative first")
+        ctx = self._ctx(n["book"])
+        checker = default_checker(self.ws.profile.root, ctx.guard.approved_texts())
+        plan_text = "\n".join(
+            f"- {c['id']} ({c['kind']}): {c['intent']} [uses {', '.join('{{' + b + '}}' for b in c['bindings'])}]"
+            for c in n["plan"])
+        base = {"company": self.ws.profile.company, "request": n["request"], "audience_name": AUDIENCES[n["audience"]],
+                    "audience": load_prompt(f"narrative_{n['audience']}.md").template.strip(), "plan": plan_text,
+                    "facts": ctx.book.lines() or "(none)", "claims": self._claims_text(ctx.guard)}
+        best = None
+        repair = ""
+        for round_no in range(2):
+            say("progress", {"step": "writing" if round_no == 0 else "repair"})
+            raw = self.ws.llm.chat([{"role": "user", "content":
+                                     load_prompt("narrative_write.md").substitute(**base, repair=repair)}])
+            fin = finalise(raw, ctx.book, ctx.resolver)
+            report = checker.check(fin.text, fin.report)
+            claims = ctx.guard.violations(fin.text)
+            problems = problem_lines(fin.report, ctx.book) + report.messages() + [
+                f"Sentence with claim {u.claim}: {u.message()}" for u in claims]
+            if best is None or len(problems) < best[3]:
+                best = (fin, report, claims, len(problems))
+            if not problems:
+                break
+            repair = ("\nYour previous text had these problems; fix all of them and return the full corrected text:\n"
+                      + "\n".join(f"- {p}" for p in problems) + f"\nPrevious text:\n{raw}\n")
+            say("repair", {"problems": problems})
+        fin, report, claims, _ = best
+        text, removed = fin.text, []
+        for use in sorted(claims, key=lambda u: -u.start):   # unapproved claims never survive
+            removed.append({"claim": use.claim, "sentence": text[use.start:use.end].strip(), "reason": use.message()})
+            text = (text[:use.start] + text[use.end:]).strip()
+        if removed:
+            fin = finalise(text, ctx.book, ctx.resolver)
+            report = checker.check(fin.text, fin.report)
+            text = fin.text
+        text = self._cite_claims(text, ctx.guard)
+        citations = []
+        for c in fin.report.citations:
+            r = c.resolved
+            citations.append({"marker": c.marker, "status": c.status, "written": c.written,
+                              "label": r.label if r else None, "sources": r.sources if r else [],
+                              "qualifiers": r.qualifiers if r else {}})
+        traces = sorted({m["a"] for m in MARKER.finditer(text) if m["a"]} | {m["b"] for m in MARKER.finditer(text)
+                                                                             if m["b"]})
+        self._save(nid, status="drafted", text=text, consistency=report.model_dump(), citations=citations,
+                   traces=traces, removed=removed, overrides=[])
+        say("done", {"consistency_ok": report.ok, "citation_ok": fin.report.ok, "consistency": report.model_dump()})
+        return self.get(nid)
+
+    # -- approval -------------------------------------------------------------------------------------------------
+    def approve(self, nid: str, overrides: list[dict], user: str) -> dict:
+        """Soft gate (plan 5.7): every open flag needs an override with a reason (else ApprovalBlocked, HTTP 409)."""
+        n = self.get(nid)
+        if n["status"] not in ("drafted", "approved") or not n["consistency"]:
+            raise ValueError("draft the narrative before approving it")
+        report = ConsistencyReport.model_validate(n["consistency"])
+        given = {o["flag_id"]: o.get("reason", "").strip() for o in overrides}
+        stored = {o["flag_id"]: o for o in n["overrides"] or []}
+        t = now()
+        for fid, reason in given.items():
+            if reason:
+                stored[fid] = {"flag_id": fid, "reason": reason, "user": user, "at": t}
+        flags: list[Flag] = []
+        open_flags = []
+        for f in report.flags:
+            o = stored.get(f.id)
+            if o:
+                f.override = Override(reason=o["reason"], user=o["user"], at=o["at"])
+            else:
+                open_flags.append(f.model_dump())
+            flags.append(f)
+        for o in stored.values():
+            o["check"] = next((f.check for f in report.flags if f.id == o["flag_id"]), None)
+        if open_flags:
+            raise ApprovalBlocked(open_flags)
+        report.flags = flags
+        self._save(nid, status="approved", consistency=report.model_dump(), overrides=list(stored.values()),
+                   approved_by=user, approved_at=t)
+        audit(self.ws.catalog, user, "narrative.approve", "narrative", nid, n["project_id"],
+              overrides=list(stored.values()))
+        return self.get(nid)
+
+    def _cite_claims(self, text: str, guard: ClaimGuard) -> str:
+        """A quoted approved claim is backed by the claim register: cite it after the quote."""
+        reg = self.ws.catalog.execute("SELECT id FROM documents WHERE doc_type='claim_register' LIMIT 1").fetchone()
+        if reg is None:
+            return text
+        for _cid, claim, _basis in guard.approved():
+            core = re.escape(claim.strip().rstrip("."))
+            m = re.search(core, text, re.IGNORECASE)
+            if m and not text[m.end():m.end() + 3].lstrip(" .").startswith("["):
+                text = f"{text[:m.end()]} [{reg[0]}]{text[m.end():]}"
+        return text
+
+    def comment(self, nid: str, text: str, user: str) -> dict:
+        self.get(nid)
+        with self.con:
+            self.con.execute("INSERT INTO narrative_comments(narrative_id, user, at, text) VALUES (?,?,?,?)",
+                             (nid, user, now(), text))
+        return self.get(nid)
+
+    def outdated(self, nid: str) -> list[str]:
+        """Why a narrative no longer matches the data: a cited value changed or a cited trace went stale."""
+        n = self.get(nid)
+        reasons = []
+        resolver = resolver_for(self.ws)
+        for c in n["citations"] or []:
+            try:
+                r = resolver.resolve(c["marker"])
+            except MarkerError:
+                reasons.append(f"{c['marker']} can no longer be resolved")
+                continue
+            if c.get("written") and r.sources != c["sources"]:
+                reasons.append(f"{c['marker']}: sources changed")
+        for tid in n["traces"] or []:
+            row = self.ws.traces.get_row(tid)
+            if row is not None and row["status"] == "stale":
+                reasons.append(f"trace {tid} is stale (an input changed)")
+        return reasons
+
+    def export_pdf(self, nid: str, appendix: bool = True) -> bytes:
+        from storyteller.writer.export import narrative_pdf
+
+        return narrative_pdf(self.ws, self.get(nid), appendix=appendix)
+
+
+def strip_markers(text: str) -> str:
+    return re.sub(r"\s+([.,;:])", r"\1", MARKER.sub("", text))

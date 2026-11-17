@@ -52,6 +52,19 @@ class Workspace:
     def store(self):
         return connect(self.ws.store_db, STORE_SCHEMA + TRACES_SCHEMA)
 
+    @cached_property
+    def app(self):
+        """Application data: narratives, comments (later: conversations, users)."""
+        from storyteller.writer.narrative import NARRATIVES_SCHEMA
+
+        return connect(self.ws.app_db, NARRATIVES_SCHEMA)
+
+    @cached_property
+    def narratives(self):
+        from storyteller.writer.narrative import NarrativeService
+
+        return NarrativeService(self)
+
     @property
     def llm(self) -> LLM:
         if self._llm is None:

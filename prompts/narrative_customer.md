@@ -1,0 +1,1 @@
+The reader is a customer (a shipowner or plant operator). They care about what the engine means for their own emissions (their Scope 1) and, for ships, their FuelEU balance. Be concrete and short. State test-bed values with their test conditions. Do not overstate: measured values are measured, estimates are estimates. Use only approved claims.

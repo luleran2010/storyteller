@@ -1,0 +1,23 @@
+# Readable labels for fact keys (used in fact references, the evidence panel and exports).
+# Keys are attribute types (entity segment dropped) or glob patterns over the full key.
+# Placeholders: {entity} entity name, {point} the part after '@', {last} the last key segment.
+product.sfoc: "{entity} specific fuel consumption at {point}% load"
+product.rated_mw: "{entity} rated power"
+product.methane_slip: "{entity} methane slip in gas operation"
+product.fuel_type: "{entity} fuel type"
+product.units_delivered: "{entity} units delivered"
+supplier.pcf: "{entity} cradle-to-gate carbon footprint"
+supplier.pcf_a1: "{entity} raw-material (A1) footprint"
+vessel.avg_load: "{entity} average engine load"
+vessel.telemetry_months: "{entity} months with telemetry"
+facility.electricity_mwh: "{entity} purchased electricity"
+facility.renewable_pct: "{entity} renewable electricity share"
+facility.natural_gas_mwh: "{entity} natural gas use"
+facility.testbed_mgo_t: "{entity} test-bed fuel (MGO)"
+"assumption.lng_share.*": "LNG share in the {last} fuel scenario"
+"assumption.*.load": "average engine load assumed for {entity}"
+"assumption.*.hours": "annual running hours assumed for {entity}"
+"assumption.*.lifetime": "lifetime assumed for {entity}"
+"emission_factor.grid_*": "grid emission factor"
+"emission_factor.*": "{last} emission factor"
+gwp_ch4: "GWP100 of methane"

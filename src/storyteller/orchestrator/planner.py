@@ -83,8 +83,29 @@ def make_plan(ws: Workspace, question: str, entities: list[str]) -> PlanResult:
     route = data["route"]
     # Code decides which parts of the plan apply: the model fills unused fields with plausible-looking
     # requests, so calculations run only for calculate/narrative and coverage checks only for coverage.
-    calcs = [{k: v for k, v in c.items() if v is not None} for c in data["calculations"]] \
-        if route in ("calculate", "narrative") else []
+    calcs = [_named_only(ws, {k: v for k, v in c.items() if v is not None}, entities)
+             for c in data["calculations"]] if route in ("calculate", "narrative") else []
     cov = data["coverage"] if route == "coverage" else []
     calcs = calcs[:MAX_CALLS]
     return PlanResult(route=route, calculations=calcs, coverage=cov[: MAX_CALLS - len(calcs)])
+
+
+def _named_only(ws: Workspace, calc: dict, entities: list[str]) -> dict:
+    """Keep entity parameters only if the question names them: a model-chosen subset of sites or a guessed
+    product would silently change the calculation. Dropped list parameters fall back to their default (all);
+    a dropped required parameter makes the run fail with a clear message instead of guessing."""
+    spec = ws.profile.calc_modules.get(calc.get("module", ""), {}).get("params", {})
+    out = dict(calc)
+    for name, p in spec.items():
+        if not p.get("entity_type") or name not in out:
+            continue
+        v = out[name]
+        if isinstance(v, list):
+            kept = [x for x in v if x in entities]
+            if kept:
+                out[name] = kept
+            else:
+                del out[name]
+        elif v not in entities:
+            del out[name]
+    return out

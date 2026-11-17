@@ -80,9 +80,9 @@ def test_expired_source_is_an_alternative_not_a_conflict(con) -> None:
 
 
 def test_tolerance_counts_close_values_as_agreeing(con) -> None:
-    save_facts(con, [fact("vessel.V11.avg_load", "63.16", "%", DOCS[0][0]),
-                     fact("vessel.V11.avg_load", "64.5", "%", DOCS[1][0])])   # within abs 2 -> agrees
-    r = FactStore(con, PROFILE).get("vessel.V11.avg_load")
+    save_facts(con, [fact("supplier.S99.pcf", "1.76", "tCO2e/t", DOCS[0][0]),
+                     fact("supplier.S99.pcf", "1.77", "tCO2e/t", DOCS[1][0])])   # within rel 1% -> agrees
+    r = FactStore(con, PROFILE).get("supplier.S99.pcf")
     assert not r.conflicts and len(r.evidence) == 2
 
 

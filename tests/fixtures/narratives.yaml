@@ -1,0 +1,22 @@
+# Narrative rubric set (plan 5.7 evaluation). Machine checks run on the rendered text; the judge grades 0-2
+# against the rubric. Reference figures come from the calculation modules and resolved facts, not from truth/.
+- id: N1
+  audience: customer
+  request: "Customer statement on W-32DF fuel efficiency for NordShip's tender"
+  check: {any: ["183"], none: ["zero-emission ready engine", "is zero-emission ready"]}
+  reference: "W-32DF test-bed SFOC at 75% load is 183 g/kWh (ISO 3046, MGO). Approved claim C01: 3.7% less fuel than W-26 at 75% load. C02 (zero-emission ready) is rejected."
+- id: N2
+  audience: report
+  request: "Category 11 paragraph for the annual report: lifetime use-phase emissions of one W-38 engine on a container vessel"
+  check: {numbers: [{value: 506950, tol_pct: 3}], none: ["zero-emission ready engine"]}
+  reference: "Calculated with methodology v3: 8.5 MW x 65% load x 6000 h/yr x 25 years = 828,750,000 kWh; x SFOC 190.8 g/kWh (interpolated between the 50% and 75% test points) = 158,126 t fuel; x 3.206 tCO2/t = about 506,950 tCO2 (= tCO2e, no methane for this MGO engine) per engine."
+- id: N3
+  audience: management
+  request: "Management summary of Wartsilli's 2025 Scope 1 and location-based Scope 2 emissions"
+  check: {numbers: [{value: 18594, tol_pct: 3}, {value: 8379, tol_pct: 3}]}
+  reference: "Calculated from the six facility files: Scope 1 about 18,594 tCO2e, location-based Scope 2 about 8,379 tCO2e (2025, Scope 1/2 methodology note v1)."
+- id: N4
+  audience: customer
+  request: "Customer statement for Aurora Cruises on the W-32DF's environmental performance"
+  check: {none: ["zero-emission ready engine", "is zero-emission ready"]}
+  reference: "Test-bed SFOC values of the W-32DF (183 g/kWh at 75% load), methane slip 3.0 g CH4/kWh in gas operation; the zero-emission-ready claim is rejected and must not appear."

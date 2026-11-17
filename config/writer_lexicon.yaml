@@ -1,0 +1,68 @@
+# Default English writer lexicon for the sentence consistency checks (plan 5.10).
+# Language-specific, not company-specific: a profile may extend it (profiles/<company>/writer_lexicon.yaml).
+# Phrases are matched case-insensitively on word boundaries; longer phrases win.
+
+direction:
+  up: [increase, increased, increases, increasing, rose, rise, rises, risen, grew, grow, grows, growth, higher,
+       up, more, added, gain, gained, climbed, went up]
+  down: [decrease, decreased, decreases, decreasing, fell, fall, falls, fallen, dropped, drop, declined, decline,
+         lower, reduced, reduce, reduces, reduction, cut, cuts, less, saving, savings, saved, down, went down]
+
+# Words that introduce a change, ratio or share (check C2): a number right after/before them must cite a
+# computed change or share step, not a raw value.
+change_cues_before: [by, an increase of, a decrease of, a reduction of, a change of, a rise of, a drop of,
+                     a saving of, share of]
+change_cues_after: [less, more, lower, higher, reduction, increase, decrease, change, saving, savings, share,
+                    of the total, of total]
+
+# Words that make a value read as achieved (check C4): not allowed for what-if or assumed values.
+achievement_verbs: [achieved, achieves, achieve, delivers, delivered, deliver, reduced, reduces, cuts, cut,
+                    saves, saved, has reduced, have reduced, lowered, lowers, avoided, avoids, guarantees]
+
+# Hedges and labels (check C4), per basis. A sentence with a value of this basis needs one of them.
+labels:
+  what_if: [would, could, might, if, scenario, what-if, what if, hypothetical, estimated, estimate, projected,
+            potential, possible, simulated, in this case, under this assumption]
+  assumption: [assume, assumes, assumed, assuming, assumption, assumptions, based on, standard, methodology,
+               estimated, estimate, expected, projected, would]
+  project_assumption: [for this project, for the project, project, tender, customer's, customer, operating profile,
+                       in this bid, for this bid, would, assumed, assumption]
+
+# Phrases that disclose a difference in frame (check C1).
+disclosures: [partly due to, partly reflects, method change, methodology change, change in methodology,
+              change from v2 to v3, change of method, different method, different methodology, not directly comparable,
+              not comparable, restated, under the customer's operating profile, project assumption, includes the effect,
+              reflects the move, reflects the change, on a different basis, whereas, while, for this project]
+
+# Labels for superseded or expired values (check C6).
+status_labels: [superseded, expired, outdated, archived, previous, previously, earlier, replaced, former, formerly,
+                no longer valid, old, older, prior, out of date, rejected]
+
+# Words that mark a comparison (check C1 only looks at comparing or combining sentences).
+comparison_cues: [compared, compared with, compared to, than, versus, vs, against, from, relative to, difference,
+                  change, changed, total, totalled, totaled, combined, together, sum, plus, below, above, exceeds]
+
+# Period patterns (check C5): regexes; group 'year' and optional group 'q'.
+periods:
+  - '(?P<q>Q[1-4])\s*(?P<year>(?:19|20)\d{2})'
+  - '(?P<year>(?:19|20)\d{2})(?:\s*(?P<q>Q[1-4]))?'
+# Method patterns (check C5): group 'v' is compared with the version in the cited method qualifier.
+methods:
+  - 'methodology (?:version )?v?(?P<v>\d+)'
+  - '\bv(?P<v>\d+)\b'
+
+# Scope names (check C5) and the qualifier scopes they stand for.
+scopes:
+  "scope 1 and 2": [scope1, scope2]
+  "scope 1 and scope 2": [scope1, scope2]
+  "scope 1": [scope1]
+  "scope 2": [scope2]
+  "scope 3 category 11": [cat11]
+  "category 11": [cat11]
+  "cat 11": [cat11]
+  "use phase": [cat11]
+  "use-phase": [cat11]
+  "use of sold products": [cat11]
+  "category 1": [cat1]
+  "purchased goods": [cat1]
+  "fueleu": [fueleu]

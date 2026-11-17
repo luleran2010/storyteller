@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import sqlite3
 from dataclasses import dataclass, field
 
@@ -131,43 +130,30 @@ def missing_context_issues(store_con: sqlite3.Connection) -> list[Issue]:
     return out
 
 
-_NOT_USED = re.compile(r"\b(rejected|must not|not approved|cannot|can ?not|should not|not (be )?used|avoid)\b",
-                       re.IGNORECASE)
-
-
 def claim_usage_issues(catalog: sqlite3.Connection, profile, index) -> list[Issue]:
     """Outgoing material (doc types in source_rules claim.*.usage_doc_types) that *uses* a claim the claim
-    register does not approve. Only the claim's wording counts (not its id), and a sentence that says the
-    claim is rejected or must not be used is a mention, not a use."""
-    rule = profile.source_rules.get("claim.*", {})
-    types = rule.get("usage_doc_types") or []
+    register does not approve (the claim guard decides what counts as a use)."""
+    from storyteller.writer.claims import ClaimGuard
+
+    types = profile.source_rules.get("claim.*", {}).get("usage_doc_types") or []
     if not types:
         return []
+    guard = ClaimGuard(index)
     out: list[Issue] = []
-    rows = catalog.execute(
-        "SELECT de.doc_id, de.entity_id, e.name, e.attrs_json, d.doc_type, d.text FROM doc_entities de "
-        "JOIN entities e ON e.id = de.entity_id JOIN documents d ON d.id = de.doc_id "
-        f"WHERE e.type = 'claim' AND d.doc_type IN ({','.join('?' * len(types))})", types)
+    rows = catalog.execute(f"SELECT id, doc_type, text FROM documents WHERE doc_type IN ({','.join('?' * len(types))})",
+                           types)
     for r in rows:
-        status = json.loads(r["attrs_json"]).get("status", "unknown")
-        if status == "approved":
-            continue
-        text = r["text"]
-        uses = []
-        for s, e, eid in index.mention_spans(text):
-            if eid != r["entity_id"] or text[s:e].lower() == eid.lower():
+        seen: set[str] = set()
+        for use in guard.violations(r["text"]):
+            if use.claim in seen:
                 continue
-            start = max(text.rfind(".", 0, s), text.rfind("\n", 0, s)) + 1
-            end = min(x for x in (text.find(".", e), text.find("\n", e), len(text)) if x != -1)
-            if not _NOT_USED.search(text[start:end]):
-                uses.append(text[start:end].strip())
-        if not uses:
-            continue
-        out.append(Issue(
-            f"unsupported_claim:{r['entity_id']}:{r['doc_id']}", "unsupported_claim", "high",
-            f"{r['doc_type']} [{r['doc_id']}] uses claim {r['entity_id']} ({r['name']!r}), which the claim register "
-            f"marks {status}.", f"claim.{r['entity_id']}", r["entity_id"], None,
-            {"doc": r["doc_id"], "claim": r["entity_id"], "status": status, "quote": uses[0][:240]}))
+            seen.add(use.claim)
+            out.append(Issue(
+                f"unsupported_claim:{use.claim}:{r['id']}", "unsupported_claim", "high",
+                f"{r['doc_type']} [{r['id']}] uses claim {use.claim} ({use.text!r}), which the claim register "
+                f"marks {use.status}.", f"claim.{use.claim}", use.claim, None,
+                {"doc": r["id"], "claim": use.claim, "status": use.status,
+                 "quote": r["text"][use.start:use.end].strip()[:240]}))
     return out
 
 

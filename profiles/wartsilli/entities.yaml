@@ -18,7 +18,7 @@ discover:
   - {doc_type: testbed_data, mode: file, type: product}
   - {doc_type: fat_report, mode: file, type: product}
   - {doc_type: facility_energy, mode: key_value, type: facility, id_from_file: true, names: ["Site"], attrs: {country: "Country"}}
-  - {doc_type: claim_register, mode: rows, type: claim, id: "id", names: ["text"], attrs: {status: "status"}}
+  - {doc_type: claim_register, mode: rows, type: claim, id: "id", names: ["text"], attrs: {status: "status", reason: "reason", basis: "basis"}}
 people_from_author: true          # "Author: Anna Virtanen, Sustainability Analyst" -> person
 
 # Seeds: entities that no table lists, and aliases that differ between departments.
