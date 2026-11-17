@@ -4,9 +4,9 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Download, MessageCircle, RefreshCw, CheckCircle2, AlertTriangle, Loader2, FileText, Flag, PenLine } from 'lucide-vue-next'
+import { Loader2, FileText, Flag, MessageSquare, Briefcase, CircleHelp, Repeat, History, Ban } from 'lucide-vue-next'
 import { get, post, stream } from '@/api/client'
-import type { ConsistencyReport, Narrative, NarrativeDraftEvent } from '@/api/types'
+import type { ConsistencyReport, Document, Narrative, NarrativeDraftEvent } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useEvidence } from '@/composables/useEvidence'
 import { useSession } from '@/stores/session'
@@ -20,6 +20,8 @@ import ApproveDialog from '@/components/ApproveDialog.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import ProjectChip from '@/components/ProjectChip.vue'
 import QueryState from '@/components/QueryState.vue'
+import Banner from '@/components/Banner.vue'
+import WorkflowSteps from '@/components/WorkflowSteps.vue'
 import { t } from '@/strings'
 
 const route = useRoute()
@@ -86,20 +88,10 @@ const consistency = computed<ConsistencyReport | null>(() => {
 })
 const openFlags = computed(() => (consistency.value?.flags ?? []).filter(f => !f.override))
 const sources = computed(() => [...new Set((n.value?.citations ?? []).flatMap(c => c.sources ?? []))].sort())
-const warnings = computed(() => {
-  const w: { icon: unknown; text: string }[] = []
-  const cits = n.value?.citations ?? []
-  const pa = cits.filter(c => parseMarker(c.marker)?.kind === 'fact' && (parseMarker(c.marker) as { project: string | null }).project)
-  if (pa.length) w.push({ icon: AlertTriangle, text: `${pa.length} value(s) are project assumptions of ${n.value?.project_id}.` })
-  const assumed = cits.filter(c => ['assumption', 'estimated'].includes(c.qualifiers?.basis ?? ''))
-  if (assumed.length) w.push({ icon: AlertTriangle, text: `${assumed.length} value(s) rest on assumptions or estimates.` })
-  const whatIf = cits.filter(c => (c.qualifiers?.basis ?? '').includes('what_if'))
-  if (whatIf.length) w.push({ icon: AlertTriangle, text: `${whatIf.length} value(s) come from what-if calculations, not reported figures.` })
-  for (const r of outdatedReasons.value) w.push({ icon: AlertTriangle, text: r })
-  if (openFlags.value.length) w.push({ icon: Flag, text: `${openFlags.value.length} sentence flag(s) are open.` })
-  for (const r of n.value?.removed ?? []) w.push({ icon: AlertTriangle, text: `Removed a sentence with claim ${r.claim}: ${r.reason}` })
-  return w
-})
+// warnings card (S6a): values bound to project assumptions, assumptions or estimates, what-if values
+const projectValues = computed(() => (n.value?.citations ?? []).filter(c => { const m = parseMarker(c.marker); return m?.kind === 'fact' && !!(m as { project: string | null }).project }))
+const assumedValues = computed(() => (n.value?.citations ?? []).filter(c => ['assumption', 'estimated'].includes(c.qualifiers?.basis ?? '')))
+const whatIfValues = computed(() => (n.value?.citations ?? []).filter(c => (c.qualifiers?.basis ?? '').includes('what_if')))
 
 const comment = ref('')
 async function addComment() {
@@ -115,97 +107,129 @@ function approved(next: Narrative) {
   qc.invalidateQueries({ queryKey: ['audit'] })
 }
 const exportUrl = computed(() => `/api/narratives/${id.value}/export?format=pdf`)
-function askInChat() { router.push({ name: 'chat', query: { focus: `narrative:${id.value}`, ...(n.value?.project_id ? { project: n.value.project_id } : {}) } }) }
 
-const steps = computed(() => {
+// workflow (S5c–S6e): 1 Request · 2 Content plan · 3 Draft · 4 Review and approve · 5 Export. The API has no separate
+// "in review" state, so a drafted narrative is in review for approvers (step 4) and a draft for writers (step 3).
+const approver = computed(() => session.can('approve'))
+const currentStep = computed(() => {
   const s = n.value?.status ?? 'created'
-  const order = ['created', 'planned', 'drafted', 'approved']
-  const at = order.indexOf(s)
-  return [['Request', 0], ['Content plan', 1], ['Draft and review', 2], ['Approved', 3]].map(([label, i]) => ({ label: String(label), done: at > Number(i) || s === 'approved', current: at === Number(i) }))
+  if (s === 'approved') return 5
+  if (s === 'drafted') return approver.value ? 4 : 3
+  if (s === 'planned' || showPlan.value) return 2
+  return 1
 })
+const title = computed(() => {
+  const r = n.value?.request ?? ''
+  return r.length > 90 ? `${r.slice(0, 88).trimEnd()}…` : r
+})
+const metaLine = computed(() => n.value ? `${n.value.id} · ${t.status[status.value] ?? (status.value === 'created' ? 'draft' : status.value)} · ${n.value.audience} audience` : '')
+const words = computed(() => (n.value?.text ?? '').replace(/\{\{[^}]+\}\}|\[[^\]\n]+\]/g, ' ').split(/\s+/).filter(Boolean).length)
+const overrides = computed(() => (consistency.value?.flags ?? []).filter(f => f.override))
+// sources used, with the document status from the cached catalogue
+const docs = useQuery({ queryKey: ['documents', {}], queryFn: () => get<Document[]>('/documents'), staleTime: 300_000 })
+function docOf(s: string) { return docs.data.value?.find(d => d.id === s) }
+const flagNote = (check: string) => (t.checks[check] ?? 'sentence check').toLowerCase()
 </script>
 
 <template>
   <div class="page">
     <QueryState :loading="q.isLoading.value" :error="q.error.value" @retry="q.refetch()">
       <template v-if="n">
-        <div class="page-header">
-          <div class="title">
-            <h1>{{ n.request }}</h1>
-            <div class="row sub">
-              <StatusBadge :status="status === 'created' ? 'draft' : status" />
-              <span class="caption">{{ AUDIENCES[n.audience] ?? n.audience }}</span>
-              <ProjectChip v-if="n.project_id" :id="n.project_id" link /><StatusBadge v-else status="company" />
-              <span class="caption">created by {{ n.created_by }} · {{ formatDate(n.created_at, true) }}</span>
-            </div>
-          </div>
-          <div class="row">
-            <button class="btn" @click="askInChat"><MessageCircle class="ico" />Ask about this narrative</button>
-            <a v-if="n.status === 'drafted' || n.status === 'approved'" class="btn" :href="exportUrl" data-testid="export-pdf"><Download class="ico" />Export PDF</a>
-          </div>
+        <!-- title row: title, "N-014 · draft · customer audience", project chip -->
+        <div class="title-row">
+          <h1 class="n-title" :title="n.request">{{ title }}</h1>
+          <span class="count">{{ metaLine }}</span>
+          <div class="actions"><ProjectChip v-if="n.project_id" :id="n.project_id" link /><StatusBadge v-else status="company" /></div>
         </div>
+        <WorkflowSteps :current="currentStep" />
 
-        <ol class="steps" aria-label="Workflow">
-          <li v-for="s in steps" :key="s.label" :class="{ done: s.done, current: s.current }"><CheckCircle2 v-if="s.done" class="ico" />{{ s.label }}</li>
-        </ol>
+        <Banner v-if="working" type="info" data-testid="working">
+          <span class="working"><Loader2 class="ico spin" aria-hidden="true" />{{ working === 'plan' ? 'Proposing a content plan with the local model. This can take a few minutes.' : progress }}</span>
+        </Banner>
 
-        <div v-if="working" class="banner tone-info row" role="status" data-testid="working">
-          <Loader2 class="ico spin" />{{ working === 'plan' ? 'Proposing a content plan with the local model. This can take a few minutes.' : progress }}
-        </div>
-
-        <div v-if="n.status === 'approved'" class="banner row" :class="outdatedReasons.length ? 'tone-warning' : 'tone-success'" data-testid="approved-banner">
-          <component :is="outdatedReasons.length ? AlertTriangle : CheckCircle2" class="ico" />
-          <span v-if="!outdatedReasons.length">Approved by {{ n.approved_by }} on {{ formatDate(n.approved_at, true) }}. The text is frozen with the calculations it cites.</span>
-          <span v-else>Approved by {{ n.approved_by }}, but the data changed since: {{ outdatedReasons.join('; ') }}.</span>
-          <span class="spacer" />
-          <button v-if="outdatedReasons.length && canWrite" class="btn sm" :disabled="!!working" @click="writeDraft"><RefreshCw class="ico" />Regenerate</button>
-        </div>
+        <Banner v-if="n.status === 'approved' && !outdatedReasons.length" type="success" data-testid="approved-banner">
+          Approved by {{ n.approved_by }} on {{ formatDate(n.approved_at, true) }}<template v-if="overrides.length"> with {{ overrides.length }} sentence-flag override{{ overrides.length === 1 ? '' : 's' }}</template>.
+          Frozen with its {{ n.traces?.length ?? 0 }} trace id{{ (n.traces?.length ?? 0) === 1 ? '' : 's' }} and consistency report.
+        </Banner>
+        <Banner v-else-if="n.status === 'approved'" type="stale" data-testid="approved-banner" :action="canWrite ? 'Regenerate' : undefined"
+          :action-disabled="!!working" @action="writeDraft">
+          Approved by {{ n.approved_by }}, but the data changed since: {{ outdatedReasons.join('; ') }}.
+        </Banner>
 
         <!-- 1. request, no plan yet -->
-        <div v-if="n.status === 'created' && !working" class="panel panel-pad stack">
+        <div v-if="n.status === 'created' && !working" class="card created">
           <p>No content plan yet. The plan lists the claims the text will make and the values each one uses, so they can be checked before any prose is written.</p>
-          <div><button class="btn primary" :disabled="!canWrite" data-testid="propose-plan" @click="propose">Propose a content plan</button></div>
+          <div><button class="btn primary" :disabled="!canWrite" data-testid="propose-plan" @click="propose">Create content plan</button></div>
         </div>
 
-        <!-- 2. content plan review -->
+        <!-- 2. content plan review (S5c) -->
         <PlanReview v-else-if="showPlan" :narrative="n" :can-edit="canWrite && !working" @saved="set" @draft="writeDraft" />
 
-        <!-- 3-5. draft, review, approved -->
-        <div v-else-if="n.text" class="layout">
-          <article class="panel doc">
-            <CitedText :text="n.text" :citations="report" :consistency="consistency" :owner="n.id" from="narrative draft" />
-            <div v-if="openFlags.length" class="caption note" data-testid="open-flags"><Flag class="ico" />{{ openFlags.length }} sentence flag(s) remain after the repair round. Hover or click the flag for the reason.</div>
-          </article>
-          <aside class="side stack">
-            <section v-if="n.status !== 'approved'" class="panel panel-pad stack">
-              <button v-if="session.can('approve')" class="btn primary" :disabled="!!working" data-testid="approve" @click="approving = true">
-                <CheckCircle2 class="ico" />Approve{{ openFlags.length ? ` (${openFlags.length} flag${openFlags.length > 1 ? 's' : ''})` : '' }}</button>
-              <div v-else class="caption">Only the head of sustainability can approve.</div>
-              <div v-if="canWrite" class="row">
-                <button class="btn sm" :disabled="!!working" @click="view = 'plan'"><PenLine class="ico" />Edit plan</button>
-                <button class="btn sm" :disabled="!!working" data-testid="regenerate" @click="writeDraft"><RefreshCw class="ico" />Regenerate draft</button>
+        <!-- 3–5. draft, review, approved (S6a, S6b, S6e) -->
+        <div v-else-if="n.text" class="draft-body">
+          <article class="card draft">
+            <div class="draft-head">
+              <span class="card-title">Draft</span>
+              <span class="caption">{{ n.status === 'approved' ? 'approved' : 'generated' }} {{ formatDate(n.status === 'approved' ? n.approved_at : n.updated_at, true) }}  ·  {{ words }} words</span>
+              <span class="spacer" />
+              <button v-if="canWrite && n.status !== 'approved'" class="btn ghost" :disabled="!!working" data-testid="regenerate" @click="writeDraft">Regenerate with instructions</button>
+            </div>
+            <div class="prose-wrap">
+              <CitedText :text="n.text" :citations="report" :consistency="consistency" :owner="n.id" from="narrative draft" />
+              <!-- flag notes under the text: open flags and overrides -->
+              <div v-if="openFlags.length || overrides.length" class="flag-notes" data-testid="open-flags">
+                <div v-for="f in openFlags" :key="f.id" class="flag-note"><Flag class="ico" aria-hidden="true" />
+                  <span>{{ f.check }} · {{ flagNote(f.check) }} ({{ f.message }}) · still open after the repair round.<template v-if="n.status !== 'approved'"> Edit the plan, regenerate, or submit; the approver must then give an override reason.</template></span></div>
+                <div v-for="f in overrides" :key="f.id" class="flag-note over"><Flag class="ico" aria-hidden="true" />
+                  <span>{{ f.check }} overridden by {{ f.override!.user }}: “{{ f.override!.reason }}”</span></div>
               </div>
-            </section>
-            <section v-if="warnings.length" class="panel panel-pad warn">
-              <div class="section-label">Warnings</div>
-              <div v-for="(w, i) in warnings" :key="i" class="row w"><component :is="w.icon" class="ico" /><span>{{ w.text }}</span></div>
-            </section>
-            <section v-if="n.overrides?.length" class="panel panel-pad">
-              <div class="section-label">Sentence-flag overrides</div>
-              <div v-for="o in n.overrides" :key="o.flag_id" class="ov"><span class="label">{{ o.check ?? o.flag_id }}</span> {{ o.reason }}
-                <div class="caption">{{ o.user }} · {{ formatDate(o.at, true) }}</div></div>
-            </section>
-            <section class="panel panel-pad">
-              <div class="section-label">Sources ({{ sources.length }})</div>
-              <button v-for="s in sources" :key="s" class="btn link sm src" @click="ev.open(`[${s}]`, 'narrative sources')"><FileText class="ico" />{{ basename(s) }}</button>
-            </section>
-            <section class="panel panel-pad stack">
-              <div class="section-label">Comments</div>
-              <div v-for="(c, i) in n.comments" :key="i" class="comment"><span class="label">{{ c.user }}</span> <span class="caption">{{ formatDate(c.at, true) }}</span><div>{{ c.text }}</div></div>
-              <form v-if="canWrite || session.can('approve')" class="stack" @submit.prevent="addComment">
-                <textarea v-model="comment" class="textarea" rows="2" placeholder="Comment on the draft" aria-label="Comment" data-testid="comment" />
-                <div><button class="btn sm" type="submit" :disabled="!comment.trim()">Add comment</button></div>
+              <!-- comments (S6b: chat icon, author · time, text) -->
+              <div v-for="(c, i) in n.comments" :key="i" class="comment"><MessageSquare class="ico" aria-hidden="true" />
+                <div><div class="caption-strong">{{ c.user }} · {{ formatDate(c.at, true) }}</div><div>{{ c.text }}</div></div></div>
+              <form v-if="n.status !== 'approved' && (canWrite || approver)" class="add-comment" @submit.prevent="addComment">
+                <textarea v-model="comment" class="textarea" rows="1" placeholder="Comment on the draft" aria-label="Comment" data-testid="comment" />
+                <button class="btn" type="submit" :disabled="!comment.trim()">Add comment</button>
               </form>
+            </div>
+            <div class="draft-foot">
+              <template v-if="n.status === 'approved'">
+                <label class="appendix" title="Not available yet: the PDF export has no appendix option">
+                  <input type="checkbox" checked disabled>Include source appendix (sources, calculation steps, project assumptions)</label>
+                <span class="spacer" />
+                <a class="btn primary" :href="exportUrl" data-testid="export-pdf">Export PDF</a>
+              </template>
+              <template v-else-if="approver">
+                <span class="spacer" />
+                <button class="btn" disabled title="Not available yet: the API has no request-changes action; add a comment instead">Request changes</button>
+                <button class="btn primary" :disabled="!!working" data-testid="approve" @click="approving = true">
+                  Approve{{ openFlags.length ? ` (${openFlags.length} flag${openFlags.length > 1 ? 's' : ''})` : '' }}</button>
+              </template>
+              <template v-else>
+                <a class="btn ghost" :href="exportUrl" data-testid="export-pdf">Export draft PDF</a>
+                <span class="spacer" />
+                <button v-if="canWrite" class="btn" :disabled="!!working" @click="view = 'plan'">Back to content plan</button>
+                <button v-if="canWrite" class="btn primary" disabled title="Not available yet: drafts are visible to approvers without a separate submit step">Submit for review</button>
+                <span v-if="!canWrite" class="caption">Only the head of sustainability can approve.</span>
+              </template>
+            </div>
+          </article>
+
+          <aside class="side">
+            <section class="card side-card">
+              <div class="card-title">Warnings</div>
+              <div class="w"><Flag class="ico" />Sentence flags: {{ openFlags.length ? `${openFlags.length} open (${[...new Set(openFlags.map(f => f.check))].join(', ')})` : overrides.length ? `${overrides.length} overridden (${overrides.map(f => f.check).join(', ')})` : 'none' }}</div>
+              <div class="w"><Briefcase class="ico" />Project assumptions: {{ projectValues.length ? `${projectValues.length} value${projectValues.length === 1 ? '' : 's'} (${n.project_id})` : 'none' }}</div>
+              <div class="w"><CircleHelp class="ico" />Assumptions: {{ assumedValues.length ? `${assumedValues.length} value${assumedValues.length === 1 ? '' : 's'} rest on assumptions or estimates` : 'none' }}</div>
+              <div v-if="whatIfValues.length" class="w"><Repeat class="ico" />What-if values: {{ whatIfValues.length }}, not reported figures</div>
+              <div class="w"><History class="ico" />Stale inputs: {{ outdatedReasons.length ? outdatedReasons.join('; ') : 'none' }}</div>
+              <div v-for="r in n.removed ?? []" :key="r.claim" class="w"><Ban class="ico" />Removed a sentence with claim {{ r.claim }}: {{ r.reason }}</div>
+            </section>
+            <section class="card side-card">
+              <div class="card-title">Sources used</div>
+              <button v-for="s in sources" :key="s" type="button" class="source" @click="ev.open(`[${s}]`, 'narrative sources')">
+                <FileText class="ico" aria-hidden="true" /><span class="src-name">{{ docOf(s)?.title ?? basename(s) }}</span>
+                <StatusBadge v-if="docOf(s)" :status="docOf(s)!.status" /></button>
+              <div v-if="!sources.length" class="muted">—</div>
             </section>
           </aside>
         </div>
@@ -217,23 +241,33 @@ const steps = computed(() => {
 
 <style scoped>
 .ico { width: 16px; height: 16px; flex: none; }
-.title { max-width: 900px; }
-.title h1 { font-size: var(--font-size-xl); }
-.sub { margin-top: var(--space-2); }
-.steps { list-style: none; display: flex; gap: var(--space-2); padding: 0; margin: 0 0 var(--space-4); }
-.steps li { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); background: var(--bg-muted); color: var(--text-tertiary); font-size: var(--font-size-xs); font-weight: 600; }
-.steps li.done { color: var(--status-success-fg); background: var(--status-success-bg); }
-.steps li.current { color: var(--text-on-action); background: var(--action-primary); }
-.banner { padding: var(--space-2) var(--space-3); border: 1px solid; border-radius: var(--radius-md); margin-bottom: var(--space-4); gap: var(--space-2); }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-4); align-items: start; }
-@media (max-width: 1200px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-.doc { padding: var(--space-6) var(--space-8); }
-.note { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
-.warn { border-color: var(--status-warning-border); }
-.w { align-items: flex-start; flex-wrap: nowrap; gap: var(--space-2); font-size: var(--font-size-xs); margin-top: var(--space-1); }
-.src { display: flex; height: auto; padding: 2px 0; }
-.ov { font-size: var(--font-size-xs); margin-top: var(--space-2); }
-.comment { font-size: var(--font-size-xs); border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--space-2); }
+.n-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto !important; }
+.working { display: inline-flex; align-items: center; gap: var(--space-2); }
+.card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.created { padding: var(--space-4); max-width: 816px; display: flex; flex-direction: column; gap: var(--space-3); }
+.draft-body { display: grid; grid-template-columns: minmax(0, 816px) 320px; gap: var(--space-4); align-items: start; }
+@media (max-width: 1200px) { .draft-body { grid-template-columns: minmax(0, 1fr); } }
+/* draft card: header 56 (padding 16 20), prose (padding 20 24), footer 56 */
+.draft-head { display: flex; align-items: center; gap: var(--space-2); min-height: 56px; padding: var(--space-3) var(--space-4) var(--space-3) 20px; border-bottom: 1px solid var(--border-subtle); }
+.prose-wrap { padding: 20px var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+.flag-notes { display: flex; flex-direction: column; gap: var(--space-2); }
+.flag-note { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--font-size-xs); line-height: 1.33; color: var(--status-warning-fg); }
+.flag-note .ico { width: 14px; height: 14px; }
+.flag-note.over { color: var(--text-tertiary); }
+.comment { display: flex; gap: var(--space-2); align-items: flex-start; max-width: 480px; padding: var(--space-2) var(--space-3); background: var(--status-warning-bg); border: 1px solid var(--status-warning-border); border-radius: var(--radius-md); }
+.comment .ico { margin-top: 2px; color: var(--icon-default); }
+.add-comment { display: flex; gap: var(--space-2); align-items: flex-start; }
+.add-comment .textarea { min-height: 32px; height: 32px; padding: 5px var(--space-3); field-sizing: content; }
+.draft-foot { display: flex; align-items: center; gap: var(--space-2); min-height: 56px; padding: var(--space-3) 20px; border-top: 1px solid var(--border-subtle); }
+.appendix { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); }
+.side { display: flex; flex-direction: column; gap: var(--space-4); }
+.side-card { padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: 10px; }
+.w { display: flex; gap: var(--space-2); align-items: flex-start; }
+.w .ico { margin-top: 2px; color: var(--icon-default); }
+.source { display: flex; align-items: center; gap: 6px; font: inherit; color: var(--text-primary); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.source .ico { width: 14px; height: 14px; color: var(--icon-default); }
+.src-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source:hover .src-name { color: var(--text-link); text-decoration: underline; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>

@@ -8,7 +8,7 @@ test.beforeEach(async ({ request }) => {
 async function createAndPlan(page: Page) {
   await page.goto('/narratives')
   await page.getByTestId('new-narrative').click()
-  await page.getByTestId('audience').selectOption('management')
+  await page.getByTestId('audience').getByText('Management').click()
   await page.getByTestId('request').fill('How much lower are lifetime Category 11 emissions of one W-32DF engine under methodology v3 than v2?')
   await page.getByTestId('create-narrative').click()
   await expect(page.getByTestId('plan-review')).toBeVisible()
@@ -28,7 +28,7 @@ test('plan review shows claim kinds, bound values and plan flags; editing re-che
   await expect(page.getByTestId('claim')).toHaveCount(2)
   await expect(page.getByTestId('plan-flag').filter({ hasText: 'C2' })).toHaveCount(0)
   await page.getByTestId('write-draft').click()
-  await expect(page.getByTestId('open-flags')).toContainText('sentence flag')
+  await expect(page.getByTestId('open-flags')).toContainText('still open after the repair round')
   await expect(page.locator('.cited .flagged').first()).toBeVisible()
   await expect(page.locator('.cited')).not.toContainText('{{')
   // analysts cannot approve; they can comment
@@ -47,12 +47,15 @@ test('approving a draft with a v2/v3 comparison requires an override reason per 
   const dialog = page.getByTestId('approve-dialog')
   await expect(dialog).toContainText('C1')
   await expect(dialog).toContainText('methodology v3')
-  await page.getByTestId('confirm-approve').click()
-  await expect(dialog.getByRole('alert')).toContainText('still need an override reason')
+  // every open flag needs an override reason before the approval can be confirmed
+  await expect(page.getByTestId('confirm-approve')).toBeDisabled()
+  const boxes = await dialog.locator('textarea').all()
+  await boxes[0].fill('Management note: the method change is explained in the cover memo')
+  if (boxes.length > 1) await expect(page.getByTestId('confirm-approve')).toBeDisabled()
   for (const box of await dialog.locator('textarea').all()) await box.fill('Management note: the method change is explained in the cover memo')
   await page.getByTestId('confirm-approve').click()
   await expect(page.getByTestId('approved-banner')).toContainText('Approved by henrik')
-  await expect(page.getByText('Sentence-flag overrides')).toBeVisible()
+  await expect(page.getByTestId('open-flags')).toContainText('overridden by henrik')
 
   const pdf = await page.request.get(await page.getByTestId('export-pdf').getAttribute('href') ?? '')
   expect(pdf.headers()['content-type']).toBe('application/pdf')
@@ -69,6 +72,6 @@ test('approving a draft with a v2/v3 comparison requires an override reason per 
 test('a chat answer can be turned into a narrative request; sales cannot approve', async ({ page }) => {
   await login(page, 'sara', '/narratives?new=1&request=Customer%20statement%20on%20fuel%20use')
   await expect(page.getByTestId('request')).toHaveValue('Customer statement on fuel use')
-  await page.getByTestId('audience').selectOption('report')
+  await page.getByTestId('audience').getByText('Report / auditor').click()
   await expect(page.getByText('always company level')).toBeVisible()
 })
