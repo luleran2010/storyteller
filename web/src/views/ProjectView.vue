@@ -37,7 +37,8 @@ function setTab(name: string) { router.replace({ query: { ...route.query, tab: n
 
 const q = useQuery({ queryKey: computed(() => ['project', id.value]), queryFn: () => get<ProjectDetail>(`/projects/${id.value}`) })
 const p = computed(() => q.data.value)
-useCrumbs(() => [{ label: t.nav.overview }, { label: p.value?.name ?? id.value }])
+// the parent of a project's overview is the All-projects overview (the project list)
+useCrumbs(() => [{ label: t.nav.overview, to: { name: 'overview', query: { scope: 'all' } } }, { label: p.value?.name ?? id.value }])
 const def = computed(() => (p.value?.definition ?? {}) as { description?: string; rules?: { paths?: string[]; entities?: { id: string; link?: string }[]; doc_types?: string[] }; assumption_sources?: string[]; aliases?: string[] })
 
 // -- summary ------------------------------------------------------------------------------------------------------

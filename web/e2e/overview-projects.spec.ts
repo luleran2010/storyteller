@@ -43,8 +43,10 @@ test('the overview lists the projects for all projects and is the project page w
   await cards.filter({ hasText: 'FUELEU' }).click()
   await expect(page).toHaveURL(/project=FUELEU/)
   await expect(page.getByRole('tab', { name: 'Members' })).toBeVisible()
-  await page.getByTestId('project-switcher').click()
-  await page.getByRole('option', { name: 'All projects' }).click()
+  // the Overview crumb leads back to the all-projects overview
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Overview' }).click()
+  await expect(page.getByTestId('project-switcher')).toContainText('All projects')
+  await expect(cards).toHaveCount(n)
   await page.getByTestId('health-conflict').click()
   await expect(page).toHaveURL(/\/issues\?type=conflict/)
   await expect(page.locator('select[aria-label="Type"]')).toHaveValue('conflict')
