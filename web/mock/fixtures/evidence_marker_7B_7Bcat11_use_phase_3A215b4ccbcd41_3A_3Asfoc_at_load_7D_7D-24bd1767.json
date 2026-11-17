@@ -1,0 +1,60 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:215b4ccbcd41::sfoc_at_load}}",
+ "value": "185.4",
+ "unit": "g/kWh",
+ "label": "SFOC at 70% load",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11_use_phase v2",
+  "scope": "cat11",
+  "basis": "what_if",
+  "entity": "W-32DF"
+ },
+ "status": "superseded",
+ "sources": [
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv",
+  "sustainability/archive/methodology_note_cat11_v2.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [
+  "linear interpolation between the bracketing test points"
+ ],
+ "step": {
+  "id": "sfoc_at_load",
+  "kind": "calculated",
+  "formula": "SFOC_50 + (SFOC_75 - SFOC_50) x (L - 50) / (75 - 50)",
+  "reference": "Methodology note v3, section Reporting boundary and calculation method",
+  "notes": [
+   "linear interpolation between the bracketing test points"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "sfoc@50",
+    "label": "SFOC at 50% load (test bed)",
+    "marker": "{{cat11_use_phase:215b4ccbcd41::sfoc@50}}"
+   },
+   {
+    "id": "sfoc@75",
+    "label": "SFOC at 75% load (test bed)",
+    "marker": "{{cat11_use_phase:215b4ccbcd41::sfoc@75}}"
+   },
+   {
+    "id": "avg_load",
+    "label": "Average load, container segment",
+    "marker": "{{cat11_use_phase:215b4ccbcd41::avg_load}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "fuel",
+    "label": "Lifetime fuel consumption per engine (diesel-equivalent)"
+   }
+  ]
+ }
+}

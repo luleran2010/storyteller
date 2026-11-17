@@ -1,0 +1,50 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:215b4ccbcd41::rated_power}}",
+ "value": "8.6",
+ "unit": "MW",
+ "label": "Rated power W-32DF",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v2",
+  "scope": "cat11",
+  "basis": "what_if",
+  "entity": "W-32DF"
+ },
+ "status": "superseded",
+ "sources": [
+  "sustainability/archive/methodology_note_cat11_v2.md"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact product.W-32DF.rated_mw"
+ ],
+ "step": {
+  "id": "rated_power",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact product.W-32DF.rated_mw"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/archive/methodology_note_cat11_v2.md",
+    "locator": "Purpose and scope, line 37",
+    "status": "superseded",
+    "doc_date": "2024-03-15",
+    "quote": "| W-32DF         | 8.6 MW       |"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "energy",
+    "label": "Lifetime energy output per engine"
+   }
+  ]
+ }
+}

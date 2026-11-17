@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F5.testbed_mgo}}",
+ "value": "0",
+ "unit": "t",
+ "label": "F5 test-bed fuel MGO",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F5_Turku_Propulsion_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F5.testbed_mgo_t"
+ ],
+ "step": {
+  "id": "F5.testbed_mgo",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F5.testbed_mgo_t"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+    "locator": "Sheet1, Test-bed fuel MGO (t)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "Test-bed fuel MGO (t): 0"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F5.scope1",
+    "label": "F5 Scope 1"
+   }
+  ]
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F5.electricity}}",
+ "value": "7700",
+ "unit": "MWh",
+ "label": "F5 purchased electricity",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F5_Turku_Propulsion_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F5.electricity_mwh"
+ ],
+ "step": {
+  "id": "F5.electricity",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F5.electricity_mwh"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+    "locator": "Sheet1, Electricity purchased (MWh)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "Electricity purchased (MWh): 7700"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F5.scope2",
+    "label": "F5 Scope 2 (location-based)"
+   }
+  ]
+ }
+}

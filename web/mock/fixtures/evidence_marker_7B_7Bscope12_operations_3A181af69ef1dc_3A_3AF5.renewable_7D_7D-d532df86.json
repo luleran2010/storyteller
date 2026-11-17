@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F5.renewable}}",
+ "value": "70",
+ "unit": "%",
+ "label": "F5 renewable share",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F5_Turku_Propulsion_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F5.renewable_pct"
+ ],
+ "step": {
+  "id": "F5.renewable",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F5.renewable_pct"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
+    "locator": "Sheet1, of which renewable (%)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "of which renewable (%): 70"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F5.scope2",
+    "label": "F5 Scope 2 (location-based)"
+   }
+  ]
+ }
+}

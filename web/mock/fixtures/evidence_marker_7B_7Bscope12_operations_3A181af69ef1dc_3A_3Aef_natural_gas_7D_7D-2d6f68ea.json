@@ -1,0 +1,69 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::ef_natural_gas}}",
+ "value": "0.202",
+ "unit": "tCO2/MWh",
+ "label": "Emission factor natural gas",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12 v1",
+  "scope": "scope12",
+  "basis": "default_factor"
+ },
+ "status": "current",
+ "sources": [
+  "sustainability/methodology_note_scope12_operations.md"
+ ],
+ "step_kind": "factor",
+ "is_change": false,
+ "notes": [
+  "fact emission_factor.natural_gas|scope=scope12"
+ ],
+ "step": {
+  "id": "ef_natural_gas",
+  "kind": "factor",
+  "formula": null,
+  "reference": "Methodology note Scope 1 and 2, section Emission factors",
+  "notes": [
+   "fact emission_factor.natural_gas|scope=scope12"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_scope12_operations.md",
+    "locator": "Emission Factor Reference Table, line 91",
+    "status": "current",
+    "doc_date": "2025-10-01",
+    "quote": "| Natural Gas | MWh | 0.202 tCO2/MWh | Industrial Standard |"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F1.scope1",
+    "label": "F1 Scope 1"
+   },
+   {
+    "id": "F2.scope1",
+    "label": "F2 Scope 1"
+   },
+   {
+    "id": "F3.scope1",
+    "label": "F3 Scope 1"
+   },
+   {
+    "id": "F4.scope1",
+    "label": "F4 Scope 1"
+   },
+   {
+    "id": "F5.scope1",
+    "label": "F5 Scope 1"
+   },
+   {
+    "id": "F6.scope1",
+    "label": "F6 Scope 1"
+   }
+  ]
+ }
+}

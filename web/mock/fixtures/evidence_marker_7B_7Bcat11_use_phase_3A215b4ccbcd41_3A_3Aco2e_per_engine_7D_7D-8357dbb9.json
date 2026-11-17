@@ -1,0 +1,52 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:215b4ccbcd41::co2e_per_engine}}",
+ "value": "538490.902320",
+ "unit": "tCO2e",
+ "label": "Lifetime CO2e per W-32DF engine, container",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11_use_phase v2",
+  "scope": "cat11",
+  "basis": "what_if",
+  "entity": "W-32DF"
+ },
+ "status": "superseded",
+ "sources": [
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv",
+  "sustainability/archive/methodology_note_cat11_v2.md",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "co2e_per_engine",
+  "kind": "calculated",
+  "formula": "co2 + ch4_co2e",
+  "reference": "Methodology note v3, section Reporting boundary and calculation method",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "co2",
+    "label": "Lifetime CO2 per engine",
+    "marker": "{{cat11_use_phase:215b4ccbcd41::co2}}"
+   },
+   {
+    "id": "ch4_co2e",
+    "label": "Lifetime methane slip per engine (CO2e)",
+    "marker": "{{cat11_use_phase:215b4ccbcd41::ch4_co2e}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "co2e_total",
+    "label": "Lifetime CO2e, 1 x W-32DF, container"
+   }
+  ]
+ }
+}

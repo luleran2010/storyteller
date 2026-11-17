@@ -1,0 +1,51 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:215b4ccbcd41::fuel}}",
+ "value": "167416.20",
+ "unit": "t",
+ "label": "Lifetime fuel consumption per engine (diesel-equivalent)",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11_use_phase v2",
+  "scope": "cat11",
+  "basis": "what_if",
+  "entity": "W-32DF"
+ },
+ "status": "superseded",
+ "sources": [
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv",
+  "sustainability/archive/methodology_note_cat11_v2.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "fuel",
+  "kind": "calculated",
+  "formula": "energy x SFOC_L / 1e6",
+  "reference": "Methodology note v3, section Reporting boundary and calculation method",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "energy",
+    "label": "Lifetime energy output per engine",
+    "marker": "{{cat11_use_phase:215b4ccbcd41::energy}}"
+   },
+   {
+    "id": "sfoc_at_load",
+    "label": "SFOC at 70% load",
+    "marker": "{{cat11_use_phase:215b4ccbcd41::sfoc_at_load}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "co2",
+    "label": "Lifetime CO2 per engine"
+   }
+  ]
+ }
+}

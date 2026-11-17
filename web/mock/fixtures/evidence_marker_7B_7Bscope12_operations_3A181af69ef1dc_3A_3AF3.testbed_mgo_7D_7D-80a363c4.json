@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F3.testbed_mgo}}",
+ "value": "650",
+ "unit": "t",
+ "label": "F3 test-bed fuel MGO",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F3_Gdansk_Assembly_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F3.testbed_mgo_t"
+ ],
+ "step": {
+  "id": "F3.testbed_mgo",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F3.testbed_mgo_t"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+    "locator": "Sheet1, Test-bed fuel MGO (t)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "Test-bed fuel MGO (t): 650"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F3.scope1",
+    "label": "F3 Scope 1"
+   }
+  ]
+ }
+}

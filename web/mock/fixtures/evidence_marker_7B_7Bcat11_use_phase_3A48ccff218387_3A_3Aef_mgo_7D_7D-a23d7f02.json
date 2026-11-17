@@ -1,0 +1,50 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:48ccff218387::ef_mgo}}",
+ "value": "3.206",
+ "unit": "tCO2/t",
+ "label": "Emission factor MGO",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "default_factor",
+  "entity": "W-32DF"
+ },
+ "status": "current",
+ "sources": [
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "factor",
+ "is_change": false,
+ "notes": [
+  "fact emission_factor.mgo|scope=cat11"
+ ],
+ "step": {
+  "id": "ef_mgo",
+  "kind": "factor",
+  "formula": null,
+  "reference": "Methodology note v3, section Emission factors and fuel scenarios",
+  "notes": [
+   "fact emission_factor.mgo|scope=cat11"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_cat11_v3.md",
+    "locator": "Emission factors and fuel scenarios, line 104",
+    "status": "current",
+    "doc_date": "2025-09-30",
+    "quote": "| MGO | 3.206 | N/A | N/A |"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "co2",
+    "label": "Lifetime CO2 per engine"
+   }
+  ]
+ }
+}

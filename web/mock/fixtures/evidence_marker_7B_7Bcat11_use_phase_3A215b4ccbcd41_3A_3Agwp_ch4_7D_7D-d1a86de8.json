@@ -1,0 +1,50 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:215b4ccbcd41::gwp_ch4}}",
+ "value": "29.8",
+ "unit": "-",
+ "label": "GWP100 of methane",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "what_if",
+  "entity": "W-32DF"
+ },
+ "status": "current",
+ "sources": [
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "factor",
+ "is_change": false,
+ "notes": [
+  "fact gwp_ch4|scope=cat11"
+ ],
+ "step": {
+  "id": "gwp_ch4",
+  "kind": "factor",
+  "formula": null,
+  "reference": "Methodology note v3, section Emission factors and fuel scenarios",
+  "notes": [
+   "fact gwp_ch4|scope=cat11"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_cat11_v3.md",
+    "locator": "Emission factors and fuel scenarios, line 105",
+    "status": "current",
+    "doc_date": "2025-09-30",
+    "quote": "| LNG | 2.75 | 3.0 g CH4/kWh (W-32DF) | 29.8 |"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "ch4_co2e",
+    "label": "Lifetime methane slip per engine (CO2e)"
+   }
+  ]
+ }
+}

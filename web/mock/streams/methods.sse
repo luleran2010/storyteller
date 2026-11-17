@@ -1,0 +1,618 @@
+data: {"type": "progress"}
+
+data: {"type": "thinking"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "tool_call", "id": "call_i8iad3sc", "name": "list_traces", "input": {"module": "cat11_use_phase", "query": "W-32DF"}}
+
+data: {"type": "tool_result", "id": "call_i8iad3sc", "name": "list_traces", "is_error": false, "preview": "{\"traces\": [], \"note\": \"No stored calculation matches; run_calc can compute one.\"}"}
+
+data: {"type": "facts", "facts": {}}
+
+data: {"type": "progress"}
+
+data: {"type": "thinking"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "tool_call", "id": "call_p32gok4s", "name": "run_calc", "input": {"module": "cat11_use_phase", "params": {"methodology": "v2", "product": "W-32DF"}}}
+
+data: {"type": "tool_result", "id": "call_p32gok4s", "name": "run_calc", "is_error": true, "preview": "{\"error\": \"Calculation not possible: parameter segment (segment) is required\"}"}
+
+data: {"type": "facts", "facts": {}}
+
+data: {"type": "progress"}
+
+data: {"type": "tool_call", "id": "call_scxeibpd", "name": "run_calc", "input": {"module": "cat11_use_phase", "params": {"methodology": "v2", "product": "W-32DF", "segment": "container"}}}
+
+data: {"type": "tool_result", "id": "call_scxeibpd", "name": "run_calc", "is_error": false, "preview": "{\"trace_id\": \"cat11_use_phase:215b4ccbcd41\", \"module\": \"cat11_use_phase\", \"scenario\": \"what_if\", \"reused\": false, \"params\": {\"product\": \"W-32DF\", \"segment\": \"container\", \"scenario\": \"baseline\", \"units\": \"1\", \"methodology\": \"v2\"}, \"frame\": \"period 2025, method cat11_use_phase v2, scope cat11, basis what_if, entity W-32DF\", \"headline\": [{\"ref\": \"{{F1}}\", \"step_id\": \"co2e_total\", \"label\": \"Lifetime C"}
+
+data: {"type": "facts", "facts": {"F1": {"display": "538,491 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41::co2e_total}}", "label": "Lifetime CO2e, 1 x W-32DF, container", "unit": "tCO2e"}, "F2": {"display": "538,491 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41::co2e_per_engine}}", "label": "Lifetime CO2e per W-32DF engine, container", "unit": "tCO2e"}}}
+
+data: {"type": "progress"}
+
+data: {"type": "tool_call", "id": "call_hjcq1hy2", "name": "run_calc", "input": {"module": "cat11_use_phase", "params": {"methodology": "v3", "product": "W-32DF", "segment": "container"}}}
+
+data: {"type": "tool_result", "id": "call_hjcq1hy2", "name": "run_calc", "is_error": false, "preview": "{\"trace_id\": \"cat11_use_phase:48ccff218387\", \"module\": \"cat11_use_phase\", \"scenario\": \"reported\", \"reused\": false, \"params\": {\"product\": \"W-32DF\", \"segment\": \"container\", \"scenario\": \"baseline\", \"units\": \"1\", \"methodology\": \"v3\"}, \"frame\": \"period 2025, method cat11_use_phase v3, scope cat11, basis calculated, entity W-32DF\", \"headline\": [{\"ref\": \"{{F3}}\", \"step_id\": \"co2e_total\", \"label\": \"Lifeti"}
+
+data: {"type": "facts", "facts": {"F1": {"display": "538,491 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41::co2e_total}}", "label": "Lifetime CO2e, 1 x W-32DF, container", "unit": "tCO2e"}, "F2": {"display": "538,491 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41::co2e_per_engine}}", "label": "Lifetime CO2e per W-32DF engine, container", "unit": "tCO2e"}, "F3": {"display": "506,112 tCO2e", "marker": "{{cat11_use_phase:48ccff218387::co2e_total}}", "label": "Lifetime CO2e, 1 x W-32DF, container", "unit": "tCO2e"}, "F4": {"display": "506,112 tCO2e", "marker": "{{cat11_use_phase:48ccff218387::co2e_per_engine}}", "label": "Lifetime CO2e per W-32DF engine, container", "unit": "tCO2e"}}}
+
+data: {"type": "progress"}
+
+data: {"type": "tool_call", "id": "call_nwhiof1q", "name": "compare_traces", "input": {"trace_a": "cat11_use_phase:215b4ccbcd41", "trace_b": "cat11_use_phase:48ccff218387"}}
+
+data: {"type": "tool_result", "id": "call_nwhiof1q", "name": "compare_traces", "is_error": false, "preview": "{\"trace_a\": \"cat11_use_phase:215b4ccbcd41\", \"trace_b\": \"cat11_use_phase:48ccff218387\", \"comparison\": [{\"step_id\": \"co2e_total\", \"label\": \"Lifetime CO2e, 1 x W-32DF, container\", \"unit\": \"tCO2e\", \"value_a\": \"538490.90232\", \"ref_a\": \"{{F1}}\", \"frame_a\": \"period 2025, method cat11_use_phase v2, scope cat11, basis what_if, entity W-32DF\", \"value_b\": \"506111.95908\", \"ref_b\": \"{{F3}}\", \"frame_b\": \"period"}
+
+data: {"type": "facts", "facts": {"F1": {"display": "538,491 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41::co2e_total}}", "label": "Lifetime CO2e, 1 x W-32DF, container", "unit": "tCO2e"}, "F2": {"display": "538,491 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41::co2e_per_engine}}", "label": "Lifetime CO2e per W-32DF engine, container", "unit": "tCO2e"}, "F3": {"display": "506,112 tCO2e", "marker": "{{cat11_use_phase:48ccff218387::co2e_total}}", "label": "Lifetime CO2e, 1 x W-32DF, container", "unit": "tCO2e"}, "F4": {"display": "506,112 tCO2e", "marker": "{{cat11_use_phase:48ccff218387::co2e_per_engine}}", "label": "Lifetime CO2e per W-32DF engine, container", "unit": "tCO2e"}, "F5": {"display": "-32,379 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_total}}", "label": "Change in Lifetime CO2e, 1 x W-32DF, container", "unit": "tCO2e"}, "F6": {"display": "-6.01%", "marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_total%}}", "label": "Change in Lifetime CO2e, 1 x W-32DF, container", "unit": "%"}, "F7": {"display": "-32,379 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine}}", "label": "Change in Lifetime CO2e per W-32DF engine, container", "unit": "tCO2e"}, "F8": {"display": "-6.01%", "marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine%}}", "label": "Change in Lifetime CO2e per W-32DF engine, container", "unit": "%"}}}
+
+data: {"type": "progress"}
+
+data: {"type": "text", "text": "The"}
+
+data: {"type": "text", "text": " lifetime"}
+
+data: {"type": "text", "text": " Category"}
+
+data: {"type": "text", "text": " "}
+
+data: {"type": "text", "text": "1"}
+
+data: {"type": "text", "text": "1"}
+
+data: {"type": "text", "text": " emissions"}
+
+data: {"type": "text", "text": " for"}
+
+data: {"type": "text", "text": " one"}
+
+data: {"type": "text", "text": " W"}
+
+data: {"type": "text", "text": "-"}
+
+data: {"type": "text", "text": "3"}
+
+data: {"type": "text", "text": "2"}
+
+data: {"type": "text", "text": "DF"}
+
+data: {"type": "text", "text": " engine"}
+
+data: {"type": "text", "text": " ("}
+
+data: {"type": "text", "text": "container"}
+
+data: {"type": "text", "text": " segment"}
+
+data: {"type": "text", "text": ")"}
+
+data: {"type": "text", "text": " decreased"}
+
+data: {"type": "text", "text": " when"}
+
+data: {"type": "text", "text": " moving"}
+
+data: {"type": "text", "text": " from"}
+
+data: {"type": "text", "text": " methodology"}
+
+data: {"type": "text", "text": " v"}
+
+data: {"type": "text", "text": "2"}
+
+data: {"type": "text", "text": " to"}
+
+data: {"type": "text", "text": " v"}
+
+data: {"type": "text", "text": "3"}
+
+data: {"type": "text", "text": "."}
+
+data: {"type": "text", "text": "\n\n"}
+
+data: {"type": "text", "text": "Under"}
+
+data: {"type": "progress"}
+
+data: {"type": "text", "text": " the"}
+
+data: {"type": "text", "text": " **"}
+
+data: {"type": "text", "text": "v"}
+
+data: {"type": "text", "text": "3"}
+
+data: {"type": "text", "text": " methodology"}
+
+data: {"type": "text", "text": "**"}
+
+data: {"type": "text", "text": " ("}
+
+data: {"type": "text", "text": "reported"}
+
+data: {"type": "text", "text": " figure"}
+
+data: {"type": "text", "text": "),"}
+
+data: {"type": "text", "text": " the"}
+
+data: {"type": "text", "text": " emissions"}
+
+data: {"type": "text", "text": " are"}
+
+data: {"type": "text", "text": " {{"}
+
+data: {"type": "text", "text": "F"}
+
+data: {"type": "text", "text": "3"}
+
+data: {"type": "text", "text": "}}."}
+
+data: {"type": "text", "text": " In"}
+
+data: {"type": "text", "text": " comparison"}
+
+data: {"type": "progress"}
+
+data: {"type": "text", "text": ","}
+
+data: {"type": "text", "text": " the"}
+
+data: {"type": "text", "text": " **"}
+
+data: {"type": "text", "text": "v"}
+
+data: {"type": "text", "text": "2"}
+
+data: {"type": "text", "text": " methodology"}
+
+data: {"type": "text", "text": "**"}
+
+data: {"type": "text", "text": " ("}
+
+data: {"type": "text", "text": "calculated"}
+
+data: {"type": "text", "text": " as"}
+
+data: {"type": "text", "text": " a"}
+
+data: {"type": "text", "text": " what"}
+
+data: {"type": "text", "text": "-"}
+
+data: {"type": "text", "text": "if"}
+
+data: {"type": "text", "text": ")"}
+
+data: {"type": "text", "text": " resulted"}
+
+data: {"type": "text", "text": " in"}
+
+data: {"type": "text", "text": " {{"}
+
+data: {"type": "text", "text": "F"}
+
+data: {"type": "text", "text": "1"}
+
+data: {"type": "text", "text": "}},"}
+
+data: {"type": "text", "text": " which"}
+
+data: {"type": "text", "text": " is"}
+
+data: {"type": "text", "text": " {{"}
+
+data: {"type": "text", "text": "F"}
+
+data: {"type": "text", "text": "7"}
+
+data: {"type": "text", "text": "}}"}
+
+data: {"type": "text", "text": " higher"}
+
+data: {"type": "text", "text": " than"}
+
+data: {"type": "text", "text": " the"}
+
+data: {"type": "progress"}
+
+data: {"type": "text", "text": " v"}
+
+data: {"type": "text", "text": "3"}
+
+data: {"type": "text", "text": " figure"}
+
+data: {"type": "text", "text": " ("}
+
+data: {"type": "text", "text": "a"}
+
+data: {"type": "text", "text": " {{"}
+
+data: {"type": "text", "text": "F"}
+
+data: {"type": "text", "text": "6"}
+
+data: {"type": "text", "text": "}}"}
+
+data: {"type": "text", "text": "%"}
+
+data: {"type": "text", "text": " difference"}
+
+data: {"type": "text", "text": ")."}
+
+data: {"type": "text", "text": "\n\n"}
+
+data: {"type": "text", "text": "Note"}
+
+data: {"type": "text", "text": " that"}
+
+data: {"type": "text", "text": " the"}
+
+data: {"type": "text", "text": " v"}
+
+data: {"type": "text", "text": "2"}
+
+data: {"type": "text", "text": " figure"}
+
+data: {"type": "text", "text": " is"}
+
+data: {"type": "text", "text": " a"}
+
+data: {"type": "text", "text": " what"}
+
+data: {"type": "text", "text": "-"}
+
+data: {"type": "text", "text": "if"}
+
+data: {"type": "text", "text": " calculation"}
+
+data: {"type": "text", "text": " for"}
+
+data: {"type": "progress"}
+
+data: {"type": "text", "text": " comparison"}
+
+data: {"type": "text", "text": " and"}
+
+data: {"type": "text", "text": " is"}
+
+data: {"type": "text", "text": " not"}
+
+data: {"type": "text", "text": " a"}
+
+data: {"type": "text", "text": " reported"}
+
+data: {"type": "text", "text": " figure"}
+
+data: {"type": "text", "text": "."}
+
+data: {"type": "repair", "attempt": 1, "kinds": ["sentence"], "problems": ["Sentence 3: states a change across different methods (cat11_use_phase v2 -> cat11_use_phase v3) without saying so; compare values in the same frame or disclose the difference", "Sentence 3: says the value went up, but the cited change Change in Lifetime CO2e per W-32DF engine, container is negative (-3.238e+4)", "Sentence 3: uses a superseded value (538,491) without labelling it as outdated"]}
+
+data: {"type": "progress"}
+
+data: {"type": "thinking"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "progress"}
+
+data: {"type": "text", "text": "The"}
+
+data: {"type": "text", "text": " lifetime"}
+
+data: {"type": "text", "text": " Category"}
+
+data: {"type": "text", "text": " "}
+
+data: {"type": "text", "text": "1"}
+
+data: {"type": "text", "text": "1"}
+
+data: {"type": "text", "text": " emissions"}
+
+data: {"type": "text", "text": " for"}
+
+data: {"type": "text", "text": " one"}
+
+data: {"type": "text", "text": " W"}
+
+data: {"type": "text", "text": "-"}
+
+data: {"type": "text", "text": "3"}
+
+data: {"type": "text", "text": "2"}
+
+data: {"type": "text", "text": "DF"}
+
+data: {"type": "text", "text": " engine"}
+
+data: {"type": "text", "text": " ("}
+
+data: {"type": "text", "text": "container"}
+
+data: {"type": "text", "text": " segment"}
+
+data: {"type": "text", "text": ")"}
+
+data: {"type": "text", "text": " are"}
+
+data: {"type": "text", "text": " {{"}
+
+data: {"type": "text", "text": "F"}
+
+data: {"type": "text", "text": "3"}
+
+data: {"type": "text", "text": "}}"}
+
+data: {"type": "text", "text": " under"}
+
+data: {"type": "text", "text": " the"}
+
+data: {"type": "text", "text": " current"}
+
+data: {"type": "text", "text": " v"}
+
+data: {"type": "text", "text": "3"}
+
+data: {"type": "text", "text": " methodology"}
+
+data: {"type": "text", "text": "."}
+
+data: {"type": "text", "text": "\n\n"}
+
+data: {"type": "progress"}
+
+data: {"type": "text", "text": "This"}
+
+data: {"type": "text", "text": " reported"}
+
+data: {"type": "text", "text": " figure"}
+
+data: {"type": "text", "text": " is"}
+
+data: {"type": "text", "text": " {{"}
+
+data: {"type": "text", "text": "F"}
+
+data: {"type": "text", "text": "7"}
+
+data: {"type": "text", "text": "}}"}
+
+data: {"type": "text", "text": " lower"}
+
+data: {"type": "text", "text": " than"}
+
+data: {"type": "text", "text": " the"}
+
+data: {"type": "text", "text": " {{"}
+
+data: {"type": "text", "text": "F"}
+
+data: {"type": "text", "text": "1"}
+
+data: {"type": "text", "text": "}}"}
+
+data: {"type": "text", "text": " value"}
+
+data: {"type": "text", "text": " calculated"}
+
+data: {"type": "text", "text": " under"}
+
+data: {"type": "text", "text": " methodology"}
+
+data: {"type": "text", "text": " v"}
+
+data: {"type": "text", "text": "2"}
+
+data: {"type": "text", "text": "."}
+
+data: {"type": "text", "text": " This"}
+
+data: {"type": "text", "text": " comparison"}
+
+data: {"type": "text", "text": " is"}
+
+data: {"type": "text", "text": " between"}
+
+data: {"type": "progress"}
+
+data: {"type": "text", "text": " two"}
+
+data: {"type": "text", "text": " different"}
+
+data: {"type": "text", "text": " calculation"}
+
+data: {"type": "text", "text": " methods"}
+
+data: {"type": "text", "text": ":"}
+
+data: {"type": "text", "text": " the"}
+
+data: {"type": "text", "text": " v"}
+
+data: {"type": "text", "text": "3"}
+
+data: {"type": "text", "text": " methodology"}
+
+data: {"type": "text", "text": " is"}
+
+data: {"type": "text", "text": " the"}
+
+data: {"type": "text", "text": " current"}
+
+data: {"type": "text", "text": " reported"}
+
+data: {"type": "text", "text": " basis"}
+
+data: {"type": "text", "text": ","}
+
+data: {"type": "text", "text": " while"}
+
+data: {"type": "text", "text": " the"}
+
+data: {"type": "text", "text": " v"}
+
+data: {"type": "text", "text": "2"}
+
+data: {"type": "text", "text": " methodology"}
+
+data: {"type": "text", "text": " result"}
+
+data: {"type": "progress"}
+
+data: {"type": "text", "text": " is"}
+
+data: {"type": "text", "text": " provided"}
+
+data: {"type": "text", "text": " as"}
+
+data: {"type": "text", "text": " a"}
+
+data: {"type": "text", "text": " what"}
+
+data: {"type": "text", "text": "-"}
+
+data: {"type": "text", "text": "if"}
+
+data: {"type": "text", "text": " for"}
+
+data: {"type": "text", "text": " comparison"}
+
+data: {"type": "text", "text": "."}
+
+data: {"type": "text", "text": " The"}
+
+data: {"type": "text", "text": " difference"}
+
+data: {"type": "text", "text": " between"}
+
+data: {"type": "text", "text": " these"}
+
+data: {"type": "text", "text": " versions"}
+
+data: {"type": "text", "text": " represents"}
+
+data: {"type": "text", "text": " a"}
+
+data: {"type": "text", "text": " {{"}
+
+data: {"type": "text", "text": "F"}
+
+data: {"type": "text", "text": "8"}
+
+data: {"type": "text", "text": "}}"}
+
+data: {"type": "text", "text": "%"}
+
+data: {"type": "text", "text": " change"}
+
+data: {"type": "progress"}
+
+data: {"type": "text", "text": "."}
+
+data: {"type": "done", "text": "The lifetime Category 11 emissions for one W-32DF engine (container segment) decreased when moving from methodology v2 to v3.\n\nUnder the **v3 methodology** (reported figure), the emissions are 506,112 tCO2e {{cat11_use_phase:48ccff218387::co2e_total}}. In comparison, the **v2 methodology** (calculated as a what-if) resulted in 538,491 tCO2e {{cat11_use_phase:215b4ccbcd41::co2e_total}}, which is -32,379 tCO2e {{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine}} higher than the v3 figure (a -6.01% {{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_total%}} difference).\n\nNote that the v2 figure is a what-if calculation for comparison and is not a reported figure.", "citations": {"citations": [{"marker": "{{cat11_use_phase:48ccff218387::co2e_total}}", "start": 207, "end": 251, "status": "ok", "written": "506,112", "written_start": 193, "resolved": {"marker": "{{cat11_use_phase:48ccff218387::co2e_total}}", "kind": "trace", "value": "506111.959080", "unit": "tCO2e", "label": "Lifetime CO2e, 1 x W-32DF, container", "mode": "value", "qualifiers": {"period": "2025", "method": "cat11_use_phase v3", "scope": "cat11", "basis": "calculated", "entity": "W-32DF"}, "status": "current", "sources": ["rnd/FAT_report_W-32DF.md", "rnd/testbed_W-32DF_FAT.csv", "sustainability/methodology_note_cat11_v3.md"], "step_kind": "calculated", "is_change": false, "notes": []}, "message": null, "auto": false}, {"marker": "{{cat11_use_phase:215b4ccbcd41::co2e_total}}", "start": 343, "end": 387, "status": "ok", "written": "538,491", "written_start": 329, "resolved": {"marker": "{{cat11_use_phase:215b4ccbcd41::co2e_total}}", "kind": "trace", "value": "538490.902320", "unit": "tCO2e", "label": "Lifetime CO2e, 1 x W-32DF, container", "mode": "value", "qualifiers": {"period": "2025", "method": "cat11_use_phase v2", "scope": "cat11", "basis": "what_if", "entity": "W-32DF"}, "status": "superseded", "sources": ["rnd/FAT_report_W-32DF.md", "rnd/testbed_W-32DF_FAT.csv", "sustainability/archive/methodology_note_cat11_v2.md", "sustainability/methodology_note_cat11_v3.md"], "step_kind": "calculated", "is_change": false, "notes": []}, "message": null, "auto": false}, {"marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine}}", "start": 412, "end": 490, "status": "ok", "written": "-32,379", "written_start": 398, "resolved": {"marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine}}", "kind": "trace", "value": "-32378.943240", "unit": "tCO2e", "label": "Change in Lifetime CO2e per W-32DF engine, container", "mode": "delta", "qualifiers": {"method": "cat11_use_phase v2 -> cat11_use_phase v3", "entity": "W-32DF", "basis": "what_if", "scope": "cat11", "period": "2025"}, "status": "current", "sources": ["rnd/FAT_report_W-32DF.md", "rnd/testbed_W-32DF_FAT.csv", "sustainability/archive/methodology_note_cat11_v2.md", "sustainability/methodology_note_cat11_v3.md"], "step_kind": "calculated", "is_change": true, "notes": []}, "message": null, "auto": false}, {"marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_total%}}", "start": 527, "end": 601, "status": "ok", "written": "-6.01", "written_start": 520, "resolved": {"marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_total%}}", "kind": "trace", "value": "-6.012904415005085057497169714", "unit": "%", "label": "Change in Lifetime CO2e, 1 x W-32DF, container", "mode": "pct", "qualifiers": {"method": "cat11_use_phase v2 -> cat11_use_phase v3", "entity": "W-32DF", "basis": "what_if", "scope": "cat11", "period": "2025"}, "status": "current", "sources": ["rnd/FAT_report_W-32DF.md", "rnd/testbed_W-32DF_FAT.csv", "sustainability/archive/methodology_note_cat11_v2.md", "sustainability/methodology_note_cat11_v3.md"], "step_kind": "calculated", "is_change": true, "notes": []}, "message": null, "auto": false}], "uncited": []}, "citation_ok": true, "consistency_ok": false, "consistency": {"ok": false, "flags": [{"id": "s3-C1", "start": 253, "end": 614, "check": "C1", "message": "states a change across different methods (cat11_use_phase v2 -> cat11_use_phase v3) without saying so; compare values in the same frame or disclose the difference", "facts": ["{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine}}"], "override": null}, {"id": "s3-C3", "start": 253, "end": 614, "check": "C3", "message": "says the value went up, but the cited change Change in Lifetime CO2e per W-32DF engine, container is negative (-3.238e+4)", "facts": ["{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine}}"], "override": null}, {"id": "s3-C6", "start": 253, "end": 614, "check": "C6", "message": "uses a superseded value (538,491) without labelling it as outdated", "facts": ["{{cat11_use_phase:215b4ccbcd41::co2e_total}}"], "override": null}]}, "removed": [], "auto_cited": 0, "repairs": 1, "repair_kinds": [["sentence"]], "first_draft": {"citation_ok": true, "consistency_ok": false, "problems": 3, "auto_cited": 0}, "drafts": ["The lifetime Category 11 emissions for one W-32DF engine (container segment) decreased when moving from methodology v2 to v3.\n\nUnder the **v3 methodology** (reported figure), the emissions are 506,112 tCO2e {{cat11_use_phase:48ccff218387::co2e_total}}. In comparison, the **v2 methodology** (calculated as a what-if) resulted in 538,491 tCO2e {{cat11_use_phase:215b4ccbcd41::co2e_total}}, which is -32,379 tCO2e {{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine}} higher than the v3 figure (a -6.01% {{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_total%}} difference).\n\nNote that the v2 figure is a what-if calculation for comparison and is not a reported figure.", "The lifetime Category 11 emissions for one W-32DF engine (container segment) are 506,112 tCO2e {{cat11_use_phase:48ccff218387::co2e_total}} under the current v3 methodology.\n\nThis reported figure is -32,379 tCO2e {{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine}} lower than the 538,491 tCO2e {{cat11_use_phase:215b4ccbcd41::co2e_total}} value calculated under methodology v2. This comparison is between two different calculation methods: the v3 methodology is the current reported basis, while the v2 methodology result is provided as a what-if for comparison. The difference between these versions represents a -6.01% {{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine%}} change."], "tool_calls": [{"tool": "list_traces", "input": {"module": "cat11_use_phase", "query": "W-32DF"}, "ok": true}, {"tool": "run_calc", "input": {"module": "cat11_use_phase", "params": {"methodology": "v2", "product": "W-32DF"}}, "ok": false}, {"tool": "run_calc", "input": {"module": "cat11_use_phase", "params": {"methodology": "v2", "product": "W-32DF", "segment": "container"}}, "ok": true}, {"tool": "run_calc", "input": {"module": "cat11_use_phase", "params": {"methodology": "v3", "product": "W-32DF", "segment": "container"}}, "ok": true}, {"tool": "compare_traces", "input": {"trace_a": "cat11_use_phase:215b4ccbcd41", "trace_b": "cat11_use_phase:48ccff218387"}, "ok": true}], "trace_ids": ["cat11_use_phase:215b4ccbcd41", "cat11_use_phase:48ccff218387"], "sources": [], "facts": {"F1": {"display": "538,491 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41::co2e_total}}", "label": "Lifetime CO2e, 1 x W-32DF, container", "unit": "tCO2e"}, "F2": {"display": "538,491 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41::co2e_per_engine}}", "label": "Lifetime CO2e per W-32DF engine, container", "unit": "tCO2e"}, "F3": {"display": "506,112 tCO2e", "marker": "{{cat11_use_phase:48ccff218387::co2e_total}}", "label": "Lifetime CO2e, 1 x W-32DF, container", "unit": "tCO2e"}, "F4": {"display": "506,112 tCO2e", "marker": "{{cat11_use_phase:48ccff218387::co2e_per_engine}}", "label": "Lifetime CO2e per W-32DF engine, container", "unit": "tCO2e"}, "F5": {"display": "-32,379 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_total}}", "label": "Change in Lifetime CO2e, 1 x W-32DF, container", "unit": "tCO2e"}, "F6": {"display": "-6.01%", "marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_total%}}", "label": "Change in Lifetime CO2e, 1 x W-32DF, container", "unit": "%"}, "F7": {"display": "-32,379 tCO2e", "marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine}}", "label": "Change in Lifetime CO2e per W-32DF engine, container", "unit": "tCO2e"}, "F8": {"display": "-6.01%", "marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_per_engine%}}", "label": "Change in Lifetime CO2e per W-32DF engine, container", "unit": "%"}}, "usage": {"input_tokens": 5785, "output_tokens": 2009}, "model": "gemma4:12b", "stop_reason": "end_turn", "turn_id": "049438fe0fb0", "project": null}
+

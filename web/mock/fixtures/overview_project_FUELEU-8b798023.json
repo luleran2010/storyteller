@@ -1,6 +1,29 @@
 {
  "cards": [
   {
+   "trace_id": "cat11_use_phase:48ccff218387",
+   "module": "cat11_use_phase",
+   "params": {
+    "product": "W-32DF",
+    "segment": "container",
+    "scenario": "baseline",
+    "units": "1",
+    "methodology": "v3"
+   },
+   "headline": {
+    "co2e_total": {
+     "id": "co2e_total",
+     "value": "506111.959080",
+     "unit": "tCO2e"
+    },
+    "co2e_per_engine": {
+     "id": "co2e_per_engine",
+     "value": "506111.959080",
+     "unit": "tCO2e"
+    }
+   }
+  },
+  {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "module": "fueleu_vessel",
    "params": {

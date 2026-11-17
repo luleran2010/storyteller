@@ -1,0 +1,61 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:48ccff218387::co2}}",
+ "value": "476127.199080",
+ "unit": "tCO2",
+ "label": "Lifetime CO2 per engine",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11_use_phase v3",
+  "scope": "cat11",
+  "basis": "calculated",
+  "entity": "W-32DF"
+ },
+ "status": "current",
+ "sources": [
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "co2",
+  "kind": "calculated",
+  "formula": "fuel x ((1 - s) x EF_MGO + s x EF_LNG)",
+  "reference": "Methodology note v3, section Reporting boundary and calculation method",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "fuel",
+    "label": "Lifetime fuel consumption per engine (diesel-equivalent)",
+    "marker": "{{cat11_use_phase:48ccff218387::fuel}}"
+   },
+   {
+    "id": "lng_share",
+    "label": "LNG share, baseline scenario",
+    "marker": "{{cat11_use_phase:48ccff218387::lng_share}}"
+   },
+   {
+    "id": "ef_mgo",
+    "label": "Emission factor MGO",
+    "marker": "{{cat11_use_phase:48ccff218387::ef_mgo}}"
+   },
+   {
+    "id": "ef_lng",
+    "label": "Emission factor LNG",
+    "marker": "{{cat11_use_phase:48ccff218387::ef_lng}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "co2e_per_engine",
+    "label": "Lifetime CO2e per W-32DF engine, container"
+   }
+  ]
+ }
+}

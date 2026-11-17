@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F4.natural_gas}}",
+ "value": "2300",
+ "unit": "MWh",
+ "label": "F4 natural gas",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F4.natural_gas_mwh"
+ ],
+ "step": {
+  "id": "F4.natural_gas",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F4.natural_gas_mwh"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+    "locator": "Sheet1, Natural gas (MWh)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "Natural gas (MWh): 2300"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F4.scope1",
+    "label": "F4 Scope 1"
+   }
+  ]
+ }
+}

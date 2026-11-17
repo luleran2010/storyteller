@@ -902,6 +902,15 @@
  {
   "project_id": "AR2025",
   "object_kind": "trace",
+  "object_id": "cat11_use_phase:215b4ccbcd41",
+  "origin": "derived",
+  "reason": "evidence sustainability/archive/methodology_note_cat11_v2.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T15:23:50+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "trace",
   "object_id": "cat11_use_phase:27d4373de219",
   "origin": "derived",
   "reason": "evidence sustainability/methodology_note_cat11_v3.md",
@@ -961,6 +970,15 @@
   "reason": "evidence sustainability/methodology_note_cat11_v3.md",
   "added_by": "system",
   "added_at": "2026-11-16T19:46:11+00:00"
+ },
+ {
+  "project_id": "AR2025",
+  "object_kind": "trace",
+  "object_id": "cat11_use_phase:48ccff218387",
+  "origin": "derived",
+  "reason": "evidence sustainability/methodology_note_cat11_v3.md",
+  "added_by": "system",
+  "added_at": "2026-11-17T15:24:00+00:00"
  },
  {
   "project_id": "AR2025",

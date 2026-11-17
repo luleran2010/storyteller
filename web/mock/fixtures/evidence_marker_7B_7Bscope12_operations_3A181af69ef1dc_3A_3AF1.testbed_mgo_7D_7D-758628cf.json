@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F1.testbed_mgo}}",
+ "value": "2900",
+ "unit": "t",
+ "label": "F1 test-bed fuel MGO",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F1.testbed_mgo_t"
+ ],
+ "step": {
+  "id": "F1.testbed_mgo",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F1.testbed_mgo_t"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+    "locator": "Sheet1, Test-bed fuel MGO (t)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "Test-bed fuel MGO (t): 2900"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F1.scope1",
+    "label": "F1 Scope 1"
+   }
+  ]
+ }
+}

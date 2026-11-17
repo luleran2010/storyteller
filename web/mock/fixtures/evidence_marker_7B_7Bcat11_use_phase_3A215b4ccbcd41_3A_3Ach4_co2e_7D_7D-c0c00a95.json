@@ -1,0 +1,61 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:215b4ccbcd41::ch4_co2e}}",
+ "value": "32291.280",
+ "unit": "tCO2e",
+ "label": "Lifetime methane slip per engine (CO2e)",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11_use_phase v2",
+  "scope": "cat11",
+  "basis": "what_if",
+  "entity": "W-32DF"
+ },
+ "status": "superseded",
+ "sources": [
+  "rnd/FAT_report_W-32DF.md",
+  "sustainability/archive/methodology_note_cat11_v2.md",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "ch4_co2e",
+  "kind": "calculated",
+  "formula": "energy x s x slip[g/kWh] / 1e6 x GWP100",
+  "reference": "Methodology note v3, section Reporting boundary and calculation method",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "energy",
+    "label": "Lifetime energy output per engine",
+    "marker": "{{cat11_use_phase:215b4ccbcd41::energy}}"
+   },
+   {
+    "id": "lng_share",
+    "label": "LNG share, baseline scenario",
+    "marker": "{{cat11_use_phase:215b4ccbcd41::lng_share}}"
+   },
+   {
+    "id": "methane_slip",
+    "label": "Methane slip W-32DF",
+    "marker": "{{cat11_use_phase:215b4ccbcd41::methane_slip}}"
+   },
+   {
+    "id": "gwp_ch4",
+    "label": "GWP100 of methane",
+    "marker": "{{cat11_use_phase:215b4ccbcd41::gwp_ch4}}"
+   }
+  ],
+  "used_by": [
+   {
+    "id": "co2e_per_engine",
+    "label": "Lifetime CO2e per W-32DF engine, container"
+   }
+  ]
+ }
+}

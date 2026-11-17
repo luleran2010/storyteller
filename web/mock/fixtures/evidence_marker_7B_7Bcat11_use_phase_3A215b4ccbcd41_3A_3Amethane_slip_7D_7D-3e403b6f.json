@@ -1,0 +1,58 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:215b4ccbcd41::methane_slip}}",
+ "value": "3.0",
+ "unit": "g CH4/kWh",
+ "label": "Methane slip W-32DF",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "what_if",
+  "entity": "W-32DF"
+ },
+ "status": "current",
+ "sources": [
+  "rnd/FAT_report_W-32DF.md",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact product.W-32DF.methane_slip"
+ ],
+ "step": {
+  "id": "methane_slip",
+  "kind": "input",
+  "formula": null,
+  "reference": "Methodology note v3, section Emission factors and fuel scenarios",
+  "notes": [
+   "fact product.W-32DF.methane_slip"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_cat11_v3.md",
+    "locator": "Emission factors and fuel scenarios, line 105",
+    "status": "current",
+    "doc_date": "2025-09-30",
+    "quote": "| LNG | 2.75 | 3.0 g CH4/kWh (W-32DF) | 29.8 |"
+   },
+   {
+    "source": "rnd/FAT_report_W-32DF.md",
+    "locator": "line 10",
+    "status": "current",
+    "doc_date": "2025-05-20",
+    "quote": "methane slip in gas mode was recorded at 3.0 g CH4/kWh"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "ch4_co2e",
+    "label": "Lifetime methane slip per engine (CO2e)"
+   }
+  ]
+ }
+}

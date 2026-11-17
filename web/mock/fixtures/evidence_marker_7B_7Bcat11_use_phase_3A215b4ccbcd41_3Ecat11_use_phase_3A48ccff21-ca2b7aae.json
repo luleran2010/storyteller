@@ -1,0 +1,25 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:48ccff218387::co2e_total}}",
+ "value": "-32378.943240",
+ "unit": "tCO2e",
+ "label": "Change in Lifetime CO2e, 1 x W-32DF, container",
+ "mode": "delta",
+ "qualifiers": {
+  "method": "cat11_use_phase v2 -> cat11_use_phase v3",
+  "entity": "W-32DF",
+  "basis": "what_if",
+  "scope": "cat11",
+  "period": "2025"
+ },
+ "status": "current",
+ "sources": [
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv",
+  "sustainability/archive/methodology_note_cat11_v2.md",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": true,
+ "notes": []
+}

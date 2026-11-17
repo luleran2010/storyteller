@@ -93,7 +93,9 @@ export function mockHandler(state = createMockState()) {
     const url = new URL(req.url ?? '/', 'http://mock')
     if (!url.pathname.startsWith('/api/')) return next()
     const path = url.pathname
-    const pq = path + url.search
+    // canonical query (the recorder writes values with encodeURIComponent; browsers use + for spaces)
+    const params = [...url.searchParams].map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')
+    const pq = path + (params ? `?${params}` : '')
     const method = req.method ?? 'GET'
     const token = /st_session=([^;]+)/.exec(req.headers.cookie ?? '')?.[1]
     const user = token ? (users().find(u => u.id === state.sessions.get(token)) as Json | undefined) : undefined
@@ -180,6 +182,17 @@ export function mockHandler(state = createMockState()) {
         return res.end()
       }
       if (path === '/api/chat/feedback') return send(res, 200, { ok: true })
+      const marker = url.searchParams.get('marker') ?? ''
+      if (path === '/api/evidence' && marker.startsWith('flag:')) {   // flags of in-memory turns
+        const [owner, flagId] = marker.slice(5).split('/')
+        for (const c of state.conversations.values()) {
+          const turn = c.turns.find(t => t.id === owner)
+          const flags = ((turn?.done as Json | null)?.consistency as { flags?: Json[] } | undefined)?.flags ?? []
+          const f = flags.find(x => x.id === flagId)
+          if (f) return send(res, 200, { kind: 'flag', owner, ...f })
+        }
+        return problem(res, 404, 'Not found', `unknown flag ${marker}`)
+      }
 
       // -- everything else: recorded fixtures --------------------------------------------------------------------
       if (method === 'GET') {

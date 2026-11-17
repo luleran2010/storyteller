@@ -1,0 +1,54 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:48ccff218387::lng_share}}",
+ "value": "40",
+ "unit": "%",
+ "label": "LNG share, baseline scenario",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "assumption",
+  "entity": "W-32DF"
+ },
+ "status": "current",
+ "sources": [
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact assumption.lng_share.baseline"
+ ],
+ "step": {
+  "id": "lng_share",
+  "kind": "input",
+  "formula": null,
+  "reference": "Methodology note v3, section Emission factors and fuel scenarios",
+  "notes": [
+   "fact assumption.lng_share.baseline"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_cat11_v3.md",
+    "locator": "line 110",
+    "status": "current",
+    "doc_date": "2025-09-30",
+    "quote": "Baseline Scenario:** Assumes a 40% LNG share"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "co2",
+    "label": "Lifetime CO2 per engine"
+   },
+   {
+    "id": "ch4_co2e",
+    "label": "Lifetime methane slip per engine (CO2e)"
+   }
+  ]
+ }
+}

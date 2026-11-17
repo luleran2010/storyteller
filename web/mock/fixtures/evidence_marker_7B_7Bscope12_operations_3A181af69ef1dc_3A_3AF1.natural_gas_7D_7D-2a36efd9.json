@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F1.natural_gas}}",
+ "value": "18500",
+ "unit": "MWh",
+ "label": "F1 natural gas",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F1.natural_gas_mwh"
+ ],
+ "step": {
+  "id": "F1.natural_gas",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F1.natural_gas_mwh"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+    "locator": "Sheet1, Natural gas (MWh)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "Natural gas (MWh): 18500"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F1.scope1",
+    "label": "F1 Scope 1"
+   }
+  ]
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::ef_mgo}}",
+ "value": "3.206",
+ "unit": "tCO2/t",
+ "label": "Emission factor test-bed fuel (MGO)",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12 v1",
+  "scope": "scope12",
+  "basis": "default_factor"
+ },
+ "status": "current",
+ "sources": [
+  "sustainability/methodology_note_scope12_operations.md"
+ ],
+ "step_kind": "factor",
+ "is_change": false,
+ "notes": [
+  "fact emission_factor.mgo|scope=scope12"
+ ],
+ "step": {
+  "id": "ef_mgo",
+  "kind": "factor",
+  "formula": null,
+  "reference": "Methodology note Scope 1 and 2, section Emission factors",
+  "notes": [
+   "fact emission_factor.mgo|scope=scope12"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_scope12_operations.md",
+    "locator": "Emission Factor Reference Table, line 92",
+    "status": "current",
+    "doc_date": "2025-10-01",
+    "quote": "| Test-bed Fuel (MGO) | t | 3.206 tCO2/t | Fuel Specification |"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F1.scope1",
+    "label": "F1 Scope 1"
+   },
+   {
+    "id": "F2.scope1",
+    "label": "F2 Scope 1"
+   },
+   {
+    "id": "F3.scope1",
+    "label": "F3 Scope 1"
+   },
+   {
+    "id": "F4.scope1",
+    "label": "F4 Scope 1"
+   },
+   {
+    "id": "F5.scope1",
+    "label": "F5 Scope 1"
+   },
+   {
+    "id": "F6.scope1",
+    "label": "F6 Scope 1"
+   }
+  ]
+ }
+}

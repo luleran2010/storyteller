@@ -67,15 +67,20 @@ for (const f of streamFiles) {
   for (const m of text.matchAll(/\{\{[^{}]+\}\}|\[[^\[\]\n#;"]+?\.[A-Za-z0-9]{2,5}(?:#[^\[\]\n"]*)?\]/g)) {
     if (!/^\{\{\s*F\d+\s*\}\}$/.test(m[0])) markers.add(m[0])
   }
-  for (const m of text.matchAll(/"id": "(s\d+-C\d)"/g)) markers.add(`flag:${f.replace('.sse', '')}/${m[1]}`)
 }
+// (sentence-flag evidence is answered by the mock from its in-memory turns, so flags are not recorded here)
 const extra = (process.env.MARKERS ?? '').split('\n').filter(Boolean)
-for (const m of [...markers, ...extra]) {
+// walk the evidence panel's links: depends-on steps down to the inputs, and each evidence document location
+async function evidence(m, depth) {
   const body = await record(`/api/evidence?marker=${encodeURIComponent(m)}`)
-  // the panel's depends-on links walk one level down
-  for (const d of body?.step?.depends_on ?? []) await record(`/api/evidence?marker=${encodeURIComponent(d.marker)}`)
-  for (const s of body?.sources ?? []) await record(`/api/evidence?marker=${encodeURIComponent(`[${s}]`)}`)
+  if (!body || recorded.size > 600) return
+  for (const e of [...(body.step?.evidence ?? []), ...(body.fact?.evidence ?? [])]) {
+    await record(`/api/evidence?marker=${encodeURIComponent(`[${e.source}${e.locator ? `#${e.locator}` : ''}]`)}`)
+  }
+  for (const s of body.sources ?? []) await record(`/api/evidence?marker=${encodeURIComponent(`[${s}]`)}`)
+  if (depth < 6) for (const d of body.step?.depends_on ?? []) await evidence(d.marker, depth + 1)
 }
+for (const m of [...markers, ...extra]) await evidence(m, 0)
 
 const calcs = (await call('GET', '/api/calcs')).body
 const overview = (await call('GET', '/api/overview')).body

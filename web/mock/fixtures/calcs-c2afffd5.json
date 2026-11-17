@@ -1,5 +1,65 @@
 [
  {
+  "trace_id": "cat11_use_phase:48ccff218387",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "1",
+   "methodology": "v3"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "506111.959080",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "506111.959080",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "reported",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T15:24:00+00:00"
+ },
+ {
+  "trace_id": "cat11_use_phase:215b4ccbcd41",
+  "module": "cat11_use_phase",
+  "module_version": "1.0/v3",
+  "params": {
+   "product": "W-32DF",
+   "segment": "container",
+   "scenario": "baseline",
+   "units": "1",
+   "methodology": "v2"
+  },
+  "headline": {
+   "co2e_total": {
+    "id": "co2e_total",
+    "value": "538490.902320",
+    "unit": "tCO2e"
+   },
+   "co2e_per_engine": {
+    "id": "co2e_per_engine",
+    "value": "538490.902320",
+    "unit": "tCO2e"
+   }
+  },
+  "period": "2025",
+  "scope": "cat11",
+  "scenario": "what_if",
+  "project": null,
+  "status": "current",
+  "created_at": "2026-11-17T15:23:50+00:00"
+ },
+ {
   "trace_id": "fueleu_vessel:831c71d13eb4",
   "module": "fueleu_vessel",
   "module_version": "1.4/2023/1805",

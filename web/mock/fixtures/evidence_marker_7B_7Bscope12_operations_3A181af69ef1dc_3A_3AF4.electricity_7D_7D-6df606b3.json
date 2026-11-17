@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F4.electricity}}",
+ "value": "5400",
+ "unit": "MWh",
+ "label": "F4 purchased electricity",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F4.electricity_mwh"
+ ],
+ "step": {
+  "id": "F4.electricity",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F4.electricity_mwh"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
+    "locator": "Sheet1, Electricity purchased (MWh)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "Electricity purchased (MWh): 5400"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F4.scope2",
+    "label": "F4 Scope 2 (location-based)"
+   }
+  ]
+ }
+}

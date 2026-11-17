@@ -1,0 +1,40 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:48ccff218387::units}}",
+ "value": "1",
+ "unit": "units",
+ "label": "Units",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11_use_phase v3",
+  "scope": "cat11",
+  "basis": "assumption",
+  "entity": "W-32DF"
+ },
+ "status": "current",
+ "sources": [],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "request parameter"
+ ],
+ "step": {
+  "id": "units",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "request parameter"
+  ],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "co2e_total",
+    "label": "Lifetime CO2e, 1 x W-32DF, container"
+   }
+  ]
+ }
+}

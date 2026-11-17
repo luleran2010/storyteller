@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::grid.IT}}",
+ "value": "0.25",
+ "unit": "tCO2/MWh",
+ "label": "Grid factor IT",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12 v1",
+  "scope": "scope12",
+  "basis": "default_factor"
+ },
+ "status": "current",
+ "sources": [
+  "sustainability/methodology_note_scope12_operations.md"
+ ],
+ "step_kind": "factor",
+ "is_change": false,
+ "notes": [
+  "fact emission_factor.grid_IT|scope=scope12"
+ ],
+ "step": {
+  "id": "grid.IT",
+  "kind": "factor",
+  "formula": null,
+  "reference": "Methodology note Scope 1 and 2, section Emission factors",
+  "notes": [
+   "fact emission_factor.grid_IT|scope=scope12"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_scope12_operations.md",
+    "locator": "Emission Factor Reference Table, line 95",
+    "status": "current",
+    "doc_date": "2025-10-01",
+    "quote": "| Italy (IT) Grid | MWh | 0.25 tCO2/MWh | National Grid Factor |"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F4.scope2",
+    "label": "F4 Scope 2 (location-based)"
+   }
+  ]
+ }
+}

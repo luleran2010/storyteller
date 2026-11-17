@@ -1,0 +1,83 @@
+import { expect, test } from '@playwright/test'
+import { login } from './helpers'
+
+test.beforeEach(async ({ request }) => {
+  await request.post('/api/__mock/state', { data: { delay: 1, reset: true } })
+})
+
+async function ask(page: import('@playwright/test').Page, q: string) {
+  await page.getByTestId('chat-input').fill(q)
+  await page.getByTestId('send').click()
+}
+
+test('a recorded stream with a repair and sentence flags renders the underline and messages', async ({ page }) => {
+  await login(page, 'anna', '/chat')
+  await ask(page, 'How did Category 11 change between methodology v2 and v3?')
+  const answer = page.getByTestId('answer').last()
+  await expect(answer.getByTestId('flag-note')).toBeVisible()
+  await expect(answer.locator('.flagged').first()).toBeVisible()
+  await expect(answer.locator('.st-what_if').first()).toContainText('what-if')
+  await expect(page).toHaveURL(/\/chat\/[a-z0-9-]+/)
+  // the tooltip gives the check message
+  await answer.locator('.flag-btn').hover()
+  await expect(page.getByRole('tooltip')).toContainText('C1')
+  await expect(page.getByRole('tooltip')).toContainText('across different methods')
+  // clicking opens the flag in the evidence panel, with "flag is wrong" feedback
+  await answer.locator('.flag-btn').click()
+  await expect(page.getByTestId('evidence-title')).toContainText('Sentence flag · C1')
+  await page.getByTestId('flag-wrong').click()
+  await expect(page.getByTestId('flag-wrong')).toBeDisabled()
+  // no raw marker is ever shown
+  await expect(answer).not.toContainText('{{')
+})
+
+test('clicking a number walks down to the source document and back', async ({ page }) => {
+  await login(page, 'anna', '/chat')
+  await ask(page, 'What is the Scope 1 and Scope 2 total for 2025?')
+  const answer = page.getByTestId('answer').last()
+  await expect(answer.locator('.cite-value').first()).toHaveText('18,594 tCO2e')
+  await answer.locator('.cite-value').first().hover()
+  await expect(page.getByRole('tooltip')).toContainText('scope12_operations v1')
+  await answer.locator('.cite-value').first().click()
+  const panel = page.getByTestId('evidence-panel')
+  await expect(page.getByTestId('evidence-title')).toContainText('Scope 1 emissions')
+  await expect(page).toHaveURL(/ev=/)
+  await panel.getByTestId('depends-on').filter({ hasText: 'F1 Scope 1' }).click()
+  await expect(page.getByTestId('evidence-title')).toHaveText('F1 Scope 1')
+  await panel.getByTestId('depends-on').filter({ hasText: 'F1 natural gas' }).click()
+  await expect(page.getByTestId('evidence-title')).toHaveText('F1 natural gas')
+  await expect(panel).toContainText('Natural gas (MWh): 18500')
+  await panel.locator('.card').first().click()
+  await expect(page.getByTestId('evidence-title')).toContainText('energy_F1_Ostrobothnia')
+  await expect(panel).toContainText('current')
+  // back-stack: document -> input -> site -> headline
+  for (const title of ['F1 natural gas', 'F1 Scope 1', 'Scope 1 emissions']) {
+    await page.getByTestId('evidence-back').click()
+    await expect(page.getByTestId('evidence-title')).toContainText(title)
+  }
+})
+
+test('stop aborts the running answer and re-enables the input', async ({ page, request }) => {
+  await login(page, 'anna', '/chat')
+  await request.post('/api/__mock/state', { data: { delay: 200 } })
+  await ask(page, 'What is the Scope 1 total?')
+  await expect(page.getByTestId('chat-input')).toBeDisabled()
+  await page.getByTestId('stop').click()
+  await expect(page.getByTestId('answer').last()).toContainText('Stopped')
+  await expect(page.getByTestId('chat-input')).toBeEnabled()
+})
+
+test('a project focus sets the conversation scope; the admin role cannot chat', async ({ page }) => {
+  await login(page, 'sara', '/chat?focus=project:T1')
+  await expect(page.getByTestId('focus-chip')).toContainText('Tender T1')
+  await ask(page, 'What is the Scope 1 total?')
+  await expect(page.getByTestId('answer').last().locator('.cite-value').first()).toBeVisible()
+  await page.getByTestId('conv-filter').selectOption('T1')
+  await expect(page.locator('.conv-list li')).toHaveCount(1)
+
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByTestId('login-admin').click()
+  await expect(page.getByTestId('user-name')).toHaveText('Admin')
+  await page.goto('/chat')
+  await expect(page.getByTestId('chat-input')).toBeDisabled()
+})

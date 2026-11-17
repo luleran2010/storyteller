@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F3.renewable}}",
+ "value": "18",
+ "unit": "%",
+ "label": "F3 renewable share",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F3_Gdansk_Assembly_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F3.renewable_pct"
+ ],
+ "step": {
+  "id": "F3.renewable",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F3.renewable_pct"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
+    "locator": "Sheet1, of which renewable (%)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "of which renewable (%): 18"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F3.scope2",
+    "label": "F3 Scope 2 (location-based)"
+   }
+  ]
+ }
+}

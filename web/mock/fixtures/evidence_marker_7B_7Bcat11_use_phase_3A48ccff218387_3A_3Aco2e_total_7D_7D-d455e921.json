@@ -1,0 +1,46 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:48ccff218387::co2e_total}}",
+ "value": "506111.959080",
+ "unit": "tCO2e",
+ "label": "Lifetime CO2e, 1 x W-32DF, container",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11_use_phase v3",
+  "scope": "cat11",
+  "basis": "calculated",
+  "entity": "W-32DF"
+ },
+ "status": "current",
+ "sources": [
+  "rnd/FAT_report_W-32DF.md",
+  "rnd/testbed_W-32DF_FAT.csv",
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "calculated",
+ "is_change": false,
+ "notes": [],
+ "step": {
+  "id": "co2e_total",
+  "kind": "calculated",
+  "formula": "co2e_per_engine x units",
+  "reference": "Methodology note v3, section Reporting boundary and calculation method",
+  "notes": [],
+  "evidence": [],
+  "alternatives": [],
+  "depends_on": [
+   {
+    "id": "co2e_per_engine",
+    "label": "Lifetime CO2e per W-32DF engine, container",
+    "marker": "{{cat11_use_phase:48ccff218387::co2e_per_engine}}"
+   },
+   {
+    "id": "units",
+    "label": "Units",
+    "marker": "{{cat11_use_phase:48ccff218387::units}}"
+   }
+  ],
+  "used_by": []
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F2.electricity}}",
+ "value": "12800",
+ "unit": "MWh",
+ "label": "F2 purchased electricity",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F2_Saimaa_Components_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F2.electricity_mwh"
+ ],
+ "step": {
+  "id": "F2.electricity",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F2.electricity_mwh"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+    "locator": "Sheet1, Electricity purchased (MWh)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "Electricity purchased (MWh): 12800"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F2.scope2",
+    "label": "F2 Scope 2 (location-based)"
+   }
+  ]
+ }
+}

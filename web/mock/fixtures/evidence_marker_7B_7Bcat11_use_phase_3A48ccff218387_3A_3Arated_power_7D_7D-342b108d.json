@@ -1,0 +1,50 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:48ccff218387::rated_power}}",
+ "value": "8.6",
+ "unit": "MW",
+ "label": "Rated power W-32DF",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "reported",
+  "entity": "W-32DF"
+ },
+ "status": "current",
+ "sources": [
+  "sustainability/methodology_note_cat11_v3.md"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact product.W-32DF.rated_mw"
+ ],
+ "step": {
+  "id": "rated_power",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact product.W-32DF.rated_mw"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/methodology_note_cat11_v3.md",
+    "locator": "Purpose and scope, line 36",
+    "status": "current",
+    "doc_date": "2025-09-30",
+    "quote": "| W-32DF | 8.6 MW | Dual-Fuel (MGO/LNG) | 30 |"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "energy",
+    "label": "Lifetime energy output per engine"
+   }
+  ]
+ }
+}

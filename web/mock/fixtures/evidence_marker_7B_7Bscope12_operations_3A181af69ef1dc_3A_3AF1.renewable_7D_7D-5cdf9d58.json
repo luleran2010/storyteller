@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F1.renewable}}",
+ "value": "62",
+ "unit": "%",
+ "label": "F1 renewable share",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F1.renewable_pct"
+ ],
+ "step": {
+  "id": "F1.renewable",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F1.renewable_pct"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
+    "locator": "Sheet1, of which renewable (%)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "of which renewable (%): 62"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F1.scope2",
+    "label": "F1 Scope 2 (location-based)"
+   }
+  ]
+ }
+}

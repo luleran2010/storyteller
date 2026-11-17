@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F2.renewable}}",
+ "value": "45",
+ "unit": "%",
+ "label": "F2 renewable share",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F2_Saimaa_Components_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F2.renewable_pct"
+ ],
+ "step": {
+  "id": "F2.renewable",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F2.renewable_pct"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+    "locator": "Sheet1, of which renewable (%)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "of which renewable (%): 45"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F2.scope2",
+    "label": "F2 Scope 2 (location-based)"
+   }
+  ]
+ }
+}

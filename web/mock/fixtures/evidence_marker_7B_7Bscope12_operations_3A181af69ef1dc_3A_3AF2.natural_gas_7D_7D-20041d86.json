@@ -1,0 +1,49 @@
+{
+ "kind": "trace",
+ "marker": "{{scope12_operations:181af69ef1dc::F2.natural_gas}}",
+ "value": "6200",
+ "unit": "MWh",
+ "label": "F2 natural gas",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "scope12_operations v1",
+  "scope": "scope12",
+  "basis": "reported"
+ },
+ "status": "current",
+ "sources": [
+  "facilities/energy_F2_Saimaa_Components_2025.xlsx"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact facility.F2.natural_gas_mwh"
+ ],
+ "step": {
+  "id": "F2.natural_gas",
+  "kind": "input",
+  "formula": null,
+  "reference": null,
+  "notes": [
+   "fact facility.F2.natural_gas_mwh"
+  ],
+  "evidence": [
+   {
+    "source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
+    "locator": "Sheet1, Natural gas (MWh)",
+    "status": "current",
+    "doc_date": null,
+    "quote": "Natural gas (MWh): 6200"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "F2.scope1",
+    "label": "F2 Scope 1"
+   }
+  ]
+ }
+}

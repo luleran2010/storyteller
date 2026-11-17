@@ -1,0 +1,50 @@
+{
+ "kind": "trace",
+ "marker": "{{cat11_use_phase:215b4ccbcd41::lifetime}}",
+ "value": "25",
+ "unit": "yr",
+ "label": "Lifetime, container segment",
+ "mode": "value",
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v2",
+  "scope": "cat11",
+  "basis": "what_if",
+  "entity": "W-32DF"
+ },
+ "status": "superseded",
+ "sources": [
+  "sustainability/archive/methodology_note_cat11_v2.md"
+ ],
+ "step_kind": "input",
+ "is_change": false,
+ "notes": [
+  "fact assumption.container.lifetime"
+ ],
+ "step": {
+  "id": "lifetime",
+  "kind": "input",
+  "formula": null,
+  "reference": "Methodology note v3, section Use-phase assumptions by segment",
+  "notes": [
+   "fact assumption.container.lifetime"
+  ],
+  "evidence": [
+   {
+    "source": "sustainability/archive/methodology_note_cat11_v2.md",
+    "locator": "Use-phase assumptions by segment, line 84",
+    "status": "superseded",
+    "doc_date": "2024-03-15",
+    "quote": "| Container Vessels | 6000 running hours per year | 70% | 25 years |"
+   }
+  ],
+  "alternatives": [],
+  "depends_on": [],
+  "used_by": [
+   {
+    "id": "energy",
+    "label": "Lifetime energy output per engine"
+   }
+  ]
+ }
+}
