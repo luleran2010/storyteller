@@ -1,0 +1,18 @@
+{
+ "id": "unsupported_claim:C02:sales/tender_answer_Kvarken_DRAFT.md",
+ "type": "unsupported_claim",
+ "status": "resolved",
+ "severity": "high",
+ "fact_key": "claim.C02",
+ "entity_id": "C02",
+ "project_id": null,
+ "summary": "tender_answer [sales/tender_answer_Kvarken_DRAFT.md] uses claim C02 ('W-32DF is a zero-emission ready engine.'), which the claim register marks rejected.",
+ "details_json": "{\"doc\": \"sales/tender_answer_Kvarken_DRAFT.md\", \"claim\": \"C02\", \"status\": \"rejected\"}",
+ "fingerprint": "4f12ff14cf9784a2",
+ "created_at": "2026-11-16T21:58:04+00:00",
+ "updated_at": "2026-11-16T21:58:41+00:00",
+ "resolved_by": "system",
+ "resolved_at": "2026-11-16T21:58:41+00:00",
+ "resolution": "no longer detected",
+ "affected_traces": []
+}

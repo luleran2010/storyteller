@@ -1,0 +1,37 @@
+{
+ "key": "assumption.power_plant.lifetime",
+ "value": "30",
+ "unit": "yr",
+ "rule": "assumption.*",
+ "project": null,
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "assumption"
+ },
+ "evidence": [
+  {
+   "source": "sustainability/methodology_note_cat11_v3.md",
+   "locator": "Use-phase assumptions by segment, line 84",
+   "status": "current",
+   "doc_date": "2025-09-30",
+   "quote": "| Power Plants | 4000 | 80% | 30 |"
+  }
+ ],
+ "alternatives": [
+  {
+   "value": "25",
+   "unit": "yr",
+   "evidence": {
+    "source": "sustainability/archive/methodology_note_cat11_v2.md",
+    "locator": "Use-phase assumptions by segment, line 86",
+    "status": "superseded",
+    "doc_date": "2024-03-15",
+    "quote": "| Power Plants | 4000 running hours per year | 80% | 25 years |"
+   },
+   "reason": "superseded: Superseded by sustainability/methodology_note_cat11_v3.md (v3 replaces v2)"
+  }
+ ],
+ "conflicts": []
+}

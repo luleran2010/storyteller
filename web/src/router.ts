@@ -18,6 +18,7 @@ const routes = [
   { path: '/chat/:id?', name: 'chat', component: () => import('@/views/ChatView.vue') },
   { path: '/claims', name: 'claims', component: () => import('@/views/ClaimsView.vue') },
   { path: '/settings', name: 'settings', component: () => import('@/views/SettingsView.vue') },
+  { path: '/audit', name: 'audit', component: () => import('@/views/AuditView.vue') },
   { path: '/:rest(.*)*', redirect: '/' },
 ]
 

@@ -1,0 +1,42 @@
+{
+ "key": "supplier.S37.pcf",
+ "value": "1.07",
+ "unit": "tCO2e/t",
+ "rule": "supplier.pcf",
+ "project": null,
+ "qualifiers": {
+  "period": "2025",
+  "scope": "cat1",
+  "basis": "reported"
+ },
+ "evidence": [
+  {
+   "source": "procurement/EPD_summary_S37.md",
+   "locator": "Environmental performance results, line 53",
+   "status": "current",
+   "doc_date": "2025-03-10",
+   "quote": "| **Total** | **Cradle-to-Gate (A1-A3)** | **1.07** |"
+  }
+ ],
+ "alternatives": [
+  {
+   "value": "1.22",
+   "unit": "tCO2e/t",
+   "evidence": {
+    "source": "procurement/questionnaires/S37_carbon_questionnaire.xlsx",
+    "locator": "Questionnaire, Carbon footprint, cradle-to-gate",
+    "status": "current",
+    "doc_date": null,
+    "quote": "Carbon footprint, cradle-to-gate: 1.22; Unit: tCO2e/t"
+   },
+   "reason": "epd preferred over questionnaire (source rule supplier.pcf)"
+  }
+ ],
+ "conflicts": [
+  {
+   "value": "1.22",
+   "unit": "tCO2e/t",
+   "source": "procurement/questionnaires/S37_carbon_questionnaire.xlsx"
+  }
+ ]
+}

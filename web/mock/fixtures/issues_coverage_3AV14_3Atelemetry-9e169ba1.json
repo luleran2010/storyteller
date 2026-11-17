@@ -1,0 +1,18 @@
+{
+ "id": "coverage:V14:telemetry",
+ "type": "coverage",
+ "status": "open",
+ "severity": "medium",
+ "fact_key": null,
+ "entity_id": "V14",
+ "project_id": null,
+ "summary": "telemetry for V14 [fleet/telemetry/V14_Archipelago_Dawn_2025.csv]: 9 of 12 months in 2025; missing 2025-02, 2025-03, 2025-04.",
+ "details_json": "{\"present\": 9, \"expected\": 12, \"missing\": [\"2025-02\", \"2025-03\", \"2025-04\"], \"doc\": \"fleet/telemetry/V14_Archipelago_Dawn_2025.csv\"}",
+ "fingerprint": "c7de30c8d709ef0f",
+ "created_at": "2026-11-16T21:50:46+00:00",
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "resolved_by": null,
+ "resolved_at": null,
+ "resolution": null,
+ "affected_traces": []
+}

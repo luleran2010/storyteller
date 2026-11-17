@@ -1,0 +1,18 @@
+{
+ "id": "conflict:assumption.power_plant.lifetime",
+ "type": "conflict",
+ "status": "resolved",
+ "severity": "medium",
+ "fact_key": "assumption.power_plant.lifetime",
+ "entity_id": "power_plant",
+ "project_id": null,
+ "summary": "assumption.power_plant.lifetime: customer_email [sales/email_customer_K4_W-26.eml] says 25 yr; customer_email [sales/email_customer_K5_W-20.eml] says 25 yr; methodology_note [sustainability/methodology_note_cat11_v3.md] says 30 yr. Used: 30 yr (source rule assumption.*).",
+ "details_json": "{\"winner\": {\"value\": \"30\", \"unit\": \"yr\", \"doc\": \"sustainability/methodology_note_cat11_v3.md\"}, \"competing\": [{\"value\": \"25\", \"unit\": \"yr\", \"doc\": \"sales/email_customer_K4_W-26.eml\", \"quote\": \"- Vessel lifetime: 25 years\"}, {\"value\": \"25\", \"unit\": \"yr\", \"doc\": \"sales/email_customer_K5_W-20.eml\", \"quote\": \"the total lifetime emission of 80,618 tCO2e per engine over a 25-year period are correct based on the methodology v3.\"}], \"rule\": \"assumption.*\"}",
+ "fingerprint": "809bd9cb4fcfe6f7",
+ "created_at": "2026-11-16T21:50:46+00:00",
+ "updated_at": "2026-11-16T21:57:05+00:00",
+ "resolved_by": "system",
+ "resolved_at": "2026-11-16T21:57:05+00:00",
+ "resolution": "no longer detected",
+ "affected_traces": []
+}

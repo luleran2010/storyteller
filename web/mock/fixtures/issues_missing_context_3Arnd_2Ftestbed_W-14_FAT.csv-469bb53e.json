@@ -1,0 +1,18 @@
+{
+ "id": "missing_context:rnd/testbed_W-14_FAT.csv",
+ "type": "missing_context",
+ "status": "open",
+ "severity": "medium",
+ "fact_key": null,
+ "entity_id": "W-14",
+ "project_id": null,
+ "summary": "[rnd/testbed_W-14_FAT.csv] lacks Fuel, Std, which 8 of 10 testbed_data files state; its values cannot be interpreted without them.",
+ "details_json": "{\"doc\": \"rnd/testbed_W-14_FAT.csv\", \"missing_columns\": [\"fuel\", \"std\"], \"table\": \"testbed_data\"}",
+ "fingerprint": "477c705a265f49ad",
+ "created_at": "2026-11-16T21:58:04+00:00",
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "resolved_by": null,
+ "resolved_at": null,
+ "resolution": null,
+ "affected_traces": []
+}

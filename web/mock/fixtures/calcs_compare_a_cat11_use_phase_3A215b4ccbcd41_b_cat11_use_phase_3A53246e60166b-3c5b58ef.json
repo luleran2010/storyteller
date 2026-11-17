@@ -8,10 +8,10 @@
    "change": "-31540.549320",
    "unit": "tCO2e",
    "qualifiers": {
-    "method": "cat11_use_phase v2 -> cat11_use_phase v3",
-    "entity": "W-32DF -> W-38",
-    "basis": "what_if",
     "scope": "cat11",
+    "entity": "W-32DF -> W-38",
+    "method": "cat11_use_phase v2 -> cat11_use_phase v3",
+    "basis": "what_if",
     "period": "2025"
    },
    "marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:53246e60166b::co2e_total}}"
@@ -22,10 +22,10 @@
    "change": "-31540.549320",
    "unit": "tCO2e",
    "qualifiers": {
-    "method": "cat11_use_phase v2 -> cat11_use_phase v3",
-    "entity": "W-32DF -> W-38",
-    "basis": "what_if",
     "scope": "cat11",
+    "entity": "W-32DF -> W-38",
+    "method": "cat11_use_phase v2 -> cat11_use_phase v3",
+    "basis": "what_if",
     "period": "2025"
    },
    "marker": "{{cat11_use_phase:215b4ccbcd41>cat11_use_phase:53246e60166b::co2e_per_engine}}"

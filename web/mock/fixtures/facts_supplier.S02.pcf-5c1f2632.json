@@ -1,0 +1,49 @@
+{
+ "key": "supplier.S02.pcf",
+ "value": "1.44",
+ "unit": "tCO2e/t",
+ "rule": "supplier.pcf",
+ "project": null,
+ "qualifiers": {
+  "period": "2025",
+  "scope": "cat1",
+  "basis": "reported"
+ },
+ "evidence": [
+  {
+   "source": "procurement/EPD_summary_S02.md",
+   "locator": "Global Warming Potential (GWP) Results, line 50",
+   "status": "current",
+   "doc_date": "2025-03-10",
+   "quote": "| **Total** | **Cradle-to-Gate (A1-A3)** | **1.44** |"
+  },
+  {
+   "source": "procurement/questionnaires/S02_carbon_questionnaire.xlsx",
+   "locator": "Questionnaire, Carbon footprint, cradle-to-gate",
+   "status": "current",
+   "doc_date": null,
+   "quote": "Carbon footprint, cradle-to-gate: 1.44; Unit: tCO2e/t"
+  }
+ ],
+ "alternatives": [
+  {
+   "value": "1.61",
+   "unit": "tCO2e/t",
+   "evidence": {
+    "source": "procurement/email_S02_footprint.eml",
+    "locator": null,
+    "status": "current",
+    "doc_date": "2025-10-09",
+    "quote": "I would like to confirm that we have received the cradle-to-gate carbon footprint figure of 1.61 tCO2e/t for the castings."
+   },
+   "reason": "epd preferred over supplier_email (source rule supplier.pcf)"
+  }
+ ],
+ "conflicts": [
+  {
+   "value": "1.61",
+   "unit": "tCO2e/t",
+   "source": "procurement/email_S02_footprint.eml"
+  }
+ ]
+}

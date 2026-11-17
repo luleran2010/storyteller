@@ -1,0 +1,18 @@
+{
+ "id": "coverage:V20:telemetry",
+ "type": "coverage",
+ "status": "open",
+ "severity": "medium",
+ "fact_key": null,
+ "entity_id": "V20",
+ "project_id": null,
+ "summary": "telemetry for V20 [fleet/telemetry/V20_Riga_Courier_2025.csv]: 9 of 12 months in 2025; missing 2025-05, 2025-06, 2025-07.",
+ "details_json": "{\"present\": 9, \"expected\": 12, \"missing\": [\"2025-05\", \"2025-06\", \"2025-07\"], \"doc\": \"fleet/telemetry/V20_Riga_Courier_2025.csv\"}",
+ "fingerprint": "3148bfc48868a738",
+ "created_at": "2026-11-16T21:50:46+00:00",
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "resolved_by": null,
+ "resolved_at": null,
+ "resolution": null,
+ "affected_traces": []
+}

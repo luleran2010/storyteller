@@ -1,0 +1,72 @@
+{
+ "key": "assumption.container.load",
+ "value": "65",
+ "unit": "%",
+ "rule": "assumption.*",
+ "project": null,
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "assumption"
+ },
+ "evidence": [
+  {
+   "source": "sustainability/methodology_note_cat11_v3.md",
+   "locator": "Use-phase assumptions by segment, line 82",
+   "status": "current",
+   "doc_date": "2025-09-30",
+   "quote": "| Container Vessels | 6000 | 65% | 25 |"
+  }
+ ],
+ "alternatives": [
+  {
+   "value": "70",
+   "unit": "%",
+   "evidence": {
+    "source": "sales/email_customer_K6_W-32DF.eml",
+    "locator": null,
+    "status": "current",
+    "doc_date": "2025-11-21",
+    "quote": "These are based on a 6000 running hours per year, maintaining a 70% average load, over a projected 25 years of lifetime for the vessel."
+   },
+   "reason": "methodology_note preferred over customer_email (source rule assumption.*)"
+  },
+  {
+   "value": "70",
+   "unit": "%",
+   "evidence": {
+    "source": "sales/email_customer_W-32DF_offer.eml",
+    "locator": null,
+    "status": "current",
+    "doc_date": "2025-11-05",
+    "quote": "For this specific vessel type, we have utilized a 70% average load as our baseline for calculating operational efficiency."
+   },
+   "reason": "methodology_note preferred over customer_email (source rule assumption.*)"
+  },
+  {
+   "value": "70",
+   "unit": "%",
+   "evidence": {
+    "source": "sustainability/archive/methodology_note_cat11_v2.md",
+    "locator": "Use-phase assumptions by segment, line 84",
+    "status": "superseded",
+    "doc_date": "2024-03-15",
+    "quote": "| Container Vessels | 6000 running hours per year | 70% | 25 years |"
+   },
+   "reason": "superseded: Superseded by sustainability/methodology_note_cat11_v3.md (v3 replaces v2)"
+  }
+ ],
+ "conflicts": [
+  {
+   "value": "70",
+   "unit": "%",
+   "source": "sales/email_customer_K6_W-32DF.eml"
+  },
+  {
+   "value": "70",
+   "unit": "%",
+   "source": "sales/email_customer_W-32DF_offer.eml"
+  }
+ ]
+}

@@ -14,7 +14,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "plausibility:supplier.S25.pcf:procurement/questionnaires/S25_carbon_questionnaire.xlsx",
@@ -31,7 +33,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "unsupported_claim:C02:sales/email_customer_K3_W-32DF.eml",
@@ -48,7 +52,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "unsupported_claim:C02:sales/email_customer_W-32DF_offer.eml",
@@ -65,7 +71,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "conflict:assumption.container.load",
@@ -82,7 +90,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 3,
+  "dependent_traces": 6
  },
  {
   "id": "conflict:supplier.S01.pcf",
@@ -99,7 +109,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "conflict:supplier.S02.pcf",
@@ -116,7 +128,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "conflict:supplier.S03.pcf",
@@ -133,7 +147,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "conflict:supplier.S06.pcf",
@@ -150,7 +166,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "conflict:supplier.S21.pcf",
@@ -167,7 +185,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "conflict:supplier.S30.pcf",
@@ -184,7 +204,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "conflict:supplier.S37.pcf",
@@ -201,7 +223,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "conflict:vessel.V11.avg_load",
@@ -218,7 +242,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "coverage:V03:telemetry",
@@ -235,7 +261,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "coverage:V14:telemetry",
@@ -252,7 +280,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "coverage:V20:telemetry",
@@ -269,7 +299,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "missing_context:rnd/testbed_W-14_FAT.csv",
@@ -286,7 +318,9 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  },
  {
   "id": "missing_context:rnd/testbed_W-31_FAT.csv",
@@ -303,6 +337,8 @@
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
-  "resolution": null
+  "resolution": null,
+  "impact": 0,
+  "dependent_traces": 0
  }
 ]

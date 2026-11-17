@@ -1,0 +1,41 @@
+{
+ "key": "vessel.V11.avg_load",
+ "value": "63.2",
+ "unit": "%",
+ "rule": "vessel.avg_load",
+ "project": null,
+ "qualifiers": {
+  "period": "2025",
+  "basis": "calculated"
+ },
+ "evidence": [
+  {
+   "source": "fleet/telemetry/V11_Saimaa_Runner_2025.csv",
+   "locator": "column AvgLoad_%",
+   "status": "current",
+   "doc_date": null,
+   "quote": "running-hours-weighted mean of monthly average load of AvgLoad_% over 12 rows"
+  }
+ ],
+ "alternatives": [
+  {
+   "value": "72.3",
+   "unit": "%",
+   "evidence": {
+    "source": "fleet/service_reports/V11_service_report_2025.md",
+    "locator": "Engine operating profile, line 34",
+    "status": "current",
+    "doc_date": "2025-11-17",
+    "quote": "| Average engine load in 2025 | 72.3% |"
+   },
+   "reason": "telemetry preferred over service_report (source rule vessel.avg_load)"
+  }
+ ],
+ "conflicts": [
+  {
+   "value": "72.3",
+   "unit": "%",
+   "source": "fleet/service_reports/V11_service_report_2025.md"
+  }
+ ]
+}

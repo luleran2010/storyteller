@@ -1,0 +1,18 @@
+{
+ "id": "conflict:supplier.S06.pcf",
+ "type": "conflict",
+ "status": "open",
+ "severity": "medium",
+ "fact_key": "supplier.S06.pcf",
+ "entity_id": "S06",
+ "project_id": null,
+ "summary": "supplier.S06.pcf: questionnaire [procurement/questionnaires/S06_carbon_questionnaire.xlsx] says 2.11 tCO2e/t; epd [procurement/EPD_summary_S06.md] says 1.76 tCO2e/t. Used: 1.76 tCO2e/t (source rule supplier.pcf).",
+ "details_json": "{\"winner\": {\"value\": \"1.76\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/EPD_summary_S06.md\"}, \"competing\": [{\"value\": \"2.11\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/questionnaires/S06_carbon_questionnaire.xlsx\", \"quote\": \"Carbon footprint, cradle-to-gate: 2.11; Unit: tCO2e/t\"}], \"rule\": \"supplier.pcf\"}",
+ "fingerprint": "7f3746df426e1eb4",
+ "created_at": "2026-11-16T21:50:46+00:00",
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "resolved_by": null,
+ "resolved_at": null,
+ "resolution": null,
+ "affected_traces": []
+}

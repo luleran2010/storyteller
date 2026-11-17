@@ -1,0 +1,24 @@
+{
+ "key": "assumption.power_plant.hours",
+ "value": "4000",
+ "unit": "h/yr",
+ "rule": "assumption.*",
+ "project": null,
+ "qualifiers": {
+  "period": "2025",
+  "method": "cat11 v3",
+  "scope": "cat11",
+  "basis": "assumption"
+ },
+ "evidence": [
+  {
+   "source": "sustainability/methodology_note_cat11_v3.md",
+   "locator": "Use-phase assumptions by segment, line 84",
+   "status": "current",
+   "doc_date": "2025-09-30",
+   "quote": "| Power Plants | 4000 | 80% | 30 |"
+  }
+ ],
+ "alternatives": [],
+ "conflicts": []
+}

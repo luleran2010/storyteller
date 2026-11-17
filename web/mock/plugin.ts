@@ -26,6 +26,7 @@ const PERMS: Record<string, string[]> = {
   override: ['analyst', 'head'],
   project: ['analyst', 'head', 'engineer', 'sales', 'admin'],
   calc: ['analyst', 'head', 'engineer', 'sales'],
+  assumption: ['analyst', 'head', 'sales'],
 }
 
 export function createMockState() {
@@ -35,7 +36,28 @@ export function createMockState() {
     overrides: [] as Json[],
     /** test hook: delay between replayed events in ms */
     delay: Number(process.env.MOCK_DELAY ?? 25),
+    /** review state (F3): stale traces, resolved issues, overrides and audit entries made in this mock session */
+    stale: new Set<string>(),
+    resolved: new Map<string, Json>(),
+    audit: [] as Json[],
   }
+}
+type MockState = ReturnType<typeof createMockState>
+
+/** Apply the in-memory review state to a recorded response: stale traces and resolved issues. */
+function patch(data: unknown, state: MockState): unknown {
+  if (Array.isArray(data)) return data.map(d => patch(d, state))
+  if (!data || typeof data !== 'object') return data
+  const o = { ...(data as Json) }
+  for (const [k, v] of Object.entries(o)) if (v && typeof v === 'object') o[k] = patch(v, state)
+  if (typeof o.trace_id === 'string' && typeof o.status === 'string' && state.stale.has(o.trace_id)) o.status = 'stale'
+  if (typeof o.id === 'string' && 'summary' in o && state.resolved.has(o.id)) Object.assign(o, state.resolved.get(o.id))
+  return o
+}
+
+function issueDetails(): Json[] {
+  return readdirSync(FIX).filter(f => f.startsWith('issues_') && !f.startsWith('issues_status')).map(f => readJson(FIX + f) as Json)
+    .filter(d => d && typeof d === 'object' && 'affected_traces' in d)
 }
 
 function readJson(file: string): unknown {
@@ -124,7 +146,7 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/__mock/state' && method === 'POST') {   // test hook
         const b = await body(req)
         if (typeof b.delay === 'number') state.delay = b.delay
-        if (b.reset) state.conversations.clear()
+        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0 }
         return send(res, 200, { ok: true })
       }
       if (!user) return problem(res, 401, 'Not signed in', 'sign in first')
@@ -194,12 +216,75 @@ export function mockHandler(state = createMockState()) {
         return problem(res, 404, 'Not found', `unknown flag ${marker}`)
       }
 
+      // -- review (F3): overrides, issue resolution, recompute, audit -----------------------------------------------
+      const audit = (action: string, kind: string, objectId: string, project: unknown, details: Json) =>
+        state.audit.unshift({ id: 100000 + state.audit.length, at: now(), actor: user.id, action, object_kind: kind,
+          object_id: objectId, project_id: project ?? null, details })
+      const ov = /^\/api\/facts\/(.+)\/override$/.exec(path)
+      if (ov && (method === 'POST' || method === 'DELETE')) {
+        const b = await body(req)
+        const project = (b.project as string) ?? null
+        if (!allow(project ? 'assumption' : 'override')) return
+        if (!String(b.reason ?? '').trim()) return problem(res, 422, 'Error', 'A manual value needs a reason')
+        const key = decodeURIComponent(ov[1])
+        const stale = issueDetails().filter(d => d.fact_key === key)
+          .flatMap(d => (d.affected_traces as Json[]).map(t => String(t.trace_id)))
+        for (const s of stale) state.stale.add(s)
+        audit(method === 'POST' ? (project ? 'project_assumption.set' : 'fact.override') : (project ? 'project_assumption.delete' : 'fact.override_removed'),
+          'fact', key, project, { value: b.value, unit: b.unit, reason: b.reason })
+        const fact = fixture(`/api/facts/${key}`) as Json | undefined
+        return send(res, 200, { fact: fact ? { ...fact, value: b.value ?? fact.value, rule: 'manual' } : null, stale: [...new Set(stale)] })
+      }
+      const rs = /^\/api\/issues\/(.+)\/resolve$/.exec(path)
+      if (rs && method === 'POST') {
+        if (!allow('override')) return
+        const b = await body(req)
+        if (!String(b.resolution ?? '').trim()) return problem(res, 422, 'Error', 'Resolving an issue needs a resolution text')
+        const id = decodeURIComponent(rs[1])
+        state.resolved.set(id, { status: 'resolved', resolution: b.resolution, resolved_by: user.id, resolved_at: now() })
+        audit('issue.resolve', 'issue', id, null, { resolution: b.resolution })
+        return send(res, 200, patch(fixture(`/api/issues/${encodeURIComponent(id)}`), state))
+      }
+      if (path === '/api/calcs/recompute' && method === 'POST') {
+        if (!allow('calc')) return
+        const b = await body(req)
+        const ids = (b.trace_ids as string[] | undefined)?.length ? (b.trace_ids as string[]) : [...state.stale]
+        const done = ids.filter(i => state.stale.delete(i)).map(i => ({ old: i, new: i }))
+        if (done.length) audit('calc.recompute', 'trace', done.map(d => d.old).join(','), null, { recomputed: done })
+        return send(res, 200, { recomputed: done, failed: [] })
+      }
+      if (path === '/api/audit' || path === '/api/audit/export') {
+        const recorded = (fixture('/api/audit') as Json[] | undefined) ?? []
+        const p = url.searchParams
+        const rows = [...state.audit, ...recorded].filter(e => (!p.get('actor') || e.actor === p.get('actor'))
+          && (!p.get('type') || String(e.action).startsWith(p.get('type')!)) && (!p.get('project') || e.project_id === p.get('project')))
+        if (path === '/api/audit') return send(res, 200, rows)
+        const csv = ['at,actor,action,object_kind,object_id,project_id,reason',
+          ...rows.map(e => [e.at, e.actor, e.action, e.object_kind, e.object_id, e.project_id ?? '',
+            (e.details as Json).reason ?? (e.details as Json).resolution ?? ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))]
+        return send(res, 200, csv.join('\n'), 'text/csv')
+      }
+      if (path === '/api/issues' && method === 'GET') {
+        // recorded per status (and project); type and entity are filtered here, as the API does
+        const p = url.searchParams
+        const status = p.get('status') ?? 'open'
+        const project = p.get('project')
+        const key = (s: string) => `/api/issues?status=${s}${project ? `&project=${encodeURIComponent(project)}` : ''}`
+        const open = (fixture(key('open')) as Json[] | undefined) ?? []
+        const resolved = (fixture(key('resolved')) as Json[] | undefined) ?? (project ? [] : [])
+        const list = (status === 'open' ? open.filter(i => !state.resolved.has(String(i.id)))
+          : [...resolved, ...open.filter(i => state.resolved.has(String(i.id)))])
+          .filter(i => (!p.get('type') || i.type === p.get('type')) && (!p.get('entity') || i.entity_id === p.get('entity')))
+        return send(res, 200, patch(list, state))
+      }
+
       // -- everything else: recorded fixtures --------------------------------------------------------------------
       if (method === 'GET') {
         const data = fixture(pq)
         if (data === undefined) return problem(res, 404, 'Not found', `no fixture for ${pq}`)
         if (data && typeof data === 'object' && '__html' in (data as Json)) return send(res, 200, (data as Json).__html, 'text/html')
-        return send(res, 200, data)
+        if (path === '/api/overview') return send(res, 200, { ...(data as Json), stale_traces: Number((data as Json).stale_traces) + state.stale.size })
+        return send(res, 200, patch(data, state))
       }
       return problem(res, 501, 'Not implemented in the mock API', `${method} ${path}`)
     } catch (e) {

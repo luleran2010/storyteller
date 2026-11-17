@@ -1,0 +1,18 @@
+{
+ "id": "conflict:assumption.power_plant.hours",
+ "type": "conflict",
+ "status": "resolved",
+ "severity": "medium",
+ "fact_key": "assumption.power_plant.hours",
+ "entity_id": "power_plant",
+ "project_id": null,
+ "summary": "assumption.power_plant.hours: customer_email [sales/email_customer_K3_W-32DF.eml] says 5500 h/yr; customer_email [sales/email_customer_K4_W-26.eml] says 6000 h/yr; customer_email [sales/email_customer_K5_W-20.eml] says 5500 h/yr; methodology_note [sustainability/methodology_note_cat11_v3.md] says 4000 h/yr. Used: 4000 h/yr (source rule assumption.*).",
+ "details_json": "{\"winner\": {\"value\": \"4000\", \"unit\": \"h/yr\", \"doc\": \"sustainability/methodology_note_cat11_v3.md\"}, \"competing\": [{\"value\": \"5500.0\", \"unit\": \"h/yr\", \"doc\": \"sales/email_customer_K3_W-32DF.eml\", \"quote\": \"These calculations are based on the following assumptions: 5500 running hours per year, an average load of 60%, and a total vessel lifetime of 25 years.\"}, {\"value\": \"6000.0\", \"unit\": \"h/yr\", \"doc\": \"sales/email_customer_K4_W-26.eml\", \"quote\": \"- Annual running hours: 6000 hours\"}, {\"value\": \"5500.0\", \"unit\": \"h/yr\", \"doc\": \"sales/email_customer_K5_W-20.eml\", \"quote\": \"These figures were derived using the specific fuel consumption data for the 1.5 MW W-20 engines (MGO fuel) at a 60% average load and 5500 running hours per year.\"}], \"rule\": \"assumption.*\"}",
+ "fingerprint": "9333a832b0378e92",
+ "created_at": "2026-11-16T21:50:46+00:00",
+ "updated_at": "2026-11-16T21:57:05+00:00",
+ "resolved_by": "system",
+ "resolved_at": "2026-11-16T21:57:05+00:00",
+ "resolution": "no longer detected",
+ "affected_traces": []
+}

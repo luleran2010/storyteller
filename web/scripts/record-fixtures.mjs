@@ -100,6 +100,19 @@ for (const d of (await call('GET', '/api/documents?status=superseded')).body.sli
 await record('/api/documents?status=superseded')
 for (const id of docIds) await record(`/api/documents/${id}`)
 
+// F3: issues (open and resolved) with details and the facts they are about, the audit log
+for (const s of ['open', 'resolved']) {
+  for (const i of (await record(`/api/issues?status=${s}`)) ?? []) {
+    await record(`/api/issues/${encodeURIComponent(i.id)}`)
+    if (i.fact_key && !i.fact_key.startsWith('claim.')) {
+      await record(`/api/facts/${i.fact_key}`)
+      if (i.project_id) await record(`/api/facts/${i.fact_key}?project=${i.project_id}`)
+    }
+  }
+}
+for (const p of projects ?? []) for (const s of ['open']) await record(`/api/issues?status=${s}&project=${p.id}`)
+await record('/api/audit')
+
 const calcs = (await call('GET', '/api/calcs')).body
 const overview = (await call('GET', '/api/overview')).body
 const wanted = new Set([...overview.cards.map(c => c.trace_id), ...calcs.slice(0, 12).map(c => c.trace_id)])

@@ -35,6 +35,7 @@ PERMISSIONS = {   # frontend plan 6
     "override": {"analyst", "head"},
     "calc": {"analyst", "head", "engineer", "sales"},
     "project": {"analyst", "head", "engineer", "sales", "admin"},
+    "assumption": {"analyst", "head", "sales"},
 }
 
 
@@ -89,6 +90,27 @@ class ReasonRequest(BaseModel):
 
 class ApproveRequest(BaseModel):
     consistency_overrides: list[dict[str, str]] = []
+
+
+class OverrideRequest(BaseModel):
+    value: str
+    unit: str | None = None
+    reason: str
+    project: str | None = Field(default=None, description="set for a project assumption, empty for a company override")
+
+
+class RemoveOverrideRequest(BaseModel):
+    reason: str
+    project: str | None = None
+
+
+class ResolveRequest(BaseModel):
+    resolution: str
+
+
+class RecomputeRequest(BaseModel):
+    trace_ids: list[str] | None = Field(default=None, description="stale traces to re-run; all stale traces if empty")
+    project: str | None = None
 
 
 def load_users(path: Path | None = None) -> dict[str, dict]:
@@ -311,19 +333,96 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                 "alternatives": [a.model_dump(mode="json") for a in r.alternatives],
                 "conflicts": [{"value": f.value, "unit": f.unit, "source": f.doc_id} for f in r.conflicts]}
 
+    def _dependents() -> dict[str, set[str]]:
+        """fact key (without its filter) -> current and stale traces that use it (calc_inputs, BP 4c)."""
+        current = {r["trace_id"] for r in ws.traces.list(status="current")} | \
+            {r["trace_id"] for r in ws.traces.list(status="stale")}
+        out: dict[str, set[str]] = {}
+        for r in ws.store.execute("SELECT trace_id, fact_key FROM calc_inputs"):
+            if r["trace_id"] in current:
+                out.setdefault(r["fact_key"].partition("|")[0], set()).add(r["trace_id"])
+        return out
+
     @app.get("/api/issues")
     def issues(type: str | None = None, status: str | None = "open", entity: str | None = None,
                project: str | None = None, user: dict = Depends(me)) -> list[dict]:
         from storyteller.facts.issues import issues_for
 
-        return [dict(r) for r in issues_for(ws.catalog, entity=entity, status=status, type=type, project=project)]
+        deps = _dependents()
+        reported = {r["trace_id"] for r in ws.traces.reported()}
+        out = []
+        for r in issues_for(ws.catalog, entity=entity, status=status, type=type, project=project):
+            used = deps.get(r["fact_key"] or "", set())
+            out.append({**dict(r), "impact": len(used & reported), "dependent_traces": len(used)})
+        return out
 
     @app.get("/api/issues/{iid:path}")
     def issue(iid: str, user: dict = Depends(me)) -> dict:
         row = ws.catalog.execute("SELECT * FROM issues WHERE id=?", (iid,)).fetchone()
         if row is None:
             raise HTTPException(404, f"unknown issue {iid}")
-        return dict(row)
+        used = sorted(_dependents().get(row["fact_key"] or "", set()))
+        return {**dict(row), "affected_traces": [_row(ws.traces.get_row(t)) for t in used]}
+
+    @app.post("/api/issues/{iid:path}/resolve")
+    def issue_resolve(iid: str, req: ResolveRequest, user: dict = Depends(me)) -> dict:
+        from storyteller.facts.issues import resolve_issue
+
+        allow(user, "override")
+        try:
+            found(resolve_issue, ws.catalog, iid, req.resolution, user["id"])
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+        return dict(ws.catalog.execute("SELECT * FROM issues WHERE id=?", (iid,)).fetchone())
+
+    def _refresh_facts() -> list[str]:
+        """Drop cached fact views after a manual change and mark traces whose inputs changed as stale."""
+        from storyteller.workspace import _DERIVED
+
+        for name in _DERIVED:
+            ws.__dict__.pop(name, None)
+        return ws.traces.mark_stale(ws.runner.current_hash)
+
+    @app.post("/api/facts/{key:path}/override")
+    def fact_override(key: str, req: OverrideRequest, user: dict = Depends(me)) -> dict:
+        """A human decision on a value (plan 0 rule 3): a company-level override, or a project assumption."""
+        from storyteller.facts.store import add_manual_fact
+
+        allow(user, "assumption" if req.project else "override")
+        from storyteller.facts.extract import Fact, entity_of
+
+        if req.project and not ws.catalog.execute("SELECT 1 FROM projects WHERE id=?", (req.project,)).fetchone():
+            raise HTTPException(404, f"unknown project {req.project}")
+        if req.project and not ws.facts._rule(key)[1].get("project_override"):
+            raise HTTPException(422, f"the profile does not allow project assumptions for {key} (project_override)")
+        # an implausible manual value would rank below the sources and silently change nothing: refuse it instead
+        current = ws.facts.get(key, project=req.project)
+        probe = Fact(key, req.value, req.unit or (current.unit if current else None), False, "", None, req.reason,
+                     "manual", {}, entity_of(key), 1.0, req.project)
+        try:
+            diag = ws.facts.plausibility(probe)
+        except ArithmeticError:
+            diag = None      # a text value: no range
+        if diag:
+            raise HTTPException(422, f"implausible value: {diag}")
+        try:
+            add_manual_fact(ws.catalog, key, req.value, req.unit or (current.unit if current else None), req.reason,
+                            user["id"], project=req.project)
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+        stale = _refresh_facts()
+        return {"fact": fact(key, project=req.project, user=user), "stale": stale}
+
+    @app.delete("/api/facts/{key:path}/override")
+    def fact_override_remove(key: str, req: RemoveOverrideRequest, user: dict = Depends(me)) -> dict:
+        from storyteller.facts.store import remove_manual_fact
+
+        allow(user, "assumption" if req.project else "override")
+        if not req.reason.strip():
+            raise HTTPException(422, "a reason is required")
+        if not remove_manual_fact(ws.catalog, key, req.reason, user["id"], project=req.project):
+            raise HTTPException(404, f"no manual value for {key}")
+        return {"stale": _refresh_facts()}
 
     # -- calculations -------------------------------------------------------------------------------------------------
     def _row(r) -> dict:
@@ -396,6 +495,71 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         except CalcError as e:
             return _problem(422, "Calculation not possible", str(e))  # type: ignore[return-value]
         return {**_row(ws.traces.get_row(r.trace_id)), "reused": r.reused}
+
+    @app.post("/api/calcs/recompute")
+    def recompute(req: RecomputeRequest, user: dict = Depends(me)) -> dict:
+        """Re-run stale traces with the current facts; the old traces stay stored (and stale) for comparison."""
+        from storyteller.calc.api import CalcError
+
+        allow(user, "calc")
+        rows = ws.traces.list(status="stale", project=req.project or False)
+        if req.trace_ids:
+            rows = [r for r in rows if r["trace_id"] in set(req.trace_ids)]
+        done, failed = [], []
+        for r in rows:
+            try:
+                new = ws.runner.run(r["module"], json.loads(r["params_json"] or "{}"), project=r["project_id"],
+                                    scenario=r["scenario"], run=f"recompute:{user['id']}")
+                done.append({"old": r["trace_id"], "new": new.trace_id})
+            except CalcError as e:
+                failed.append({"old": r["trace_id"], "error": str(e)})
+        # a re-run with the same inputs reuses the stored trace (e.g. after an override was removed): current again
+        with ws.store:
+            for d in done:
+                if d["new"] == d["old"] and all(ws.runner.current_hash(i["fact_key"], ws.traces.get_row(d["old"])["project_id"])
+                                                == i["value_hash"] for i in ws.traces.inputs_of(d["old"])):
+                    ws.store.execute("UPDATE calc_results SET status='current' WHERE trace_id=?", (d["old"],))
+        from storyteller.facts.store import audit
+
+        if done or failed:
+            audit(ws.catalog, user["id"], "calc.recompute", "trace", ",".join(d["old"] for d in done) or "-",
+                  req.project, recomputed=done, failed=failed)
+            ws.catalog.commit()
+        return {"recomputed": done, "failed": failed}
+
+    # -- audit log ----------------------------------------------------------------------------------------------------
+    def _audit_rows(actor, type, project, from_, to) -> list[dict]:
+        q, args = "SELECT * FROM audit WHERE 1=1", []
+        for cond, v in (("actor=?", actor), ("action LIKE ?", f"{type}%" if type else None), ("project_id=?", project),
+                        ("at>=?", from_), ("at<=?", to)):
+            if v:
+                q, args = q + f" AND {cond}", [*args, v]
+        rows = [dict(r) for r in ws.catalog.execute(q + " ORDER BY id DESC LIMIT 2000", args)]
+        return [{**{k: v for k, v in r.items() if k != "details_json"}, "details": json.loads(r["details_json"] or "{}")}
+                for r in rows]
+
+    @app.get("/api/audit")
+    def audit_log(actor: str | None = None, type: str | None = None, project: str | None = None,
+                  from_: str | None = Query(default=None, alias="from"), to: str | None = None,
+                  user: dict = Depends(me)) -> list[dict]:
+        return _audit_rows(actor, type, project, from_, to)
+
+    @app.get("/api/audit/export")
+    def audit_export(actor: str | None = None, type: str | None = None, project: str | None = None,
+                     from_: str | None = Query(default=None, alias="from"), to: str | None = None,
+                     user: dict = Depends(me)) -> Response:
+        import csv
+        import io
+
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["at", "actor", "action", "object_kind", "object_id", "project_id", "reason", "details"])
+        for r in _audit_rows(actor, type, project, from_, to):
+            d = r["details"]
+            w.writerow([r["at"], r["actor"], r["action"], r["object_kind"], r["object_id"], r["project_id"] or "",
+                        d.get("reason") or d.get("resolution") or "", json.dumps(d, ensure_ascii=False)])
+        return Response(buf.getvalue(), media_type="text/csv",
+                        headers={"Content-Disposition": 'attachment; filename="audit.csv"'})
 
     # -- evidence (any marker) ------------------------------------------------------------------------------------------
     @app.get("/api/evidence")

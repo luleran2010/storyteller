@@ -6,10 +6,10 @@
  "label": "Change in Lifetime CO2e per W-32DF engine, container",
  "mode": "pct",
  "qualifiers": {
-  "method": "cat11_use_phase v2 -> cat11_use_phase v3",
-  "entity": "W-32DF",
-  "basis": "what_if",
   "scope": "cat11",
+  "entity": "W-32DF",
+  "method": "cat11_use_phase v2 -> cat11_use_phase v3",
+  "basis": "what_if",
   "period": "2025"
  },
  "status": "current",

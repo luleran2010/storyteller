@@ -1,0 +1,18 @@
+{
+ "id": "conflict:vessel.V11.avg_load",
+ "type": "conflict",
+ "status": "open",
+ "severity": "medium",
+ "fact_key": "vessel.V11.avg_load",
+ "entity_id": "V11",
+ "project_id": null,
+ "summary": "vessel.V11.avg_load: service_report [fleet/service_reports/V11_service_report_2025.md] says 72.3 %; telemetry [fleet/telemetry/V11_Saimaa_Runner_2025.csv] says 63.2 %. Used: 63.2 % (source rule vessel.avg_load).",
+ "details_json": "{\"winner\": {\"value\": \"63.2\", \"unit\": \"%\", \"doc\": \"fleet/telemetry/V11_Saimaa_Runner_2025.csv\"}, \"competing\": [{\"value\": \"72.3\", \"unit\": \"%\", \"doc\": \"fleet/service_reports/V11_service_report_2025.md\", \"quote\": \"| Average engine load in 2025 | 72.3% |\"}], \"rule\": \"vessel.avg_load\"}",
+ "fingerprint": "c8a68a7486a1e295",
+ "created_at": "2026-11-16T21:50:46+00:00",
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "resolved_by": null,
+ "resolved_at": null,
+ "resolution": null,
+ "affected_traces": []
+}

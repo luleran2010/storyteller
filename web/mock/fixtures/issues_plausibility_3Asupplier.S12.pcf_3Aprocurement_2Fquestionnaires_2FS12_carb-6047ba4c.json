@@ -1,0 +1,18 @@
+{
+ "id": "plausibility:supplier.S12.pcf:procurement/questionnaires/S12_carbon_questionnaire.xlsx",
+ "type": "plausibility",
+ "status": "open",
+ "severity": "high",
+ "fact_key": "supplier.S12.pcf",
+ "entity_id": "S12",
+ "project_id": null,
+ "summary": "supplier.S12.pcf in questionnaire [procurement/questionnaires/S12_carbon_questionnaire.xlsx]: 1740 tCO2e/t is outside the plausible range 0.1-20 tCO2e/t; probably kg/t labelled as t/t (would be 1.74 tCO2e/t). Used instead: 1.74 tCO2e/t from epd [procurement/EPD_summary_S12.md].",
+ "details_json": "{\"value\": \"1740\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/questionnaires/S12_carbon_questionnaire.xlsx\", \"diagnosis\": \"1740 tCO2e/t is outside the plausible range 0.1-20 tCO2e/t; probably kg/t labelled as t/t (would be 1.74 tCO2e/t)\", \"used\": {\"value\": \"1.74\", \"doc\": \"procurement/EPD_summary_S12.md\"}}",
+ "fingerprint": "29efd8b180ae6507",
+ "created_at": "2026-11-16T21:50:46+00:00",
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "resolved_by": null,
+ "resolved_at": null,
+ "resolution": null,
+ "affected_traces": []
+}

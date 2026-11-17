@@ -1,0 +1,18 @@
+{
+ "id": "unsupported_claim:C02:sales/email_customer_K3_W-32DF.eml",
+ "type": "unsupported_claim",
+ "status": "open",
+ "severity": "high",
+ "fact_key": "claim.C02",
+ "entity_id": "C02",
+ "project_id": null,
+ "summary": "customer_email [sales/email_customer_K3_W-32DF.eml] uses claim C02 ('W-32DF is a zero-emission ready engine.'), which the claim register marks rejected.",
+ "details_json": "{\"doc\": \"sales/email_customer_K3_W-32DF.eml\", \"claim\": \"C02\", \"status\": \"rejected\", \"quote\": \"As we have previously discussed, the W-32DF is a zero-emission ready engine, and we are committed to ensuring that the data we provide supports your goals for the Baltic Swift project.\"}",
+ "fingerprint": "262c655e3d3cf152",
+ "created_at": "2026-11-16T21:58:04+00:00",
+ "updated_at": "2026-11-17T07:30:20+00:00",
+ "resolved_by": null,
+ "resolved_at": null,
+ "resolution": null,
+ "affected_traces": []
+}
