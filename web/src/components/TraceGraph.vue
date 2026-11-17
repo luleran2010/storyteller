@@ -15,7 +15,11 @@ import { formatValue } from '@/lib/format'
 import { useEvidence } from '@/composables/useEvidence'
 import type { Evidence } from '@/api/types'
 
-const props = defineProps<{ traceId: string; steps: Record<string, Step>; headlineIds: string[]; frame: Record<string, string>; projectKeys?: Set<string>; stale?: boolean }>()
+const props = defineProps<{
+  traceId: string; steps: Record<string, Step>; headlineIds: string[]; frame: Record<string, string>; projectKeys?: Set<string>; stale?: boolean
+  /** step to select on open (?step=, e.g. from the evidence panel's "Open graph") */
+  focus?: string | null
+}>()
 const ev = useEvidence()
 
 const list = computed(() => Object.values(props.steps))
@@ -153,6 +157,22 @@ function onNodeKey(e: KeyboardEvent, id: string) {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (e.shiftKey) void setRoot(id); else select(id) }
 }
 watch(() => state.root, () => nextTick(() => { const sc = scroller.value; if (sc) sc.scrollLeft = state.dir === 'up' ? sc.scrollWidth : 0 }), { immediate: true })
+
+// focus: select the step's node; if the headline's graph does not reach it, make the step the root. Then scroll the
+// node and its list entry into view.
+async function focusStep(id: string | null | undefined) {
+  if (!id || !props.steps[id]) return
+  if (layout.value.xy.has(id)) state.sel = id
+  else await setRoot(id, undefined, true)
+  await nextTick()
+  const sc = scroller.value, p = layout.value.xy.get(id)
+  if (sc && p) {
+    sc.scrollLeft = Math.max(0, p.x - sc.clientWidth / 2 + W / 2)
+    sc.scrollTop = Math.max(0, p.y - sc.clientHeight / 2 + H / 2)
+  }
+  listBox.value?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' })
+}
+watch(() => [props.focus, props.traceId], () => { void focusStep(props.focus) }, { immediate: true, flush: 'post' })
 
 const sel = computed(() => props.steps[state.sel])
 const quals = computed(() => ({ ...props.frame, ...(sel.value?.qualifiers ?? {}) }))

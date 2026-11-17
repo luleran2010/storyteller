@@ -192,7 +192,7 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
           :project-keys="projectKeys" :stale="stale" />
 
         <TraceGraph v-else-if="tab === 'graph'" :trace-id="row.trace_id" :steps="steps" :headline-ids="headlines.map(h => h.id)" :frame="frame"
-          :project-keys="projectKeys" :stale="stale" />
+          :project-keys="projectKeys" :stale="stale" :focus="typeof route.query.step === 'string' ? route.query.step : null" />
 
         <!-- inputs (S4b): Input · Value · Basis · Evidence · Rejected alternatives -->
         <div v-else-if="tab === 'inputs'" class="table-wrap">

@@ -178,7 +178,10 @@ function differs(k: string) {
 }
 
 function openGraph() {
-  if (traceId.value) router.push({ name: 'calc', params: { id: traceId.value }, query: { tab: 'graph', ...(projectQuery()) } })
+  // the graph opens with this step's node selected (?step=)
+  const m = parsed.value
+  const step = m?.kind === 'step' || m?.kind === 'change' ? m.step : undefined
+  if (traceId.value) router.push({ name: 'calc', params: { id: traceId.value }, query: { tab: 'graph', ...(step ? { step } : {}), ...(projectQuery()) } })
 }
 function openAssumptions() {
   if (projectId.value) router.push({ name: 'project', params: { id: projectId.value }, query: { project: projectId.value, tab: 'assumptions' } })

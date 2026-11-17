@@ -56,6 +56,18 @@ test('the graph tab draws the trace in the app; nodes select steps and values op
   }
 })
 
+test('"Open graph" in the evidence panel opens the graph with that step selected', async ({ page }) => {
+  await login(page, 'anna', `/calcs/${SCOPE12}`)
+  const tree = page.getByTestId('trace-tree')
+  await tree.getByTestId('value').nth(1).click()
+  const title = (await page.getByTestId('evidence-title').textContent())!.trim()
+  await page.getByTestId('evidence-panel').getByRole('button', { name: 'Open graph' }).click()
+  await expect(page).toHaveURL(/tab=graph&step=/)
+  const graph = page.getByTestId('trace-graph')
+  await expect(graph.locator('.d-title')).toHaveText(title)
+  expect((await graph.locator('g.node.sel').getAttribute('aria-label'))!.startsWith(`${title}:`)).toBe(true)
+})
+
 test('switching to T1 filters documents and calculations and keeps the scope in shared links', async ({ page, browser }) => {
   await login(page, 'anna', '/documents')
   await expect(page.getByTestId('doc-table').locator('tbody tr').first()).toBeVisible()
