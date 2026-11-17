@@ -9,6 +9,7 @@ import { FilePenLine, Briefcase, FileText, Layers, Calculator, MessageSquare, Al
 import { api, get, post } from '@/api/client'
 import type { Document, EvidenceFact, Member, NarrativeRow, ProjectDetail, TraceRow } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
+import { useEvidence } from '@/composables/useEvidence'
 import { useSession } from '@/stores/session'
 import { useUi } from '@/stores/ui'
 import { basename, formatDate, humanize } from '@/lib/format'
@@ -162,6 +163,10 @@ const KIND_ICON: Record<string, unknown> = { document: FileText, entity: Layers,
 const KIND_LABEL: Record<string, string> = { document: 'Documents', entity: 'Entities', trace: 'Calculations', narrative: 'Narratives', conversation: 'Conversations', issue: 'Issues', fact: 'Facts' }
 const originCount = (o: string) => (members.data.value ?? []).filter(m => m.origin === o).length
 const visibleGroups = computed(() => memberGroups.value.map(([k, list]) => [k, list.filter(m => !originFilter.value || m.origin === originFilter.value)] as const).filter(([, l]) => l.length))
+// a fact member opens its evidence in the project's scope (a project assumption shows the project value)
+const evidence = useEvidence()
+function openFact(m: Member) { evidence.open(`{{fact:${id.value}/${m.object_id}}}`, 'project members') }
+
 function memberTitle(m: Member) {
   if (m.object_kind === 'document') return docs.data.value?.find(d => d.id === m.object_id)?.title ?? basename(m.object_id)
   return m.object_id
@@ -257,7 +262,9 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
               <tbody>
                 <tr v-for="m in list" :key="m.object_id" :class="{ excluded: m.origin === 'excluded' }">
                   <td class="obj"><span class="obj-cell"><component :is="KIND_ICON[kind] ?? FileText" class="ico" aria-hidden="true" />
-                    <RouterLink v-if="memberLink(m)" :to="memberLink(m)!" :title="m.object_id">{{ memberTitle(m) }}</RouterLink><span v-else>{{ memberTitle(m) }}</span></span></td>
+                    <RouterLink v-if="memberLink(m)" :to="memberLink(m)!" :title="m.object_id">{{ memberTitle(m) }}</RouterLink>
+                    <button v-else-if="m.object_kind === 'fact'" type="button" class="obj-link" :title="`${m.object_id}: open its evidence`" data-testid="member-fact" @click="openFact(m)">{{ memberTitle(m) }}</button>
+                    <span v-else>{{ memberTitle(m) }}</span></span></td>
                   <td class="chip-cell"><ProjectChip :id="id" :origin="m.origin" :reason="m.reason" /></td>
                   <td class="reason">{{ m.origin }}{{ m.reason ? `: ${m.reason}` : '' }}{{ m.added_by ? ` · ${m.added_by}` : '' }}</td>
                   <td class="acts">
@@ -397,7 +404,10 @@ table.members { table-layout: fixed; margin-bottom: var(--space-2); }
 .members td { height: 40px; }
 .obj { width: 380px; }
 .obj-cell { display: flex; align-items: center; gap: 10px; min-width: 0; padding-left: var(--space-2); }
-.obj-cell a, .obj-cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obj-cell a, .obj-cell span, .obj-cell .obj-link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obj-link { font: inherit; color: var(--text-link); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; min-width: 0; }
+.obj-link:hover { text-decoration: underline; }
+.obj-link:focus-visible { outline: var(--border-width-focus) solid var(--focus-ring); outline-offset: 2px; }
 .obj-cell .ico { color: var(--icon-default); }
 .chip-cell { width: 170px; }
 .reason { font-size: var(--font-size-xs); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

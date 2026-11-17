@@ -96,3 +96,12 @@ test('claims: a phrase check finds the rejected claim and where it is used; sett
   await expect(page.getByText('Approve narratives, decide claims')).toBeVisible()
   await expect(page.getByText('cat11_use_phase').first()).toBeVisible()
 })
+
+test('a fact in the project members opens its evidence in the project scope', async ({ page }) => {
+  await login(page, 'anna', '/?project=T1&tab=members')
+  const fact = page.getByTestId('member-fact').first()
+  const key = (await fact.textContent())!.trim()
+  await fact.click()
+  await expect(page).toHaveURL(new RegExp(`ev=.*fact.*T1(/|%2F)${key.replace(/\./g, '\.')}`))
+  await expect(page.getByTestId('evidence-panel')).toContainText('project members')
+})
