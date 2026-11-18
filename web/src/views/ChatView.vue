@@ -16,7 +16,6 @@ import { focusSuggestions } from '@/lib/chat'
 import ChatAnswer, { type ToolActivity } from '@/components/ChatAnswer.vue'
 import ProjectChip from '@/components/ProjectChip.vue'
 import QueryState from '@/components/QueryState.vue'
-import { useEvidence } from '@/composables/useEvidence'
 import { t } from '@/strings'
 
 const route = useRoute()
@@ -27,8 +26,6 @@ const ui = useUi()
 const { projectId: scopeProject } = useScope()
 const projects = useProjects()
 
-const evidence = useEvidence()
-const panelOpen = computed(() => !!evidence.marker.value)
 const convId = computed(() => (typeof route.params.id === 'string' && route.params.id ? route.params.id : null))
 
 // -- conversation list --------------------------------------------------------------------------------------------
@@ -189,9 +186,9 @@ function onKey(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="chat" :class="{ 'with-panel': panelOpen }">
-    <!-- conversation list (304 px); hidden while the evidence panel is open (S3a–S3d) -->
-    <aside v-if="!panelOpen" class="convs" aria-label="Conversations">
+  <div class="chat">
+    <!-- conversation list (304 px); stays while the evidence drawer is open over the page -->
+    <aside class="convs" aria-label="Conversations">
       <div class="head"><h2 class="convs-title">Conversations</h2>
         <button class="btn" data-testid="new-chat" @click="newChat">New chat</button></div>
       <label class="filter"><Filter class="ico" aria-hidden="true" /><span class="sr-only">Filter by project</span>
@@ -284,7 +281,6 @@ function onKey(e: KeyboardEvent) {
 
 <style scoped>
 .chat { display: grid; grid-template-columns: 304px minmax(0, 1fr); height: 100%; }
-.chat.with-panel { grid-template-columns: minmax(0, 1fr); }
 /* conversation list: bg.surface, padding 16 12, right edge */
 .convs { border-right: 1px solid var(--border-subtle); background: var(--bg-surface); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); overflow-y: auto; }
 .head { display: flex; align-items: center; gap: var(--space-2); padding-left: var(--space-1); }
