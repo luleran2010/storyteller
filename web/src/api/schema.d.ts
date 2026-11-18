@@ -249,6 +249,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fact-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fact Suggestions */
+        get: operations["fact_suggestions_api_fact_suggestions_get"];
+        put?: never;
+        /**
+         * Fact Suggestions Find
+         * @description The model proposes figures the document states beyond the profile's rules (verified quotes only).
+         */
+        post: operations["fact_suggestions_find_api_fact_suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fact-suggestions/{sid}/{decision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fact Suggestion Decide
+         * @description accept: a fact of this document; rule: an attribute for every document of the type (profile right);
+         *     reject. Each with a reason (optional for reject), audited.
+         */
+        post: operations["fact_suggestion_decide_api_fact_suggestions__sid___decision__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/entities": {
         parameters: {
             query?: never;
@@ -1513,6 +1555,63 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /**
+         * FactSuggestion
+         * @description A figure the model found in a document, waiting for a person's decision (or decided).
+         */
+        FactSuggestion: {
+            /** Id */
+            id: number;
+            /** Doc Id */
+            doc_id: string;
+            /**
+             * Key
+             * @description proposed fact key, e.g. vessel.V15.running_hours
+             */
+            key: string;
+            /** Entity Id */
+            entity_id: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string | null;
+            /**
+             * Quote
+             * @description the sentence or table row, verbatim in the document
+             */
+            quote: string;
+            /** Locator */
+            locator: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "accepted" | "rule" | "rejected";
+            /** Created At */
+            created_at: string;
+            /** Decided By */
+            decided_by: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Reason */
+            reason: string | null;
+        };
+        /** FactSuggestionResult */
+        FactSuggestionResult: {
+            suggestion: components["schemas"]["FactSuggestion"];
+            /**
+             * Facts Added
+             * @description accept: 1; rule: facts the new rule extracted from every document of the type
+             */
+            facts_added: number;
+            /**
+             * Stale
+             * @description traces marked stale because their inputs changed
+             */
+            stale: string[];
+        };
         /** FactsEvent */
         FactsEvent: {
             /**
@@ -1538,6 +1637,11 @@ export interface components {
             flag_id?: string | null;
             /** Comment */
             comment?: string | null;
+        };
+        /** FindFactsRequest */
+        FindFactsRequest: {
+            /** Doc Id */
+            doc_id: string;
         };
         /** Flag */
         Flag: {
@@ -2884,6 +2988,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fact_suggestions_api_fact_suggestions_get: {
+        parameters: {
+            query: {
+                doc: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactSuggestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fact_suggestions_find_api_fact_suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindFactsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactSuggestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fact_suggestion_decide_api_fact_suggestions__sid___decision__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sid: number;
+                decision: "accept" | "rule" | "reject";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactSuggestionResult"];
                 };
             };
             /** @description Validation Error */

@@ -38,6 +38,8 @@ from storyteller.api.schemas import (
     EvidenceFact,
     EvidenceTarget,
     Explanation,
+    FactSuggestion,
+    FactSuggestionResult,
     Issue,
     IssueDetail,
     IssueRow,
@@ -73,6 +75,7 @@ PERMISSIONS = {   # frontend plan 6
     "calc": {"analyst", "head", "engineer", "sales"},
     "project": {"analyst", "head", "engineer", "sales", "admin"},
     "assumption": {"analyst", "head", "sales"},
+    "profile": {"head", "admin"},     # changes to how documents are read (rules learned from fact suggestions)
 }
 
 
@@ -129,6 +132,10 @@ class CommentRequest(BaseModel):
 
 class ReasonRequest(BaseModel):
     reason: str = ""
+
+
+class FindFactsRequest(BaseModel):
+    doc_id: str
 
 
 class ApproveRequest(BaseModel):
@@ -406,6 +413,39 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             "SELECT project_id, origin, reason FROM project_members WHERE object_kind='document' AND object_id=?",
             (doc_id,))]
         return {**{k: v for k, v in dict(row).items() if k != "content_hash"}, "facts": facts, "projects": projects_}
+
+    # -- fact suggestions (document page "Find facts") -------------------------------------------------------------------
+    from storyteller.facts.suggest import SuggestionError
+
+    @app.get("/api/fact-suggestions")
+    def fact_suggestions(doc: str, user: dict = Depends(me)) -> list[FactSuggestion]:
+        return found(ws.suggestions.list, doc)
+
+    @app.post("/api/fact-suggestions")
+    def fact_suggestions_find(req: FindFactsRequest, user: dict = Depends(me)) -> list[FactSuggestion]:
+        """The model proposes figures the document states beyond the profile's rules (verified quotes only)."""
+        allow(user, "override")
+        try:
+            return found(ws.suggestions.find, req.doc_id, user["id"])
+        except SuggestionError as e:
+            raise HTTPException(422, str(e)) from None
+
+    @app.post("/api/fact-suggestions/{sid}/{decision}")
+    def fact_suggestion_decide(sid: int, decision: Literal["accept", "rule", "reject"], req: ReasonRequest,
+                               user: dict = Depends(me)) -> FactSuggestionResult:
+        """accept: a fact of this document; rule: an attribute for every document of the type (profile right);
+        reject. Each with a reason (optional for reject), audited."""
+        allow(user, "profile" if decision == "rule" else "override")
+        try:
+            if decision == "accept":
+                s, n = found(ws.suggestions.accept, sid, req.reason, user["id"]), 1
+            elif decision == "rule":
+                s, n = found(ws.suggestions.make_rule, sid, req.reason, user["id"])
+            else:
+                s, n = found(ws.suggestions.reject, sid, req.reason, user["id"]), 0
+        except SuggestionError as e:
+            raise HTTPException(409 if "already" in str(e) else 422, str(e)) from None
+        return {"suggestion": s, "facts_added": n, "stale": _refresh_facts() if n else []}
 
     @app.get("/api/entities")
     def entities(type: str | None = None, q: str | None = None, user: dict = Depends(me)) -> list[Entity]:

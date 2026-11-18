@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS facts (
   doc_id       TEXT NOT NULL,          -- '' for manual and profile entries
   locator      TEXT,
   quote        TEXT NOT NULL,          -- for manual entries: the reason
-  extracted_by TEXT NOT NULL,          -- rule:* | store:* | llm | profile | manual
+  extracted_by TEXT NOT NULL,          -- rule:* | store:* | llm | profile | manual | confirmed (fact suggestion)
   confidence   REAL NOT NULL DEFAULT 1.0,
   qualifiers_json TEXT NOT NULL DEFAULT '{}',
   project_id   TEXT,                   -- NULL = company level; set only for project assumptions
@@ -87,8 +87,9 @@ def now() -> str:
 
 
 def save_facts(con: sqlite3.Connection, facts: list[Fact]) -> None:
-    """Replace all derived facts (rules, store, LLM, profile); manual entries are kept."""
-    con.execute("DELETE FROM facts WHERE extracted_by != 'manual'")
+    """Replace all derived facts (rules, store, LLM, profile); manual entries and values a person confirmed from a
+    document (fact suggestions) are kept."""
+    con.execute("DELETE FROM facts WHERE extracted_by NOT IN ('manual', 'confirmed')")
     con.executemany(
         "INSERT INTO facts(key, entity_id, value, unit, is_text, doc_id, locator, quote, extracted_by, confidence, "
         "qualifiers_json, project_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",

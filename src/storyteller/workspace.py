@@ -17,6 +17,7 @@ from storyteller.facts.issues import (
 )
 from storyteller.facts.llm_extract import LLMExtractor
 from storyteller.facts.store import FACTS_SCHEMA, FactStore, save_facts
+from storyteller.facts.suggest import revalidate_confirmed
 from storyteller.ingest.pipeline import IngestStats, build_catalog
 from storyteller.llm import LLM, FakeLLM, OllamaClient
 from storyteller.orchestrator.retrieval import Retriever
@@ -60,6 +61,12 @@ class Workspace:
         con = connect(self.ws.app_db, NARRATIVES_SCHEMA)
         ensure_columns(con, "narratives", NARRATIVES_COLUMNS)
         return con
+
+    @cached_property
+    def suggestions(self):
+        from storyteller.facts.suggest import FactSuggester
+
+        return FactSuggester(self)
 
     @cached_property
     def narratives(self):
@@ -115,6 +122,7 @@ class Workspace:
                                     FactStore(self.catalog, self.profile))
         with self.catalog:
             save_facts(self.catalog, facts)
+            revalidate_confirmed(self.catalog, {d.id: d.text for d in docs})
         for name in _DERIVED:
             self.__dict__.pop(name, None)
         say("detecting issues")

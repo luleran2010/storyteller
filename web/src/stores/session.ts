@@ -13,6 +13,7 @@ const PERMISSIONS: Record<string, Role[]> = {
   chat: ['analyst', 'head', 'engineer', 'sales', 'auditor'],
   calc: ['analyst', 'head', 'engineer', 'sales'],
   approve: ['head'],
+  profile: ['head', 'admin'],
   admin: ['admin'],
 }
 export type Permission = keyof typeof PERMISSIONS

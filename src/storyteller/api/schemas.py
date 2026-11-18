@@ -400,6 +400,31 @@ class NarrativeRow(BaseModel):
     template_id: str | None = None
 
 
+class FactSuggestion(BaseModel):
+    """A figure the model found in a document, waiting for a person's decision (or decided)."""
+
+    id: int
+    doc_id: str
+    key: str = Field(description="proposed fact key, e.g. vessel.V15.running_hours")
+    entity_id: str
+    label: str
+    value: str
+    unit: str | None
+    quote: str = Field(description="the sentence or table row, verbatim in the document")
+    locator: str | None
+    status: Literal["open", "accepted", "rule", "rejected"]
+    created_at: str
+    decided_by: str | None
+    decided_at: str | None
+    reason: str | None
+
+
+class FactSuggestionResult(BaseModel):
+    suggestion: FactSuggestion
+    facts_added: int = Field(description="accept: 1; rule: facts the new rule extracted from every document of the type")
+    stale: list[str] = Field(description="traces marked stale because their inputs changed")
+
+
 class TemplateEntity(BaseModel):
     id: str
     name: str | None = Field(description="None when the entity is not in the index")

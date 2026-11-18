@@ -97,3 +97,31 @@ test('a superseded document says so and links to the current version', async ({ 
   await page.getByTestId('doc-table').locator('tbody tr').first().click()
   await expect(page.getByTestId('doc-banner')).toContainText(/superseded|Superseded/)
 })
+
+test('find facts: suggestions carry their quote; accepting one adds a fact, rules need the profile right, decisions are audited', async ({ page, request }) => {
+  await request.post('/api/__mock/state', { data: { reset: true } })
+  await login(page, 'anna', '/documents/fleet/service_reports/V15_service_report_2025.md')
+  const panel = page.getByTestId('fact-suggestions')
+  await panel.getByTestId('find-facts').click()
+  const s = panel.getByTestId('suggestion')
+  await expect(s.first()).toBeVisible()
+  const running = s.filter({ hasText: 'running_hours' }).first()
+  await expect(running).toContainText('| 2025 Running Hours | 5,677 h |')
+  await expect(running).toContainText('line 19')
+  await expect(s.filter({ hasText: 'average_engine_load' })).toHaveCount(0)        // already a fact of this document
+  // analysts cannot add rules
+  await expect(running.getByTestId('rule-suggestion')).toBeDisabled()
+  await running.getByTestId('accept-suggestion').click()
+  await page.getByTestId('audit-reason').fill('matches the visit summary table')
+  await page.getByTestId('audit-confirm').click()
+  await expect(page.getByText('Extracted facts (2)')).toBeVisible()
+  await expect(panel.getByTestId('decided-toggle')).toHaveText('1 accepted')
+  // reject another without a reason
+  const before = await s.count()
+  await s.first().getByTestId('reject-suggestion').click()
+  await page.getByTestId('audit-confirm').click()
+  await expect(s).toHaveCount(before - 1)
+  await expect(panel.getByTestId('decided-toggle')).toHaveText('1 accepted · 1 rejected')
+  await page.goto('/audit')
+  await expect(page.getByText('matches the visit summary table')).toBeVisible()
+})

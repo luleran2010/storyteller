@@ -27,6 +27,7 @@ const PERMS: Record<string, string[]> = {
   project: ['analyst', 'head', 'engineer', 'sales', 'admin'],
   calc: ['analyst', 'head', 'engineer', 'sales'],
   assumption: ['analyst', 'head', 'sales'],
+  profile: ['head', 'admin'],
 }
 
 export function createMockState() {
@@ -42,6 +43,9 @@ export function createMockState() {
     audit: [] as Json[],
     narratives: new Map<string, Json>(),
     removedNarratives: new Set<string>(),
+    suggestions: new Map<string, Json[]>(),
+    docFacts: new Map<string, Json[]>(),
+    nextSuggestion: 1,
     fresh: new Set<string>(),
     assumptions: new Map<string, Map<string, Json>>(),   // project -> key -> manual project value
     members: new Map<string, Json>(),                    // "project|kind|id" -> manual or excluded membership     // recomputed in this mock session: current even if recorded as stale
@@ -154,7 +158,7 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/__mock/state' && method === 'POST') {   // test hook
         const b = await body(req)
         if (typeof b.delay === 'number') state.delay = b.delay
-        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
+        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
         return send(res, 200, { ok: true })
       }
       if (!user) return problem(res, 401, 'Not signed in', 'sign in first')
@@ -481,8 +485,60 @@ export function mockHandler(state = createMockState()) {
           const ch = [...state.members.values()].filter(m => m.object_kind === 'document' && m.object_id === id)
           const projects = [...(data.projects as Json[]).filter(p => !ch.some(m => m.project_id === p.project_id)),
             ...ch.map(m => ({ project_id: m.project_id, origin: m.origin, reason: m.reason }))]
-          return send(res, 200, { ...data, projects })
+          return send(res, 200, { ...data, projects, facts: [...(data.facts as Json[]), ...(state.docFacts.get(id) ?? [])] })
         }
+      }
+
+      // -- fact suggestions (document page "Find facts"): table rows of the recorded text stand in for the model ----
+      if (path === '/api/fact-suggestions' && method === 'GET') {
+        return send(res, 200, state.suggestions.get(url.searchParams.get('doc') ?? '') ?? [])
+      }
+      if (path === '/api/fact-suggestions' && method === 'POST') {
+        if (!allow('override')) return
+        const b = await body(req)
+        const doc = fixture(`/api/documents/${b.doc_id}`) as Json | undefined
+        if (!doc) return problem(res, 404, 'Not found', String(b.doc_id))
+        const facts = [...(doc.facts as Json[]), ...(state.docFacts.get(String(doc.id)) ?? [])]
+        const prefix = facts.map(f => String(f.key).split('.').slice(0, 2).join('.'))[0]
+        if (!prefix) return problem(res, 422, 'Unprocessable', 'the document names no product, supplier, facility, vessel or customer to attach facts to')
+        const prior = state.suggestions.get(String(doc.id)) ?? []
+        const decided = prior.filter(s => s.status !== 'open')
+        const lines = String(doc.text).split('\n')
+        const found: Json[] = []
+        let heading = ''
+        lines.forEach((line, i) => {
+          if (line.startsWith('#')) heading = line.replace(/^#+\s*/, '')
+          const m = /^\|\s*([^|]+?)\s*\|\s*([\d,]+(?:\.\d+)?)\s*(%|[a-zA-Z/]+)?\s*\|$/.exec(line)
+          if (!m) return
+          const value = m[2].replace(/,/g, '')
+          const key = `${prefix}.${m[1].toLowerCase().replace(/\(.*?\)/g, '').trim().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}`
+          if (facts.some(f => String(f.value) === value) || [...decided, ...found].some(s => s.key === key && s.value === value)) return
+          found.push({ id: state.nextSuggestion++, doc_id: doc.id, key, entity_id: prefix.split('.')[1], label: m[1].toLowerCase(), value,
+            unit: m[3] ?? null, quote: line, locator: heading ? `${heading}, line ${i + 1}` : `line ${i + 1}`, status: 'open',
+            created_at: now(), decided_by: null, decided_at: null, reason: null })
+        })
+        state.suggestions.set(String(doc.id), [...found, ...decided])
+        audit('fact.suggestions_found', 'document', String(doc.id), null, { found: found.length })
+        return send(res, 200, state.suggestions.get(String(doc.id)))
+      }
+      const fs = /^\/api\/fact-suggestions\/(\d+)\/(accept|rule|reject)$/.exec(path)
+      if (fs && method === 'POST') {
+        const decision = fs[2]
+        if (!allow(decision === 'rule' ? 'profile' : 'override')) return
+        const s = [...state.suggestions.values()].flat().find(x => x.id === Number(fs[1]))
+        if (!s) return problem(res, 404, 'Not found', fs[1])
+        if (s.status !== 'open') return problem(res, 409, 'Conflict', `this suggestion was already decided (${s.status})`)
+        const b = await body(req)
+        if (decision !== 'reject' && !String(b.reason ?? '').trim()) return problem(res, 422, 'Unprocessable', 'a reason is required')
+        Object.assign(s, { status: decision === 'accept' ? 'accepted' : decision === 'rule' ? 'rule' : 'rejected', decided_by: user.id, decided_at: now(), reason: b.reason ?? '' })
+        if (decision !== 'reject') {
+          const list = state.docFacts.get(String(s.doc_id)) ?? []
+          list.push({ key: s.key, value: s.value, unit: s.unit, locator: s.locator })
+          state.docFacts.set(String(s.doc_id), list)
+        }
+        audit(decision === 'accept' ? 'fact.suggestion_accepted' : decision === 'rule' ? 'fact.rule_added' : 'fact.suggestion_rejected',
+          decision === 'rule' ? 'document_type' : 'fact', String(s.key), null, { value: s.value, document: s.doc_id, reason: b.reason ?? '' })
+        return send(res, 200, { suggestion: s, facts_added: decision === 'reject' ? 0 : 1, stale: [] })
       }
 
       // -- everything else: recorded fixtures --------------------------------------------------------------------

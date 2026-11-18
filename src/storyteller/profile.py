@@ -185,6 +185,18 @@ def load_profile(root: Path) -> Profile:
     calc = _yaml(root / "calc_modules.yaml") or {}
     plaus = _yaml(root / "plausibility.yaml") or {}
     templates = (_yaml(root / "narrative_templates.yaml") or {}).get("templates", [])
+    # rules the app learned from fact suggestions ("make it a rule"): extra llm_extract attributes per type
+    learned = ((_yaml(root / "learned_attributes.yaml") or {}).get("rules") or {})
+    for t in types:
+        extra = learned.get(t.get("id")) or []
+        if not extra:
+            continue
+        spec = t.get("llm_extract") or {"entity": extra[0]["entity"], "attributes": [],
+                                         "qualifiers": {"basis": "reported"}}
+        have = {a["attribute"] for a in spec["attributes"]}
+        spec["attributes"] = [*spec["attributes"], *({k: a[k] for k in ("attribute", "label", "unit")} for a in extra
+                                                     if a["entity"] == spec["entity"] and a["attribute"] not in have)]
+        t["llm_extract"] = spec
     ids = [t["id"] for t in templates]
     if len(ids) != len(set(ids)):
         raise ValueError(f"narrative_templates.yaml: duplicate template ids in {ids}")

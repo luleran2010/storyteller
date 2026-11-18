@@ -1,0 +1,118 @@
+<script setup lang="ts">
+// Suggested facts (document page): the model proposes figures the document states beyond its type's rules; each comes
+// with the verbatim quote it was read from. Nothing becomes a fact until a person decides: Accept (a fact of this
+// document), Make rule (read this attribute from every document of the type; profile right) or Reject. Every decision
+// is an AuditButton (reason, audit entry; optional for Reject).
+import { computed, ref } from 'vue'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Sparkles, Quote } from 'lucide-vue-next'
+import { get, post } from '@/api/client'
+import type { FactSuggestion, FactSuggestionResult } from '@/api/types'
+import { useSession } from '@/stores/session'
+import { useUi } from '@/stores/ui'
+import { formatValue } from '@/lib/format'
+import AuditButton from './AuditButton.vue'
+import { t } from '@/strings'
+
+const props = defineProps<{ docId: string; docType: string }>()
+const session = useSession()
+const ui = useUi()
+const qc = useQueryClient()
+
+const key = computed(() => ['fact-suggestions', props.docId])
+const q = useQuery({ queryKey: key, queryFn: () => get<FactSuggestion[]>('/fact-suggestions', { doc: props.docId }) })
+const open = computed(() => (q.data.value ?? []).filter(s => s.status === 'open'))
+const decided = computed(() => (q.data.value ?? []).filter(s => s.status !== 'open'))
+const showDecided = ref(false)
+const STATUS: Record<string, string> = { accepted: 'accepted as fact', rule: 'made a rule', rejected: 'rejected' }
+const summary = computed(() => {
+  const n = (s: string) => decided.value.filter(x => x.status === s).length
+  return [['accepted', n('accepted')], ['made a rule', n('rule')], ['rejected', n('rejected')]]
+    .filter(([, c]) => c).map(([l, c]) => `${c} ${l}`).join(' · ')
+})
+
+const finding = ref(false)
+const searched = ref(false)
+async function find() {
+  finding.value = true
+  try {
+    const out = await post<FactSuggestion[]>('/fact-suggestions', { doc_id: props.docId })
+    qc.setQueryData(key.value, out)
+    searched.value = true
+    const n = out.filter(s => s.status === 'open').length
+    ui.toast(n ? 'success' : 'info', n ? `${n} figure${n === 1 ? '' : 's'} found` : 'No new figures found',
+      n ? 'Check each against the document before you accept it.' : undefined)
+  } catch (e) { ui.toast('error', 'Could not find facts', (e as Error).message) } finally { finding.value = false }
+}
+
+async function decide(s: FactSuggestion, decision: 'accept' | 'rule' | 'reject', reason: string) {
+  const r = await post<FactSuggestionResult>(`/fact-suggestions/${s.id}/${decision}`, { reason })
+  qc.invalidateQueries({ queryKey: key.value })
+  qc.invalidateQueries({ queryKey: ['document', props.docId] })
+  if (decision === 'accept') ui.toast('success', `${s.key} is now a fact`, r.stale.length ? `${r.stale.length} calculation(s) are now stale` : undefined)
+  if (decision === 'rule') ui.toast('success', `Rule added for ${props.docType} documents`, `${r.facts_added} fact(s) read from them now${r.stale.length ? `; ${r.stale.length} calculation(s) are now stale` : ''}.`)
+}
+</script>
+
+<template>
+  <section class="panel panel-pad" data-testid="fact-suggestions">
+    <div class="head">
+      <div class="section-label">Suggested facts<template v-if="open.length"> ({{ open.length }})</template></div>
+      <button class="btn sm" :disabled="finding || !session.can('override')" :title="session.can('override') ? undefined : t.common.notAllowed"
+        data-testid="find-facts" @click="find"><Sparkles class="ico" aria-hidden="true" />{{ finding ? 'Reading…' : 'Find facts' }}</button>
+    </div>
+    <p class="caption intro">The model proposes figures this document states beyond its rules. Each is checked against a quote from the document; nothing becomes a fact until you accept it.</p>
+    <div v-if="finding" class="caption" role="status">Reading the document; this can take a little while.</div>
+    <div v-else-if="searched && !open.length" class="caption">No new figures found.</div>
+
+    <ul v-if="open.length" class="items">
+      <li v-for="s in open" :key="s.id" class="item" data-testid="suggestion">
+        <span class="caption mono key">{{ s.key }}</span>
+        <span class="value">{{ formatValue(s.value, s.unit) }} <span class="label">{{ s.label }}</span></span>
+        <blockquote class="quote" :title="s.quote"><Quote class="qi" aria-hidden="true" />{{ s.quote }}</blockquote>
+        <span v-if="s.locator" class="caption">{{ s.locator }}</span>
+        <div class="actions">
+          <AuditButton label="Accept" size="sm" variant="primary" testid="accept-suggestion" confirm-label="Accept as fact"
+            :title="`Accept ${s.key} = ${formatValue(s.value, s.unit)}?`" description="It becomes a fact of this document, with the quote as its source. Calculations that use it are marked stale."
+            :disabled="!session.can('override')" :disabled-reason="t.common.notAllowed" :action="r => decide(s, 'accept', r)" />
+          <AuditButton label="Make rule" size="sm" testid="rule-suggestion" confirm-label="Add rule"
+            :title="`Read “${s.label}” from every ${docType} document?`"
+            :description="`Adds the attribute to the company profile for ${docType} documents and reads it from each of them now. Every value is checked against a quote.`"
+            :disabled="!session.can('profile')" disabled-reason="Only the head of sustainability or an admin can change how documents are read"
+            :action="r => decide(s, 'rule', r)" />
+          <AuditButton label="Reject" size="sm" variant="ghost" testid="reject-suggestion" reason-optional confirm-label="Reject"
+            :title="`Reject ${s.key}?`" description="It will not be proposed again for this document."
+            :disabled="!session.can('override')" :disabled-reason="t.common.notAllowed" :action="r => decide(s, 'reject', r)" />
+        </div>
+      </li>
+    </ul>
+
+    <div v-if="decided.length" class="decided">
+      <button class="link-btn" :aria-expanded="showDecided" data-testid="decided-toggle" @click="showDecided = !showDecided">{{ summary }}</button>
+      <ul v-if="showDecided" class="items">
+        <li v-for="s in decided" :key="s.id" class="item done">
+          <span class="caption mono key">{{ s.key }}</span>
+          <span class="value">{{ formatValue(s.value, s.unit) }} <span class="label">{{ s.label }}</span></span>
+          <span class="caption">{{ STATUS[s.status] }} by {{ s.decided_by }}<template v-if="s.reason">: “{{ s.reason }}”</template></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.ico { width: 14px; height: 14px; margin-right: 4px; }
+.intro { margin: var(--space-1) 0 var(--space-2); }
+.items { list-style: none; margin: 0; padding: 0; }
+.item { display: flex; flex-direction: column; gap: 4px; padding: var(--space-2) 0; border-top: 1px solid var(--border-subtle); }
+.key { word-break: break-all; }
+.value { font-weight: var(--font-weight-semibold); }
+.label { font-weight: var(--font-weight-regular, 400); color: var(--text-secondary); }
+.quote { position: relative; margin: 0; padding: 4px 8px 4px 22px; border-left: 2px solid var(--border-default); background: var(--bg-muted); font-size: var(--font-size-xs); color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.qi { position: absolute; left: 6px; top: 6px; width: 12px; height: 12px; color: var(--icon-default); }
+.actions { display: flex; gap: var(--space-1); flex-wrap: wrap; margin-top: 2px; }
+.decided { margin-top: var(--space-2); }
+.link-btn { font: inherit; font-size: var(--font-size-sm); color: var(--text-link); background: none; border: 0; padding: 0; cursor: pointer; }
+.done .value { font-weight: var(--font-weight-regular, 400); }
+</style>

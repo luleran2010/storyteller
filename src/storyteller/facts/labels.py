@@ -21,8 +21,11 @@ _UPPER = {"mgo": "MGO", "lng": "LNG"}
 
 @lru_cache(maxsize=8)
 def _labels(profile_dir: str) -> dict[str, str]:
-    p = Path(profile_dir) / "attributes.yaml"
-    return yaml.safe_load(p.read_text(encoding="utf-8")) or {} if p.exists() else {}
+    """attributes.yaml, plus labels the app learned from accepted fact suggestions (learned_attributes.yaml)."""
+    p, learned = Path(profile_dir) / "attributes.yaml", Path(profile_dir) / "learned_attributes.yaml"
+    out = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}) if p.exists() else {}
+    extra = ((yaml.safe_load(learned.read_text(encoding="utf-8")) or {}).get("labels") or {}) if learned.exists() else {}
+    return {**extra, **out}
 
 
 def fact_label(key: str, profile_dir: Path, entity_name=None) -> str:

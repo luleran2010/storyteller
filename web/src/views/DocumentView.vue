@@ -21,6 +21,7 @@ import ProjectChip from '@/components/ProjectChip.vue'
 import EntityChip from '@/components/EntityChip.vue'
 import AuditButton from '@/components/AuditButton.vue'
 import QueryState from '@/components/QueryState.vue'
+import FactSuggestions from '@/components/FactSuggestions.vue'
 import { t } from '@/strings'
 
 const route = useRoute()
@@ -172,6 +173,7 @@ function askInChat() {
                 <span v-if="f.locator" class="caption">{{ f.locator }}</span>
               </button>
             </section>
+            <FactSuggestions :doc-id="d.id" :doc-type="humanize(d.doc_type)" />
           </aside>
         </div>
       </template>
