@@ -119,7 +119,7 @@ def test_template_guidance_length_and_entities_reach_the_prompts(client) -> None
     assert any("W-32DF" in m for m in n["book"])
     prompt = next(m[-1]["content"] for m in ws.llm.calls if "You plan a short text" in m[-1]["content"])
     assert "a content plan of 2 to 3 claims" in prompt and "Length: about 150 words" in prompt
-    assert "Entities the text is about: NordShip AS (customer), W-32DF (product)" in prompt
+    assert "Entities the text is about: NordShip AS (customer; covers Saimaa Runner (vessel)), W-32DF (product)" in prompt
     assert "Template: Investor relations talking points" in prompt
     assert "- The headline efficiency or emissions figure" in prompt
 
@@ -142,14 +142,14 @@ def test_template_guidance_length_and_entities_reach_the_prompts(client) -> None
 def test_a_request_without_facts_gets_a_flag_instead_of_a_plan(client) -> None:
     ws = client.ws
     ns = ws.narratives
-    # customers carry no figures of their own: nothing to bind, so the plan prompt is never sent
-    n = ns.create("Fleet figures for their sustainability report", "customer", None, "anna", entities=["K1"])
+    # a customer that operates no vessel in the data has no figures: nothing to bind, the plan prompt is never sent
+    n = ns.create("Fleet figures for their sustainability report", "customer", None, "anna", entities=["K2"])
     ws._llm = FakeLLM([LOOKUP_PLAN])
     n = ns.plan(n["id"])
     assert n["plan"] == [] and n["book"] == []
     [flag] = n["plan_flags"]
     assert flag["check"] == "facts" and "nothing to plan" in flag["message"]
-    assert "Customers (NordShip AS) have no figures of their own" in flag["message"]
+    assert "Customers (BalticGrid S.A.) have no figures of their own" in flag["message"]
     assert not any("You plan a short text" in m[-1]["content"] for m in ws.llm.calls)
 
 

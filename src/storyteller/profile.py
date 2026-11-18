@@ -49,12 +49,27 @@ class EntitySeed(BaseModel):
     aliases: list[str] = []
 
 
+class TextRelationRule(BaseModel):
+    """A relation stated in a document's prose: (document's main entity, relation, entity named in the match)."""
+
+    doc_type: str
+    relation: str
+    pattern: str                 # regex; the target is the first entity of target_type named in group "target"
+    target_type: str
+    expand: bool = False         # a question about the target also covers the subjects (a customer -> its vessels)
+
+
 class EntityConfig(BaseModel):
     types: list[str]
     strip_suffixes: list[str] = []
     discover: list[DiscoveryRule] = []
+    text_relations: list[TextRelationRule] = []
     people_from_author: bool = True
     seeds: list[EntitySeed] = []
+
+    @property
+    def expand_relations(self) -> set[str]:
+        return {r.relation for r in self.text_relations if r.expand}
 
 
 class EntityRuleRef(BaseModel):

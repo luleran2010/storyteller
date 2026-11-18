@@ -193,9 +193,15 @@ class NarrativeService:
                     lines += [f"- {o}" for o in tpl.outline]
                 tpl_text = "\n" + "\n".join(lines) + "\n"
         names = []
+        idx = self.ws.entity_index
+        rels = self.ws.profile.entities.expand_relations
         for eid in n.get("entities") or []:
-            e = self.ws.entity_index.entities.get(eid)
-            names.append(f"{e.name or e.id} ({e.type})" if e else eid)
+            e = idx.entities.get(eid)
+            if e is None:
+                names.append(eid)
+                continue
+            subjects = [f"{idx.entities[s].name} ({idx.entities[s].type})" for s in idx.subjects_of(eid, rels)]
+            names.append(f"{e.name or e.id} ({e.type}" + (f"; covers {', '.join(subjects)}" if subjects else "") + ")")
         return {"template": tpl_text, "words": str(words), "claim_count": claims,
                 "entities": ", ".join(names) or "(detected from the request)"}
 

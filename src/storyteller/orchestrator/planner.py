@@ -75,7 +75,7 @@ def describe_modules(ws: Workspace) -> str:
 
 def make_plan(ws: Workspace, question: str, entities: list[str]) -> PlanResult:
     idx = ws.entity_index
-    ent_lines = "\n".join(f"- {e} ({idx.entities[e].type}): {idx.entities[e].name}" for e in entities
+    ent_lines = "\n".join(f"- {e} ({idx.entities[e].type}): {idx.describe(e)}" for e in entities
                           if e in idx.entities) or "(none detected)"
     prompt = load_prompt("plan.md").substitute(
         company=ws.profile.company, modules=describe_modules(ws), entities=ent_lines, question=question,

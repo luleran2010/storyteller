@@ -69,12 +69,25 @@ class Gathered:
         return [t.data for t in self.tools if t.tool == "run_calc" and t.ok]
 
 
+def related_entities(ws: Workspace, entities: list[str]) -> list[str]:
+    """Entities an expanding relation links to the given ones (for example a customer's vessels), not already in."""
+    rels = ws.profile.entities.expand_relations
+    if not rels:
+        return []
+    out = [s for e in entities for s in ws.entity_index.subjects_of(e, rels)]
+    return [s for s in dict.fromkeys(out) if s not in entities]
+
+
 def gather(ws: Workspace, text: str, *, project: str | None = None, detect_project: bool = True, top_k: int = 8,
            run: str = "interactive", entities: list[str] | None = None) -> Gathered:
     """Evidence for a question or narrative request: retrieval, a plan, resolved facts and tool results.
-    ``entities`` are added to the entities found in the text (a narrative request names them explicitly)."""
+    ``entities`` are added to the entities found in the text (a narrative request names them explicitly), and
+    named entities bring the entities related to them by an expanding relation (a customer -> the vessels it
+    operates, entities.yaml text_relations)."""
+    named = list(dict.fromkeys([*ws.entity_index.find_mentions(text), *(entities or [])]))
+    extra = [*(entities or []), *related_entities(ws, named)]
     result = ws.retriever.search(text, top_k=top_k, project=project, detect_project=detect_project,
-                                 extra_entities=entities)
+                                 extra_entities=extra or None)
     plan = make_plan(ws, text, result.entities)
     tools: list[ToolResult] = []
     rf = resolved_facts(ws, result.entities, result.project)

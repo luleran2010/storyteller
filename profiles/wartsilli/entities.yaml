@@ -19,6 +19,12 @@ discover:
   - {doc_type: fat_report, mode: file, type: product}
   - {doc_type: facility_energy, mode: key_value, type: facility, id_from_file: true, names: ["Site"], attrs: {country: "Country"}}
   - {doc_type: claim_register, mode: rows, type: claim, id: "id", names: ["text"], attrs: {status: "status", reason: "reason", basis: "basis"}}
+# Relations stated in prose: (document's main entity, relation, first target_type entity named in group "target").
+# expand: a question about the target also covers the subjects (asking about a customer covers the vessels it
+# operates).
+text_relations:
+  - {doc_type: service_report, relation: operator, target_type: customer, expand: true,
+     pattern: "operated by (?P<target>[^.\n]{2,80})"}
 people_from_author: true          # "Author: Anna Virtanen, Sustainability Analyst" -> person
 
 # Seeds: entities that no table lists, and aliases that differ between departments.

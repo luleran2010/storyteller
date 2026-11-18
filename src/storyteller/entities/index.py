@@ -15,7 +15,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from storyteller.ingest.catalog import CatalogDoc
-from storyteller.profile import DiscoveryRule, Profile
+from storyteller.profile import DiscoveryRule, Profile, TextRelationRule
 
 _PERSON = re.compile(r"^([A-ZÅÄÖ][\w'-]+(?:\s+[A-ZÅÄÖ][\w'-]+){1,2})\s*,\s*(.+)$")
 _NOT_PERSON = re.compile(r"\b(department|team|office|group|board)\b", re.IGNORECASE)
@@ -76,6 +76,17 @@ class EntityIndex:
         self._compile()
         ids = self._alias_map.get(name.strip().lower(), [])
         return ids[0] if len(ids) == 1 else None
+
+    def subjects_of(self, target: str, relations: set[str]) -> list[str]:
+        """Entities related to ``target`` by one of ``relations`` (for example the vessels a customer operates)."""
+        return sorted(s for s, r, t in self.relations if t == target and r in relations)
+
+    def describe(self, eid: str) -> str:
+        """'Saimaa Runner; engine_type: W-31; operator: NordShip AS' (name and outgoing relations)."""
+        e = self.entities[eid]
+        rels = [f"{r}: {self.entities[t].name if t in self.entities else t}"
+                for s, r, t in sorted(self.relations) if s == eid]
+        return "; ".join([e.name, *rels])
 
     # -- mentions ---------------------------------------------------------------------------
     def _compile(self) -> None:
@@ -152,9 +163,22 @@ def discover(docs: list[CatalogDoc], profile: Profile) -> EntityIndex:
     if cfg.people_from_author:
         for d in docs:
             _person_from(idx, d.author, d.id)
-    # deferred relations (e.g. vessel engine_type -> product) only keep targets that exist
-    idx.relations = {r for r in idx.relations if r[2] in idx.entities}
+    for trule in cfg.text_relations:     # after all names are known: the target is found by its aliases
+        for d in docs:
+            if d.doc_type == trule.doc_type and d.main_entity and d.text:
+                _text_relation(idx, trule, d)
+    # deferred relations (e.g. vessel engine_type -> product) only keep entities that exist
+    idx.relations = {r for r in idx.relations if r[0] in idx.entities and r[2] in idx.entities}
     return idx
+
+
+def _text_relation(idx: EntityIndex, rule: TextRelationRule, d: CatalogDoc) -> None:
+    for m in re.finditer(rule.pattern, d.text):
+        targets = [eid for _s, _e, eid in idx.mention_spans(m.group("target"))
+                   if idx.entities[eid].type == rule.target_type]
+        if targets:
+            idx.relations.add((d.main_entity, rule.relation, targets[0]))
+            return
 
 
 def _apply_rule(idx: EntityIndex, rule: DiscoveryRule, d: CatalogDoc) -> None:
