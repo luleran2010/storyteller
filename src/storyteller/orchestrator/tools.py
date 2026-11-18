@@ -141,7 +141,7 @@ def run_calc(ws: Workspace, args: RunCalcArgs, run: str = "interactive") -> Tool
     try:
         res = ws.runner.run(args.module, args.params, project=args.project, run=run)
     except CalcError as e:
-        return ToolResult("run_calc", f"Calculation not possible: {e}", ok=False)
+        return ToolResult("run_calc", f"Calculation {args.module} not possible: {e}", ok=False)
     t = res.trace
     params = ", ".join(f"{k}={v if not isinstance(v, list) else 'all' if len(v) > 3 else v}"
                        for k, v in res.params.items())

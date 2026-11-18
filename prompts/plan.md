@@ -18,3 +18,4 @@ Entities detected in the question:
 $entities
 
 Question: $question
+$context

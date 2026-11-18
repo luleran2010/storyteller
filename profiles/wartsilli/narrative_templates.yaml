@@ -13,7 +13,7 @@ templates:
     audience: customer
     description: Figures the customer's sustainability team can reuse in their own ESG report, with method and boundary.
     topic: W-32DF emissions that NordShip reports as its own Scope 1
-    entities: [W-32DF, K1]
+    entities: [W-32DF, K1, container]      # NordShip's tender is for container feeders: the use-phase segment
     length: medium
     guidance: >-
       The reader prepares the customer's own ESG report and will reuse these figures: a shipowner reports the
@@ -30,7 +30,7 @@ templates:
     audience: customer
     description: Short, defensible statements the customer's investor relations team can use.
     topic: W-32DF efficiency talking points for NordShip's investor relations
-    entities: [K1, W-32DF]
+    entities: [K1, W-32DF, container]
     length: short
     guidance: >-
       The reader speaks to investors and needs a few short statements they can defend. One short sentence per point:

@@ -62,9 +62,10 @@ def test_templates_are_listed_per_audience_with_entity_names(client) -> None:
     assert [t["name"] for t in customer] == ["ESG report contribution", "Investor relations talking points",
                                              "Regulatory compliance evidence"]
     assert customer[0]["entities"] == [{"id": "W-32DF", "name": "W-32DF", "type": "product"},
-                                       {"id": "K1", "name": "NordShip AS", "type": "customer"}]
+                                       {"id": "K1", "name": "NordShip AS", "type": "customer"},
+                                       {"id": "container", "name": "container", "type": "segment"}]
     assert customer[2]["entities"] == [{"id": "V01", "name": "Nordic Tern", "type": "vessel"}]
-    assert [e["name"] for e in customer[1]["entities"]] == ["NordShip AS", "W-32DF"]
+    assert [e["name"] for e in customer[1]["entities"]] == ["NordShip AS", "W-32DF", "container"]
     assert customer[0]["length"] == "medium" and customer[1]["length"] == "short"
     assert next(t for t in every if t["id"] == "tender_risks")["scope"] == "project"
 
@@ -77,7 +78,7 @@ def test_create_applies_template_defaults_and_rules(client) -> None:
 
     n = create(template="customer_ir_talking_points").json()
     assert (n["audience"], n["entities"], n["length"], n["language"], n["template_id"]) == (
-        "customer", ["K1", "W-32DF"], "short", "en", "customer_ir_talking_points")
+        "customer", ["K1", "W-32DF", "container"], "short", "en", "customer_ir_talking_points")
     row = next(r for r in client.get("/api/narratives").json() if r["id"] == n["id"])
     assert row["template_id"] == "customer_ir_talking_points"
     # explicit fields win over the template's
@@ -119,11 +120,12 @@ def test_template_guidance_length_and_entities_reach_the_prompts(client) -> None
     assert any("W-32DF" in m for m in n["book"])
     prompt = next(m[-1]["content"] for m in ws.llm.calls if "You plan a short text" in m[-1]["content"])
     assert "a content plan of 2 to 3 claims" in prompt and "Length: about 150 words" in prompt
-    assert "Entities the text is about: NordShip AS (customer; covers Saimaa Runner (vessel)), W-32DF (product)" in prompt
+    assert ("Entities the text is about: NordShip AS (customer; covers Saimaa Runner (vessel)), W-32DF (product), "
+            "container (segment)") in prompt
     assert "Template: Investor relations talking points" in prompt
     assert "- The headline efficiency or emissions figure" in prompt
 
-    ws._llm = FakeLLM(["The W-32DF reaches {{F1}} on the test bed."])
+    ws._llm = FakeLLM(["The W-32DF reaches {{F1}} on the test bed."] * 2)     # a repair round may follow
     ns.draft(n["id"])
     prompt = ws.llm.calls[0][-1]["content"]
     assert "Length: about 150 words" in prompt and "Template: Investor relations talking points" in prompt
@@ -191,3 +193,32 @@ def test_removing_a_narrative_needs_a_reason_and_is_audited(client) -> None:
     assert client.post("/api/auth/login", json={"user": "henrik", "password": "demo"}).status_code == 200
     assert client.request("DELETE", f"/api/narratives/{n['id']}", json={"reason": "outdated"}).status_code == 200
     assert client.post("/api/auth/login", json={"user": "anna", "password": "demo"}).status_code == 200
+
+
+@pytest.mark.corpus
+@corpus
+def test_the_calculation_planner_knows_it_plans_a_narrative_and_keeps_its_calculations(client) -> None:
+    ws = client.ws
+    ns = ws.narratives
+    n = ns.create("W-32DF emissions that NordShip reports", None, None, "anna", template="customer_esg_contribution")
+    assert n["entities"] == ["W-32DF", "K1", "container"]
+    # the model answers "lookup" yet asks for the calculation: for a narrative the route is narrative, so it runs
+    planner = ('{"route": "lookup", "calculations": [{"module": "cat11_use_phase", "product": "W-32DF", '
+               '"segment": "container"}], "coverage": []}')
+    ws._llm = FakeLLM([planner, '{"claims": []}'])
+    n = ns.plan(n["id"])
+    prompt = ws.llm.calls[0][-1]["content"]
+    assert "This question is a request for a narrative text: use the route narrative" in prompt
+    assert "- Fuel use and emissions per engine, with the period and the method" in prompt
+    assert any(m.startswith("{{cat11_use_phase:") for m in n["book"]), n["book"]
+    assert not [f for f in n["plan_flags"] if f["check"] == "calc"]
+
+    # without a segment the calculation cannot run: the plan says so instead of leaving it out silently
+    n = ns.create("W-32DF emissions that NordShip reports", None, None, "anna", template="customer_esg_contribution",
+                  entities=["W-32DF", "K1"])
+    ws._llm = FakeLLM([planner.replace(', "segment": "container"', ""), '{"claims": []}'])
+    n = ns.plan(n["id"])
+    [flag] = [f for f in n["plan_flags"] if f["check"] == "calc"]
+    assert flag["message"].startswith("Calculation cat11_use_phase not possible: parameter segment (segment) is "
+                                      "required")
+    assert "add the segment the text is about to the entities" in flag["message"]

@@ -43,6 +43,7 @@ def client(tmp_path_factory):
 
     profile = tmp_path_factory.mktemp("profile") / "wartsilli"
     shutil.copytree(SETTINGS.workspace().profile, profile)       # "make it a rule" writes into the profile
+    (profile / "learned_attributes.yaml").unlink(missing_ok=True)  # start without what the app learned so far
     s = SETTINGS.model_copy(deep=True)
     wid = s.default_workspace
     s.workspaces[wid] = s.workspaces[wid].model_copy(update={"data_dir": tmp_path_factory.mktemp("wsf"),

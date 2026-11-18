@@ -219,14 +219,18 @@ class NarrativeService:
 
         n = self.get(nid)
         g = gather(self.ws, n["request"], project=n["project_id"], detect_project=n["project_id"] is None,
-                   run=f"narrative:{nid}", entities=n["entities"] or None)
+                   run=f"narrative:{nid}", entities=n["entities"] or None, narrative=self._planner_context(n))
         book, resolver = build_book(self.ws, g.result.entities, g.result.project, g.runs)
+        # a calculation the planner asked for but that could not run is shown, not silently left out
+        calc_flags = [{"id": f"p0-calc{i}", "check": "calc", "message": self._calc_message(t.text)}
+                      for i, t in enumerate((t for t in g.tools if t.tool == "run_calc" and not t.ok), 1)]
         ctx = _Ctx(book, resolver, ClaimGuard(self.ws.entity_index), Lexicon.load(self.ws.profile.root))
         issues = [i["summary"] for e in g.result.entities for i in issues_for(self.ws.catalog, entity=e)]
         if not book.facts:
             # nothing to bind claims to: say so instead of asking the model for a plan it cannot ground
             self._save(nid, status="planned", plan=[], book=[], plan_flags=[
-                {"id": "p0-facts", "check": "facts", "message": self._no_facts_message(g.result.entities)}])
+                {"id": "p0-facts", "check": "facts", "message": self._no_facts_message(g.result.entities)},
+                *calc_flags])
             return self.get(nid)
         refs = list(book.facts)
         item = create_model("Claim", id=(str, ...), kind=(Literal[KINDS], ...),
@@ -246,9 +250,34 @@ class NarrativeService:
         except LLMError as e:
             claims = []
             failed = [{"id": "p0-plan", "check": "plan", "message": f"planning failed: {e}"}]
-        flags = failed + self.check_plan(claims, ctx)
+        flags = failed + calc_flags + self.check_plan(claims, ctx)
         self._save(nid, status="planned", plan=claims, plan_flags=flags, book=list(book.by_marker))
         return self.get(nid)
+
+    def _calc_message(self, text: str) -> str:
+        """'Calculation cat11_use_phase not possible: parameter segment (segment) is required' -> the same, plus what
+        to add to the request."""
+        msg = text.strip()
+        m = re.search(r"parameter (\w+) \((\w+)\) is required", msg)
+        if m:
+            msg += (f". Its figures are not in the plan: add the {m.group(2)} the text is about to the entities"
+                    " and plan again.")
+        return msg
+
+    def _planner_context(self, n: dict) -> str:
+        """What the text should cover, for the planner that picks calculations (template outline and guidance)."""
+        try:
+            tpl = self.ws.profile.narrative_template(n["template_id"]) if n.get("template_id") else None
+        except KeyError:
+            tpl = None
+        if tpl is None:
+            return f"Audience: {AUDIENCES[n['audience']]}."
+        lines = [f"Audience: {AUDIENCES[n['audience']]}. Template: {tpl.name}."]
+        if tpl.outline:
+            lines += ["The text should cover:", *[f"- {o}" for o in tpl.outline]]
+        if tpl.guidance:
+            lines.append(tpl.guidance.strip())
+        return "\n".join(lines)
 
     def _no_facts_message(self, entities: list[str]) -> str:
         index = self.ws.entity_index.entities

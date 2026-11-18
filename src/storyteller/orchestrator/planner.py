@@ -73,19 +73,28 @@ def describe_modules(ws: Workspace) -> str:
     return "\n".join(lines)
 
 
-def make_plan(ws: Workspace, question: str, entities: list[str]) -> PlanResult:
+def make_plan(ws: Workspace, question: str, entities: list[str], *, narrative: str | None = None) -> PlanResult:
+    """``narrative``: the request is for a narrative text; the string says what the text should cover (template
+    outline and guidance). The route is then narrative whatever the model answers, so its calculations apply."""
     idx = ws.entity_index
     ent_lines = "\n".join(f"- {e} ({idx.entities[e].type}): {idx.describe(e)}" for e in entities
                           if e in idx.entities) or "(none detected)"
+    context = ""
+    if narrative is not None:
+        context = ("\nThis question is a request for a narrative text: use the route narrative. Add every calculation "
+                   "whose result the text needs: figures a module above computes (for example emissions, fuel use, "
+                   "balances or totals) are calculated, not looked up.\n" + (narrative.strip() + "\n" if narrative.strip()
+                                                                                else ""))
     prompt = load_prompt("plan.md").substitute(
         company=ws.profile.company, modules=describe_modules(ws), entities=ent_lines, question=question,
+        context=context,
     )
     try:
         plan = chat_json(ws.llm, [{"role": "user", "content": prompt}], plan_schema(ws))
     except LLMError as e:
         return PlanResult(route="lookup", error=str(e))
     data = plan.model_dump()
-    route = data["route"]
+    route = "narrative" if narrative is not None else data["route"]
     # Code decides which parts of the plan apply: the model fills unused fields with plausible-looking
     # requests, so calculations run only for calculate/narrative and coverage checks only for coverage.
     calcs = [_named_only(ws, {k: v for k, v in c.items() if v is not None}, entities)

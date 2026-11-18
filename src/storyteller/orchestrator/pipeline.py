@@ -79,7 +79,7 @@ def related_entities(ws: Workspace, entities: list[str]) -> list[str]:
 
 
 def gather(ws: Workspace, text: str, *, project: str | None = None, detect_project: bool = True, top_k: int = 8,
-           run: str = "interactive", entities: list[str] | None = None) -> Gathered:
+           run: str = "interactive", entities: list[str] | None = None, narrative: str | None = None) -> Gathered:
     """Evidence for a question or narrative request: retrieval, a plan, resolved facts and tool results.
     ``entities`` are added to the entities found in the text (a narrative request names them explicitly), and
     named entities bring the entities related to them by an expanding relation (a customer -> the vessels it
@@ -88,7 +88,7 @@ def gather(ws: Workspace, text: str, *, project: str | None = None, detect_proje
     extra = [*(entities or []), *related_entities(ws, named)]
     result = ws.retriever.search(text, top_k=top_k, project=project, detect_project=detect_project,
                                  extra_entities=extra or None)
-    plan = make_plan(ws, text, result.entities)
+    plan = make_plan(ws, text, result.entities, narrative=narrative)
     tools: list[ToolResult] = []
     rf = resolved_facts(ws, result.entities, result.project)
     if rf:
