@@ -35,6 +35,8 @@ AUDIENCES = {"customer": "Customer", "report": "Annual report / auditor", "manag
 KINDS = ("value", "comparison", "change", "trend", "share")
 # length -> (target words, number of claims in the content plan)
 LENGTHS = {"short": (150, "2 to 3"), "medium": (300, "3 to 6"), "long": (600, "5 to 10")}
+# entity types a narrative cannot be about: claims are governed by the claim register, people are document authors
+NOT_SUBJECTS = {"claim", "person"}
 
 NARRATIVES_SCHEMA = """
 CREATE TABLE IF NOT EXISTS narratives (
@@ -132,9 +134,13 @@ class NarrativeService:
         if tpl and tpl.scope == "project" and not project:
             raise ValueError(f"template '{tpl.name}' needs a project")
         entities = list(dict.fromkeys(tpl.entities if entities is None and tpl else entities or []))
-        unknown = [e for e in entities if e not in self.ws.entity_index.entities]
+        index = self.ws.entity_index.entities
+        unknown = [e for e in entities if e not in index]
         if unknown:
             raise ValueError(f"unknown entities: {', '.join(unknown)}")
+        wrong = [f"{e} ({index[e].type})" for e in entities if index[e].type in NOT_SUBJECTS]
+        if wrong:
+            raise ValueError(f"a narrative cannot be about claims or people: {', '.join(wrong)}")
         length = length or (tpl.length if tpl else "medium")
         if length not in LENGTHS:
             raise ValueError(f"length must be one of {list(LENGTHS)}")

@@ -89,7 +89,9 @@ watch(templateId, () => {
   length.value = x.length
 })
 
-// entities: chips plus a search over the entity list (the same cached list the entity chips use)
+// entities: chips plus a search over the entity list (the same cached list the entity chips use). Claims (governed
+// by the claim register) and people (document authors) are not subjects of a narrative; the API refuses them too.
+const NOT_SUBJECTS = new Set(['claim', 'person'])
 const entities = useQuery({
   queryKey: ['entities'], staleTime: 300_000,
   queryFn: () => get<{ id: string; name: string; type: string; aliases: string[] }[]>('/entities'),
@@ -100,7 +102,8 @@ const entityMatches = computed(() => {
   const s = entitySearch.value.trim().toLowerCase()
   if (!s) return []
   return (entities.data.value ?? [])
-    .filter(e => !entityIds.value.includes(e.id) && `${e.id} ${e.name} ${e.aliases.join(' ')}`.toLowerCase().includes(s))
+    .filter(e => !NOT_SUBJECTS.has(e.type) && !entityIds.value.includes(e.id)
+      && `${e.id} ${e.name} ${e.aliases.join(' ')}`.toLowerCase().includes(s))
     .slice(0, 8)
 })
 function addEntity(id: string) {

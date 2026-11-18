@@ -98,8 +98,11 @@ test('a template presets topic, entities and length, fixes the scope, and shows 
   await expect(page.getByTestId('entities')).toContainText('K1 · NordShip AS')
   await expect(page.getByTestId('entities')).toContainText('W-32DF')
   await expect(page.getByTestId('length-short')).toHaveAttribute('aria-pressed', 'true')
-  // add an engine by search, remove the customer, pick a longer text
+  // add an engine by search (claims and people are not offered), remove the customer, pick a longer text
   await page.getByTestId('add-entity').click()
+  await page.getByTestId('entity-search').fill('W-')
+  await expect(page.getByRole('list', { name: 'Matching entities' })).toContainText('W-38')
+  await expect(page.getByRole('list', { name: 'Matching entities' })).not.toContainText('claim')
   await page.getByTestId('entity-search').fill('w-38')
   await page.getByRole('list', { name: 'Matching entities' }).getByRole('button').first().click()
   await expect(page.getByTestId('entities')).toContainText('W-38')

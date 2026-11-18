@@ -92,6 +92,7 @@ def test_create_applies_template_defaults_and_rules(client) -> None:
         "needs a project": create(template="tender_risks"),
         "is for the report audience": create(template="ar_cat11", audience="customer"),
         "unknown entities: W-99": create(entities=["W-99"]),
+        "cannot be about claims or people: C01 (claim)": create(entities=["W-32DF", "C01"]),
         "only en is supported": create(language="de"),
         "unknown template": create(template="nope"),
     }
