@@ -114,12 +114,12 @@ def test_template_guidance_length_and_entities_reach_the_prompts(client) -> None
     # the request text does not name the engine: the template's entity brings its facts into the book
     n = ns.create("Investor talking points on fuel efficiency", None, None, "anna",
                   template="customer_ir_talking_points")
-    ws._llm = FakeLLM([LOOKUP_PLAN, ('{"claims": [{"id": "c1", "kind": "value", "bindings": ["F1"], '
+    ws._llm = FakeLLM([LOOKUP_PLAN, ('{"statements": [{"id": "c1", "kind": "value", "bindings": ["F1"], '
                                      '"intent": "test-bed SFOC"}]}')])
     n = ns.plan(n["id"])
     assert any("W-32DF" in m for m in n["book"])
     prompt = next(m[-1]["content"] for m in ws.llm.calls if "You plan a short text" in m[-1]["content"])
-    assert "a content plan of 2 to 3 claims" in prompt and "Length: about 150 words" in prompt
+    assert "a content plan of 2 to 3 statements" in prompt and "Length: about 150 words" in prompt
     assert ("Entities the text is about: NordShip AS (customer; covers Saimaa Runner (vessel)), W-32DF (product), "
             "container (segment)") in prompt
     assert "Template: Investor relations talking points" in prompt
@@ -133,10 +133,10 @@ def test_template_guidance_length_and_entities_reach_the_prompts(client) -> None
 
     # without a template: medium length, no template block, entities detected from the request
     n = ns.create("W-32DF fuel consumption paragraph", "report", None, "anna")
-    ws._llm = FakeLLM([LOOKUP_PLAN, '{"claims": []}'])
+    ws._llm = FakeLLM([LOOKUP_PLAN, '{"statements": []}'])
     ns.plan(n["id"])
     prompt = next(m[-1]["content"] for m in ws.llm.calls if "You plan a short text" in m[-1]["content"])
-    assert "3 to 6 claims" in prompt and "Template:" not in prompt and "(detected from the request)" in prompt
+    assert "3 to 6 statements" in prompt and "Template:" not in prompt and "(detected from the request)" in prompt
 
 
 @pytest.mark.corpus
@@ -205,7 +205,7 @@ def test_the_calculation_planner_knows_it_plans_a_narrative_and_keeps_its_calcul
     # the model answers "lookup" yet asks for the calculation: for a narrative the route is narrative, so it runs
     planner = ('{"route": "lookup", "calculations": [{"module": "cat11_use_phase", "product": "W-32DF", '
                '"segment": "container"}], "coverage": []}')
-    ws._llm = FakeLLM([planner, '{"claims": []}'])
+    ws._llm = FakeLLM([planner, '{"statements": []}'])
     n = ns.plan(n["id"])
     prompt = ws.llm.calls[0][-1]["content"]
     assert "This question is a request for a narrative text: use the route narrative" in prompt
@@ -216,9 +216,19 @@ def test_the_calculation_planner_knows_it_plans_a_narrative_and_keeps_its_calcul
     # without a segment the calculation cannot run: the plan says so instead of leaving it out silently
     n = ns.create("W-32DF emissions that NordShip reports", None, None, "anna", template="customer_esg_contribution",
                   entities=["W-32DF", "K1"])
-    ws._llm = FakeLLM([planner.replace(', "segment": "container"', ""), '{"claims": []}'])
+    ws._llm = FakeLLM([planner.replace(', "segment": "container"', ""), '{"statements": []}'])
     n = ns.plan(n["id"])
     [flag] = [f for f in n["plan_flags"] if f["check"] == "calc"]
     assert flag["message"].startswith("Calculation cat11_use_phase not possible: parameter segment (segment) is "
                                       "required")
     assert "add the segment the text is about to the entities" in flag["message"]
+
+
+def test_plan_flags_stored_before_the_rename_name_their_statement(client) -> None:
+    ws = client.ws
+    n = ws.narratives.create("W-32DF statement", "customer", None, "anna", entities=["W-32DF"])
+    ws.narratives._save(n["id"], plan_flags=[{"id": "p1-C2", "check": "C2", "claim": "c1", "message": "x"},
+                                             {"id": "p2-C4", "check": "C4", "statement": "p2", "message": "y"}])
+    assert ws.narratives.get(n["id"])["plan_flags"] == [
+        {"id": "p1-C2", "check": "C2", "message": "x", "statement": "c1"},
+        {"id": "p2-C4", "check": "C4", "statement": "p2", "message": "y"}]

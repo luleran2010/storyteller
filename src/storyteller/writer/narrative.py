@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
 AUDIENCES = {"customer": "Customer", "report": "Annual report / auditor", "management": "Management"}
 KINDS = ("value", "comparison", "change", "trend", "share")
-# length -> (target words, number of claims in the content plan)
+# length -> (target words, number of statements in the content plan)
 LENGTHS = {"short": (150, "2 to 3"), "medium": (300, "3 to 6"), "long": (600, "5 to 10")}
 # entity types a narrative cannot be about: claims are governed by the claim register, people are document authors
 NOT_SUBJECTS = {"claim", "person"}
@@ -60,7 +60,10 @@ NARRATIVES_COLUMNS = {"template_id": "TEXT", "entities_json": "TEXT", "length": 
                       "claim_check_error": "TEXT"}
 
 
-class PlannedClaim(BaseModel):
+class PlannedStatement(BaseModel):
+    """One statement the content plan says the text will make (a figure, comparison, change, trend or share). Called
+    a statement, not a claim: claims are the claim register's approved wordings."""
+
     id: str
     kind: Literal["value", "comparison", "change", "trend", "share"]
     bindings: list[str]
@@ -99,6 +102,10 @@ class NarrativeService:
                   "entities"):
             raw = d.pop(f"{k}_json", None)
             d[k] = json.loads(raw) if raw else None
+        # plan flags stored before the rename name their statement 'claim'
+        d["plan_flags"] = [{**{k: v for k, v in f.items() if k != "claim"}, "statement": f["claim"]}
+                           if "claim" in f and "statement" not in f else f for f in d["plan_flags"] or []] \
+            if d["plan_flags"] is not None else None
         d["comments"] = [dict(r) for r in self.con.execute(
             "SELECT user, at, text FROM narrative_comments WHERE narrative_id=? ORDER BY id", (nid,))]
         if d["consistency"] and d["status"] != "approved":
@@ -193,7 +200,7 @@ class NarrativeService:
 
     def _request_text(self, n: dict) -> dict[str, str]:
         """Template guidance, length and entities for the prompts (empty when the request has none)."""
-        words, claims = LENGTHS[n.get("length") or "medium"]
+        words, count = LENGTHS[n.get("length") or "medium"]
         tpl_text = ""
         if n.get("template_id"):
             try:
@@ -218,7 +225,7 @@ class NarrativeService:
                 continue
             subjects = [f"{idx.entities[s].name} ({idx.entities[s].type})" for s in idx.subjects_of(eid, rels)]
             names.append(f"{e.name or e.id} ({e.type}" + (f"; covers {', '.join(subjects)}" if subjects else "") + ")")
-        return {"template": tpl_text, "words": str(words), "claim_count": claims,
+        return {"template": tpl_text, "words": str(words), "statement_count": count,
                 "entities": ", ".join(names) or "(detected from the request)"}
 
     @staticmethod
@@ -239,15 +246,15 @@ class NarrativeService:
         ctx = _Ctx(book, resolver, ClaimGuard(self.ws.entity_index), Lexicon.load(self.ws.profile.root))
         issues = [i["summary"] for e in g.result.entities for i in issues_for(self.ws.catalog, entity=e)]
         if not book.facts:
-            # nothing to bind claims to: say so instead of asking the model for a plan it cannot ground
+            # nothing to bind statements to: say so instead of asking the model for a plan it cannot ground
             self._save(nid, status="planned", plan=[], book=[], plan_flags=[
                 {"id": "p0-facts", "check": "facts", "message": self._no_facts_message(g.result.entities)},
                 *calc_flags])
             return self.get(nid)
         refs = list(book.facts)
-        item = create_model("Claim", id=(str, ...), kind=(Literal[KINDS], ...),
+        item = create_model("Statement", id=(str, ...), kind=(Literal[KINDS], ...),
                             bindings=(list[Literal[tuple(refs)]], []), intent=(str, ...))
-        schema = create_model("ContentPlan", claims=(list[item], ...))
+        schema = create_model("ContentPlan", statements=(list[item], ...))
         prompt = load_prompt("narrative_plan.md").substitute(
             company=self.ws.profile.company, request=n["request"], audience_name=AUDIENCES[n["audience"]],
             audience=load_prompt(f"narrative_{n['audience']}.md").template.strip(),
@@ -258,12 +265,12 @@ class NarrativeService:
         failed = []
         try:
             plan = chat_json(self.ws.llm, [{"role": "user", "content": prompt}], schema)
-            claims = [c.model_dump() for c in plan.claims]
+            statements = [s.model_dump() for s in plan.statements]
         except LLMError as e:
-            claims = []
+            statements = []
             failed = [{"id": "p0-plan", "check": "plan", "message": f"planning failed: {e}"}]
-        flags = failed + calc_flags + self.check_plan(claims, ctx)
-        self._save(nid, status="planned", plan=claims, plan_flags=flags, book=list(book.by_marker))
+        flags = failed + calc_flags + self.check_plan(statements, ctx)
+        self._save(nid, status="planned", plan=statements, plan_flags=flags, book=list(book.by_marker))
         return self.get(nid)
 
     def _calc_message(self, text: str) -> str:
@@ -302,31 +309,32 @@ class NarrativeService:
                     "or vessel the text is about.")
         return msg
 
-    def update_plan(self, nid: str, claims: list[dict], user: str) -> dict:
+    def update_plan(self, nid: str, statements: list[dict], user: str) -> dict:
         n = self.get(nid)
-        claims = [PlannedClaim.model_validate(c).model_dump() for c in claims]
+        statements = [PlannedStatement.model_validate(s).model_dump() for s in statements]
         ctx = self._ctx(n["book"])
-        flags = self.check_plan(claims, ctx)
-        self._save(nid, status="planned", plan=claims, plan_flags=flags)
+        flags = self.check_plan(statements, ctx)
+        self._save(nid, status="planned", plan=statements, plan_flags=flags)
         audit(self.ws.catalog, user, "narrative.plan_edit", "narrative", nid, n["project_id"])
         return self.get(nid)
 
-    def check_plan(self, claims: list[dict], ctx: _Ctx) -> list[dict]:
-        """Checks before any prose is written: bindings exist (and C2), frames match (C1), labels (C4), claims."""
+    def check_plan(self, statements: list[dict], ctx: _Ctx) -> list[dict]:
+        """Checks before any prose is written, per statement: bindings exist (and C2), frames match (C1), labels (C4),
+        and no unapproved register claim in the intent ('claim')."""
         flags: list[dict] = []
         lx = ctx.lexicon
-        for i, c in enumerate(claims, 1):
+        for i, c in enumerate(statements, 1):
             resolved = []
             for ref in c.get("bindings", []):
                 f = ctx.book.facts.get(ref)
                 if f is None:
-                    flags.append({"id": f"p{i}-binding", "check": "binding", "claim": c["id"],
+                    flags.append({"id": f"p{i}-binding", "check": "binding", "statement": c["id"],
                                   "message": f"{ref} is not a fact reference"})
                 else:
                     resolved.append(f.resolved)
             intent = c.get("intent", "")
             if c["kind"] in ("change", "share") and not any(r.is_change for r in resolved):
-                flags.append({"id": f"p{i}-C2", "check": "C2", "claim": c["id"],
+                flags.append({"id": f"p{i}-C2", "check": "C2", "statement": c["id"],
                               "message": f"a {c['kind']} must bind a computed change or share step, not raw values"})
             if c["kind"] in ("comparison", "change", "trend") and len(resolved) >= 2 and not lx.disclose.search(intent):
                 a, b = resolved[0].qualifiers, resolved[1].qualifiers
@@ -337,18 +345,18 @@ class NarrativeService:
                     diff.append("basis")
                 named = ConsistencyChecker(lx).mentioned_scopes(intent)
                 if diff == ["scope"] and {a.get("scope"), b.get("scope")} <= named:
-                    diff = []   # the intent names both scopes: the difference is the point of the claim
+                    diff = []   # the intent names both scopes: the difference is the point of the statement
                 if diff:
-                    flags.append({"id": f"p{i}-C1", "check": "C1", "claim": c["id"],
+                    flags.append({"id": f"p{i}-C1", "check": "C1", "statement": c["id"],
                                   "message": f"compares values with different {diff[0]} without disclosing it"})
             for r in resolved:
                 basis = r.qualifiers.get("basis")
                 if basis in lx.labels and not lx.labels[basis].search(intent):
-                    flags.append({"id": f"p{i}-C4", "check": "C4", "claim": c["id"],
+                    flags.append({"id": f"p{i}-C4", "check": "C4", "statement": c["id"],
                                   "message": f"binds a {basis.replace('_', ' ')} value; the intent needs a hedge or label"})
                     break
             for use in ctx.guard.violations(intent):
-                flags.append({"id": f"p{i}-claim", "check": "claim", "claim": c["id"], "message": use.message()})
+                flags.append({"id": f"p{i}-claim", "check": "claim", "statement": c["id"], "message": use.message()})
         return flags
 
     # -- draft ----------------------------------------------------------------------------------------------------

@@ -47,8 +47,8 @@
   {
    "id": "p3-C1",
    "check": "C1",
-   "claim": "c3",
-   "message": "compares values with different scope without disclosing it"
+   "message": "compares values with different scope without disclosing it",
+   "statement": "c3"
   }
  ],
  "book": [

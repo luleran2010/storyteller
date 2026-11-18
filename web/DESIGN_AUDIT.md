@@ -310,6 +310,7 @@ frame, formula and evidence cards. "Export › HTML graph" still opens the backe
 |---|---|---|
 | Wrong contents | Title row: narrative title + "N-014 · draft · customer audience" + ProjectChip; workflow steps below with done check icons. | ✅ |
 | Wrong contents | **Proposed claims** card: header "Proposed claims · n claims · move to reorder"; per claim: drag handle (reordering with up/down buttons, keyboard accessible), number, KindTag + claim text, "Bound to" chips, qualifier line, plan flag box with actions, delete IconButton; blocked claims with forbid icon and actions; "Add claim from the evidence panel" row. | ✅ |
+| Deliberate deviation | The board's "claims" are called **statements** in the app ("Proposed statements · n statements", "Add statement…", Plan checks "statements blocked / ready"): "claim" means only the claim register's approved wordings, which a statement may quote and which the `claim` check blocks when unapproved. | ✅ |
 | Missing | Side column: **Request** summary card (Audience, Template, Entities, Project, Length, Language) and **Plan checks** card (flags open, blocked claims, ready claims, project assumptions used, note, primary "Write draft"). | ✅ |
 
 ### S6a Narrative · Draft

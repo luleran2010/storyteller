@@ -124,7 +124,7 @@ class NarrativeCreate(BaseModel):
 
 
 class PlanUpdate(BaseModel):
-    claims: list[dict[str, Any]]
+    statements: list[dict[str, Any]]
 
 
 class CommentRequest(BaseModel):
@@ -863,7 +863,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
     @app.put("/api/narratives/{nid}/plan")
     def narrative_plan_update(nid: str, req: PlanUpdate, user: dict = Depends(me)) -> Narrative:
         allow(user, "narrative")
-        return found(ns.update_plan, nid, req.claims, user["id"])
+        return found(ns.update_plan, nid, req.statements, user["id"])
 
     @app.post("/api/narratives/{nid}/draft", response_class=_EventStream, responses=_events(NarrativeDraftEvent))
     def narrative_draft(nid: str, user: dict = Depends(me)) -> StreamingResponse:

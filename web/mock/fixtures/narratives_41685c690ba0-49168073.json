@@ -61,14 +61,14 @@
   {
    "id": "p3-C1",
    "check": "C1",
-   "claim": "c3",
-   "message": "compares values with different basis without disclosing it"
+   "message": "compares values with different basis without disclosing it",
+   "statement": "c3"
   },
   {
    "id": "p4-C1",
    "check": "C1",
-   "claim": "c4",
-   "message": "compares values with different basis without disclosing it"
+   "message": "compares values with different basis without disclosing it",
+   "statement": "c4"
   }
  ],
  "book": [

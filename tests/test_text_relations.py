@@ -43,7 +43,7 @@ def test_a_customer_brings_the_vessels_it_operates(ws) -> None:
 def test_a_narrative_about_a_customer_plans_with_its_vessels_facts(ws) -> None:
     ns = ws.narratives
     n = ns.create("Fleet fuel use for their sustainability report", "customer", None, "anna", entities=["K1"])
-    ws._llm = FakeLLM([LOOKUP_PLAN, '{"claims": []}'])
+    ws._llm = FakeLLM([LOOKUP_PLAN, '{"statements": []}'])
     n = ns.plan(n["id"])
     assert n["book"] and all("V11" in m for m in n["book"]), n["book"]
     planner = ws.llm.calls[0][-1]["content"]

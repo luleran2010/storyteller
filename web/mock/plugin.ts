@@ -315,10 +315,10 @@ export function mockHandler(state = createMockState()) {
         if (action === 'plan' && method === 'PUT') {
           if (!allow('narrative')) return
           const b = await body(req)
-          const claims = b.claims as Json[]
-          const keep = new Set(claims.map(c => c.id))
-          Object.assign(n, { status: 'planned', plan: claims,
-            plan_flags: ((n.plan_flags as Json[]) ?? []).filter(f => keep.has(f.claim)), updated_at: now() })
+          const statements = b.statements as Json[]
+          const keep = new Set(statements.map(c => c.id))
+          Object.assign(n, { status: 'planned', plan: statements,
+            plan_flags: ((n.plan_flags as Json[]) ?? []).filter(f => keep.has(f.statement)), updated_at: now() })
           audit('narrative.plan_edit', 'narrative', String(n.id), n.project_id, {})
           return send(res, 200, n)
         }

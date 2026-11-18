@@ -6,7 +6,7 @@ against module globals, so models defined inside ``create_app`` would not be fou
 
 Rows read with ``SELECT *`` list every column of their table. Optional fields with a default are keys a handler may
 leave out; the routes serialise with ``response_model_exclude_unset``, so a left-out key stays out of the response.
-Domain models that handlers already dump (evidence, alternatives, markers, citations, sentence flags, plan claims)
+Domain models that handlers already dump (evidence, alternatives, markers, citations, sentence flags, plan statements)
 are reused rather than copied.
 """
 
@@ -20,7 +20,7 @@ from storyteller.chat.citations import CitationReport
 from storyteller.chat.consistency import ConsistencyReport, Flag
 from storyteller.chat.markers import Resolved
 from storyteller.tracecalc.trace import Alternative, Evidence
-from storyteller.writer.narrative import PlannedClaim
+from storyteller.writer.narrative import PlannedStatement
 
 Role = Literal["analyst", "head", "engineer", "sales", "auditor", "admin"]
 
@@ -485,7 +485,7 @@ class NarrativeTemplateOut(BaseModel):
 class PlanFlag(BaseModel):
     id: str
     check: str
-    claim: str | None = None
+    statement: str | None = Field(default=None, description="id of the plan statement the flag is about")
     message: str
 
 
@@ -527,7 +527,7 @@ class Narrative(BaseModel):
     project_id: str | None
     status: str
     text: str | None
-    plan: list[PlannedClaim] | None
+    plan: list[PlannedStatement] | None
     plan_flags: list[PlanFlag] | None
     book: list[str] | None
     consistency: ConsistencyReport | None

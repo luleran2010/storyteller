@@ -42,32 +42,32 @@
   {
    "id": "p1-C1",
    "check": "C1",
-   "claim": "c1",
-   "message": "compares values with different method without disclosing it"
+   "message": "compares values with different method without disclosing it",
+   "statement": "c1"
   },
   {
    "id": "p1-C4",
    "check": "C4",
-   "claim": "c1",
-   "message": "binds a what if value; the intent needs a hedge or label"
+   "message": "binds a what if value; the intent needs a hedge or label",
+   "statement": "c1"
   },
   {
    "id": "p2-C2",
    "check": "C2",
-   "claim": "c2",
-   "message": "a change must bind a computed change or share step, not raw values"
+   "message": "a change must bind a computed change or share step, not raw values",
+   "statement": "c2"
   },
   {
    "id": "p2-C1",
    "check": "C1",
-   "claim": "c2",
-   "message": "compares values with different method without disclosing it"
+   "message": "compares values with different method without disclosing it",
+   "statement": "c2"
   },
   {
    "id": "p2-C4",
    "check": "C4",
-   "claim": "c2",
-   "message": "binds a what if value; the intent needs a hedge or label"
+   "message": "binds a what if value; the intent needs a hedge or label",
+   "statement": "c2"
   }
  ],
  "book": [

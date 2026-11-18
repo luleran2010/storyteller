@@ -2041,7 +2041,7 @@ export interface components {
             /** Text */
             text: string | null;
             /** Plan */
-            plan: components["schemas"]["PlannedClaim"][] | null;
+            plan: components["schemas"]["PlannedStatement"][] | null;
             /** Plan Flags */
             plan_flags: components["schemas"]["PlanFlag"][] | null;
             /** Book */
@@ -2309,20 +2309,27 @@ export interface components {
             id: string;
             /** Check */
             check: string;
-            /** Claim */
-            claim?: string | null;
+            /**
+             * Statement
+             * @description id of the plan statement the flag is about
+             */
+            statement?: string | null;
             /** Message */
             message: string;
         };
         /** PlanUpdate */
         PlanUpdate: {
-            /** Claims */
-            claims: {
+            /** Statements */
+            statements: {
                 [key: string]: unknown;
             }[];
         };
-        /** PlannedClaim */
-        PlannedClaim: {
+        /**
+         * PlannedStatement
+         * @description One statement the content plan says the text will make (a figure, comparison, change, trend or share). Called
+         *     a statement, not a claim: claims are the claim register's approved wordings.
+         */
+        PlannedStatement: {
             /** Id */
             id: string;
             /**

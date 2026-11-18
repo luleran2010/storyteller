@@ -9,7 +9,7 @@ import type { Narrative } from '@/api/types'
 function narrative(flags: Narrative['plan_flags']): Narrative {
   return {
     id: 'n1', request: 'r', audience: 'customer', project_id: null, status: 'planned', updated_at: '', text: null,
-    plan: [{ id: 'c1', kind: 'value', bindings: [], intent: 'W-32DF is a zero-emission ready engine.' }],
+    plan: [{ id: 'p1', kind: 'value', bindings: [], intent: 'W-32DF is a zero-emission ready engine.' }],
     plan_flags: flags, book: [], consistency: null, citations: null, traces: null, removed: null, overrides: [],
     comments: [], created_by: 'anna', created_at: '', approved_by: null, approved_at: null,
   }
@@ -23,13 +23,13 @@ function render(n: Narrative) {
 
 describe('PlanReview', () => {
   it('blocks the draft while an unapproved claim is in the plan', () => {
-    const w = render(narrative([{ id: 'p1-claim', check: 'claim', claim: 'c1', message: 'claim C02 is rejected in the claim register' }]))
+    const w = render(narrative([{ id: 'p1-claim', check: 'claim', statement: 'p1', message: 'claim C02 is rejected in the claim register' }]))
     expect(w.get('[data-testid="write-draft"]').attributes('disabled')).toBeDefined()
     expect(w.text()).toContain('claim C02 is rejected')
-    expect(w.text()).toContain('Remove this claim to continue')
+    expect(w.text()).toContain('Remove this statement to continue')
   })
   it('allows the draft when only warnings remain', () => {
-    const w = render(narrative([{ id: 'p1-C4', check: 'C4', claim: 'c1', message: 'needs a hedge' }]))
+    const w = render(narrative([{ id: 'p1-C4', check: 'C4', statement: 'p1', message: 'needs a hedge' }]))
     expect(w.get('[data-testid="write-draft"]').attributes('disabled')).toBeUndefined()
   })
 })

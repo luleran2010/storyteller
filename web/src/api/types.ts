@@ -52,7 +52,7 @@ export type EvidenceResolved = Schemas['EvidenceResolved']
 export type EvidenceTarget = Schemas['EvidenceTarget']
 
 // --- narratives (plan 3.5) --------------------------------------------------------------------------------------
-export type PlannedClaim = Schemas['PlannedClaim']
+export type PlannedStatement = Schemas['PlannedStatement']
 export type PlanFlag = Schemas['PlanFlag']
 /** Stored narrative citations: no offsets (the frontend locates them in the text). */
 export type NarrativeCitation = Schemas['NarrativeCitation']

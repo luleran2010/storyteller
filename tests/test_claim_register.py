@@ -16,7 +16,7 @@ SETTINGS = load_settings()
 pytestmark = [pytest.mark.corpus,
               pytest.mark.skipif(not SETTINGS.workspace().corpus_path.exists(), reason="wartsilli-corpus not found")]
 LOOKUP_PLAN = '{"route": "narrative", "calculations": [], "coverage": []}'
-PLAN = '{"claims": [{"id": "c1", "kind": "value", "bindings": ["F1"], "intent": "the engine"}]}'
+PLAN = '{"statements": [{"id": "c1", "kind": "value", "bindings": ["F1"], "intent": "the engine"}]}'
 
 
 @pytest.fixture(scope="module")

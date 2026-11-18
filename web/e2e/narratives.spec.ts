@@ -14,18 +14,18 @@ async function createAndPlan(page: Page) {
   await expect(page.getByTestId('plan-review')).toBeVisible()
 }
 
-test('plan review shows claim kinds, bound values and plan flags; editing re-checks; the draft streams in', async ({ page }) => {
+test('plan review shows statement kinds, bound values and plan flags; editing re-checks; the draft streams in', async ({ page }) => {
   await login(page, 'anna', '/narratives')
   await createAndPlan(page)
-  await expect(page.getByTestId('claim')).toHaveCount(3)
+  await expect(page.getByTestId('statement')).toHaveCount(3)
   await expect(page.getByTestId('plan-flag').filter({ hasText: 'C1' }).first()).toContainText('different method')
   await expect(page.getByTestId('plan-flag').filter({ hasText: 'C2' })).toHaveCount(1)
-  await expect(page.getByTestId('claim').first().getByTestId('value').first()).toBeVisible()
-  // remove the claim that binds raw values for a change (C2), save, the backend re-checks
-  await page.getByTestId('claim').nth(1).getByTestId('remove-claim').click()
+  await expect(page.getByTestId('statement').first().getByTestId('value').first()).toBeVisible()
+  // remove the statement that binds raw values for a change (C2), save, the backend re-checks
+  await page.getByTestId('statement').nth(1).getByTestId('remove-statement').click()
   await expect(page.getByTestId('write-draft')).toBeDisabled()
   await page.getByTestId('save-plan').click()
-  await expect(page.getByTestId('claim')).toHaveCount(2)
+  await expect(page.getByTestId('statement')).toHaveCount(2)
   await expect(page.getByTestId('plan-flag').filter({ hasText: 'C2' })).toHaveCount(0)
   await page.getByTestId('write-draft').click()
   await expect(page.getByTestId('open-flags')).toContainText('still open after the repair round')

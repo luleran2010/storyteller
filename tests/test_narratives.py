@@ -44,7 +44,7 @@ def test_plan_draft_claim_guard_and_soft_gate(ws) -> None:
     ns = ws.narratives
     n = ns.create("Customer statement on W-32DF fuel efficiency", "customer", None, "jussi")
     # planner, then the content plan (bindings refer to the book built for W-32DF)
-    ws._llm = FakeLLM([LOOKUP_PLAN, ('{"claims": [{"id": "c1", "kind": "value", "bindings": ["F6"], '
+    ws._llm = FakeLLM([LOOKUP_PLAN, ('{"statements": [{"id": "c1", "kind": "value", "bindings": ["F6"], '
                                     '"intent": "test-bed SFOC at 75% load"}]}')])
     n = ns.plan(n["id"])
     assert n["status"] == "planned" and n["plan"][0]["bindings"] == ["F6"] and not n["plan_flags"]
@@ -82,14 +82,14 @@ def test_plan_checks(ws) -> None:
     for m in ("{{fact:product.W-32DF.sfoc@75}}", "{{fact:assumption.container.load}}", "{{fact:supplier.S06.pcf}}"):
         book.add_marker(resolver, m)
     ctx = _Ctx(book, resolver, ClaimGuard(ws.entity_index), Lexicon.load(ws.profile.root))
-    claims = [
+    statements = [
         {"id": "c1", "kind": "change", "bindings": ["F1", "F3"], "intent": "SFOC change"},          # C2
         {"id": "c2", "kind": "value", "bindings": ["F2"], "intent": "container load is 65%"},       # C4
         {"id": "c3", "kind": "value", "bindings": ["F2"], "intent": "the methodology assumes 65%"},  # ok
         {"id": "c4", "kind": "value", "bindings": ["F9"], "intent": "x"},                            # binding
         {"id": "c5", "kind": "value", "bindings": [], "intent": "say the W-32DF is zero-emission ready"},  # claim
     ]
-    got = {(f["claim"], f["check"]) for f in ws.narratives.check_plan(claims, ctx)}
+    got = {(f["statement"], f["check"]) for f in ws.narratives.check_plan(statements, ctx)}
     assert got == {("c1", "C2"), ("c2", "C4"), ("c4", "binding"), ("c5", "claim")}
 
 
