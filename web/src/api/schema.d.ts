@@ -1846,6 +1846,8 @@ export interface components {
             decided_at: string | null;
             /** Reason */
             reason: string | null;
+            /** @description open suggestions: the value in use for the key when the suggested value disagrees with it */
+            conflict?: components["schemas"]["ValueInUse"] | null;
         };
         /** FactSuggestionResult */
         FactSuggestionResult: {
@@ -1860,6 +1862,12 @@ export interface components {
              * @description traces marked stale because their inputs changed
              */
             stale: string[];
+            /**
+             * Issues
+             * @description open conflict or plausibility issues for the keys that got facts (raised at once, not at the next ingest)
+             * @default []
+             */
+            issues: string[];
         };
         /** FactsEvent */
         FactsEvent: {
@@ -2877,6 +2885,24 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** ValueInUse */
+        ValueInUse: {
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string | null;
+            /** Rule */
+            rule: string;
+            /** Source */
+            source: string | null;
+            /** Locator */
+            locator: string | null;
+            /**
+             * Manual
+             * @description the value in use is a manual override
+             */
+            manual: boolean;
         };
     };
     responses: never;

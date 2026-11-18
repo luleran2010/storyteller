@@ -155,3 +155,30 @@ def test_the_unit_falls_back_to_the_word_after_the_number() -> None:
     assert unit_after("172.4", "a consumption of 172.4 g/kWh at 85 % load") == "g/kWh"
     assert unit_after("2", "two engines, 2 of them dual-fuel") is None
     assert unit_after("5677", "5,677 h.") == "h"
+
+
+def test_a_value_in_use_is_not_suggested_and_a_disagreeing_one_is_a_conflict_and_a_data_issue(client) -> None:
+    ws = client.ws
+    login(client, "anna")
+    doc = "fleet/telemetry/V15_Lofoten_Mist_2025.csv"
+    in_use = ws.facts.get("vessel.V15.avg_load")
+    assert (f"{in_use.value.normalize():f}", ws.facts.tolerance("vessel.V15.avg_load")) == ("59.8", {"abs": 2})
+    row = {m: next(line for line in ws.catalog.execute("SELECT text FROM documents WHERE id=?", (doc,)).fetchone()[0]
+                   .splitlines() if f"| {m} |" in line) for m in ("2025-01", "2025-06")}
+    ws._llm = FakeLLM([json.dumps({"items": [
+        item("V15", "avg_load", "average engine load", 59.5, "%", row["2025-06"]),    # within 2 points of 59.8: agrees
+        item("V15", "avg_load", "average engine load", 55.8, "%", row["2025-01"]),    # disagrees
+    ]})])
+    found = [s for s in client.post("/api/fact-suggestions", json={"doc_id": doc}).json() if s["status"] == "open"]
+    [s] = found
+    assert (s["value"], s["conflict"]["value"], s["conflict"]["unit"], s["conflict"]["manual"]) == ("55.8", "59.8", "%",
+                                                                                                    False)
+    assert s["conflict"]["source"].endswith(".csv") or s["conflict"]["source"].endswith(".md")
+    assert client.get("/api/issues/conflict:vessel.V15.avg_load").status_code == 404     # nothing yet
+
+    r = decide(client, s["id"], "accept", "the January figure is what the customer reports").json()
+    assert r["suggestion"]["status"] == "accepted" and r["issues"] == ["conflict:vessel.V15.avg_load"]
+    issue = client.get("/api/issues/conflict:vessel.V15.avg_load").json()
+    assert issue["status"] == "open" and "55.8" in issue["summary"]
+    entry = next(a for a in client.get("/api/audit").json() if a["action"] == "fact.suggestion_accepted")
+    assert entry["details"]["conflicts_with"]["value"] == "59.8"

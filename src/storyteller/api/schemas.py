@@ -499,12 +499,25 @@ class FactSuggestion(BaseModel):
     decided_by: str | None
     decided_at: str | None
     reason: str | None
+    conflict: ValueInUse | None = Field(default=None, description="open suggestions: the value in use for the key "
+                                                                   "when the suggested value disagrees with it")
+
+
+class ValueInUse(BaseModel):
+    value: str
+    unit: str | None
+    rule: str
+    source: str | None
+    locator: str | None
+    manual: bool = Field(description="the value in use is a manual override")
 
 
 class FactSuggestionResult(BaseModel):
     suggestion: FactSuggestion
     facts_added: int = Field(description="accept: 1; rule: facts the new rule extracted from every document of the type")
     stale: list[str] = Field(description="traces marked stale because their inputs changed")
+    issues: list[str] = Field(default=[], description="open conflict or plausibility issues for the keys that got "
+                                                      "facts (raised at once, not at the next ingest)")
 
 
 class TemplateEntity(BaseModel):

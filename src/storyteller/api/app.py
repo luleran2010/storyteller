@@ -10,6 +10,7 @@ time per conversation (409 otherwise).
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import secrets
 from collections.abc import Iterator
@@ -459,7 +460,15 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                 s, n = found(ws.suggestions.reject, sid, req.reason, user["id"]), 0
         except SuggestionError as e:
             raise HTTPException(409 if "already" in str(e) else 422, str(e)) from None
-        return {"suggestion": s, "facts_added": n, "stale": _refresh_facts() if n else []}
+        if not n:
+            return {"suggestion": s, "facts_added": 0, "stale": []}
+        stale = _refresh_facts()
+        ws.refresh_issues()             # a value that disagrees with the one in use is a data issue now
+        attr = s["key"] if decision == "accept" else ".".join([s["key"].split(".")[0], "*", *s["key"].split(".")[2:]])
+        issues = [r["id"] for r in ws.catalog.execute(
+            "SELECT id, fact_key FROM issues WHERE status='open' AND type IN ('conflict', 'plausibility')")
+            if r["fact_key"] and fnmatch.fnmatchcase(r["fact_key"], attr)]
+        return {"suggestion": s, "facts_added": n, "stale": stale, "issues": issues}
 
     # -- claim suggestions (document page "Find claims", outgoing material) ----------------------------------------------
     @app.get("/api/claim-suggestions")

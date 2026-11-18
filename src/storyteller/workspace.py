@@ -71,6 +71,18 @@ class Workspace:
 
         return FactSuggester(self)
 
+    def refresh_issues(self) -> dict[str, int]:
+        """Detect every data issue from the current facts (as at ingest), sync them and their project memberships.
+        Run at ingest and right after a person adds facts (an accepted suggestion, a new rule)."""
+        for name in _DERIVED:
+            self.__dict__.pop(name, None)
+        issues = compute_issues(self.facts, list(self.store.execute("SELECT * FROM completeness")))
+        issues += missing_context_issues(self.store) + claim_usage_issues(self.catalog, self.profile,
+                                                                           self.entity_index)
+        counts = sync_issues(self.catalog, issues)
+        derive_memberships(self.catalog, self.facts, issues)
+        return counts
+
     def refresh_claim_issues(self) -> dict[str, int]:
         """Re-run the claim-usage check now (after a claim decision or a confirmed use), not only at ingest."""
         for name in ("entity_index", "retriever"):
@@ -142,10 +154,7 @@ class Workspace:
         for name in _DERIVED:
             self.__dict__.pop(name, None)
         say("detecting issues")
-        issues = compute_issues(self.facts, list(self.store.execute("SELECT * FROM completeness")))
-        issues += missing_context_issues(self.store) + claim_usage_issues(self.catalog, self.profile, idx)
-        stats.issues = sync_issues(self.catalog, issues)
-        derive_memberships(self.catalog, self.facts, issues)
+        stats.issues = self.refresh_issues()
         stale = self.traces.mark_stale(self.runner.current_hash)
         stats.facts = len(facts)
         stats.stale_traces = len(stale)

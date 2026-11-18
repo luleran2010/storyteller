@@ -184,6 +184,11 @@ class FactStore:
         pr.alternatives, pr.qualifiers, pr.project = tuple(alts), Qualifiers(**q), project
         return pr
 
+    def tolerance(self, key: str) -> dict:
+        """The source rule's tolerance for a key: values within it agree (no conflict)."""
+        _, rule = self._rule(key)
+        return rule.get("tolerance") or self.profile.source_rules.get("default", {}).get("tolerance", {})
+
     # -- resolution ---------------------------------------------------------------------------------
     def _resolve(self, cands: list[Fact], key: str) -> ResolvedFact | None:
         if not cands:
@@ -292,9 +297,13 @@ class FactStore:
 def _agrees(a: Fact, b: Fact, tol: dict) -> bool:
     if a.is_text or b.is_text:
         return a.is_text and b.is_text and a.value.strip().lower() == b.value.strip().lower()
-    if (a.unit or "") != (b.unit or ""):
+    return values_agree(a.decimal, a.unit, b.decimal, b.unit, tol)
+
+
+def values_agree(x: Decimal, x_unit: str | None, y: Decimal, y_unit: str | None, tol: dict) -> bool:
+    """Two numbers agree when their units match and they differ by no more than the rule's tolerance."""
+    if (x_unit or "") != (y_unit or ""):
         return False
-    x, y = a.decimal, b.decimal
     diff = abs(x - y)
     if diff == 0:
         return True

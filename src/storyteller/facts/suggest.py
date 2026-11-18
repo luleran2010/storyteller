@@ -4,8 +4,10 @@ rule for the document type (learned_attributes.yaml), or rejects it. Every decis
 
 A suggestion is kept only if its quote appears verbatim in the document and contains the number (the same check as
 the profile's llm_extract), its entity is one the document is about, and its attribute name is a plain snake_case
-name. Accepted facts are stored with extracted_by='confirmed' and survive re-ingest while their quote is still in
-the document.
+name. A value that agrees with the value in use for the key (within the source rule's tolerance) is not suggested:
+the document only repeats it. A value that disagrees is suggested with the value in use, as a conflict; it can still
+be accepted, and then the conflict is a data issue at once. Accepted facts are stored with extracted_by='confirmed'
+and survive re-ingest while their quote is still in the document.
 """
 
 from __future__ import annotations
@@ -24,7 +26,7 @@ from pydantic import create_model
 
 from storyteller.facts.extract import ENTITY_PREFIXES, Fact
 from storyteller.facts.llm_extract import LLMExtractor, _number_in, _ws
-from storyteller.facts.store import attribute_type, audit, now
+from storyteller.facts.store import attribute_type, audit, now, values_agree
 from storyteller.llm import LLMError, chat_json
 from storyteller.writer.answer import load_prompt
 
@@ -41,9 +43,16 @@ CREATE TABLE IF NOT EXISTS fact_suggestions (
 CREATE INDEX IF NOT EXISTS fact_suggestions_doc ON fact_suggestions(doc_id);
 """
 LEARNED_FILE = "learned_attributes.yaml"
-NAME = re.compile(r"^[a-z][a-z0-9_]{1,40}$")
+NAME = re.compile(r"^[a-z][a-z0-9_]{1,40}(@[A-Za-z0-9.-]{1,20})?$")     # avg_load, sfoc@75 (at a load point)
 NOT_SUBJECTS = {"claim", "person"}
 MAX_ENTITIES = 12
+
+
+def _point_order(p: str) -> tuple[int, float, str]:
+    try:
+        return (0, float(p), p)
+    except ValueError:
+        return (1, 0.0, p)
 
 
 class SuggestionError(ValueError):
@@ -113,16 +122,39 @@ class FactSuggester:
             raise KeyError(f"unknown document {doc_id}")
         return row
 
+    def in_use(self, key: str, value: str, unit: str | None) -> tuple[dict | None, bool]:
+        """The company-level value in use for the key, and whether ``value`` agrees with it (within the source rule's
+        tolerance). (None, False) when the key has no value yet."""
+        r = self.ws.facts.get(key)
+        if r is None or r.is_text:
+            return None, False
+        ev = r.evidence[0] if r.evidence else None
+        used = {"value": f"{r.value.normalize():f}", "unit": r.unit, "rule": r.rule,
+                "source": ev.source if ev else None, "locator": ev.locator if ev else None,
+                "manual": r.winner.extracted_by == "manual"}
+        return used, values_agree(Decimal(value), unit, r.value, r.unit, self.ws.facts.tolerance(key))
+
+    def _out(self, row: sqlite3.Row) -> dict:
+        """A suggestion; an open one with the value in use when it disagrees (a conflict), checked against the facts
+        as they are now."""
+        d = dict(row)
+        d["conflict"] = None
+        if d["status"] == "open":
+            used, agrees = self.in_use(d["key"], d["value"], d["unit"])
+            if used is not None and not agrees:
+                d["conflict"] = used
+        return d
+
     def list(self, doc_id: str) -> list[dict]:
         self._doc(doc_id)
-        return [dict(r) for r in self.con.execute(
+        return [self._out(r) for r in self.con.execute(
             "SELECT * FROM fact_suggestions WHERE doc_id=? ORDER BY status != 'open', id", (doc_id,))]
 
     def get(self, sid: int) -> dict:
         row = self.con.execute("SELECT * FROM fact_suggestions WHERE id=?", (sid,)).fetchone()
         if row is None:
             raise KeyError(f"unknown suggestion {sid}")
-        return dict(row)
+        return self._out(row)
 
     # -- finding ---------------------------------------------------------------------------------------------------
     def _entities(self, row: sqlite3.Row) -> list[str]:
@@ -130,6 +162,29 @@ class FactSuggester:
         named = [row["main_entity"]] if row["main_entity"] in idx.entities else []
         named += [e for e, _n in idx.find_mentions(row["text"]).most_common() if e not in named]
         return [e for e in named if idx.entities[e].type in ENTITY_PREFIXES - {"assumption"}][:MAX_ENTITIES]
+
+    def _entity(self, raw: str, entities: list[str]) -> str | None:
+        """The entity the model named: an id from the list, also when copied with its type ("W-31 (product)") or
+        given by name."""
+        idx = self.ws.entity_index
+        for cand in (raw.strip(), raw.split("(")[0].strip(), raw.split(":")[0].strip()):
+            if cand in entities:
+                return cand
+        low = raw.split("(")[0].strip().lower()
+        return next((e for e in entities if (idx.entities[e].name or "").lower() == low), None)
+
+    def _known(self, types: set[str]) -> str:
+        """Fact names in use for these entity types; names at a point (sfoc@75) with the points in use."""
+        points: dict[str, set[str]] = {}
+        for (k,) in self.con.execute("SELECT DISTINCT key FROM facts"):
+            if k.split(".")[0] not in types:
+                continue
+            at = attribute_type(k)
+            points.setdefault(at, set())
+            if "@" in k:
+                points[at].add(k.split("@", 1)[1])
+        return "\n".join(f"- {at}@<point> (points in use: {', '.join(sorted(p, key=_point_order))})" if p else f"- {at}"
+                         for at, p in sorted(points.items())) or "(none)"
 
     def find(self, doc_id: str, user: str) -> list[dict]:
         """Ask the model for figures the document states; keep the verified ones that are not already facts of this
@@ -141,14 +196,12 @@ class FactSuggester:
                                   "facts to")
         idx = self.ws.entity_index
         types = {idx.entities[e].type for e in entities}
-        known = sorted({attribute_type(k) for (k,) in self.con.execute("SELECT DISTINCT key FROM facts")
-                        if k.split(".")[0] in types})
         item = create_model("Item", entity=(str, ...), attribute=(str, ...), label=(str, ...), value=(float, ...),
                             unit=(str, ""), quote=(str, ...))
         schema = create_model("Suggestions", items=(list[item], []))
         prompt = load_prompt("suggest_facts.md").substitute(
             entities="\n".join(f"- {e} ({idx.entities[e].type}): {idx.entities[e].name}" for e in entities),
-            known="\n".join(f"- {k}" for k in known) or "(none)", text=row["text"][:12000])
+            known=self._known(types), text=row["text"][:12000])
         try:
             out = chat_json(self.ws.llm, [{"role": "user", "content": prompt}], schema)
         except LLMError as e:
@@ -160,6 +213,7 @@ class FactSuggester:
         text = _ws(row["text"])
         keep, seen = [], set()
         for it in out.items:
+            it.entity = self._entity(it.entity, entities) or it.entity
             d = Decimal(str(it.value))
             value = str(d.to_integral_value()) if d == d.to_integral_value() else f"{d.normalize():f}"
             ok = (it.entity in entities and NAME.match(it.attribute) and _ws(it.quote) in text
@@ -167,10 +221,12 @@ class FactSuggester:
             key = f"{idx.entities[it.entity].type}.{it.entity}.{it.attribute}" if ok else ""
             if not ok or (key, value) in existing or (key, value) in decided or (key, value) in seen:
                 continue
+            unit = it.unit.strip()[:20] or unit_after(value, it.quote)
+            if self.in_use(key, value, unit)[1]:
+                continue                # the document repeats the value in use: nothing new
             seen.add((key, value))
-            keep.append((key, it.entity, it.label.strip()[:120] or it.attribute.replace("_", " "), value,
-                         it.unit.strip()[:20] or unit_after(value, it.quote), it.quote.strip()[:300],
-                         locate(row["text"], it.quote)))
+            keep.append((key, it.entity, it.label.strip()[:120] or it.attribute.replace("_", " "), value, unit,
+                         it.quote.strip()[:300], locate(row["text"], it.quote)))
         with self.con:
             self.con.execute("DELETE FROM fact_suggestions WHERE doc_id=? AND status='open'", (doc_id,))
             self.con.executemany("INSERT INTO fact_suggestions(doc_id, key, entity_id, label, value, unit, quote, "
@@ -201,7 +257,8 @@ class FactSuggester:
         _labels.cache_clear()
 
     def accept(self, sid: int, reason: str, user: str) -> dict:
-        """The value becomes a fact of this document (confirmed by a person), audited with the reason."""
+        """The value becomes a fact of this document (confirmed by a person), audited with the reason (and the value
+        in use it conflicts with, if any)."""
         s = self._open(sid, reason)
         row = self._doc(s["doc_id"])
         period = str(date.fromisoformat(row["doc_date"][:10]).year) if row["doc_date"] else \
@@ -214,7 +271,7 @@ class FactSuggester:
                                 json.dumps({"basis": "reported", "period": period}), user, now()))
             self._decide(s, "accepted", reason, user)
             audit(self.con, user, "fact.suggestion_accepted", "fact", s["key"], value=s["value"], unit=s["unit"],
-                  document=s["doc_id"], quote=s["quote"], reason=reason.strip())
+                  document=s["doc_id"], quote=s["quote"], reason=reason.strip(), conflicts_with=s["conflict"])
         self._label(s)
         return self.get(sid)
 
