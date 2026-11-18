@@ -7,7 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
-import { MessageCircle, AlertTriangle } from 'lucide-vue-next'
+import { MessageCircle, AlertTriangle, ArrowDownToLine } from 'lucide-vue-next'
 import { api, get, post } from '@/api/client'
 import { useProjects } from '@/composables/useScope'
 import type { DocumentDetail } from '@/api/types'
@@ -50,10 +50,12 @@ async function highlight() {
     const variants = [...new Set([f.value, Number(f.value).toLocaleString('en-US'), Number(f.value).toString()])].filter(v => v && v !== 'NaN')
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
     let node: Text | null
-    let afterLocator = !f.locator
+    // a locator "Heading, line N" starts the search at its heading; a bare "line N" (no heading) searches the whole text
+    const heading = f.locator?.includes(",") ? f.locator.split(",")[0].trim().toLowerCase() : ""
+    let afterLocator = !heading
     while ((node = walker.nextNode() as Text | null)) {
       if (node.parentElement?.closest('mark')) continue
-      if (!afterLocator && f.locator && node.data.toLowerCase().includes(f.locator.split(',')[0].trim().toLowerCase())) afterLocator = true
+      if (!afterLocator && node.data.toLowerCase().includes(heading)) afterLocator = true
       if (!afterLocator) continue
       const v = variants.find(x => new RegExp(`(?<![\\d.,])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\d])`).test(node!.data))
       if (!v) continue
@@ -76,6 +78,18 @@ async function highlight() {
   }
 }
 watch([html, () => d.value?.facts], highlight)
+// "Extracted facts" rows jump to the value in the document (its highlight, else the heading of its locator) and flash it
+function jumpTo(f: { key: string; locator?: string | null }) {
+  const root = body.value
+  if (!root) return
+  const mark = root.querySelector<HTMLElement>(`mark.fact[data-fact="${CSS.escape(f.key)}"]`)
+  const heading = f.locator?.includes(',') ? f.locator.split(',')[0].trim().toLowerCase() : ''
+  const target = mark ?? (heading ? [...root.querySelectorAll<HTMLElement>('h1,h2,h3,h4,th')].find(h => h.textContent?.toLowerCase().includes(heading)) : undefined)
+  if (!target) { ui.toast('info', 'The value is not marked in the document text', f.locator ?? undefined); return }
+  target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash')
+  mark?.focus({ preventScroll: true })
+}
 function onBodyClick(e: Event) {
   const m = (e.target as HTMLElement).closest<HTMLElement>('mark.fact')
   if (m?.dataset.fact) ev.open(`{{fact:${m.dataset.fact}}}`, 'document')
@@ -167,11 +181,12 @@ function askInChat() {
             <section class="panel panel-pad">
               <div class="section-label">Extracted facts ({{ d.facts.length }})</div>
               <div v-if="!d.facts.length" class="caption">No facts extracted.</div>
-              <div v-for="f in d.facts" :key="f.key + f.locator" class="fact-row" data-testid="fact-row">
+              <button v-for="f in d.facts" :key="f.key + f.locator" type="button" class="fact-row" data-testid="fact-row"
+                :aria-label="`${f.key} ${formatValue(f.value, f.unit)}: show in the document`" @click="jumpTo(f)">
                 <span class="caption mono key">{{ f.key }}</span>
                 <span class="label">{{ formatValue(f.value, f.unit) }}</span>
-                <span v-if="f.locator" class="caption">{{ f.locator }}</span>
-              </div>
+                <span class="caption loc"><ArrowDownToLine class="loc-ico" aria-hidden="true" />{{ f.locator ?? 'show in the document' }}</span>
+              </button>
             </section>
             <FactSuggestions :doc-id="d.id" :doc-type="humanize(d.doc_type)" />
           </aside>
@@ -192,7 +207,13 @@ function askInChat() {
 .table-text { white-space: pre-wrap; font-size: var(--font-size-xs); margin: 0; }
 .member { display: flex; flex-direction: column; gap: 4px; padding: var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); }
 .actions { margin-top: var(--space-2); }
-.fact-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 100%; padding: var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); }
+.fact-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 100%; padding: var(--space-2) 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
+.fact-row:hover .loc, .fact-row:focus-visible .loc { color: var(--text-link); }
+.fact-row:focus-visible { outline: var(--border-width-focus) solid var(--focus-ring); outline-offset: 2px; }
+.loc { display: inline-flex; align-items: center; gap: 4px; }
+.loc-ico { width: 12px; height: 12px; }
+:deep(.flash) { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 40% { outline: 3px solid var(--focus-ring); outline-offset: 2px; } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
 .key { word-break: break-all; }
 :deep(mark.fact) { background: var(--status-success-bg); color: var(--status-success-fg); border-bottom: 1px solid var(--status-success-border); padding: 0 2px; border-radius: 2px; cursor: pointer; }
 :deep(.located) { outline: 2px solid var(--status-info-border); outline-offset: 2px; }

@@ -125,3 +125,16 @@ test('find facts: suggestions carry their quote; accepting one adds a fact, rule
   await page.goto('/audit')
   await expect(page.getByText('matches the visit summary table')).toBeVisible()
 })
+
+test('an extracted fact jumps to its highlighted value in the document, without opening the evidence panel', async ({ page, request }) => {
+  await request.post('/api/__mock/state', { data: { reset: true } })
+  await login(page, 'anna', '/documents/fleet/service_reports/V15_service_report_2025.md')
+  const row = page.getByTestId('fact-row').first()
+  const key = (await row.locator('.key').textContent())!.trim()
+  await row.click()
+  const mark = page.locator(`mark.fact[data-fact="${key}"]`)
+  await expect(mark).toHaveClass(/flash/)
+  await expect(mark).toBeFocused()
+  await expect(mark).toBeInViewport()
+  await expect(page).not.toHaveURL(/[?&]ev=/)
+})
