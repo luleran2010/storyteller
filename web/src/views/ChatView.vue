@@ -76,7 +76,14 @@ function setFocus(f: string | null) {
 const pickerOpen = ref(false)
 const pickKind = ref<'trace' | 'document' | 'project' | 'entity' | 'narrative'>('trace')
 const pickId = ref('')
-const traces = useQuery({ queryKey: ['calcs', {}], queryFn: () => get<TraceRow[]>('/calcs'), enabled: computed(() => pickerOpen.value || focusKind.value === 'trace') })
+// in a project conversation (or, before the first message, with a project selected) the calculations offered are the
+// project's own; traces a recompute replaced are left out
+const pickProject = computed(() => (conversation.value ? conversation.value.project_id : scopeProject.value) ?? null)
+const traces = useQuery({
+  queryKey: computed(() => ['calcs', pickProject.value ? { project: pickProject.value } : {}]),
+  queryFn: () => get<TraceRow[]>('/calcs', pickProject.value ? { project: pickProject.value } : {}),
+  enabled: computed(() => pickerOpen.value || focusKind.value === 'trace'),
+})
 const documents = useQuery({ queryKey: ['documents', {}], queryFn: () => get<Document[]>('/documents'), enabled: computed(() => pickerOpen.value && pickKind.value === 'document') })
 const entities = useQuery({ queryKey: ['entities'], queryFn: () => get<{ id: string; name: string; type: string }[]>('/entities'), enabled: computed(() => pickerOpen.value && pickKind.value === 'entity') })
 const narratives = useQuery({ queryKey: ['narratives', {}], queryFn: () => get<{ id: string; request: string }[]>('/narratives'), enabled: computed(() => pickerOpen.value && pickKind.value === 'narrative') })
@@ -87,7 +94,7 @@ function traceLabel(r: TraceRow) {
 }
 const pickOptions = computed<{ id: string; label: string }[]>(() => {
   switch (pickKind.value) {
-    case 'trace': return (traces.data.value ?? []).map(r => ({ id: r.trace_id, label: traceLabel(r) }))
+    case 'trace': return (traces.data.value ?? []).filter(r => !r.superseded_by).map(r => ({ id: r.trace_id, label: traceLabel(r) }))
     case 'document': return (documents.data.value ?? []).map(d => ({ id: d.id, label: d.title ?? d.id }))
     case 'project': return (projects.data.value ?? []).map(p => ({ id: p.id, label: p.name }))
     case 'entity': return (entities.data.value ?? []).map(e => ({ id: e.id, label: `${e.id} · ${e.name} (${e.type})` }))
@@ -268,8 +275,8 @@ function onKey(e: KeyboardEvent) {
                 <option value="trace">Calculation</option><option value="document">Document</option>
                 <option value="project">Project</option><option value="entity">Entity</option><option value="narrative">Narrative</option>
               </select>
-              <select v-model="pickId" class="select" aria-label="Item">
-                <option value="" disabled>Choose…</option>
+              <select v-model="pickId" class="select" aria-label="Item" data-testid="focus-item">
+                <option value="" disabled>{{ pickKind === 'trace' && pickProject && traces.isSuccess.value && !pickOptions.length ? `No calculations in ${projects.data.value?.find(p => p.id === pickProject)?.name ?? pickProject} yet` : 'Choose…' }}</option>
                 <option v-for="o in pickOptions" :key="o.id" :value="o.id">{{ o.label }}</option>
               </select>
               <button class="btn primary" :disabled="!pickId" @click="setFocus(`${pickKind}:${pickId}`)">Set focus</button>

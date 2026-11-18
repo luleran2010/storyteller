@@ -117,3 +117,14 @@ test('the open conversation stays in the list when the project filter leaves it 
   await expect(outside).toContainText('company level · not in this filter')
   await expect(outside.locator('a')).toHaveAttribute('aria-current', 'page')
 })
+
+test('in a project the focus picker offers only the project calculations', async ({ page }) => {
+  await login(page, 'anna', '/chat?project=T1')
+  await page.getByRole('button', { name: /Ask about/ }).click()
+  const item = page.getByTestId('focus-item')
+  await expect(item.locator('option')).toHaveCount(1)                       // T1 has no calculations yet
+  await expect(item.locator('option').first()).toHaveText(/^No calculations in .+ yet$/)
+  await page.goto('/chat?scope=all')
+  await page.getByRole('button', { name: /Ask about/ }).click()
+  await expect.poll(async () => page.getByTestId('focus-item').locator('option').count()).toBeGreaterThan(5)
+})
