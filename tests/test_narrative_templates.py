@@ -23,7 +23,7 @@ def test_profile_templates_load_with_valid_audiences() -> None:
     assert len(p.narrative_templates) >= 3
     assert all(t.audience in AUDIENCES for t in p.narrative_templates)
     assert [t.id for t in p.narrative_templates if t.audience == "customer"] == [
-        "customer_engine_efficiency", "customer_fueleu", "tender_answer"]
+        "customer_esg_contribution", "customer_ir_talking_points", "customer_compliance_evidence"]
     assert p.narrative_template("ar_cat11").scope == "company"
 
 
@@ -59,11 +59,12 @@ def test_templates_are_listed_per_audience_with_entity_names(client) -> None:
     every = client.get("/api/narrative-templates").json()
     assert all(e["name"] for t in every for e in t["entities"]), "every template entity exists in the index"
     customer = client.get("/api/narrative-templates", params={"audience": "customer"}).json()
-    assert [t["name"] for t in customer] == ["Customer statement on engine efficiency", "Customer FuelEU balance",
-                                             "Tender answer"]
-    assert customer[0]["entities"] == [{"id": "W-32DF", "name": "W-32DF", "type": "product"}]
-    assert customer[1]["entities"][0]["name"] == "NordShip AS"
-    assert customer[2]["scope"] == "project" and customer[0]["length"] == "short"
+    assert [t["name"] for t in customer] == ["ESG report contribution", "Investor relations talking points",
+                                             "Regulatory compliance evidence"]
+    assert customer[0]["entities"] == [{"id": "K1", "name": "NordShip AS", "type": "customer"}]
+    assert [e["name"] for e in customer[1]["entities"]] == ["NordShip AS", "W-32DF"]
+    assert customer[0]["length"] == "medium" and customer[1]["length"] == "short"
+    assert next(t for t in every if t["id"] == "tender_risks")["scope"] == "project"
 
 
 @pytest.mark.corpus
@@ -72,15 +73,15 @@ def test_create_applies_template_defaults_and_rules(client) -> None:
     def create(**body):
         return client.post("/api/narratives", json={"request": "Statement", **body})
 
-    n = create(template="customer_engine_efficiency").json()
+    n = create(template="customer_ir_talking_points").json()
     assert (n["audience"], n["entities"], n["length"], n["language"], n["template_id"]) == (
-        "customer", ["W-32DF"], "short", "en", "customer_engine_efficiency")
+        "customer", ["K1", "W-32DF"], "short", "en", "customer_ir_talking_points")
     row = next(r for r in client.get("/api/narratives").json() if r["id"] == n["id"])
-    assert row["template_id"] == "customer_engine_efficiency"
+    assert row["template_id"] == "customer_ir_talking_points"
     # explicit fields win over the template's
-    n = create(template="customer_engine_efficiency", entities=["W-38", "K1"], length="long").json()
+    n = create(template="customer_ir_talking_points", entities=["W-38", "K1"], length="long").json()
     assert (n["entities"], n["length"]) == (["W-38", "K1"], "long")
-    n = create(template="customer_engine_efficiency", entities=[]).json()
+    n = create(template="customer_ir_talking_points", entities=[]).json()
     assert n["entities"] == []
     # a request without a template
     n = create(audience="management", entities=["F1"]).json()
@@ -88,7 +89,7 @@ def test_create_applies_template_defaults_and_rules(client) -> None:
 
     refused = {
         "always company level": create(template="ar_cat11", project="T1"),
-        "needs a project": create(template="tender_answer"),
+        "needs a project": create(template="tender_risks"),
         "is for the report audience": create(template="ar_cat11", audience="customer"),
         "unknown entities: W-99": create(entities=["W-99"]),
         "only en is supported": create(language="de"),
@@ -98,7 +99,7 @@ def test_create_applies_template_defaults_and_rules(client) -> None:
         assert r.status_code == 422 and message in r.json()["detail"], (message, r.json())
     assert create(length="huge").status_code == 422
     assert create(template="ar_cat11").status_code == 200
-    assert create(template="tender_answer", project="T1").status_code == 200
+    assert create(template="tender_risks", project="T1").status_code == 200
 
 
 @pytest.mark.corpus
@@ -107,21 +108,22 @@ def test_template_guidance_length_and_entities_reach_the_prompts(client) -> None
     ws = client.ws
     ns = ws.narratives
     # the request text does not name the engine: the template's entity brings its facts into the book
-    n = ns.create("Customer statement on fuel efficiency", None, None, "anna", template="customer_engine_efficiency")
+    n = ns.create("Investor talking points on fuel efficiency", None, None, "anna",
+                  template="customer_ir_talking_points")
     ws._llm = FakeLLM([LOOKUP_PLAN, ('{"claims": [{"id": "c1", "kind": "value", "bindings": ["F1"], '
                                      '"intent": "test-bed SFOC"}]}')])
     n = ns.plan(n["id"])
     assert any("W-32DF" in m for m in n["book"])
     prompt = next(m[-1]["content"] for m in ws.llm.calls if "You plan a short text" in m[-1]["content"])
     assert "a content plan of 2 to 3 claims" in prompt and "Length: about 150 words" in prompt
-    assert "Entities the text is about: W-32DF (product)" in prompt
-    assert "Template: Customer statement on engine efficiency" in prompt
-    assert "- Measured specific fuel consumption, with its load point" in prompt
+    assert "Entities the text is about: NordShip AS (customer), W-32DF (product)" in prompt
+    assert "Template: Investor relations talking points" in prompt
+    assert "- The headline efficiency or emissions figure" in prompt
 
     ws._llm = FakeLLM(["The W-32DF reaches {{F1}} on the test bed."])
     ns.draft(n["id"])
     prompt = ws.llm.calls[0][-1]["content"]
-    assert "Length: about 150 words" in prompt and "Template: Customer statement on engine efficiency" in prompt
+    assert "Length: about 150 words" in prompt and "Template: Investor relations talking points" in prompt
     assert prompt.index("Template:") < prompt.index("Rules:")
 
     # without a template: medium length, no template block, entities detected from the request

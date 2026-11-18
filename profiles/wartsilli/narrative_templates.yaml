@@ -6,49 +6,57 @@
 #   guidance:  added to the content-plan and writing prompts; it cannot override their rules
 #   outline:   what the content plan should cover, in order, where the facts allow
 templates:
-  - id: customer_engine_efficiency
-    name: Customer statement on engine efficiency
+  # Customer templates: one per reader on the customer's side (their sustainability team, their investor relations,
+  # their compliance officer or verifier).
+  - id: customer_esg_contribution
+    name: ESG report contribution
     audience: customer
-    description: Measured fuel consumption of an engine and what it means for the customer's operation.
-    topic: W-32DF fuel consumption and emissions
-    entities: [W-32DF]
-    length: short
-    guidance: >-
-      Lead with the measured specific fuel consumption and the load point it was measured at. Then give the
-      customer's annual fuel use or emissions under their operating profile. Name the operating assumptions.
-    outline:
-      - Measured specific fuel consumption, with its load point and where it was measured
-      - Annual fuel use or emissions under the customer's operating profile
-      - The main assumptions behind that figure (running hours, load factor)
-
-  - id: customer_fueleu
-    name: Customer FuelEU balance
-    audience: customer
-    description: The customer's FuelEU Maritime compliance balance and what drives it.
-    topic: FuelEU Maritime compliance balance for NordShip's fleet
+    description: Figures the customer's sustainability team can reuse in their own ESG report, with method and boundary.
+    topic: NordShip fleet fuel use and emissions for their sustainability report
     entities: [K1]
     length: medium
     guidance: >-
-      Explain the compliance balance (surplus or deficit) for the reporting period and the vessels that drive it.
-      Keep the regulatory frame (GHG intensity against the target) in plain words.
+      The reader prepares the customer's own ESG report and will reuse these figures. Give the fleet's fuel use and
+      emissions attributable to our engines for the reporting year, and state the period, method and boundary with
+      each figure so it can be disclosed as it stands. Say which values are measured, calculated or assumed. Plain,
+      factual language: no marketing.
     outline:
-      - The fleet's compliance balance for the period, as surplus or deficit
-      - The vessels with the largest contribution
-      - The GHG intensity behind the balance, against the target
+      - Fuel use and emissions for the reporting year, with the period and the method
+      - "The boundary: which vessels, engines and emission sources are included"
+      - "Data quality: which inputs are measured, which are calculated and which are assumed"
 
-  - id: tender_answer
-    name: Tender answer
+  - id: customer_ir_talking_points
+    name: Investor relations talking points
     audience: customer
-    description: A direct answer to a tender question, in the tender's scope.
-    scope: project
-    topic: Fuel consumption guarantee for the tender
+    description: Short, defensible statements the customer's investor relations team can use.
+    topic: W-32DF efficiency talking points for NordShip's investor relations
+    entities: [K1, W-32DF]
     length: short
     guidance: >-
-      Answer the tender question directly in the first sentence. Use the project's values and say where they are
-      project assumptions. No marketing claims.
+      The reader speaks to investors and needs a few short statements they can defend. One short sentence per point:
+      the headline figure, then the comparison that makes it meaningful (same method, same basis), then the main
+      caveat. Quote approved claims verbatim where they fit; hedge every assumed or what-if value.
     outline:
-      - The figure the tender asks for, in the project's scope
-      - The operating assumptions it rests on
+      - The headline efficiency or emissions figure
+      - The comparison that gives it meaning, on the same method and basis
+      - The main caveat or assumption an investor should know
+
+  - id: customer_compliance_evidence
+    name: Regulatory compliance evidence
+    audience: customer
+    description: Evidence for the customer's regulatory filing or verifier, for example FuelEU Maritime.
+    topic: FuelEU Maritime compliance evidence for NordShip's fleet
+    entities: [K1]
+    length: medium
+    guidance: >-
+      The reader is the customer's compliance officer or an external verifier. State each figure with its
+      regulatory frame (for example GHG intensity against the FuelEU target), the period and the kind of source it
+      rests on in words (test bed, telemetry, bunker delivery notes). Prefer measured and verified values and label
+      assumed ones. Draw no conclusions beyond what the figures show.
+    outline:
+      - The compliance figure for the period (balance or GHG intensity) against the target
+      - The vessels and fuel data it is based on, and their sources
+      - Values that are assumed or estimated, labelled as such
 
   - id: ar_cat11
     name: Category 11 paragraph for the annual report

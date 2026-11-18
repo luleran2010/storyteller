@@ -82,32 +82,36 @@ test('a template presets topic, entities and length, fixes the scope, and shows 
   // report templates are company level: choosing one clears the switcher's project
   await page.getByTestId('audience').getByText('Report / auditor').click()
   await expect(page.getByTestId('template').locator('option')).toHaveText(['No template', 'Category 11 paragraph for the annual report', 'Scope 1 and 2 paragraph for the annual report'])
-  // customer: a project template needs a project
-  await page.getByTestId('audience').getByText('Customer').click()
-  await page.getByTestId('template').selectOption({ label: 'Tender answer' })
-  await expect(page.getByTestId('request')).toHaveValue('Fuel consumption guarantee for the tender')
+  // management: a project template needs a project
+  await page.getByTestId('audience').getByText('Management').click()
+  await page.getByTestId('template').selectOption({ label: 'Tender bid risks' })
+  await expect(page.getByTestId('request')).toHaveValue('Emissions and fuel consumption risks in this tender')
   await expect(page.getByTestId('needs-project')).toBeVisible()
   await expect(page.getByTestId('create-narrative')).toBeDisabled()
-  // the engine-efficiency template: its topic replaces the preset one, its entity and length are set
-  await page.getByTestId('template').selectOption({ label: 'Customer statement on engine efficiency' })
-  await expect(page.getByTestId('template-description')).toContainText('Measured fuel consumption')
-  await expect(page.getByTestId('request')).toHaveValue('W-32DF fuel consumption and emissions')
+  // customer: one template per reader on the customer's side
+  await page.getByTestId('audience').getByText('Customer').click()
+  await expect(page.getByTestId('template').locator('option')).toHaveText(['No template', 'ESG report contribution', 'Investor relations talking points', 'Regulatory compliance evidence'])
+  // the investor template: its topic replaces the preset one, its entities and length are set
+  await page.getByTestId('template').selectOption({ label: 'Investor relations talking points' })
+  await expect(page.getByTestId('template-description')).toContainText('investor relations team')
+  await expect(page.getByTestId('request')).toHaveValue("W-32DF efficiency talking points for NordShip's investor relations")
+  await expect(page.getByTestId('entities')).toContainText('K1 · NordShip AS')
   await expect(page.getByTestId('entities')).toContainText('W-32DF')
   await expect(page.getByTestId('length-short')).toHaveAttribute('aria-pressed', 'true')
-  // add a customer by search, remove the engine, pick a longer text
+  // add an engine by search, remove the customer, pick a longer text
   await page.getByTestId('add-entity').click()
-  await page.getByTestId('entity-search').fill('nordship')
+  await page.getByTestId('entity-search').fill('w-38')
   await page.getByRole('list', { name: 'Matching entities' }).getByRole('button').first().click()
-  await expect(page.getByTestId('entities')).toContainText('K1 · NordShip AS')
-  await page.getByRole('button', { name: 'Remove W-32DF' }).click()
+  await expect(page.getByTestId('entities')).toContainText('W-38')
+  await page.getByRole('button', { name: 'Remove K1' }).click()
   await page.getByTestId('length-medium').click()
   await page.getByTestId('create-narrative').click()
   await expect(page.getByTestId('plan-review')).toBeVisible()
-  await expect(page.getByTestId('req-template')).toHaveText('Customer statement on engine efficiency')
-  await expect(page.getByTestId('req-entities')).toContainText('K1')
-  await expect(page.getByTestId('req-entities')).not.toContainText('W-32DF')
+  await expect(page.getByTestId('req-template')).toHaveText('Investor relations talking points')
+  await expect(page.getByTestId('req-entities')).toContainText('W-38')
+  await expect(page.getByTestId('req-entities')).not.toContainText('K1')
   await expect(page.getByTestId('req-length')).toHaveText('Medium · about 300')
   // the list shows the template under the title
   await page.goto('/narratives')
-  await expect(page.getByTestId('template-line').first()).toHaveText('Customer statement on engine efficiency')
+  await expect(page.getByTestId('template-line').first()).toHaveText('Investor relations talking points')
 })
