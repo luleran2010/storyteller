@@ -170,6 +170,17 @@ async function recompute() {
 
 // -- activity -----------------------------------------------------------------------------------------------------
 interface AuditRow { id: number; at: string; actor: string; action: string; object_kind: string; object_id: string; details: Record<string, unknown> }
+/** what an entry acted on: a recompute lists every trace id, so it is summed up ("37 calculations, 12 new traces") */
+function activityObject(e: AuditRow): string {
+  if (e.action === 'calc.recompute') {
+    const done = (e.details.recomputed as { old: string; new: string }[] | undefined) ?? []
+    const ids = done.length ? done.map(d => d.old) : e.object_id.split(',').filter(x => x && x !== '-')
+    const fresh = new Set(done.map(d => d.new)).size
+    const failed = ((e.details.failed as unknown[] | undefined) ?? []).length
+    return `${ids.length} calculation${ids.length === 1 ? '' : 's'}${done.length ? `, ${fresh} current trace${fresh === 1 ? '' : 's'} now` : ''}${failed ? `, ${failed} failed` : ''}`
+  }
+  return e.object_id
+}
 const activity = useQuery({
   queryKey: computed(() => ['audit', { project: id.value }]), enabled: computed(() => tab.value === 'activity' || tab.value === 'summary'),
   queryFn: () => get<AuditRow[]>('/audit', { project: id.value }),
@@ -334,7 +345,7 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
             <div class="card-title">Recent activity</div>
             <div v-for="e in (activity.data.value ?? []).slice(0, 5)" :key="e.id" class="act-row">
               <component :is="activityIcon(e.action)" class="ico act-ico" aria-hidden="true" />
-              <div class="act-text"><div><span class="label">{{ e.actor }}</span> {{ ACTION_TEXT[e.action] ?? e.action }}: {{ e.object_id }}</div>
+              <div class="act-text"><div><span class="label">{{ e.actor }}</span> {{ ACTION_TEXT[e.action] ?? e.action }}: {{ activityObject(e) }}</div>
                 <div v-if="reasonOf(e)" class="caption">reason: “{{ reasonOf(e) }}”</div></div>
               <span class="caption">{{ formatDate(e.at) }}</span>
             </div>
@@ -457,7 +468,7 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
             <section class="card activity">
               <div v-for="e in activity.data.value" :key="e.id" class="act-row">
                 <component :is="activityIcon(e.action)" class="ico act-ico" aria-hidden="true" />
-                <div class="act-text"><div><span class="label">{{ e.actor }}</span> {{ ACTION_TEXT[e.action] ?? e.action }}: <span class="mono">{{ e.object_id }}</span></div>
+                <div class="act-text"><div><span class="label">{{ e.actor }}</span> {{ ACTION_TEXT[e.action] ?? e.action }}: <span class="mono" :title="e.object_id">{{ activityObject(e) }}</span></div>
                   <div v-if="reasonOf(e)" class="caption">reason: “{{ reasonOf(e) }}”</div></div>
                 <span class="caption">{{ formatDate(e.at, true) }}</span>
               </div>
@@ -497,7 +508,7 @@ a.card:hover { border-color: var(--border-default); }
 @media (max-width: 1100px) { .summary-two { grid-template-columns: minmax(0, 1fr); } }
 .act-row { display: flex; align-items: flex-start; gap: 10px; padding: var(--space-2) 0; }
 .act-ico { margin-top: 2px; color: var(--icon-default); }
-.act-text { flex: 1; min-width: 0; }
+.act-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 /* members */
 .members-bar { margin-bottom: 0; }
 .segmented { display: inline-flex; border: 1px solid var(--border-default); border-radius: var(--radius-sm); overflow: hidden; }
