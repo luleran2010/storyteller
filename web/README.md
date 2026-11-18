@@ -44,7 +44,7 @@ shown disabled, read-only or derived from other endpoints, because the API has n
   repair count, a submit-for-review state and "request changes", comments anchored to a paragraph, a source appendix
   in the PDF export, version diff for outdated narratives; stored narrative citations have no offsets or uncited list
   (uncited numbers are not greyed)
-- projects: owner and description, usage per project assumption
+- projects: owner and description
 - overview: per-quarter figures and trends
 - answers stored before the citation offset fix can carry a `written_start` one character early; the frontend
   re-aligns the number

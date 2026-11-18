@@ -5,7 +5,7 @@
 //   trace step   Value · Qualifiers · Formula and reference · Evidence · Depends on / used by   [Open graph] [Ask in chat]
 //   document     Document · Passage · Facts extracted from this passage                         [Open document] [Ask in chat]
 //   flag         Sentence · Check · Facts involved                                              [Flag is wrong] [Ask in chat]
-//   project ass. Project value · Replaces company-level value · Source and reason              [Open project assumptions] [Ask in chat]
+//   project ass. Project value · Replaces company-level value · Source and reason              [Ask in chat]
 import { docPath } from '@/router'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -182,9 +182,6 @@ function openGraph() {
   const m = parsed.value
   const step = m?.kind === 'step' || m?.kind === 'change' ? m.step : undefined
   if (traceId.value) router.push({ name: 'calc', params: { id: traceId.value }, query: { tab: 'graph', ...(step ? { step } : {}), ...(projectQuery()) } })
-}
-function openAssumptions() {
-  if (projectId.value) router.push({ name: 'project', params: { id: projectId.value }, query: { project: projectId.value, tab: 'assumptions' } })
 }
 function askInChat() {
   const focus = traceId.value ? `trace:${traceId.value}` : doc.value ? `document:${doc.value.id}` : projectId.value ? `project:${projectId.value}` : undefined
@@ -372,7 +369,6 @@ async function flagWrong(reason: string) {
     <footer v-if="data" class="foot">
       <AuditButton v-if="flag" label="Flag is wrong" title="Why is this flag wrong?" confirm-label="Report flag as wrong"
         :disabled="flagFeedbackSent || !!flag.override" testid="flag-wrong" :action="flagWrong" />
-      <button v-else-if="isProjectAssumption" class="btn" @click="openAssumptions">Open project assumptions</button>
       <button v-else-if="traceId" class="btn" @click="openGraph">{{ t.evidence.openGraph }}</button>
       <RouterLink v-if="doc" class="btn primary" :to="{ path: docPath(doc.id), query: { ...projectQuery(), ...(doc.locator ? { loc: doc.locator } : {}) } }">
         {{ t.evidence.openDocument }}</RouterLink>

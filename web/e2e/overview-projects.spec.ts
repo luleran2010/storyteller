@@ -58,16 +58,14 @@ test('the overview lists the projects for all projects and is the project page w
 })
 
 test('a project assumption marks project traces stale and is counted on the project card', async ({ page }) => {
-  await login(page, 'anna', '/projects/FUELEU?project=FUELEU&tab=assumptions')
-  await page.getByRole('button', { name: 'Add assumption' }).click()
-  await page.getByTestId('assumption-key').selectOption('assumption.container.hours')
-  await page.getByTestId('assumption-value').fill('7200')
-  await page.getByTestId('audit-reason').fill('Customer duty cycle from the tender Q&A')
-  await page.getByTestId('audit-confirm').click()
-  const row = page.getByTestId('assumptions').locator('tr', { hasText: 'assumption.container.hours' })
-  await expect(row).toContainText('7,200')
-  await expect(row).toContainText('Manual')
-  await expect(row.getByTestId('value')).toHaveCount(2)          // project value and the company value it replaces
+  await login(page, 'anna', '/projects/FUELEU?project=FUELEU')
+  // the project page has no Assumptions tab: a project assumption comes from a data issue in the project (same call)
+  await expect(page.getByRole('tab', { name: 'Assumptions' })).toHaveCount(0)
+  const r = await page.request.post('/api/facts/assumption.container.hours/override',
+    { data: { value: '7200', reason: 'Customer duty cycle from the tender Q&A', project: 'FUELEU' } })
+  expect(r.ok()).toBeTruthy()
+  await page.goto('/projects/FUELEU?project=FUELEU&tab=assumptions')       // an old link opens the summary
+  await expect(page.getByRole('tab', { name: 'Summary' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByTestId('project-stale')).toContainText('Company-level calculations are not affected')
   // the banner says which input changed, from what to what
   await expect(page.getByTestId('project-stale')).toContainText('since an input changed: assumption.container.hours')

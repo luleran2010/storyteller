@@ -365,6 +365,8 @@ Summary · Members · Assumptions · Rules · Activity.
 
 ### S7b Project · Assumptions
 
+Removed from the app on the owner's decision (2026-11-18); see Deliberate deviations. The findings below describe the tab as it was built.
+
 | | Finding | Status |
 |---|---|---|
 | Missing | Stale Banner with "Recompute now" when project traces are stale. | ✅ |
@@ -471,6 +473,7 @@ not the design's Category 11 / W-32DF story); values, names and counts on screen
 | S2 | Delete button on conversation items | Not in the design; kept (shown on hover and focus) so conversations can still be deleted. |
 | S5c | Up/down buttons instead of drag-and-drop | Same reordering, keyboard accessible; the grip icon marks the row as movable. |
 | S7 | A project's page is its Overview: breadcrumb "Overview › <project>" (boards: "Projects › T1 tender"), the project's Data health card in the Summary; `/projects/:id` redirects there | Owner's decision (2026-11-17): in a project the Overview shows that project. |
+| S7b | No Assumptions tab on the project page (boards: Summary · Members · Assumptions · Rules · Activity, with the assumptions table and "Add assumption"); the evidence panel's "Open project assumptions" and the project card's link to the tab are gone too | Owner's decision (2026-11-18): the tab was not used. A project assumption is set by resolving a data issue in the project; the Summary still counts them and the stale banner names the changed values; `?tab=assumptions` opens the Summary. |
 | S1 Sidebar | No "Projects" item and no Projects list page (boards: Projects between Overview and Documents). The All-projects Overview is the project list: one card per project (name, id, kind, period, status, members, open issues, assumptions), the Kind and Status filters and "New project" (disabled), above Data health and Recent activity, with no headline figures. `/projects` and "Manage projects…" in the switcher open it | Owner's decision (2026-11-18). |
 | Evidence panel | A drawer over the right of the content instead of a column that narrows it (ST / AppShell "Panel = open") | Requested 2026-11-18: the page keeps its layout (the chat keeps its conversation list, which S3a–S3d hide); numbers on the page stay clickable and switch it; a click anywhere else outside it closes it. |
 | Theme switch | In Settings › Appearance | The design's sidebar has no theme switch; the Mode tokens (Light/Dark) are still selectable. |

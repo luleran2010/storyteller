@@ -94,7 +94,7 @@ const ACTION: Record<string, string> = {
                 <RouterLink v-if="issues[i]?.data" :to="{ name: 'issues', query: { project: p.id } }" @click.stop>{{ issues[i].data!.length }}</RouterLink>
                 <span v-else class="caption">…</span></dd></div>
               <div><dt class="caption">Assumptions</dt><dd>
-                <RouterLink v-if="details[i]?.data" :to="{ name: 'overview', query: { project: p.id, tab: 'assumptions' } }" data-testid="card-assumptions" @click.stop>{{ details[i].data!.assumptions.length }}</RouterLink>
+                <span v-if="details[i]?.data" data-testid="card-assumptions">{{ details[i].data!.assumptions.length }}</span>
                 <span v-else class="caption">…</span></dd></div>
             </dl>
             <div class="members caption">

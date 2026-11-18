@@ -1,13 +1,13 @@
 <script setup lang="ts">
-// Project page (plan 3.8): summary with project-scope figures, members (add, remove as exclusion, confirm or reject
-// suggestions), project assumptions (with the company-level value they replace; add, edit, remove; stale traces and
-// "recompute now"), rules, activity.
+// Project page (plan 3.8): summary with project-scope figures (stale traces, what changed, "recompute now"), members
+// (add, remove as exclusion, confirm or reject suggestions), rules, activity. The board's Assumptions tab is left out
+// on purpose: project assumptions are set by resolving a data issue in the project, and the summary counts them.
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { FilePenLine, Briefcase, FileText, Layers, Calculator, MessageSquare, AlertCircle, Hash, Trash2, ShieldCheck, Plus, User, XCircle, Link2 } from 'lucide-vue-next'
+import { FilePenLine, Briefcase, FileText, Layers, Calculator, MessageSquare, AlertCircle, Hash, Trash2, ShieldCheck, Plus, XCircle, Link2 } from 'lucide-vue-next'
 import { api, get, post } from '@/api/client'
-import type { Document, EvidenceFact, Member, NarrativeRow, ProjectDetail, StaleSummary, TraceDetail, TraceRow } from '@/api/types'
+import type { Document, Member, NarrativeRow, ProjectDetail, StaleSummary, TraceDetail, TraceRow } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useEvidence } from '@/composables/useEvidence'
 import { useSession } from '@/stores/session'
@@ -33,7 +33,9 @@ const ui = useUi()
 // the project comes from the overview (a project selected) or, for old links, the route
 const props = defineProps<{ projectId?: string }>()
 const id = computed(() => props.projectId ?? String(route.params.id))
-const tab = computed(() => (typeof route.query.tab === 'string' ? route.query.tab : 'summary'))
+// tabs (S7); the board's Assumptions tab is left out: project assumptions are set from a data issue in the project
+const TABS = ['summary', 'members', 'rules', 'activity']
+const tab = computed(() => (typeof route.query.tab === 'string' && TABS.includes(route.query.tab) ? route.query.tab : 'summary'))
 function setTab(name: string) { router.replace({ query: { ...route.query, tab: name } }) }
 
 const q = useQuery({ queryKey: computed(() => ['project', id.value]), queryFn: () => get<ProjectDetail>(`/projects/${id.value}`) })
@@ -127,34 +129,9 @@ function memberLink(m: Member) {
   }
 }
 
-// -- assumptions --------------------------------------------------------------------------------------------------
-const keys = computed(() => p.value?.assumptions ?? [])
-const facts = useQueries({ queries: computed(() => keys.value.map(k => ({
-  queryKey: ['fact', k, id.value], queryFn: () => get<EvidenceFact>(`/facts/${k}`, { project: id.value }), retry: false,
-}))) })
-const companyFacts = useQueries({ queries: computed(() => keys.value.map(k => ({
-  queryKey: ['fact', k, null], queryFn: () => get<EvidenceFact>(`/facts/${k}`), retry: false,
-}))) })
-const newKey = ref('')
-const newValue = ref('')
-const newUnit = ref('')
-function refreshAssumptions() {
+// after a recompute: project, facts, traces, evidence, activity and overview counts
+function refreshAfterChange() {
   for (const k of ['project', 'fact', 'calcs', 'calc', 'evidence', 'audit', 'overview']) qc.invalidateQueries({ queryKey: [k] })
-}
-async function setAssumption(key: string, value: string, unit: string | null, reason: string) {
-  const r = await post<{ stale: string[] }>(`/facts/${key}/override`, { value, unit: unit || null, reason, project: id.value })
-  refreshAssumptions()
-  ui.toast('success', `Assumption saved; ${r.stale.length} project calculation(s) are now stale`)
-}
-async function removeAssumption(key: string, reason: string) {
-  await api('DELETE', `/facts/${key}/override`, { body: { reason, project: id.value } })
-  refreshAssumptions()
-  ui.toast('success', 'Assumption removed')
-}
-function source(f?: EvidenceFact) {
-  const e = f?.evidence?.[0]
-  if (!e) return { manual: false, text: '—' }
-  return e.source ? { manual: false, text: basename(e.source), source: e.source, locator: e.locator } : { manual: true, text: `Manual: “${e.quote ?? ''}”` }
 }
 const recomputing = ref(false)
 async function recompute() {
@@ -163,7 +140,7 @@ async function recompute() {
     const r = await post<{ recomputed: unknown[]; failed: { old: string; error: string }[] }>('/calcs/recompute', { project: id.value })
     // the trace list first (the banner and counts read it), before the wider refresh queues its requests
     await Promise.all([qc.invalidateQueries({ queryKey: ['calcs'] }), qc.invalidateQueries({ queryKey: ['overview'] })])
-    refreshAssumptions()
+    refreshAfterChange()
     ui.toast(r.failed.length ? 'error' : 'success', `Recomputed ${r.recomputed.length} project calculation(s)`, r.failed.map(f => f.error).join('\n') || undefined)
   } catch (e) { ui.fail(e) } finally { recomputing.value = false }
 }
@@ -298,10 +275,10 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
           </div>
         </div>
         <div class="tabs" role="tablist">
-          <button v-for="tb in ['summary', 'members', 'assumptions', 'rules', 'activity']" :key="tb" role="tab" :aria-selected="tab === tb" @click="setTab(tb)">{{ humanize(tb) }}</button>
+          <button v-for="tb in TABS" :key="tb" role="tab" :aria-selected="tab === tb" @click="setTab(tb)">{{ humanize(tb) }}</button>
         </div>
 
-        <Banner v-if="staleTraces.length && (tab === 'summary' || tab === 'assumptions')" type="stale" data-testid="project-stale"
+        <Banner v-if="staleTraces.length && tab === 'summary'" type="stale" data-testid="project-stale"
           :action="recomputing ? 'Recomputing…' : 'Recompute now'" :action-disabled="recomputing || !session.can('calc')" @action="recompute">
           {{ staleTraces.length }} project trace{{ staleTraces.length === 1 ? ' is' : 's are' }} stale<template v-if="staleChanges.length">
             since {{ staleChanges.length === 1 ? 'an input' : 'inputs' }} changed: {{ staleChanges.slice(0, 2).map(c => c.label).join(', ') }}{{ staleChanges.length > 2 ? ` and ${staleChanges.length - 2} more` : '' }}.
@@ -311,7 +288,7 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
           </template><template v-else-if="staleSummary.data.value && staleSummary.data.value.unchanged === staleTraces.length">: their inputs match the values they used again (a change was undone). Recompute to mark them current.</template><template v-else> since an input changed.</template>
           <template v-if="staleChanges.length && staleSummary.data.value?.unchanged"> {{ staleSummary.data.value.unchanged }} of them use the same values as now again; recomputing marks them current.</template>
         </Banner>
-        <section v-if="showStale && staleChanges.length && (tab === 'summary' || tab === 'assumptions')" class="card stale-card" aria-label="What changed">
+        <section v-if="showStale && staleChanges.length && tab === 'summary'" class="card stale-card" aria-label="What changed">
           <ChangedInputs :changes="staleChanges" summary />
         </section>
 
@@ -399,44 +376,6 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
           <div class="hint"><ShieldCheck aria-hidden="true" />Removing stores an exclusion with a reason, so a removed derived member stays removed after a recompute.</div>
         </div>
 
-        <!-- assumptions (S7b) -->
-        <div v-else-if="tab === 'assumptions'" class="stack">
-          <div class="toolbar">
-            <span class="caption">Only attributes the company profile allows (project_override) can be set: {{ (session.profile?.assumption_keys ?? []).map(k => humanize(k.split('.').pop()!)).join(', ') }}.</span>
-            <span class="spacer" />
-            <AuditButton label="Add assumption" variant="primary" :disabled="!session.can('assumption')" :disabled-reason="t.common.notAllowed"
-              title="Add a project assumption" :action="r => setAssumption(newKey, newValue, newUnit, r)">
-              <label class="field"><span>Attribute</span>
-                <select v-model="newKey" class="select" data-testid="assumption-key"><option value="" disabled>Choose…</option>
-                  <option v-for="k in session.profile?.assumption_keys ?? []" :key="k" :value="k">{{ k }}</option></select></label>
-              <div class="row"><label class="field grow"><span>Value</span><input v-model="newValue" class="input" data-testid="assumption-value"></label>
-                <label class="field"><span>Unit</span><input v-model="newUnit" class="input" placeholder="as company value"></label></div>
-            </AuditButton>
-          </div>
-          <div v-if="!keys.length" class="card empty">No project assumptions. Company-level values are used.</div>
-          <div v-else class="table-wrap">
-            <table class="data" data-testid="assumptions">
-              <thead><tr><th>Attribute</th><th>Project value</th><th>Source</th><th>Replaces (company level)</th><th>Used by</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
-              <tbody>
-                <tr v-for="(k, i) in keys" :key="k">
-                  <td><div>{{ humanize(k.split('.').slice(-1)[0]) }}</div><div class="caption mono">{{ k }}</div></td>
-                  <td><ValueCell :value="facts[i]?.data?.value" :unit="facts[i]?.data?.unit" :marker="`{{fact:${id}/${k}}}`" status="project_assumption" from="project assumptions" /></td>
-                  <td><span class="src"><component :is="source(facts[i]?.data).manual ? User : FileText" class="ico" aria-hidden="true" />{{ source(facts[i]?.data).text }}</span></td>
-                  <td><ValueCell v-if="companyFacts[i]?.data" :value="companyFacts[i]!.data!.value" :unit="companyFacts[i]!.data!.unit" :marker="`{{fact:${k}}}`" status="assumption" from="company value" />
-                    <span v-else class="secondary">—</span></td>
-                  <td class="secondary">{{ staleTraces.length ? `${staleTraces.length} stale` : '—' }}</td>
-                  <td class="acts">
-                    <AuditButton v-if="source(facts[i]?.data).manual" label="Remove" icon-only :disabled="!session.can('assumption')" :disabled-reason="t.common.notAllowed"
-                      title="Remove project assumption" :description="`The project uses the company-level value of ${k} again.`" :action="r => removeAssumption(k, r)">
-                      <template #icon><Trash2 /></template></AuditButton>
-                    <span v-else class="caption">from a project document</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="hint"><ShieldCheck aria-hidden="true" />Add, edit and remove need a reason and are written to the audit log. Each change marks dependent project traces stale.</div>
-        </div>
 
         <!-- rules (S7d): read-only; rule editing with a preview needs a profile write path (README, Known gaps) -->
         <div v-else-if="tab === 'rules'" class="rules-body">
