@@ -54,8 +54,9 @@ async function decide(s: ClaimSuggestion, decision: 'propose' | 'link' | 'reject
   const r = await post<ClaimSuggestion>(`/claim-suggestions/${s.id}/${decision}`, { reason })
   qc.invalidateQueries({ queryKey: key.value })
   qc.invalidateQueries({ queryKey: ['claims'] })
-  if (r.status === 'proposed') ui.toast('success', `${r.claim_id} is pending in the claim register`, 'The head of sustainability approves or rejects it on the Claims page.')
-  else if (r.status === 'linked') ui.toast('success', `Use of ${r.claim_id} recorded`, r.claim_status !== 'approved' ? `${r.claim_id} is ${r.claim_status ?? 'not approved'}: this sentence should not go out as it stands.` : undefined)
+  qc.invalidateQueries({ queryKey: ['issues'] })
+  if (r.status === 'proposed') ui.toast('success', `${r.claim_id} is pending in the claim register`, 'The head of sustainability approves or rejects it on the Claims page. Until then a data issue lists this document as using an unapproved claim.')
+  else if (r.status === 'linked') ui.toast('success', `Use of ${r.claim_id} recorded`, r.claim_status !== 'approved' ? `${r.claim_id} is ${r.claim_status ?? 'not approved'}: a data issue is open until the claim is approved or the sentence is changed.` : undefined)
 }
 </script>
 
@@ -85,7 +86,7 @@ async function decide(s: ClaimSuggestion, decision: 'propose' | 'link' | 'reject
         </button>
         <div class="actions">
           <AuditButton v-if="s.existing" label="Confirm use" size="sm" variant="primary" testid="link-claim" confirm-label="Confirm use"
-            :title="`Does this sentence use ${s.existing}?`" :description="`The document is listed as using ${s.existing} on the Claims page.${s.claim_status !== 'approved' ? ` ${s.existing} is ${s.claim_status}: the sentence should be removed or rephrased before the document goes out.` : ''}`"
+            :title="`Does this sentence use ${s.existing}?`" :description="`The document is listed as using ${s.existing} on the Claims page.${s.claim_status !== 'approved' ? ` ${s.existing} is ${s.claim_status}: a data issue stays open until the claim is approved or the sentence is changed.` : ''}`"
             :disabled="!session.can('narrative')" :disabled-reason="t.common.notAllowed" :action="r => decide(s, 'link', r)" />
           <AuditButton label="Propose claim" size="sm" :variant="s.existing ? 'default' : 'primary'" testid="propose-found-claim" confirm-label="Propose"
             :title="`Propose “${s.claim}”?`" description="It enters the claim register as pending, with this document and sentence as its source. The head of sustainability approves or rejects it."

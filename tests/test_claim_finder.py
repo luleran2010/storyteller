@@ -122,3 +122,38 @@ def test_roles_without_the_narrative_right_cannot_find_or_decide(client) -> None
     assert client.post("/api/claim-suggestions", json={"doc_id": EMAIL}).status_code == 403
     assert client.post("/api/claim-suggestions/1/reject", json={"reason": ""}).status_code == 403
     assert client.get("/api/claim-suggestions", params={"doc": EMAIL}).status_code == 200
+
+
+def issue(client, iid: str) -> dict | None:
+    r = client.get(f"/api/issues/{iid}")
+    return r.json() if r.status_code == 200 else None
+
+
+def test_a_confirmed_use_of_an_unapproved_claim_is_a_data_issue_until_the_claim_is_approved(client) -> None:
+    ws = client.ws
+    login(client, "anna")
+    doc = "sales/tender_answer_Aurora_DRAFT.md"
+    text = ws.catalog.execute("SELECT text FROM documents WHERE id=?", (doc,)).fetchone()["text"]
+    quote = next(s.strip() + "." for s in text.split(".") if len(s.strip()) > 40 and "|" not in s and "#" not in s)
+    ws._llm = FakeLLM([json.dumps({"items": [{"quote": quote, "claim": "The Aurora offer is the best on the market",
+                                              "existing": ""}]})])
+    [s] = client.post("/api/claim-suggestions", json={"doc_id": doc}).json()
+    cid = client.post(f"/api/claim-suggestions/{s['id']}/propose", json={"reason": "check"}).json()["claim_id"]
+    iid = f"unsupported_claim:{cid}:{doc}"
+    i = issue(client, iid)
+    assert i["status"] == "open" and f"uses claim {cid}" in i["summary"] and "confirmed by anna" in i["summary"]
+    assert json.loads(i["details_json"])["quote"] == quote
+
+    login(client, "henrik")
+    client.post(f"/api/claims/{cid}/decision", json={"status": "approved", "reason": "verified"})
+    assert (issue(client, iid)["status"], issue(client, iid)["resolution"]) == ("resolved", "no longer detected")
+    client.post(f"/api/claims/{cid}/decision", json={"status": "rejected", "reason": "not verifiable"})
+    assert issue(client, iid)["status"] == "open"                     # detected again: reopened
+    assert "marks rejected" in issue(client, iid)["summary"]
+    login(client, "anna")
+
+
+def test_confirming_a_phrase_matched_claim_notes_who_confirmed_it(client) -> None:
+    # the W-32DF offer email's C02 sentence was confirmed in an earlier test; the phrase check found it too
+    i = issue(client, f"unsupported_claim:C02:{EMAIL}")
+    assert i["status"] == "open" and json.loads(i["details_json"])["confirmed_by"] == "anna"

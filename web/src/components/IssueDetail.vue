@@ -219,10 +219,11 @@ const decisionNote = computed(() => {
       <section v-if="issue.type === 'missing_context' || issue.type === 'unsupported_claim'">
         <h3 class="sec">Where it was found</h3>
         <blockquote v-if="details.quote">“{{ details.quote }}”</blockquote>
+        <div v-if="details.confirmed_by" class="caption" data-testid="claim-confirmed-by">{{ details.confirmed_by }} confirmed with Find claims that this sentence makes the claim.</div>
         <div v-if="details.missing_columns" class="caption">Missing columns: {{ (details.missing_columns as string[]).join(', ') }}</div>
         <div class="row">
-          <RouterLink v-if="details.doc" :to="{ path: docPath(String(details.doc)) }">Open {{ basename(String(details.doc)) }}</RouterLink>
-          <RouterLink v-if="details.claim" :to="{ name: 'claims' }">Claim {{ details.claim }} in the register</RouterLink>
+          <RouterLink v-if="details.doc" :to="{ path: docPath(String(details.doc)), query: details.quote ? { quote: String(details.quote) } : {} }">Open {{ basename(String(details.doc)) }}</RouterLink>
+          <RouterLink v-if="details.claim" :to="{ name: 'claims', query: { claim: String(details.claim) } }">Claim {{ details.claim }} in the register</RouterLink>
         </div>
       </section>
 

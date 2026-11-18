@@ -132,7 +132,8 @@ def missing_context_issues(store_con: sqlite3.Connection) -> list[Issue]:
 
 def claim_usage_issues(catalog: sqlite3.Connection, profile, index) -> list[Issue]:
     """Outgoing material (doc types in source_rules claim.*.usage_doc_types) that *uses* a claim the claim
-    register does not approve (the claim guard decides what counts as a use)."""
+    register does not approve: the claim guard's wording matches, and the uses a person confirmed or proposed with
+    Find claims (the model's reading of a paraphrase, confirmed by a person)."""
     from storyteller.writer.claims import ClaimGuard
 
     types = profile.source_rules.get("claim.*", {}).get("usage_doc_types") or []
@@ -154,12 +155,42 @@ def claim_usage_issues(catalog: sqlite3.Connection, profile, index) -> list[Issu
                 f"marks {use.status}.", f"claim.{use.claim}", use.claim, None,
                 {"doc": r["id"], "claim": use.claim, "status": use.status,
                  "quote": r["text"][use.start:use.end].strip()[:240]}))
+    by_id = {i.id: i for i in out}
+    for u in confirmed_claim_uses(catalog):
+        c = index.entities.get(u["claim_id"])
+        status = c.attrs.get("status", "unknown") if c is not None else "unknown"
+        if c is None or status == "approved":
+            continue
+        iid = f"unsupported_claim:{u['claim_id']}:{u['doc_id']}"
+        who = f"confirmed by {u['decided_by']} with Find claims"
+        if iid in by_id:
+            by_id[iid].details["confirmed_by"] = u["decided_by"]
+            continue
+        by_id[iid] = Issue(
+            iid, "unsupported_claim", "high",
+            f"{u['doc_type']} [{u['doc_id']}] uses claim {u['claim_id']} ({c.name!r}), which the claim register marks "
+            f"{status} ({who}).", f"claim.{u['claim_id']}", u["claim_id"], None,
+            {"doc": u["doc_id"], "claim": u["claim_id"], "status": status, "quote": u["quote"][:240],
+             "confirmed_by": u["decided_by"]})
+        out.append(by_id[iid])
     return out
 
 
-def sync_issues(con: sqlite3.Connection, issues: list[Issue]) -> dict[str, int]:
-    """Upsert detected issues; keep resolutions while the fingerprint is unchanged."""
-    existing = {r["id"]: r for r in con.execute("SELECT * FROM issues")}
+def confirmed_claim_uses(catalog: sqlite3.Connection) -> list[sqlite3.Row]:
+    """Sentences of outgoing material that a person confirmed (or proposed) as a claim with Find claims."""
+    if not catalog.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='claim_suggestions'").fetchone():
+        return []
+    return list(catalog.execute(
+        "SELECT s.claim_id, s.doc_id, s.quote, s.decided_by, d.doc_type FROM claim_suggestions s "
+        "JOIN documents d ON d.id = s.doc_id WHERE s.status IN ('proposed', 'linked') AND s.claim_id IS NOT NULL "
+        "ORDER BY s.id"))
+
+
+def sync_issues(con: sqlite3.Connection, issues: list[Issue], types: set[str] | None = None) -> dict[str, int]:
+    """Upsert detected issues; keep resolutions while the fingerprint is unchanged. An issue closed as no longer
+    detected reopens when it is detected again. With ``types``, only issues of those types are synced (the others are
+    left as they are), for a refresh of one check between ingests."""
+    existing = {r["id"]: r for r in con.execute("SELECT * FROM issues") if types is None or r["type"] in types}
     t = now()
     counts = {"new": 0, "reopened": 0, "closed": 0}
     seen = set()
@@ -173,7 +204,8 @@ def sync_issues(con: sqlite3.Connection, issues: list[Issue]) -> dict[str, int]:
                              json.dumps(i.details, default=str), i.fingerprint, t, t, None, None, None))
                 counts["new"] += 1
                 continue
-            reopen = old["status"] == "resolved" and old["fingerprint"] != i.fingerprint
+            reopen = old["status"] == "resolved" and (old["fingerprint"] != i.fingerprint
+                                                       or old["resolution"] == "no longer detected")
             status = "open" if reopen else old["status"]
             con.execute("UPDATE issues SET summary=?, details_json=?, fingerprint=?, severity=?, updated_at=?, "
                         "status=?, resolved_by=CASE WHEN ? THEN NULL ELSE resolved_by END WHERE id=?",

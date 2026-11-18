@@ -68,6 +68,13 @@ class Workspace:
 
         return FactSuggester(self)
 
+    def refresh_claim_issues(self) -> dict[str, int]:
+        """Re-run the claim-usage check now (after a claim decision or a confirmed use), not only at ingest."""
+        for name in ("entity_index", "retriever"):
+            self.__dict__.pop(name, None)
+        return sync_issues(self.catalog, claim_usage_issues(self.catalog, self.profile, self.entity_index),
+                           types={"unsupported_claim"})
+
     @cached_property
     def claim_finder(self):
         from storyteller.writer.claim_finder import ClaimFinder

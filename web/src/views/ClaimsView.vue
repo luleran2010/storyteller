@@ -96,6 +96,7 @@ async function decide(status: 'approved' | 'rejected') {
     decision.value = ''; decisionError.value = ''
     qc.invalidateQueries({ queryKey: ['claims'] })
     qc.invalidateQueries({ queryKey: ['narrative'] })
+    qc.invalidateQueries({ queryKey: ['issues'] })      // approving closes the claim's usage issues
   } catch (e) { decisionError.value = (e as Error).message } finally { deciding.value = false }
 }
 const SOURCE: Record<string, string> = { register: 'register document', narrative: 'detected in a narrative', document: 'found in a document', manual: 'proposed in the app' }

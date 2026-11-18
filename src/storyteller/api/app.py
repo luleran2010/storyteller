@@ -991,6 +991,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             found(ws.claim_register.decide, ws.entity_index, cid, req.status, req.reason, user["id"])
         except ValueError as e:
             raise HTTPException(422, str(e)) from None
+        ws.refresh_claim_issues()       # approving closes the claim's usage issues; rejecting opens them
         return _claim(cid)
 
     return app

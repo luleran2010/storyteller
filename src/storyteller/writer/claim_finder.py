@@ -153,8 +153,7 @@ class ClaimFinder:
             if not created:
                 audit(self.con, user, "claim.use_confirmed", "claim", cid, document=s["doc_id"], quote=s["quote"],
                       reason=reason.strip())
-        for name in ("entity_index", "retriever"):     # the new pending claim is now in the index
-            self.ws.__dict__.pop(name, None)
+        self.ws.refresh_claim_issues()          # also drops the cached index: the new pending claim is in it now
         return self.get(sid)
 
     def link(self, sid: int, reason: str, user: str) -> dict:
@@ -166,6 +165,7 @@ class ClaimFinder:
             self._decide(sid, "linked", s["existing"], reason, user)
             audit(self.con, user, "claim.use_confirmed", "claim", s["existing"], document=s["doc_id"],
                   quote=s["quote"], reason=reason.strip())
+        self.ws.refresh_claim_issues()          # a use of an unapproved claim is a data issue
         return self.get(sid)
 
     def reject(self, sid: int, reason: str, user: str) -> dict:
