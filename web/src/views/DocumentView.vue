@@ -167,11 +167,11 @@ function askInChat() {
             <section class="panel panel-pad">
               <div class="section-label">Extracted facts ({{ d.facts.length }})</div>
               <div v-if="!d.facts.length" class="caption">No facts extracted.</div>
-              <button v-for="f in d.facts" :key="f.key + f.locator" class="fact-row" @click="ev.open(`{{fact:${f.key}}}`, 'document')">
+              <div v-for="f in d.facts" :key="f.key + f.locator" class="fact-row" data-testid="fact-row">
                 <span class="caption mono key">{{ f.key }}</span>
                 <span class="label">{{ formatValue(f.value, f.unit) }}</span>
                 <span v-if="f.locator" class="caption">{{ f.locator }}</span>
-              </button>
+              </div>
             </section>
             <FactSuggestions :doc-id="d.id" :doc-type="humanize(d.doc_type)" />
           </aside>
@@ -192,8 +192,7 @@ function askInChat() {
 .table-text { white-space: pre-wrap; font-size: var(--font-size-xs); margin: 0; }
 .member { display: flex; flex-direction: column; gap: 4px; padding: var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); }
 .actions { margin-top: var(--space-2); }
-.fact-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 100%; padding: var(--space-2) 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
-.fact-row:hover .label { color: var(--text-link); }
+.fact-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 100%; padding: var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); }
 .key { word-break: break-all; }
 :deep(mark.fact) { background: var(--status-success-bg); color: var(--status-success-fg); border-bottom: 1px solid var(--status-success-border); padding: 0 2px; border-radius: 2px; cursor: pointer; }
 :deep(.located) { outline: 2px solid var(--status-info-border); outline-offset: 2px; }
