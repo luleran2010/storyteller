@@ -12,17 +12,17 @@ templates:
     name: ESG report contribution
     audience: customer
     description: Figures the customer's sustainability team can reuse in their own ESG report, with method and boundary.
-    topic: NordShip fleet fuel use and emissions for their sustainability report
-    entities: [K1]
+    topic: W-32DF emissions that NordShip reports as its own Scope 1
+    entities: [W-32DF, K1]
     length: medium
     guidance: >-
-      The reader prepares the customer's own ESG report and will reuse these figures. Give the fleet's fuel use and
-      emissions attributable to our engines for the reporting year, and state the period, method and boundary with
-      each figure so it can be disclosed as it stands. Say which values are measured, calculated or assumed. Plain,
-      factual language: no marketing.
+      The reader prepares the customer's own ESG report and will reuse these figures: a shipowner reports the
+      emissions of the engines it operates as its own Scope 1. Give the engine's fuel use and emissions (annual or
+      over its lifetime) and state the period, method and boundary with each figure so it can be disclosed as it
+      stands. Say which values are measured, calculated or assumed. Plain, factual language: no marketing.
     outline:
-      - Fuel use and emissions for the reporting year, with the period and the method
-      - "The boundary: which vessels, engines and emission sources are included"
+      - Fuel use and emissions per engine, with the period and the method
+      - "The boundary: which operating profile and emission sources (CO2, methane slip) are included"
       - "Data quality: which inputs are measured, which are calculated and which are assumed"
 
   - id: customer_ir_talking_points
@@ -45,8 +45,8 @@ templates:
     name: Regulatory compliance evidence
     audience: customer
     description: Evidence for the customer's regulatory filing or verifier, for example FuelEU Maritime.
-    topic: FuelEU Maritime compliance evidence for NordShip's fleet
-    entities: [K1]
+    topic: FuelEU Maritime compliance evidence for the Nordic Tern in 2025
+    entities: [V01]
     length: medium
     guidance: >-
       The reader is the customer's compliance officer or an external verifier. State each figure with its
@@ -55,7 +55,7 @@ templates:
       assumed ones. Draw no conclusions beyond what the figures show.
     outline:
       - The compliance figure for the period (balance or GHG intensity) against the target
-      - The vessels and fuel data it is based on, and their sources
+      - The vessel's fuel data it is based on, and its sources
       - Values that are assumed or estimated, labelled as such
 
   - id: ar_cat11

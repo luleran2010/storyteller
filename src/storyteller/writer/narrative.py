@@ -213,7 +213,12 @@ class NarrativeService:
         book, resolver = build_book(self.ws, g.result.entities, g.result.project, g.runs)
         ctx = _Ctx(book, resolver, ClaimGuard(self.ws.entity_index), Lexicon.load(self.ws.profile.root))
         issues = [i["summary"] for e in g.result.entities for i in issues_for(self.ws.catalog, entity=e)]
-        refs = list(book.facts) or ["F0"]
+        if not book.facts:
+            # nothing to bind claims to: say so instead of asking the model for a plan it cannot ground
+            self._save(nid, status="planned", plan=[], book=[], plan_flags=[
+                {"id": "p0-facts", "check": "facts", "message": self._no_facts_message(g.result.entities)}])
+            return self.get(nid)
+        refs = list(book.facts)
         item = create_model("Claim", id=(str, ...), kind=(Literal[KINDS], ...),
                             bindings=(list[Literal[tuple(refs)]], []), intent=(str, ...))
         schema = create_model("ContentPlan", claims=(list[item], ...))
@@ -224,15 +229,27 @@ class NarrativeService:
             issues="\n".join(f"- {i}" for i in issues) or "(none)", evidence=format_evidence(g.result.hits[:5]),
             **self._request_text(n),
         )
+        failed = []
         try:
             plan = chat_json(self.ws.llm, [{"role": "user", "content": prompt}], schema)
             claims = [c.model_dump() for c in plan.claims]
         except LLMError as e:
             claims = []
-            self._save(nid, plan_flags=[{"id": "p0-plan", "check": "plan", "message": f"planning failed: {e}"}])
-        flags = self.check_plan(claims, ctx)
+            failed = [{"id": "p0-plan", "check": "plan", "message": f"planning failed: {e}"}]
+        flags = failed + self.check_plan(claims, ctx)
         self._save(nid, status="planned", plan=claims, plan_flags=flags, book=list(book.by_marker))
         return self.get(nid)
+
+    def _no_facts_message(self, entities: list[str]) -> str:
+        index = self.ws.entity_index.entities
+        msg = ("No facts or calculations were found for this request, so there is nothing to plan. Name what the "
+               "figures are about (for example a product such as W-32DF, a vessel or a facility) in the topic or "
+               "the entities, or choose a project.")
+        customers = [index[e].name or e for e in entities if e in index and index[e].type == "customer"]
+        if customers and all(index[e].type == "customer" for e in entities if e in index):
+            msg += (f" Customers ({', '.join(customers)}) have no figures of their own in the data: add the product "
+                    "or vessel the text is about.")
+        return msg
 
     def update_plan(self, nid: str, claims: list[dict], user: str) -> dict:
         n = self.get(nid)

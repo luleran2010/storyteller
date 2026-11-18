@@ -61,7 +61,9 @@ def test_templates_are_listed_per_audience_with_entity_names(client) -> None:
     customer = client.get("/api/narrative-templates", params={"audience": "customer"}).json()
     assert [t["name"] for t in customer] == ["ESG report contribution", "Investor relations talking points",
                                              "Regulatory compliance evidence"]
-    assert customer[0]["entities"] == [{"id": "K1", "name": "NordShip AS", "type": "customer"}]
+    assert customer[0]["entities"] == [{"id": "W-32DF", "name": "W-32DF", "type": "product"},
+                                       {"id": "K1", "name": "NordShip AS", "type": "customer"}]
+    assert customer[2]["entities"] == [{"id": "V01", "name": "Nordic Tern", "type": "vessel"}]
     assert [e["name"] for e in customer[1]["entities"]] == ["NordShip AS", "W-32DF"]
     assert customer[0]["length"] == "medium" and customer[1]["length"] == "short"
     assert next(t for t in every if t["id"] == "tender_risks")["scope"] == "project"
@@ -128,8 +130,35 @@ def test_template_guidance_length_and_entities_reach_the_prompts(client) -> None
     assert prompt.index("Template:") < prompt.index("Rules:")
 
     # without a template: medium length, no template block, entities detected from the request
-    n = ns.create("Scope 1 paragraph", "report", None, "anna")
+    n = ns.create("W-32DF fuel consumption paragraph", "report", None, "anna")
     ws._llm = FakeLLM([LOOKUP_PLAN, '{"claims": []}'])
     ns.plan(n["id"])
     prompt = next(m[-1]["content"] for m in ws.llm.calls if "You plan a short text" in m[-1]["content"])
     assert "3 to 6 claims" in prompt and "Template:" not in prompt and "(detected from the request)" in prompt
+
+
+@pytest.mark.corpus
+@corpus
+def test_a_request_without_facts_gets_a_flag_instead_of_a_plan(client) -> None:
+    ws = client.ws
+    ns = ws.narratives
+    # customers carry no figures of their own: nothing to bind, so the plan prompt is never sent
+    n = ns.create("Fleet figures for their sustainability report", "customer", None, "anna", entities=["K1"])
+    ws._llm = FakeLLM([LOOKUP_PLAN])
+    n = ns.plan(n["id"])
+    assert n["plan"] == [] and n["book"] == []
+    [flag] = n["plan_flags"]
+    assert flag["check"] == "facts" and "nothing to plan" in flag["message"]
+    assert "Customers (NordShip AS) have no figures of their own" in flag["message"]
+    assert not any("You plan a short text" in m[-1]["content"] for m in ws.llm.calls)
+
+
+@pytest.mark.corpus
+@corpus
+def test_a_failed_planning_call_keeps_its_flag(client) -> None:
+    ws = client.ws
+    n = ws.narratives.create("W-32DF fuel consumption", "customer", None, "anna")
+    ws._llm = FakeLLM([LOOKUP_PLAN])                  # no reply left for the plan itself
+    n = ws.narratives.plan(n["id"])
+    assert n["book"] and n["plan"] == []
+    assert [f["check"] for f in n["plan_flags"]] == ["plan"] and "planning failed" in n["plan_flags"][0]["message"]
