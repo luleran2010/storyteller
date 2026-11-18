@@ -64,13 +64,13 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
     <QueryState :loading="traces.isLoading.value" :error="traces.error.value" :empty="!traces.data.value?.length" @retry="traces.refetch()">
       <div class="table-wrap">
         <table class="data" data-testid="calc-table">
-          <thead><tr><th>Module</th><th>Parameters</th><th class="num">Headline</th><th>Period</th><th>Version</th>
+          <thead><tr><th>Calculation</th><th class="num">Headline</th><th>Period</th><th>Version</th>
             <th>Scenario</th><th v-if="!projectId">Project</th><th>Status</th><th>Created</th></tr></thead>
           <tbody>
             <tr v-for="r in traces.data.value" :key="r.trace_id" class="clickable" tabindex="0" @click="open(r)" @keydown.enter="open(r)">
-              <td><RouterLink :to="{ name: 'calc', params: { id: r.trace_id } }" @click.stop>{{ r.module }}</RouterLink></td>
-              <!-- the trace id on top tells apart traces with the same parameters; then one parameter per line -->
-              <td class="params caption"><div class="mono tid" data-testid="trace-id">{{ r.trace_id }}</div>
+              <!-- no Module column: the trace id names the module and tells apart traces with the same parameters, and it
+                   is the row's link; then one parameter per line -->
+              <td class="params caption"><RouterLink class="mono tid" data-testid="trace-id" :to="{ name: 'calc', params: { id: r.trace_id } }" @click.stop>{{ r.trace_id }}</RouterLink>
                 <div v-for="[k, v] in paramList(r)" :key="k" class="param"><span class="pk">{{ k }}:</span> {{ v }}</div></td>
               <td class="num">
                 <template v-if="headline(r)">
@@ -98,7 +98,7 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
 <style scoped>
 .ico { width: 16px; height: 16px; }
 .params { max-width: 280px; vertical-align: top; }
-.params .tid { color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.params .tid { display: block; color: var(--text-link); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .params .param { overflow-wrap: anywhere; }
 .params .pk { color: var(--text-tertiary); }
 .hk { display: block; }
