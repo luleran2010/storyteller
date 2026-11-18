@@ -457,7 +457,7 @@ not the design's Category 11 / W-32DF story); values, names and counts on screen
 | S7b | Used by per assumption, edit | "Used by" shows the stale project trace count; editing is "Add assumption" with the same attribute. |
 | S7d | Rule editing and change preview | Read-only rules from the project definition; the preview card lists the members the rules match now. |
 | S8a | Needs supplier contact | Disabled: no way to keep an issue open with a status. |
-| S8b | Propose claim, Approve / Reject, Owner filter | Disabled: no claim endpoints and no owners in the register. |
+| S8b | Owner filter, evidence attached | Disabled: the register has no owners or evidence items. Propose claim and Approve / Reject work (decisions stored in the app over the register document); claims detected in narrative drafts enter the register as pending. |
 | S8b | Phrase check "matched by meaning" | Matched by words in the browser: no semantic matching endpoint. |
 | S8b | Evidence attached | The register's basis text: claims carry no evidence items. |
 

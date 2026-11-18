@@ -138,6 +138,17 @@ class FindFactsRequest(BaseModel):
     doc_id: str
 
 
+class ClaimProposal(BaseModel):
+    text: str
+    reason: str = ""
+    basis: str | None = None
+
+
+class ClaimDecision(BaseModel):
+    status: Literal["approved", "rejected"]
+    reason: str
+
+
 class ApproveRequest(BaseModel):
     consistency_overrides: list[dict[str, str]] = []
 
@@ -919,6 +930,37 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
     # -- claims -------------------------------------------------------------------------------------------------------
     @app.get("/api/claims")
     def claims(user: dict = Depends(me)) -> list[Claim]:
-        return [{"id": e.id, "text": e.name, **e.attrs} for e in ws.entity_index.entities.values() if e.type == "claim"]
+        """The register document's claims plus claims the app added, with the latest decision applied."""
+        from storyteller.writer.claim_register import ClaimRegister
+
+        return ClaimRegister.claims(ws.entity_index)
+
+    def _claim(cid: str) -> dict:
+        from storyteller.writer.claim_register import ClaimRegister
+
+        for name in ("entity_index", "retriever"):
+            ws.__dict__.pop(name, None)
+        return next(c for c in ClaimRegister.claims(ws.entity_index) if c["id"] == cid)
+
+    @app.post("/api/claims")
+    def claim_propose(req: ClaimProposal, user: dict = Depends(me)) -> Claim:
+        """Propose a claim (pending until the head of sustainability decides); same wording returns the existing."""
+        allow(user, "narrative")
+        try:
+            cid, _created = ws.claim_register.propose(ws.entity_index, req.text, user["id"], basis=req.basis,
+                                                      reason=req.reason)
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+        return _claim(cid)
+
+    @app.post("/api/claims/{cid}/decision")
+    def claim_decide(cid: str, req: ClaimDecision, user: dict = Depends(me)) -> Claim:
+        """Approve or reject a claim, with a reason (audited). Stored in the app over the register document."""
+        allow(user, "approve")
+        try:
+            found(ws.claim_register.decide, ws.entity_index, cid, req.status, req.reason, user["id"])
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+        return _claim(cid)
 
     return app

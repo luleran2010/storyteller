@@ -829,10 +829,37 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Claims */
+        /**
+         * Claims
+         * @description The register document's claims plus claims the app added, with the latest decision applied.
+         */
         get: operations["claims_api_claims_get"];
         put?: never;
-        post?: never;
+        /**
+         * Claim Propose
+         * @description Propose a claim (pending until the head of sustainability decides); same wording returns the existing.
+         */
+        post: operations["claim_propose_api_claims_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/claims/{cid}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Claim Decide
+         * @description Approve or reject a claim, with a reason (audited). Stored in the app over the register document.
+         */
+        post: operations["claim_decide_api_claims__cid__decision_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1043,8 +1070,57 @@ export interface components {
             reason?: string | null;
             /** Basis */
             basis?: string | null;
+            /**
+             * Source
+             * @description register (the document) | narrative | manual
+             * @default register
+             */
+            source: string;
+            /**
+             * Source Id
+             * @description the narrative a detected claim came from
+             */
+            source_id?: string | null;
+            /**
+             * Sentence
+             * @description the sentence a detected claim came from
+             */
+            sentence?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Decided By
+             * @description the latest decision in the app (over the document)
+             */
+            decided_by?: string | null;
+            /** Decided At */
+            decided_at?: string | null;
         } & {
             [key: string]: unknown;
+        };
+        /** ClaimDecision */
+        ClaimDecision: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "approved" | "rejected";
+            /** Reason */
+            reason: string;
+        };
+        /** ClaimProposal */
+        ClaimProposal: {
+            /** Text */
+            text: string;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** Basis */
+            basis?: string | null;
         };
         /** CommentRequest */
         CommentRequest: {
@@ -1881,6 +1957,11 @@ export interface components {
             length?: string | null;
             /** Language */
             language?: string | null;
+            /**
+             * Claim Check Error
+             * @description set when the claim check of the draft could not run
+             */
+            claim_check_error?: string | null;
             /**
              * Outdated
              * @description why the narrative no longer matches the data (GET /api/narratives/{nid} only)
@@ -4287,6 +4368,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Claim"][];
+                };
+            };
+        };
+    };
+    claim_propose_api_claims_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimProposal"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Claim"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claim_decide_api_claims__cid__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Claim"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

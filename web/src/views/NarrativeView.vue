@@ -177,10 +177,14 @@ const flagNote = (check: string) => (t.checks[check] ?? 'sentence check').toLowe
             </div>
             <div class="prose-wrap">
               <CitedText :text="n.text" :citations="report" :consistency="consistency" :owner="n.id" from="narrative draft" />
+              <div v-if="n.claim_check_error" class="flag-note" role="status" data-testid="claim-check-error"><Flag class="ico" aria-hidden="true" />
+                <span>Claims were not checked in this draft ({{ n.claim_check_error }}). Regenerate to check them; sentences may make claims that are not in the claim register.</span></div>
               <!-- flag notes under the text: open flags and overrides -->
               <div v-if="openFlags.length || overrides.length" class="flag-notes" data-testid="open-flags">
-                <div v-for="f in openFlags" :key="f.id" class="flag-note"><Flag class="ico" aria-hidden="true" />
-                  <span>{{ f.check }} · {{ flagNote(f.check) }} ({{ f.message }}) · still open after the repair round.<template v-if="n.status !== 'approved'"> Edit the plan, regenerate, or submit; the approver must then give an override reason.</template></span></div>
+                <div v-for="f in openFlags" :key="f.id" class="flag-note" :data-testid="f.check === 'claim' ? 'claim-flag' : undefined"><Flag class="ico" aria-hidden="true" />
+                  <span v-if="f.check === 'claim'">{{ flagNote(f.check) }}: {{ f.message }}
+                    <RouterLink v-if="f.facts?.[0]" :to="{ name: 'claims', query: { claim: f.facts[0] } }">Open {{ f.facts[0] }} in the claim register</RouterLink></span>
+                  <span v-else>{{ f.check }} · {{ flagNote(f.check) }} ({{ f.message }}) · still open after the repair round.<template v-if="n.status !== 'approved'"> Edit the plan, regenerate, or submit; the approver must then give an override reason.</template></span></div>
                 <div v-for="f in overrides" :key="f.id" class="flag-note over"><Flag class="ico" aria-hidden="true" />
                   <span>{{ f.check }} overridden by {{ f.override!.user }}: “{{ f.override!.reason }}”</span></div>
               </div>

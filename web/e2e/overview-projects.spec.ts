@@ -122,3 +122,23 @@ test('calculation members say where each trace was computed; the project own run
   expect(await tags.count()).toBe(await traces.locator('tbody tr').count())
   await expect(tags.first()).toHaveText('· this project')
 })
+
+test('claims: a proposed claim is pending until the head of sustainability decides, with a reason', async ({ page, request }) => {
+  await request.post('/api/__mock/state', { data: { reset: true } })
+  await login(page, 'anna', '/claims')
+  await page.getByTestId('propose-claim').click()
+  await page.getByTestId('proposal-text').fill('The W-34DF is ready for methanol.')
+  await page.getByTestId('proposal-submit').click()
+  await expect(page.getByTestId('claim-table')).toContainText('The W-34DF is ready for methanol.')
+  await expect(page.getByTestId('claim-source')).toContainText('Proposed by anna')
+  await expect(page.getByTestId('approve-claim')).toBeDisabled()               // analysts cannot decide
+  await page.context().clearCookies()
+  await login(page, 'henrik', '/claims?claim=AC01')
+  await page.getByTestId('approve-claim').click()
+  await expect(page.getByRole('alert')).toHaveText('A reason is required.')
+  await page.getByTestId('claim-reason').fill('validated by R&D')
+  await page.getByTestId('approve-claim').click()
+  await expect(page.getByTestId('claim-decided')).toContainText('approved by henrik')
+  await page.goto('/audit')
+  await expect(page.getByText('validated by R&D')).toBeVisible()
+})

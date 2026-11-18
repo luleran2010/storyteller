@@ -192,6 +192,13 @@ class Claim(BaseModel):
     status: str | None = None
     reason: str | None = None
     basis: str | None = None
+    source: str = Field(default="register", description="register (the document) | narrative | manual")
+    source_id: str | None = Field(default=None, description="the narrative a detected claim came from")
+    sentence: str | None = Field(default=None, description="the sentence a detected claim came from")
+    created_by: str | None = None
+    created_at: str | None = None
+    decided_by: str | None = Field(default=None, description="the latest decision in the app (over the document)")
+    decided_at: str | None = None
 
 
 # --- facts and issues ------------------------------------------------------------------------------------------------
@@ -509,6 +516,8 @@ class Narrative(BaseModel):
     entities: list[str] | None = None
     length: str | None = None
     language: str | None = None
+    claim_check_error: str | None = Field(default=None, description="set when the claim check of the draft could "
+                                                                    "not run")
     outdated: list[str] | None = Field(default=None, description="why the narrative no longer matches the data "
                                                             "(GET /api/narratives/{nid} only)")
 

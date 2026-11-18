@@ -45,5 +45,6 @@ export const t = {
   checks: {
     C1: 'Mixed methods', C2: 'Scope or project mismatch', C3: 'Direction word contradicts the number',
     C4: 'Change described as a level', C5: 'Unhedged claim on uncertain value', C6: 'Wording not supported',
+    claim: 'Claim needs approval',
   } as Record<string, string>,
 }

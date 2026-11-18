@@ -137,7 +137,15 @@ class Workspace:
 
     @cached_property
     def entity_index(self) -> EntityIndex:
-        return EntityIndex.load(self.catalog, self.profile.entities.strip_suffixes)
+        idx = EntityIndex.load(self.catalog, self.profile.entities.strip_suffixes)
+        self.claim_register.apply(idx)      # claims the app added, and decisions over the register document
+        return idx
+
+    @cached_property
+    def claim_register(self):
+        from storyteller.writer.claim_register import ClaimRegister
+
+        return ClaimRegister(self.catalog)
 
     @cached_property
     def retriever(self) -> Retriever:

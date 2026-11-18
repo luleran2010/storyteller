@@ -1,13 +1,14 @@
 <script setup lang="ts">
 // Claim register (plan 3.7, S8b): title row with the inline description, "Audit log" and "Propose claim"; tabs All ·
 // Approved · Pending · Rejected; ST / FilterBar; left the claim table (ID · Claim · Status · Used in) with the phrase
-// check below it, right the claim detail with the decision. Claim decisions and proposals have no API endpoint yet
-// (README, Known gaps), so those controls are shown disabled.
+// check below it, right the claim detail with the decision. Besides the register document's claims, the list holds
+// claims the app added: detected in narrative drafts (pending, with the narrative and sentence) or proposed here.
+// Decisions (head of sustainability, reason, audit) are stored in the app over the register document.
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useQuery } from '@tanstack/vue-query'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Search, CheckCircle2, XCircle, Clock, CircleHelp } from 'lucide-vue-next'
-import { get } from '@/api/client'
+import { get, post } from '@/api/client'
 import type { Claim, Issue } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useSession } from '@/stores/session'
@@ -15,12 +16,16 @@ import { docPath } from '@/router'
 import { basename } from '@/lib/format'
 import QueryState from '@/components/QueryState.vue'
 import ReasonField from '@/components/ReasonField.vue'
+import StDialog from '@/components/StDialog.vue'
+import { useUi } from '@/stores/ui'
 import { t } from '@/strings'
 
 useCrumbs([{ label: t.nav.claims }])
 const route = useRoute()
 const router = useRouter()
 const session = useSession()
+const ui = useUi()
+const qc = useQueryClient()
 const search = ref('')
 const status = ref('')
 const usedFilter = ref('')
@@ -67,7 +72,39 @@ const match = computed(() => {
 })
 const approvedMatch = computed(() => match.value?.status === 'approved')
 const decision = ref('')
-watch(selectedId, () => { decision.value = '' })
+const decisionError = ref('')
+const deciding = ref(false)
+watch(selectedId, () => { decision.value = ''; decisionError.value = '' })
+async function decide(status: 'approved' | 'rejected') {
+  if (!selected.value) return
+  if (!decision.value.trim()) { decisionError.value = 'A reason is required.'; return }
+  deciding.value = true
+  try {
+    await post(`/claims/${selected.value.id}/decision`, { status, reason: decision.value })
+    ui.toast('success', `${selected.value.id} ${status}`)
+    decision.value = ''; decisionError.value = ''
+    qc.invalidateQueries({ queryKey: ['claims'] })
+    qc.invalidateQueries({ queryKey: ['narrative'] })
+  } catch (e) { decisionError.value = (e as Error).message } finally { deciding.value = false }
+}
+const SOURCE: Record<string, string> = { register: 'register document', narrative: 'detected in a narrative', manual: 'proposed in the app' }
+
+// propose a claim (pending until the head of sustainability decides); the phrase check can pre-fill it
+const proposing = ref(false)
+const proposal = ref('')
+const proposalReason = ref('')
+const proposalError = ref('')
+function openProposal(text = '') { proposal.value = text; proposalReason.value = ''; proposalError.value = ''; proposing.value = true }
+async function propose() {
+  if (proposal.value.trim().length < 8) { proposalError.value = 'Write the full statement as it would be used.'; return }
+  try {
+    const c = await post<Claim>('/claims', { text: proposal.value, reason: proposalReason.value })
+    proposing.value = false
+    await qc.invalidateQueries({ queryKey: ['claims'] })
+    select(c.id)
+    ui.toast('success', `${c.id} is ${c.status}`, c.status === 'pending' ? 'The head of sustainability decides on it here.' : undefined)
+  } catch (e) { proposalError.value = (e as Error).message }
+}
 </script>
 
 <template>
@@ -77,7 +114,7 @@ watch(selectedId, () => { decision.value = '' })
       <span class="count">claim register  ·  company level  ·  only approved claims can appear in narratives and chat answers</span>
       <div class="actions">
         <RouterLink class="btn ghost" :to="{ name: 'audit' }">Audit log</RouterLink>
-        <button class="btn" disabled title="Not available yet: claims come from the claim register document; the API has no proposal endpoint">Propose claim</button>
+        <button class="btn" :disabled="!session.can('narrative')" :title="session.can('narrative') ? undefined : t.common.notAllowed" data-testid="propose-claim" @click="openProposal()">Propose claim</button>
       </div>
     </div>
     <div class="tabs" role="tablist" aria-label="Claim status">
@@ -110,7 +147,7 @@ watch(selectedId, () => { decision.value = '' })
                 <tr v-for="c in rows" :key="c.id" class="clickable" :class="{ selected: c.id === selectedId }" tabindex="0"
                   @click="select(c.id)" @keydown.enter="select(c.id)">
                   <td class="mono">{{ c.id }}</td>
-                  <td><div>{{ c.text }}</div><div class="caption">{{ c.status }}{{ c.reason ? `: ${c.reason}` : c.basis ? `: ${c.basis}` : '' }}</div></td>
+                  <td><div>{{ c.text }}</div><div class="caption">{{ c.source !== 'register' ? `${SOURCE[c.source ?? '']} · ` : '' }}{{ c.status }}{{ c.reason ? `: ${c.reason}` : c.basis ? `: ${c.basis}` : '' }}</div></td>
                   <td><span class="status-text" :class="`fg-${st(c.status).tone}`"><component :is="st(c.status).icon" aria-hidden="true" />{{ c.status ?? 'unknown' }}</span></td>
                   <td class="used">
                     <template v-if="showUse">
@@ -143,7 +180,7 @@ watch(selectedId, () => { decision.value = '' })
           </div>
           <div v-if="phrase.trim().length >= 3 && !approvedMatch" class="phrase-foot">
             <span class="caption">No approved claim matches this phrase.</span>
-            <button class="link-btn" disabled title="Not available yet: the API has no proposal endpoint">Propose it as a new claim</button>
+            <button class="link-btn" :disabled="!session.can('narrative')" data-testid="propose-phrase" @click="openProposal(phrase)">Propose it as a new claim</button>
           </div>
         </section>
       </div>
@@ -154,6 +191,13 @@ watch(selectedId, () => { decision.value = '' })
           <span class="mono label">{{ selected.id }}</span></div>
         <div class="d-text">{{ selected.text }}</div>
         <div v-if="selected.reason || selected.basis" class="caption">{{ selected.basis ? `basis: ${selected.basis}` : `reason: ${selected.reason}` }}</div>
+        <div v-if="selected.decided_by" class="caption" data-testid="claim-decided">{{ selected.status }} by {{ selected.decided_by }} on {{ selected.decided_at?.slice(0, 10) }} (in the app, over the register document)</div>
+        <h3 class="sec">Source</h3>
+        <div v-if="selected.source === 'narrative'" data-testid="claim-source">Detected in
+          <RouterLink :to="{ name: 'narrative', params: { id: selected.source_id ?? '' } }">narrative {{ selected.source_id }}</RouterLink>
+          <blockquote class="src-quote">{{ selected.sentence }}</blockquote></div>
+        <div v-else-if="selected.source === 'manual'" data-testid="claim-source">Proposed by {{ selected.created_by }} on {{ selected.created_at?.slice(0, 10) }}</div>
+        <div v-else class="muted" data-testid="claim-source">Claim register document</div>
         <h3 class="sec">Evidence attached</h3>
         <div class="muted">{{ selected.basis ?? 'No evidence attached in the register.' }}</div>
         <h3 class="sec">Where it is used</h3>
@@ -166,14 +210,24 @@ watch(selectedId, () => { decision.value = '' })
         <div v-else class="muted">Not used yet. Until approved, narrative plans block it.</div>
         <template v-if="selected.status === 'pending' || session.can('approve')">
           <h3 class="sec">Decision</h3>
-          <ReasonField v-model="decision" disabled placeholder="Why is this decision correct? The reason is stored in the audit log." />
-          <p class="caption">A reason and at least one evidence item are required. Only the head of sustainability can approve or reject. The decision is written to the audit log.</p>
-          <div class="d-foot" title="Not available yet: claims come from the claim register document; the API has no decision endpoint">
-            <button class="btn danger" disabled>Reject</button><button class="btn primary" disabled>Approve</button>
+          <ReasonField v-model="decision" :disabled="!session.can('approve')" :error="decisionError" testid="claim-reason"
+            placeholder="Why is this decision correct? The reason is stored in the audit log." />
+          <p class="caption">A reason is required. Only the head of sustainability can approve or reject. The decision is written to the audit log and overrides the register document's status in the app.</p>
+          <div class="d-foot" :title="session.can('approve') ? undefined : 'Only the head of sustainability can approve or reject'">
+            <button class="btn danger" :disabled="!session.can('approve') || deciding || selected.status === 'rejected'" data-testid="reject-claim" @click="decide('rejected')">Reject</button>
+            <button class="btn primary" :disabled="!session.can('approve') || deciding || selected.status === 'approved'" data-testid="approve-claim" @click="decide('approved')">Approve</button>
           </div>
         </template>
       </aside>
     </div>
+    <StDialog v-if="proposing" title="Propose a claim" testid="propose-dialog" @close="proposing = false" @submit="propose">
+      <label class="field"><span>Claim (as it would be used)</span>
+        <textarea v-model="proposal" class="textarea" rows="2" data-testid="proposal-text" placeholder="e.g. The W-34DF is ready for methanol." /></label>
+      <ReasonField v-model="proposalReason" optional :error="proposalError" testid="proposal-reason" placeholder="Where would it be used, and what supports it?" />
+      <p class="caption">The claim is pending until the head of sustainability approves it. Until then narratives may not use it.</p>
+      <template #footer><button type="button" class="btn" @click="proposing = false">{{ t.common.cancel }}</button>
+        <button type="submit" class="btn primary" data-testid="proposal-submit">Propose</button></template>
+    </StDialog>
   </div>
 </template>
 
@@ -188,6 +242,7 @@ watch(selectedId, () => { decision.value = '' })
 table.data { table-layout: fixed; }
 .c-id { width: 56px; } .c-st { width: 120px; } .c-used { width: 180px; }
 .used { font-size: var(--font-size-xs); }
+.src-quote { margin: var(--space-1) 0 0; padding: 4px 8px; border-left: 2px solid var(--border-default); background: var(--bg-muted); font-size: var(--font-size-sm); color: var(--text-secondary); }
 .fg-error { color: var(--status-error-fg); }
 .fg-warning { color: var(--status-warning-fg); }
 .fg-success { color: var(--status-success-fg); }

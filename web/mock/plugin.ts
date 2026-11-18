@@ -46,6 +46,8 @@ export function createMockState() {
     suggestions: new Map<string, Json[]>(),
     docFacts: new Map<string, Json[]>(),
     nextSuggestion: 1,
+    claimsAdded: [] as Json[],
+    claimDecisions: new Map<string, Json>(),
     fresh: new Set<string>(),
     assumptions: new Map<string, Map<string, Json>>(),   // project -> key -> manual project value
     members: new Map<string, Json>(),                    // "project|kind|id" -> manual or excluded membership     // recomputed in this mock session: current even if recorded as stale
@@ -158,7 +160,7 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/__mock/state' && method === 'POST') {   // test hook
         const b = await body(req)
         if (typeof b.delay === 'number') state.delay = b.delay
-        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
+        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.claimsAdded.length = 0; state.claimDecisions.clear(); state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
         return send(res, 200, { ok: true })
       }
       if (!user) return problem(res, 401, 'Not signed in', 'sign in first')
@@ -487,6 +489,41 @@ export function mockHandler(state = createMockState()) {
             ...ch.map(m => ({ project_id: m.project_id, origin: m.origin, reason: m.reason }))]
           return send(res, 200, { ...data, projects, facts: [...(data.facts as Json[]), ...(state.docFacts.get(id) ?? [])] })
         }
+      }
+
+      // -- claim register: recorded claims plus claims proposed here, with decisions on top ------------------------
+      if (path === '/api/claims' && method === 'GET') {
+        const recorded = ((fixture('/api/claims') as Json[] | undefined) ?? []).map(c => ({ source: 'register', ...c }))
+        const all = [...recorded, ...state.claimsAdded]
+        return send(res, 200, all.map(c => ({ ...c, ...(state.claimDecisions.get(String(c.id)) ?? {}) })))
+      }
+      if (path === '/api/claims' && method === 'POST') {
+        if (!allow('narrative')) return
+        const b = await body(req)
+        const text = String(b.text ?? '').trim()
+        if (text.length < 8) return problem(res, 422, 'Unprocessable', 'a claim needs a full statement')
+        const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim()
+        const recorded = (fixture('/api/claims') as Json[] | undefined) ?? []
+        const same = [...recorded, ...state.claimsAdded].find(c => norm(String(c.text)) === norm(text))
+        if (same) return send(res, 200, { source: 'register', ...same, ...(state.claimDecisions.get(String(same.id)) ?? {}) })
+        const c: Json = { id: `AC${String(state.claimsAdded.length + 1).padStart(2, '0')}`, text, status: 'pending', source: 'manual',
+          created_by: user.id, created_at: now(), basis: b.basis ?? null }
+        state.claimsAdded.push(c)
+        audit('claim.proposed', 'claim', String(c.id), null, { text, reason: b.reason ?? '' })
+        return send(res, 200, c)
+      }
+      const cd = /^\/api\/claims\/([^/]+)\/decision$/.exec(path)
+      if (cd && method === 'POST') {
+        if (!allow('approve')) return
+        const b = await body(req)
+        const recorded = (fixture('/api/claims') as Json[] | undefined) ?? []
+        const c = [...recorded, ...state.claimsAdded].find(x => x.id === cd[1])
+        if (!c) return problem(res, 404, 'Not found', cd[1])
+        if (!String(b.reason ?? '').trim()) return problem(res, 422, 'Unprocessable', 'a reason is required')
+        const d = { status: b.status, reason: b.reason, decided_by: user.id, decided_at: now() }
+        state.claimDecisions.set(cd[1], d)
+        audit(`claim.${b.status}`, 'claim', cd[1], null, { text: c.text, reason: b.reason, previous: c.status })
+        return send(res, 200, { source: 'register', ...c, ...d })
       }
 
       // -- fact suggestions (document page "Find facts"): table rows of the recorded text stand in for the model ----

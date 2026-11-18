@@ -34,7 +34,7 @@ shown disabled, read-only or derived from other endpoints, because the API has n
 - top bar: global search (matches the cached document, calculation and entity lists in the browser instead) and help
   content (the help button shows the reading rules)
 - profile editing (source rules, plausibility, lexicon, project definitions and rules with preview, create/archive
-  project), claim decisions and proposals, claim owners and attached evidence, document upload with job progress,
+  project), claim owners and attached evidence, document upload with job progress,
   users management
 - chat: creating an issue from an answer, model selection, starter questions from the profile
 - evidence panel: which project traces use a project assumption and who set it

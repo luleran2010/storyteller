@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS narratives (
   citations_json TEXT, traces_json TEXT, removed_json TEXT, overrides_json TEXT NOT NULL DEFAULT '[]',
   created_by TEXT, created_at TEXT, updated_at TEXT, approved_by TEXT, approved_at TEXT,
   template_id TEXT, entities_json TEXT, length TEXT, language TEXT,
-  removed_at TEXT, removed_by TEXT, removed_reason TEXT
+  removed_at TEXT, removed_by TEXT, removed_reason TEXT, claim_check_error TEXT
 );
 CREATE TABLE IF NOT EXISTS narrative_comments (
   id INTEGER PRIMARY KEY, narrative_id TEXT NOT NULL, user TEXT NOT NULL, at TEXT NOT NULL, text TEXT NOT NULL
@@ -56,7 +56,8 @@ CREATE TABLE IF NOT EXISTS narrative_comments (
 
 # columns added after the first release (CREATE TABLE IF NOT EXISTS does not add them to older databases)
 NARRATIVES_COLUMNS = {"template_id": "TEXT", "entities_json": "TEXT", "length": "TEXT", "language": "TEXT",
-                      "removed_at": "TEXT", "removed_by": "TEXT", "removed_reason": "TEXT"}
+                      "removed_at": "TEXT", "removed_by": "TEXT", "removed_reason": "TEXT",
+                      "claim_check_error": "TEXT"}
 
 
 class PlannedClaim(BaseModel):
@@ -100,7 +101,18 @@ class NarrativeService:
             d[k] = json.loads(raw) if raw else None
         d["comments"] = [dict(r) for r in self.con.execute(
             "SELECT user, at, text FROM narrative_comments WHERE narrative_id=? ORDER BY id", (nid,))]
+        if d["consistency"] and d["status"] != "approved":
+            d["consistency"] = self._claims_resolved(d["consistency"])
         return d
+
+    def _claims_resolved(self, consistency: dict) -> dict:
+        """Claim flags whose claim the register has approved since the draft are no longer open."""
+        idx = self.ws.entity_index
+        def approved(f: dict) -> bool:
+            e = idx.entities.get((f.get("facts") or [""])[0])
+            return f.get("check") == "claim" and e is not None and e.attrs.get("status") == "approved"
+        flags = [f for f in consistency.get("flags", []) if not approved(f)]
+        return {**consistency, "flags": flags, "ok": consistency.get("ok", True) or not flags}
 
     def list(self, project: str | None = None) -> list[dict]:
         q, args = ("SELECT id, request, audience, project_id, status, updated_at, template_id FROM narratives "
@@ -110,8 +122,8 @@ class NarrativeService:
         return [dict(r) for r in self.con.execute(q + " ORDER BY updated_at DESC", args)]
 
     def _save(self, nid: str, **fields) -> None:
-        cols = {k if k in ("status", "text", "approved_by", "approved_at") else f"{k}_json":
-                (v if k in ("status", "text", "approved_by", "approved_at") else json.dumps(v, default=str))
+        plain = ("status", "text", "approved_by", "approved_at", "claim_check_error")
+        cols = {k if k in plain else f"{k}_json": (v if k in plain else json.dumps(v, default=str))
                 for k, v in fields.items()}
         cols["updated_at"] = now()
         with self.con:
@@ -382,6 +394,11 @@ class NarrativeService:
             report = checker.check(fin.text, fin.report)
             text = fin.text
         text = self._cite_claims(text, ctx.guard)
+        say("progress", {"step": "claims"})
+        claim_flags, claim_error = self._check_claims(nid, text)
+        if claim_flags:
+            report.flags = [*report.flags, *claim_flags]
+            report.ok = False
         citations = []
         for c in fin.report.citations:
             r = c.resolved
@@ -391,7 +408,7 @@ class NarrativeService:
         traces = sorted({m["a"] for m in MARKER.finditer(text) if m["a"]} | {m["b"] for m in MARKER.finditer(text)
                                                                              if m["b"]})
         self._save(nid, status="drafted", text=text, consistency=report.model_dump(), citations=citations,
-                   traces=traces, removed=removed, overrides=[])
+                   traces=traces, removed=removed, overrides=[], claim_check_error=claim_error)
         say("done", {"consistency_ok": report.ok, "citation_ok": fin.report.ok, "consistency": report.model_dump()})
         return self.get(nid)
 
@@ -427,6 +444,46 @@ class NarrativeService:
         audit(self.ws.catalog, user, "narrative.approve", "narrative", nid, n["project_id"],
               overrides=list(stored.values()))
         return self.get(nid)
+
+    def _check_claims(self, nid: str, text: str) -> tuple[list[Flag], str | None]:
+        """Sentences that make a claim: approved ones pass, registered unapproved ones are flagged, new ones enter the
+        register as pending and are flagged. Returns the flags and, if the check could not run, why."""
+        from storyteller.chat.consistency import split_sentences
+        from storyteller.writer.claim_register import detect
+
+        spans = split_sentences(text)
+        sentences = [strip_markers(text[a:b]).strip() for a, b in spans]
+        idx = self.ws.entity_index
+        try:
+            found = detect(self.ws, sentences, idx)
+        except LLMError as e:
+            return [], f"the claim check could not run: {e}"
+        reg, flags, added = self.ws.claim_register, [], False
+        for f in found:
+            a, b = spans[f["sentence"] - 1]
+            cid = f["existing"] or None
+            created = False
+            if cid is None:
+                cid, created = reg.propose(idx, f["claim"], "system", source_kind="narrative", source_id=nid,
+                                           sentence=sentences[f["sentence"] - 1])
+                added = added or created
+            e = idx.entities.get(cid)
+            if created or e is None:
+                msg = (f"makes a claim that is not in the claim register: \"{f['claim']}\". It was added as {cid} "
+                       "(pending): the head of sustainability approves or rejects it on the Claims page; until then "
+                       "remove or rephrase the sentence, or override this flag with a reason.")
+            elif e.attrs.get("status") == "approved":
+                continue
+            else:
+                why = f": {e.attrs['reason']}" if e.attrs.get("reason") else ""
+                msg = (f"uses claim {cid} (\"{e.name}\"), which the claim register marks "
+                       f"{e.attrs.get('status', 'unknown')}{why}. Remove or rephrase the sentence, or get the claim "
+                       "approved.")
+            flags.append(Flag(id=f"s{f['sentence']}-claim", start=a, end=b, check="claim", message=msg, facts=[cid]))
+        if added:
+            for name in ("entity_index", "retriever"):     # the new pending claims are now in the index
+                self.ws.__dict__.pop(name, None)
+        return flags, None
 
     def _cite_claims(self, text: str, guard: ClaimGuard) -> str:
         """A quoted approved claim is backed by the claim register: cite it after the quote."""
