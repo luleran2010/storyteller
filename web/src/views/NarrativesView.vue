@@ -283,7 +283,7 @@ const NEXT = [
     <div class="filterbar">
       <label class="fb-search"><Search aria-hidden="true" /><input v-model="search" type="search" placeholder="Search title or topic" aria-label="Search narratives"></label>
       <select v-model="fStatus" class="fb-select" :class="{ set: fStatus }" aria-label="Status"><option value="">Status</option>
-        <option v-for="s in ['draft', 'planned', 'drafted', 'approved', 'outdated']" :key="s" :value="s">{{ t.status[s] ?? s }}</option></select>
+        <option v-for="s in ['draft', 'planned', 'drafted', 'in_review', 'changes_requested', 'approved', 'outdated']" :key="s" :value="s">{{ t.status[s] ?? s }}</option></select>
       <select v-model="fAudience" class="fb-select" :class="{ set: fAudience }" aria-label="Audience"><option value="">Audience</option>
         <option v-for="(l, k) in AUDIENCES" :key="k" :value="k">{{ l }}</option></select>
       <select v-model="fFlags" class="fb-select" :class="{ set: fFlags }" aria-label="Flags"><option value="">Flags</option>

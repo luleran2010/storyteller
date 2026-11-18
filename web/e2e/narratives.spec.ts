@@ -31,17 +31,38 @@ test('plan review shows statement kinds, bound values and plan flags; editing re
   await expect(page.getByTestId('open-flags')).toContainText('still open after the repair round')
   await expect(page.locator('.cited .flagged').first()).toBeVisible()
   await expect(page.locator('.cited')).not.toContainText('{{')
-  // analysts cannot approve; they can comment
+  // analysts cannot approve; they can comment and submit the draft for review
   await expect(page.getByTestId('approve')).toHaveCount(0)
   await page.getByTestId('comment').fill('Please disclose the method change in the first sentence.')
   await page.getByRole('button', { name: 'Add comment' }).click()
   await expect(page.getByText('Please disclose the method change')).toBeVisible()
+  await page.getByTestId('submit-review').click()
+  await page.getByTestId('audit-confirm').click()                       // the note is optional
+  await expect(page.getByTestId('review-banner')).toContainText('In review: submitted by anna')
+  await expect(page.getByTestId('waiting-review')).toBeVisible()
+  await expect(page.getByTestId('thread-entry').last()).toContainText('anna submitted for review')
 })
 
-test('approving a draft with a v2/v3 comparison requires an override reason per flag; it is audited and exported', async ({ page }) => {
+test('review: changes requested with a reason, submitted again, approved with an override reason per flag; audited and exported', async ({ page }) => {
   await login(page, 'henrik', '/narratives')
   await createAndPlan(page)
   await page.getByTestId('write-draft').click()
+  // a draft is submitted before it can be approved
+  await expect(page.getByTestId('approve')).toHaveCount(0)
+  await page.getByTestId('submit-review').click()
+  await page.getByTestId('audit-reason').fill('first version')
+  await page.getByTestId('audit-confirm').click()
+  // the approver sends it back: a reason is required, and the writer sees it
+  await page.getByTestId('request-changes').click()
+  await page.getByTestId('audit-confirm').click()
+  await expect(page.locator('.audit-pop')).toBeVisible()
+  await page.getByTestId('audit-reason').fill('Name the methodology version in the first sentence')
+  await page.getByTestId('audit-confirm').click()
+  await expect(page.getByTestId('review-banner')).toContainText('Changes requested by henrik')
+  await expect(page.getByTestId('review-banner')).toContainText('Name the methodology version')
+  await page.getByTestId('submit-review').click()
+  await page.getByTestId('audit-confirm').click()
+  await expect(page.getByTestId('thread-entry')).toHaveText([/submitted for review.*first version/, /requested changes.*Name the methodology/, /submitted for review/])
   await expect(page.getByTestId('approve')).toContainText('flag')
   await page.getByTestId('approve').click()
   const dialog = page.getByTestId('approve-dialog')
@@ -64,6 +85,7 @@ test('approving a draft with a v2/v3 comparison requires an override reason per 
   await page.goto('/audit')
   await expect(page.getByTestId('audit-table')).toContainText('narrative.approve')
   await expect(page.getByTestId('audit-table')).toContainText('explained in the cover memo')
+  await expect(page.getByTestId('audit-table')).toContainText('narrative.changes_requested')
 
   await page.goto('/narratives')
   await expect(page.getByTestId('narrative-row').filter({ hasText: 'Category 11' }).first()).toContainText('overridden')

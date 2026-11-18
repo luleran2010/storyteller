@@ -6,7 +6,7 @@
 import { computed } from 'vue'
 import {
   AlertCircle, Archive, Briefcase, Building2, CheckCircle2, CircleHelp, Clock, Repeat, Hourglass, History,
-  Lightbulb, Ban, Flag, PenLine, XCircle, Loader, FlaskConical,
+  Lightbulb, Ban, Flag, PenLine, XCircle, Loader, FlaskConical, RotateCcw,
 } from 'lucide-vue-next'
 import { t } from '@/strings'
 
@@ -37,6 +37,7 @@ const MAP: Record<string, { tone: string; icon: unknown }> = {
   synthetic: { tone: 'purple', icon: FlaskConical },
   pending: { tone: 'warning', icon: Clock },
   in_review: { tone: 'info', icon: Hourglass },
+  changes_requested: { tone: 'warning', icon: RotateCcw },
   drafted: { tone: 'info', icon: PenLine },
   draft: { tone: 'info', icon: PenLine },
   planned: { tone: 'neutral', icon: PenLine },

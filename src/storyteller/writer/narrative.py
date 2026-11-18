@@ -41,7 +41,7 @@ NOT_SUBJECTS = {"claim", "person"}
 NARRATIVES_SCHEMA = """
 CREATE TABLE IF NOT EXISTS narratives (
   id TEXT PRIMARY KEY, request TEXT NOT NULL, audience TEXT NOT NULL, project_id TEXT,
-  status TEXT NOT NULL,                 -- created | planned | drafted | approved
+  status TEXT NOT NULL,                 -- created | planned | drafted | in_review | changes_requested | approved
   plan_json TEXT, plan_flags_json TEXT, book_json TEXT, text TEXT, consistency_json TEXT,
   citations_json TEXT, traces_json TEXT, removed_json TEXT, overrides_json TEXT NOT NULL DEFAULT '[]',
   created_by TEXT, created_at TEXT, updated_at TEXT, approved_by TEXT, approved_at TEXT,
@@ -49,7 +49,8 @@ CREATE TABLE IF NOT EXISTS narratives (
   removed_at TEXT, removed_by TEXT, removed_reason TEXT, claim_check_error TEXT
 );
 CREATE TABLE IF NOT EXISTS narrative_comments (
-  id INTEGER PRIMARY KEY, narrative_id TEXT NOT NULL, user TEXT NOT NULL, at TEXT NOT NULL, text TEXT NOT NULL
+  id INTEGER PRIMARY KEY, narrative_id TEXT NOT NULL, user TEXT NOT NULL, at TEXT NOT NULL, text TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'comment'  -- comment | submitted | changes_requested | approved (the review thread)
 );
 """
 
@@ -57,7 +58,10 @@ CREATE TABLE IF NOT EXISTS narrative_comments (
 # columns added after the first release (CREATE TABLE IF NOT EXISTS does not add them to older databases)
 NARRATIVES_COLUMNS = {"template_id": "TEXT", "entities_json": "TEXT", "length": "TEXT", "language": "TEXT",
                       "removed_at": "TEXT", "removed_by": "TEXT", "removed_reason": "TEXT",
-                      "claim_check_error": "TEXT"}
+                      "claim_check_error": "TEXT", "submitted_by": "TEXT", "submitted_at": "TEXT"}
+NARRATIVE_COMMENTS_COLUMNS = {"kind": "TEXT NOT NULL DEFAULT 'comment'"}
+# review (plan 3.5 step 4): a draft is submitted, the approver approves it or asks for changes, the writer reworks it
+REVIEWABLE = ("drafted", "changes_requested")
 
 
 class PlannedStatement(BaseModel):
@@ -68,6 +72,10 @@ class PlannedStatement(BaseModel):
     kind: Literal["value", "comparison", "change", "trend", "share"]
     bindings: list[str]
     intent: str
+
+
+class ReviewError(ValueError):
+    """A review step that does not fit the narrative's status (HTTP 409) or lacks a reason (422)."""
 
 
 class ApprovalBlocked(Exception):
@@ -107,7 +115,7 @@ class NarrativeService:
                            if "claim" in f and "statement" not in f else f for f in d["plan_flags"] or []] \
             if d["plan_flags"] is not None else None
         d["comments"] = [dict(r) for r in self.con.execute(
-            "SELECT user, at, text FROM narrative_comments WHERE narrative_id=? ORDER BY id", (nid,))]
+            "SELECT user, at, text, kind FROM narrative_comments WHERE narrative_id=? ORDER BY id", (nid,))]
         if d["consistency"] and d["status"] != "approved":
             d["consistency"] = self._claims_resolved(d["consistency"])
         return d
@@ -129,7 +137,7 @@ class NarrativeService:
         return [dict(r) for r in self.con.execute(q + " ORDER BY updated_at DESC", args)]
 
     def _save(self, nid: str, **fields) -> None:
-        plain = ("status", "text", "approved_by", "approved_at", "claim_check_error")
+        plain = ("status", "text", "approved_by", "approved_at", "claim_check_error", "submitted_by", "submitted_at")
         cols = {k if k in plain else f"{k}_json": (v if k in plain else json.dumps(v, default=str))
                 for k, v in fields.items()}
         cols["updated_at"] = now()
@@ -420,12 +428,45 @@ class NarrativeService:
         say("done", {"consistency_ok": report.ok, "citation_ok": fin.report.ok, "consistency": report.model_dump()})
         return self.get(nid)
 
-    # -- approval -------------------------------------------------------------------------------------------------
-    def approve(self, nid: str, overrides: list[dict], user: str) -> dict:
-        """Soft gate (plan 5.7): every open flag needs an override with a reason (else ApprovalBlocked, HTTP 409)."""
+    # -- review and approval --------------------------------------------------------------------------------------
+    def _thread(self, nid: str, user: str, kind: str, text: str) -> None:
+        with self.con:
+            self.con.execute("INSERT INTO narrative_comments(narrative_id, user, at, text, kind) VALUES (?,?,?,?,?)",
+                             (nid, user, now(), text, kind))
+
+    def submit(self, nid: str, note: str, user: str) -> dict:
+        """The writer hands the draft to the approver (status in_review), with an optional note."""
         n = self.get(nid)
-        if n["status"] not in ("drafted", "approved") or not n["consistency"]:
-            raise ValueError("draft the narrative before approving it")
+        if n["status"] not in REVIEWABLE or not n["text"]:
+            raise ReviewError("only a draft can be submitted for review" if n["status"] != "in_review" else
+                              "this narrative is already in review")
+        self._save(nid, status="in_review", submitted_by=user, submitted_at=now())
+        self._thread(nid, user, "submitted", note.strip())
+        audit(self.ws.catalog, user, "narrative.submit", "narrative", nid, n["project_id"], note=note.strip(),
+              flags_open=sum(1 for f in (n["consistency"] or {}).get("flags", []) if not f.get("override")))
+        return self.get(nid)
+
+    def request_changes(self, nid: str, reason: str, user: str) -> dict:
+        """The approver sends the draft back with what to change (status changes_requested); a reason is required."""
+        n = self.get(nid)
+        if n["status"] != "in_review":
+            raise ReviewError("only a narrative in review can be sent back")
+        if not reason.strip():
+            raise ReviewError("say what should change")
+        self._save(nid, status="changes_requested")
+        self._thread(nid, user, "changes_requested", reason.strip())
+        audit(self.ws.catalog, user, "narrative.changes_requested", "narrative", nid, n["project_id"],
+              reason=reason.strip())
+        return self.get(nid)
+
+    def approve(self, nid: str, overrides: list[dict], user: str) -> dict:
+        """Soft gate (plan 5.7): every open flag needs an override with a reason (else ApprovalBlocked, HTTP 409).
+        Only a narrative submitted for review (or an approved one, to add overrides) can be approved."""
+        n = self.get(nid)
+        if not n["consistency"] or n["status"] in ("created", "planned"):
+            raise ReviewError("draft the narrative before approving it")
+        if n["status"] not in ("in_review", "approved"):
+            raise ReviewError("submit the draft for review before approving it")
         report = ConsistencyReport.model_validate(n["consistency"])
         given = {o["flag_id"]: o.get("reason", "").strip() for o in overrides}
         stored = {o["flag_id"]: o for o in n["overrides"] or []}
@@ -449,6 +490,8 @@ class NarrativeService:
         report.flags = flags
         self._save(nid, status="approved", consistency=report.model_dump(), overrides=list(stored.values()),
                    approved_by=user, approved_at=t)
+        if n["status"] == "in_review":
+            self._thread(nid, user, "approved", "")
         audit(self.ws.catalog, user, "narrative.approve", "narrative", nid, n["project_id"],
               overrides=list(stored.values()))
         return self.get(nid)

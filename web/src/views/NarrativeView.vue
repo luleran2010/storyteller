@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// Narrative workflow (plan 3.5, BP 5.7): request -> content plan review -> draft (streamed) -> review and comments ->
-// approve through the soft gate -> PDF export. Approved narratives are frozen; outdated ones say why.
+// Narrative workflow (plan 3.5, BP 5.7): request -> content plan review -> draft (streamed) -> submit for review ->
+// the approver approves through the soft gate or requests changes (with a reason; the writer reworks and submits
+// again) -> PDF export. Approved narratives are frozen; outdated ones say why. Review steps appear in the thread.
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Loader2, FileText, Flag, MessageSquare, Briefcase, CircleHelp, Repeat, History, Ban } from 'lucide-vue-next'
+import { Loader2, FileText, Flag, MessageSquare, Briefcase, CircleHelp, Repeat, History, Ban, Send, RotateCcw, CheckCircle2 } from 'lucide-vue-next'
 import { get, post, stream } from '@/api/client'
 import type { ConsistencyReport, Document, Narrative, NarrativeDraftEvent } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
@@ -17,6 +18,7 @@ import { parseMarker } from '@/lib/markers'
 import CitedText from '@/components/CitedText.vue'
 import PlanReview from '@/components/PlanReview.vue'
 import ApproveDialog from '@/components/ApproveDialog.vue'
+import AuditButton from '@/components/AuditButton.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import ProjectChip from '@/components/ProjectChip.vue'
 import QueryState from '@/components/QueryState.vue'
@@ -99,6 +101,23 @@ async function addComment() {
   catch (e) { ui.fail(e) }
 }
 
+// review: submit (writer, optional note), request changes (approver, reason required); both written to the thread
+async function submitForReview(note: string) {
+  set({ ...(await post<Narrative>(`/narratives/${id.value}/submit`, { reason: note })), outdated: n.value?.outdated })
+  qc.invalidateQueries({ queryKey: ['narratives'] })
+  ui.toast('success', 'Submitted for review', 'The head of sustainability approves it or asks for changes.')
+}
+async function requestChanges(reason: string) {
+  set({ ...(await post<Narrative>(`/narratives/${id.value}/request-changes`, { reason })), outdated: n.value?.outdated })
+  qc.invalidateQueries({ queryKey: ['narratives'] })
+  ui.toast('success', 'Changes requested', 'The writer sees your reason and submits again.')
+}
+const lastChanges = computed(() => [...(n.value?.comments ?? [])].reverse().find(c => c.kind === 'changes_requested'))
+const KIND: Record<string, { icon: unknown; label: string }> = {
+  comment: { icon: MessageSquare, label: '' }, submitted: { icon: Send, label: 'submitted for review' },
+  changes_requested: { icon: RotateCcw, label: 'requested changes' }, approved: { icon: CheckCircle2, label: 'approved' },
+}
+
 const approving = ref(false)
 function approved(next: Narrative) {
   approving.value = false
@@ -108,14 +127,15 @@ function approved(next: Narrative) {
 }
 const exportUrl = computed(() => `/api/narratives/${id.value}/export?format=pdf`)
 
-// workflow (S5c–S6e): 1 Request · 2 Content plan · 3 Draft · 4 Review and approve · 5 Export. The API has no separate
-// "in review" state, so a drafted narrative is in review for approvers (step 4) and a draft for writers (step 3).
+// workflow (S5c–S6e): 1 Request · 2 Content plan · 3 Draft (also when changes were requested) · 4 Review and approve
+// (in review) · 5 Export (approved)
 const approver = computed(() => session.can('approve'))
 const currentStep = computed(() => {
   const s = n.value?.status ?? 'created'
   if (s === 'approved') return 5
   if (showPlan.value) return 2
-  if (s === 'drafted') return approver.value ? 4 : 3
+  if (s === 'in_review') return 4
+  if (s === 'drafted' || s === 'changes_requested') return 3
   if (s === 'planned' || showPlan.value) return 2
   return 1
 })
@@ -158,6 +178,15 @@ const flagNote = (check: string) => (t.checks[check] ?? 'sentence check').toLowe
         </Banner>
 
         <!-- 1. request, no plan yet -->
+        <Banner v-if="n.status === 'in_review'" type="info" data-testid="review-banner">
+          In review: submitted by {{ n.submitted_by }} on {{ formatDate(n.submitted_at ?? null, true) }}.
+          <template v-if="approver">Approve it, or request changes with what should change.</template>
+          <template v-else>The head of sustainability approves it or asks for changes. Editing the plan or regenerating takes it back to draft.</template>
+        </Banner>
+        <Banner v-else-if="n.status === 'changes_requested'" type="error" data-testid="review-banner">
+          Changes requested by {{ lastChanges?.user }}<template v-if="lastChanges"> on {{ formatDate(lastChanges.at, true) }}</template>: “{{ lastChanges?.text }}”.
+          Edit the plan or regenerate, then submit again.
+        </Banner>
         <div v-if="n.status === 'created' && !working" class="card created">
           <p>No content plan yet. The plan lists the claims the text will make and the values each one uses, so they can be checked before any prose is written.</p>
           <div><button class="btn primary" :disabled="!canWrite" data-testid="propose-plan" @click="propose">Create content plan</button></div>
@@ -189,8 +218,10 @@ const flagNote = (check: string) => (t.checks[check] ?? 'sentence check').toLowe
                   <span>{{ f.check }} overridden by {{ f.override!.user }}: “{{ f.override!.reason }}”</span></div>
               </div>
               <!-- comments (S6b: chat icon, author · time, text) -->
-              <div v-for="(c, i) in n.comments" :key="i" class="comment"><MessageSquare class="ico" aria-hidden="true" />
-                <div><div class="caption-strong">{{ c.user }} · {{ formatDate(c.at, true) }}</div><div>{{ c.text }}</div></div></div>
+              <div v-for="(c, i) in n.comments" :key="i" class="comment" :class="`k-${c.kind ?? 'comment'}`" data-testid="thread-entry">
+                <component :is="KIND[c.kind ?? 'comment']?.icon ?? MessageSquare" class="ico" aria-hidden="true" />
+                <div><div class="caption-strong">{{ [c.user, KIND[c.kind ?? 'comment']?.label].filter(Boolean).join(' ') }} · {{ formatDate(c.at, true) }}</div>
+                  <div v-if="c.text">{{ c.text }}</div></div></div>
               <form v-if="n.status !== 'approved' && (canWrite || approver)" class="add-comment" @submit.prevent="addComment">
                 <textarea v-model="comment" class="textarea" rows="1" placeholder="Comment on the draft" aria-label="Comment" data-testid="comment" />
                 <button class="btn" type="submit" :disabled="!comment.trim()">Add comment</button>
@@ -203,18 +234,31 @@ const flagNote = (check: string) => (t.checks[check] ?? 'sentence check').toLowe
                 <span class="spacer" />
                 <a class="btn primary" :href="exportUrl" data-testid="export-pdf">Export PDF</a>
               </template>
-              <template v-else-if="approver">
+              <!-- in review: the approver decides -->
+              <template v-else-if="n.status === 'in_review' && approver">
+                <a class="btn ghost" :href="exportUrl" data-testid="export-pdf">Export draft PDF</a>
                 <span class="spacer" />
-                <button class="btn" disabled title="Not available yet: the API has no request-changes action; add a comment instead">Request changes</button>
+                <AuditButton label="Request changes" testid="request-changes" confirm-label="Send back"
+                  title="Request changes" description="The writer sees your reason and submits the narrative again after reworking it."
+                  placeholder="What should change? The writer sees this; it is stored in the audit log." :disabled="!!working" :action="requestChanges" />
                 <button class="btn primary" :disabled="!!working" data-testid="approve" @click="approving = true">
                   Approve{{ openFlags.length ? ` (${openFlags.length} flag${openFlags.length > 1 ? 's' : ''})` : '' }}</button>
               </template>
+              <template v-else-if="n.status === 'in_review'">
+                <a class="btn ghost" :href="exportUrl" data-testid="export-pdf">Export draft PDF</a>
+                <span class="spacer" />
+                <span class="caption" data-testid="waiting-review">Waiting for the head of sustainability.</span>
+              </template>
+              <!-- draft, or changes requested: the writer submits -->
               <template v-else>
                 <a class="btn ghost" :href="exportUrl" data-testid="export-pdf">Export draft PDF</a>
                 <span class="spacer" />
                 <button v-if="canWrite" class="btn" :disabled="!!working" @click="view = 'plan'">Back to content plan</button>
-                <button v-if="canWrite" class="btn primary" disabled title="Not available yet: drafts are visible to approvers without a separate submit step">Submit for review</button>
-                <span v-if="!canWrite" class="caption">Only the head of sustainability can approve.</span>
+                <AuditButton v-if="canWrite" label="Submit for review" variant="primary" testid="submit-review" reason-optional confirm-label="Submit"
+                  :title="n.status === 'changes_requested' ? 'Submit again for review' : 'Submit for review'"
+                  :description="`The head of sustainability approves it or asks for changes.${openFlags.length ? ` ${openFlags.length} sentence flag${openFlags.length === 1 ? ' is' : 's are'} still open: the approver must give a reason to override each.` : ''}`"
+                  placeholder="A note for the approver (optional)" :disabled="!!working" :action="submitForReview" />
+                <span v-if="!canWrite" class="caption">Only the head of sustainability can approve, after the writer submits it.</span>
               </template>
             </div>
           </article>
@@ -275,4 +319,6 @@ const flagNote = (check: string) => (t.checks[check] ?? 'sentence check').toLowe
 .source:hover .src-name { color: var(--text-link); text-decoration: underline; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.comment.k-submitted, .comment.k-approved { background: var(--status-info-bg); border-color: var(--status-info-border); }
+.comment.k-changes_requested { background: var(--status-error-bg); border-color: var(--status-error-border); }
 </style>

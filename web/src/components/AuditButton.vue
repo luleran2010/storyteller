@@ -16,6 +16,8 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   disabledReason?: string
   reasonOptional?: boolean
+  /** prompt in the reason field (default: the field's own) */
+  placeholder?: string
   testid?: string
   /** render as a 32 px IconButton (icon in the #icon slot, label as its accessible name) */
   iconOnly?: boolean
@@ -77,7 +79,7 @@ const cls = { primary: 'primary', danger: 'danger', default: '', link: 'ghost', 
       <div class="question">{{ title ?? label }}</div>
       <p v-if="description" class="desc">{{ description }}</p>
       <slot />
-      <ReasonField ref="field" v-model="reason" :optional="reasonOptional" :error="error" testid="audit-reason" />
+      <ReasonField ref="field" v-model="reason" :optional="reasonOptional" :error="error" :placeholder="placeholder" testid="audit-reason" />
       <div class="actions">
         <button type="button" class="btn" @click="open = false">{{ t.common.cancel }}</button>
         <button type="submit" class="btn" :class="variant === 'danger' ? 'danger' : 'primary'" :disabled="busy"

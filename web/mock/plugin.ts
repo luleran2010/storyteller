@@ -291,7 +291,7 @@ export function mockHandler(state = createMockState()) {
         audit('narrative.remove', 'narrative', del[1], n.project_id, { reason: b.reason, status: n.status, request: n.request })
         return send(res, 200, { ok: true })
       }
-      const nar = /^\/api\/narratives\/([^/]+)(?:\/(plan|draft|comments|approve|export))?$/.exec(path)
+      const nar = /^\/api\/narratives\/([^/]+)(?:\/(plan|draft|comments|submit|request-changes|approve|export))?$/.exec(path)
       if (nar && (state.narratives.has(nar[1]) || method !== 'GET' || nar[2] === 'export')) {
         const n = state.narratives.get(nar[1]) ?? (fixture(`/api/narratives/${nar[1]}`) as Json | undefined)
         if (!n) return problem(res, 404, 'Not found', nar[1])
@@ -342,8 +342,30 @@ export function mockHandler(state = createMockState()) {
           }
           return res.end()
         }
+        // review: submit (writer) -> in_review; request changes (approver, reason) -> changes_requested; approve
+        const thread = (kind: string, text: string) => (n.comments as Json[]).push({ user: user.id, at: now(), text, kind })
+        if (action === 'submit') {
+          if (!allow('narrative')) return
+          if (!['drafted', 'changes_requested'].includes(String(n.status))) return problem(res, 409, 'Conflict', n.status === 'in_review' ? 'this narrative is already in review' : 'only a draft can be submitted for review')
+          const b = await body(req)
+          Object.assign(n, { status: 'in_review', submitted_by: user.id, submitted_at: now(), updated_at: now() })
+          thread('submitted', String(b.reason ?? '').trim())
+          audit('narrative.submit', 'narrative', String(n.id), n.project_id, { note: b.reason ?? '' })
+          return send(res, 200, n)
+        }
+        if (action === 'request-changes') {
+          if (!allow('approve')) return
+          if (n.status !== 'in_review') return problem(res, 409, 'Conflict', 'only a narrative in review can be sent back')
+          const b = await body(req)
+          if (!String(b.reason ?? '').trim()) return problem(res, 422, 'Unprocessable', 'say what should change')
+          Object.assign(n, { status: 'changes_requested', updated_at: now() })
+          thread('changes_requested', String(b.reason).trim())
+          audit('narrative.changes_requested', 'narrative', String(n.id), n.project_id, { reason: b.reason })
+          return send(res, 200, n)
+        }
         if (action === 'approve') {
           if (!allow('approve')) return
+          if (!['in_review', 'approved'].includes(String(n.status))) return problem(res, 409, 'Conflict', 'submit the draft for review before approving it')
           const b = await body(req)
           const given = new Map(((b.consistency_overrides as Json[]) ?? []).filter(o => String(o.reason ?? '').trim())
             .map(o => [o.flag_id, { flag_id: o.flag_id, reason: o.reason, user: user.id, at: now() }]))
@@ -353,6 +375,7 @@ export function mockHandler(state = createMockState()) {
           const open = flags.filter(f => !stored.has(f.id))
           if (open.length) return problem(res, 409, 'Open sentence flags', { open_flags: open })
           const overrides = [...stored.values()].map(o => ({ ...o, check: flags.find(f => f.id === o.flag_id)?.check ?? null }))
+          if (n.status === 'in_review') thread('approved', '')
           Object.assign(n, { status: 'approved', approved_by: user.id, approved_at: now(), overrides, updated_at: now(),
             consistency: { ...(n.consistency as Json), flags: flags.map(f => ({ ...f, override: stored.get(f.id) ?? null })) } })
           audit('narrative.approve', 'narrative', String(n.id), n.project_id, { overrides })

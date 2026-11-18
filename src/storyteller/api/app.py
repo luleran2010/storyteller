@@ -917,7 +917,8 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
     @app.get("/api/narratives/{nid}")
     def narrative(nid: str, user: dict = Depends(me)) -> Narrative:
         n = found(ns.get, nid)
-        return {**n, "outdated": ns.outdated(nid) if n["status"] in ("drafted", "approved") else []}
+        written = ("drafted", "in_review", "changes_requested", "approved")
+        return {**n, "outdated": ns.outdated(nid) if n["status"] in written else []}
 
     @app.delete("/api/narratives/{nid}")
     def narrative_remove(nid: str, req: ReasonRequest, user: dict = Depends(me)) -> Ok:
@@ -959,13 +960,37 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         allow(user, "narrative")
         return found(ns.comment, nid, req.text, user["id"])
 
+    @app.post("/api/narratives/{nid}/submit")
+    def narrative_submit(nid: str, req: ReasonRequest, user: dict = Depends(me)) -> Narrative:
+        """Submit a draft for review (optional note); the approver then approves it or requests changes."""
+        from storyteller.writer.narrative import ReviewError
+
+        allow(user, "narrative")
+        try:
+            return found(ns.submit, nid, req.reason, user["id"])
+        except ReviewError as e:
+            raise HTTPException(409, str(e)) from None
+
+    @app.post("/api/narratives/{nid}/request-changes")
+    def narrative_request_changes(nid: str, req: ReasonRequest, user: dict = Depends(me)) -> Narrative:
+        """Send a narrative in review back to the writer, saying what should change (required)."""
+        from storyteller.writer.narrative import ReviewError
+
+        allow(user, "approve")
+        try:
+            return found(ns.request_changes, nid, req.reason, user["id"])
+        except ReviewError as e:
+            raise HTTPException(422 if "what should change" in str(e) else 409, str(e)) from None
+
     @app.post("/api/narratives/{nid}/approve")
     def narrative_approve(nid: str, req: ApproveRequest, user: dict = Depends(me)) -> Narrative:
-        from storyteller.writer.narrative import ApprovalBlocked
+        from storyteller.writer.narrative import ApprovalBlocked, ReviewError
 
         allow(user, "approve")
         try:
             return found(ns.approve, nid, req.consistency_overrides, user["id"])
+        except ReviewError as e:
+            raise HTTPException(409, str(e)) from None
         except ApprovalBlocked as e:
             return _problem(409, "Open sentence flags", {"open_flags": e.open_flags})  # type: ignore[return-value]
 

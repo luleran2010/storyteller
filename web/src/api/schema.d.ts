@@ -161,6 +161,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{pid}/entities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Project Entities
+         * @description What a project's texts can be about: its entity members, the main entities of its documents, the entities
+         *     those link to (a vessel's engine and operator; the vessels a customer operates), and the entities of types that
+         *     belong to no project (profile entities.general_types, e.g. vessel segments).
+         */
+        get: operations["project_entities_api_projects__pid__entities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{pid}/members/{kind}/{object_id}": {
         parameters: {
             query?: never;
@@ -757,6 +779,46 @@ export interface paths {
         put?: never;
         /** Narrative Comment */
         post: operations["narrative_comment_api_narratives__nid__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/narratives/{nid}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Narrative Submit
+         * @description Submit a draft for review (optional note); the approver then approves it or requests changes.
+         */
+        post: operations["narrative_submit_api_narratives__nid__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/narratives/{nid}/request-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Narrative Request Changes
+         * @description Send a narrative in review back to the writer, saying what should change (required).
+         */
+        post: operations["narrative_request_changes_api_narratives__nid__request_changes_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2150,6 +2212,13 @@ export interface components {
             approved_by: string | null;
             /** Approved At */
             approved_at: string | null;
+            /**
+             * Submitted By
+             * @description who submitted the draft for review (latest)
+             */
+            submitted_by?: string | null;
+            /** Submitted At */
+            submitted_at?: string | null;
             /** Comments */
             comments: components["schemas"]["NarrativeComment"][];
             /** Template Id */
@@ -2199,6 +2268,13 @@ export interface components {
             at: string;
             /** Text */
             text: string;
+            /**
+             * Kind
+             * @description a comment, or a review step with its note or reason
+             * @default comment
+             * @enum {string}
+             */
+            kind: "comment" | "submitted" | "changes_requested" | "approved";
         };
         /** NarrativeCreate */
         NarrativeCreate: {
@@ -3184,6 +3260,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_entities_api_projects__pid__entities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
                 };
             };
             /** @description Validation Error */
@@ -4471,6 +4578,76 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CommentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Narrative"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    narrative_submit_api_narratives__nid__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Narrative"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    narrative_request_changes_api_narratives__nid__request_changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
             };
         };
         responses: {

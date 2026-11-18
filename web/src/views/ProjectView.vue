@@ -184,7 +184,7 @@ const figures = computed(() => (traces.data.value ?? []).filter(r => !r.supersed
   return { key: `${r.trace_id}:${k}`, name: humanize(k), row: r, h, twin, twinH: twin?.headline[k] }
 })).slice(0, 3))
 const narrativesQ = useQuery({ queryKey: computed(() => ['narratives', id.value]), queryFn: () => get<NarrativeRow[]>('/narratives', { project: id.value }), enabled: computed(() => tab.value === 'summary') })
-const inReview = computed(() => (narrativesQ.data.value ?? []).filter(n => n.status === 'drafted'))
+const inReview = computed(() => (narrativesQ.data.value ?? []).filter(n => n.status === 'in_review'))
 const memberTotal = computed(() => Object.values(p.value?.counts ?? {}).reduce((a, b) => a + b, 0))
 const memberBreakdown = computed(() => Object.entries(p.value?.counts ?? {}).filter(([k]) => k !== 'issue').map(([k, n]) => `${n} ${k === 'trace' ? 'calculation' : k === 'entity' ? 'entit' : k}${n === 1 ? (k === 'entity' ? 'y' : '') : (k === 'entity' ? 'ies' : 's')}`).join(' · '))
 const period = computed(() => {

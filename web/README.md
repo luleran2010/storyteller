@@ -41,7 +41,7 @@ shown disabled, read-only or derived from other endpoints, because the API has n
 - documents: project memberships are read per project (one members request per active project)
 - data issues: keeping an issue open with a status such as "needs supplier contact"
 - narratives: languages other than the profile's (requests are English only), regenerate with instructions, version counter and
-  repair count, a submit-for-review state and "request changes", comments anchored to a paragraph, a source appendix
+  repair count, comments anchored to a paragraph, a source appendix
   in the PDF export, version diff for outdated narratives; stored narrative citations have no offsets or uncited list
   (uncited numbers are not greyed)
 - projects: owner and description

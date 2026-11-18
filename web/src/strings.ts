@@ -19,7 +19,7 @@ export const t = {
     what_if: 'what-if', project_assumption: 'project assumption', company: 'company level', synthetic: 'synthetic',
     assumption: 'assumption', unverified: 'unverified', untraced: 'untraced', reported: 'reported',
     approved: 'approved', pending: 'pending', rejected: 'rejected', draft: 'draft', drafted: 'drafted',
-    planned: 'planned', in_review: 'in review', outdated: 'outdated', open: 'open', resolved: 'resolved',
+    planned: 'planned', in_review: 'in review', changes_requested: 'changes requested', outdated: 'outdated', open: 'open', resolved: 'resolved',
     active: 'active', archived: 'archived', unknown: 'unknown', overridden: 'overridden', flagged: 'flagged',
   } as Record<string, string>,
   login: {

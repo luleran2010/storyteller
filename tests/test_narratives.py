@@ -60,6 +60,7 @@ def test_plan_draft_claim_guard_and_soft_gate(ws) -> None:
     assert [f["check"] for f in flags] == ["C5"]       # "In 2019" vs a 2025 value
     assert all(c["status"] == "ok" for c in n["citations"])
 
+    ns.submit(n["id"], "", "anna")
     with pytest.raises(ApprovalBlocked) as e:
         ns.approve(n["id"], [], "heidi")
     assert [f["id"] for f in e.value.open_flags] == [flags[0]["id"]]

@@ -59,10 +59,11 @@ class Workspace:
     @cached_property
     def app(self):
         """Application data: narratives, comments (later: conversations, users)."""
-        from storyteller.writer.narrative import NARRATIVES_COLUMNS, NARRATIVES_SCHEMA
+        from storyteller.writer.narrative import NARRATIVE_COMMENTS_COLUMNS, NARRATIVES_COLUMNS, NARRATIVES_SCHEMA
 
         con = connect(self.ws.app_db, NARRATIVES_SCHEMA)
         ensure_columns(con, "narratives", NARRATIVES_COLUMNS)
+        ensure_columns(con, "narrative_comments", NARRATIVE_COMMENTS_COLUMNS)
         return con
 
     @cached_property

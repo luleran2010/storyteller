@@ -451,8 +451,8 @@ not the design's Category 11 / W-32DF story); values, names and counts on screen
 | S5b | Language | English only, as the design says ("English only for now"): the profile has one language. Templates, entities and length are in the request since the templates work (`narrative_templates.yaml`). |
 | S5c | Rebind / Keep and disclose | Only Remove is offered in a flag box; editing a claim's intent or bindings and saving re-runs the checks. |
 | S6a | Draft v2, "after 1 repair round" | "Draft" with date and word count: the narrative has no version counter or repair count. |
-| S6a | Submit for review | Disabled: no submit endpoint or in-review state; a drafted narrative is shown to approvers as step 4. |
-| S6b | Request changes | Disabled: no endpoint; reviewers comment instead. |
+| S6a | Submit for review | Built (2026-11-18): opens the reason popover with an optional note; the narrative is "in review" (step 4). Editing the plan or regenerating takes it back to draft. |
+| S6b | Request changes | Built (2026-11-18): a reason is required; the narrative becomes "changes requested" (step 3) with a banner quoting it. Submit, request changes and approve also appear in the comment thread with their own icons. Approve needs the narrative in review. |
 | S6b | Comment bubble inside a paragraph | Comments are shown after the text: stored comments have no anchor. |
 | S6e | Include source appendix | Shown checked and disabled: the PDF export has no appendix option. |
 | S7 | Owner, project description | Not in the project definition: the header shows the period, the description line uses the aliases. |

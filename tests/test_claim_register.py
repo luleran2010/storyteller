@@ -102,6 +102,7 @@ def test_a_new_claim_in_a_draft_enters_the_register_and_gates_approval(client) -
 
     from storyteller.writer.narrative import ApprovalBlocked
 
+    ws.narratives.submit(n["id"], "", "anna")
     with pytest.raises(ApprovalBlocked) as e:
         ws.narratives.approve(n["id"], [], "henrik")
     assert flag["id"] in [f["id"] for f in e.value.open_flags]

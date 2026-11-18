@@ -579,6 +579,8 @@ class NarrativeComment(BaseModel):
     user: str
     at: str
     text: str
+    kind: Literal["comment", "submitted", "changes_requested", "approved"] = Field(
+        default="comment", description="a comment, or a review step with its note or reason")
 
 
 class Narrative(BaseModel):
@@ -601,6 +603,8 @@ class Narrative(BaseModel):
     updated_at: str
     approved_by: str | None
     approved_at: str | None
+    submitted_by: str | None = Field(default=None, description="who submitted the draft for review (latest)")
+    submitted_at: str | None = None
     comments: list[NarrativeComment]
     template_id: str | None = None
     entities: list[str] | None = None
