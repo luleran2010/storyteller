@@ -237,7 +237,8 @@ export function mockHandler(state = createMockState()) {
       }
       const listRow = (n: Json) => ({ id: n.id, request: n.request, audience: n.audience, project_id: n.project_id, status: n.status,
         updated_at: n.updated_at, flags_open: flagsOpen(n).length,
-        flags_overridden: ((n.overrides as Json[]) ?? []).length, outdated: false, approved_at: n.approved_at ?? null, approved_by: n.approved_by ?? null })
+        flags_overridden: ((n.overrides as Json[]) ?? []).length, outdated: false, approved_at: n.approved_at ?? null, approved_by: n.approved_by ?? null,
+        template_id: n.template_id ?? null })
       if (path === '/api/narratives' && method === 'GET') {
         const project = url.searchParams.get('project')
         const recorded = ((fixture(pq) as Json[] | undefined) ?? []).filter(r => !state.narratives.has(String(r.id)))
@@ -247,10 +248,19 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/narratives' && method === 'POST') {
         if (!allow('narrative')) return
         const b = await body(req)
-        const n: Json = { id: randomUUID().replace(/-/g, '').slice(0, 12), request: b.request, audience: b.audience ?? 'customer',
+        // the same template rules as NarrativeService.create (narrative_templates.yaml, recorded)
+        const tpl = b.template ? ((fixture('/api/narrative-templates') as Json[] | undefined) ?? []).find(x => x.id === b.template) : undefined
+        if (b.template && !tpl) return problem(res, 422, 'Unprocessable', `unknown template ${b.template}`)
+        const audience = b.audience ?? tpl?.audience ?? 'customer'
+        if (tpl && tpl.audience !== audience) return problem(res, 422, 'Unprocessable', `template '${tpl.name}' is for the ${tpl.audience} audience, not ${audience}`)
+        if (tpl?.scope === 'company' && b.project) return problem(res, 422, 'Unprocessable', `template '${tpl.name}' is always company level: set the project to none`)
+        if (tpl?.scope === 'project' && !b.project) return problem(res, 422, 'Unprocessable', `template '${tpl.name}' needs a project`)
+        const entities = b.entities ?? ((tpl?.entities as Json[] | undefined) ?? []).map(e => e.id)
+        const n: Json = { id: randomUUID().replace(/-/g, '').slice(0, 12), request: b.request, audience,
           project_id: b.project ?? null, status: 'created', text: null, plan: null, plan_flags: null, book: null, consistency: null,
           citations: null, traces: null, removed: null, overrides: [], comments: [], created_by: user.id, created_at: now(),
-          updated_at: now(), approved_by: null, approved_at: null, outdated: [] }
+          updated_at: now(), approved_by: null, approved_at: null, outdated: [], template_id: tpl?.id ?? null, entities,
+          length: b.length ?? tpl?.length ?? 'medium', language: b.language ?? 'en' }
         state.narratives.set(String(n.id), n)
         return send(res, 200, n)
       }

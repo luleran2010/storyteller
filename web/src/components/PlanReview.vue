@@ -15,12 +15,15 @@ import { parseMarker } from '@/lib/markers'
 import ValueCell from './ValueCell.vue'
 import ProjectChip from './ProjectChip.vue'
 import StatusBadge from './StatusBadge.vue'
+import EntityChip from './EntityChip.vue'
+import { useNarrativeTemplates, lengthLabel, LANGUAGES } from '@/composables/useNarrativeTemplates'
 import { t } from '@/strings'
 
 const props = defineProps<{ narrative: Narrative; canEdit: boolean }>()
 const emit = defineEmits<{ saved: [Narrative]; draft: [] }>()
 const ui = useUi()
 const router = useRouter()
+const { templateName } = useNarrativeTemplates()
 
 const KINDS = ['value', 'comparison', 'change', 'trend', 'share'] as const
 const AUDIENCES: Record<string, string> = { customer: 'customer', report: 'report / auditor', management: 'management' }
@@ -165,11 +168,12 @@ const CHECK_HELP: Record<string, string> = {
         <div class="card-title">Request</div>
         <dl class="kv">
           <dt>Audience</dt><dd>{{ AUDIENCES[narrative.audience] ?? narrative.audience }}</dd>
-          <dt>Template</dt><dd class="muted" title="Templates are not available yet">—</dd>
-          <dt>Entities</dt><dd class="muted" title="Not in the request yet">—</dd>
+          <dt>Template</dt><dd :class="{ muted: !narrative.template_id }" data-testid="req-template">{{ templateName(narrative.template_id) ?? 'none' }}</dd>
+          <dt>Entities</dt><dd class="chips" data-testid="req-entities"><EntityChip v-for="e in narrative.entities ?? []" :key="e" :id="e" />
+            <span v-if="!narrative.entities?.length" class="muted">from the topic</span></dd>
           <dt>Project</dt><dd><ProjectChip v-if="narrative.project_id" :id="narrative.project_id" /><StatusBadge v-else status="company" /></dd>
-          <dt>Length</dt><dd class="muted" title="Not in the request yet">—</dd>
-          <dt>Language</dt><dd>English</dd>
+          <dt>Length</dt><dd data-testid="req-length">{{ lengthLabel(narrative.length ?? 'medium') }}</dd>
+          <dt>Language</dt><dd>{{ LANGUAGES[narrative.language ?? 'en'] ?? narrative.language }}</dd>
         </dl>
       </section>
       <!-- Plan checks -->
@@ -229,6 +233,8 @@ const CHECK_HELP: Record<string, string> = {
 .side-card { padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
 .side-card .kv { grid-template-columns: 80px 1fr; gap: var(--space-2); }
 .side-card .kv dt { font-size: var(--font-size-sm); color: var(--text-tertiary); }
+.side-card .kv dd.chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.side-card .kv dd.muted, .side-card .kv .muted { color: var(--text-tertiary); }
 .check { display: flex; align-items: center; gap: var(--space-2); }
 .check .ico { color: var(--icon-default); }
 .side-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }

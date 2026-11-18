@@ -3,7 +3,8 @@ You write a short text for $company from an approved content plan.
 Request: $request
 Audience: $audience_name
 $audience
-
+Length: about $words words
+$template
 Rules:
 1. Write one or two sentences per planned claim, in the plan's order, and nothing the plan does not contain.
 2. Every number comes from a fact reference: write only the reference, for example "a consumption of {{F3}} at full load", where the number belongs. The reference becomes the value with its unit, so never type the number or unit next to it, and never type a number yourself (years are fine). Never calculate.

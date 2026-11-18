@@ -566,6 +566,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/narrative-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Narrative Templates
+         * @description Templates from the company profile (narrative_templates.yaml), with entity names.
+         */
+        get: operations["narrative_templates_api_narrative_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/narratives/{nid}": {
         parameters: {
             query?: never;
@@ -1745,6 +1765,14 @@ export interface components {
             approved_at: string | null;
             /** Comments */
             comments: components["schemas"]["NarrativeComment"][];
+            /** Template Id */
+            template_id?: string | null;
+            /** Entities */
+            entities?: string[] | null;
+            /** Length */
+            length?: string | null;
+            /** Language */
+            language?: string | null;
             /**
              * Outdated
              * @description why the narrative no longer matches the data (GET /api/narratives/{nid} only)
@@ -1786,11 +1814,31 @@ export interface components {
             request: string;
             /**
              * Audience
-             * @default customer
+             * @description customer | report | management; default: the template's audience, else customer
              */
-            audience: string;
+            audience?: string | null;
             /** Project */
             project?: string | null;
+            /**
+             * Template
+             * @description a template id from GET /api/narrative-templates
+             */
+            template?: string | null;
+            /**
+             * Entities
+             * @description entity ids; default: the template's entities
+             */
+            entities?: string[] | null;
+            /**
+             * Length
+             * @description default: the template's length, else medium
+             */
+            length?: ("short" | "medium" | "long") | null;
+            /**
+             * Language
+             * @description only the profile's language for now
+             */
+            language?: string | null;
         };
         /** NarrativeDoneEvent */
         NarrativeDoneEvent: {
@@ -1849,6 +1897,41 @@ export interface components {
             approved_at: string | null;
             /** Approved By */
             approved_by: string | null;
+            /** Template Id */
+            template_id?: string | null;
+        };
+        /**
+         * NarrativeTemplateOut
+         * @description A narrative template from the company profile (narrative_templates.yaml).
+         */
+        NarrativeTemplateOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Audience */
+            audience: string;
+            /** Description */
+            description: string;
+            /**
+             * Scope
+             * @description company: never in a project; project: needs one
+             * @enum {string}
+             */
+            scope: "company" | "project" | "any";
+            /** Topic */
+            topic: string;
+            /** Entities */
+            entities: components["schemas"]["TemplateEntity"][];
+            /**
+             * Length
+             * @enum {string}
+             */
+            length: "short" | "medium" | "long";
+            /** Guidance */
+            guidance: string;
+            /** Outline */
+            outline: string[];
         };
         /** Ok */
         Ok: {
@@ -2171,6 +2254,18 @@ export interface components {
             id: string;
             /** Label */
             label: string;
+        };
+        /** TemplateEntity */
+        TemplateEntity: {
+            /** Id */
+            id: string;
+            /**
+             * Name
+             * @description None when the entity is not in the index
+             */
+            name: string | null;
+            /** Type */
+            type: string | null;
         };
         /** TextEvent */
         TextEvent: {
@@ -3446,6 +3541,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Narrative"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    narrative_templates_api_narrative_templates_get: {
+        parameters: {
+            query?: {
+                audience?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NarrativeTemplateOut"][];
                 };
             };
             /** @description Validation Error */

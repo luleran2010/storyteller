@@ -5,9 +5,10 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Flag, Search, X, Info, Users, FileText, BarChart3, Plus } from 'lucide-vue-next'
+import { Flag, Search, X, Info, Users, FileText, BarChart3, Plus, Layers } from 'lucide-vue-next'
 import { get, post } from '@/api/client'
-import type { Narrative, NarrativeRow } from '@/api/types'
+import type { Narrative, NarrativeRow, NarrativeTemplate } from '@/api/types'
+import { useNarrativeTemplates, LENGTHS, type Length } from '@/composables/useNarrativeTemplates'
 import { useScope } from '@/composables/useScope'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useSession } from '@/stores/session'
@@ -59,6 +60,9 @@ function pickProject(e: Event) { const v = (e.target as HTMLSelectElement).value
 const request = ref('')
 const audience = ref('customer')
 const target = ref<string>('')
+const templateId = ref('')
+const entityIds = ref<string[]>([])
+const length = ref<Length>('medium')
 const busy = ref(false)
 const error = ref('')
 const AUDIENCE_CARDS = [
@@ -66,12 +70,51 @@ const AUDIENCE_CARDS = [
   { key: 'report', label: 'Report / auditor', sub: 'Method, boundary, assumptions, uncertainty', icon: FileText },
   { key: 'management', label: 'Management', sub: 'Headline, change, risk', icon: BarChart3 },
 ]
-// the annual report is always company level (plan 3.5, rule 6)
-watch(audience, a => { if (a === 'report') target.value = '' })
+const { templates, templateName } = useNarrativeTemplates()
+const audienceTemplates = computed(() => (templates.data.value ?? []).filter(x => x.audience === audience.value))
+const template = computed<NarrativeTemplate | undefined>(() => audienceTemplates.value.find(x => x.id === templateId.value))
+// the annual report and company-level templates are always company level (plan 3.5, rule 6)
+const companyOnly = computed(() => audience.value === 'report' || template.value?.scope === 'company')
+const needsProject = computed(() => template.value?.scope === 'project' && !target.value)
+watch(companyOnly, c => { if (c) target.value = '' })
+watch(audience, () => { if (templateId.value && !template.value) templateId.value = '' })
+// a template presets the topic (unless the user typed their own), the entities and the length
+let presetTopic = ''
+watch(templateId, () => {
+  const x = template.value
+  if (!x) return
+  if (!request.value.trim() || request.value === presetTopic) request.value = x.topic
+  presetTopic = x.topic
+  entityIds.value = x.entities.map(e => e.id)
+  length.value = x.length
+})
+
+// entities: chips plus a search over the entity list (the same cached list the entity chips use)
+const entities = useQuery({
+  queryKey: ['entities'], staleTime: 300_000,
+  queryFn: () => get<{ id: string; name: string; type: string; aliases: string[] }[]>('/entities'),
+})
+const entitySearch = ref('')
+const addingEntity = ref(false)
+const entityMatches = computed(() => {
+  const s = entitySearch.value.trim().toLowerCase()
+  if (!s) return []
+  return (entities.data.value ?? [])
+    .filter(e => !entityIds.value.includes(e.id) && `${e.id} ${e.name} ${e.aliases.join(' ')}`.toLowerCase().includes(s))
+    .slice(0, 8)
+})
+function addEntity(id: string) {
+  if (!entityIds.value.includes(id)) entityIds.value = [...entityIds.value, id]
+  entitySearch.value = ''; addingEntity.value = false
+}
+function removeEntity(id: string) { entityIds.value = entityIds.value.filter(x => x !== id) }
+function entityLabel(id: string) { const e = entities.data.value?.find(x => x.id === id); return e && e.name !== e.id ? `${e.id} · ${e.name}` : id }
+
 watch(requesting, v => {
   if (v) {
     request.value = typeof route.query.request === 'string' ? route.query.request : ''
     target.value = projectId.value ?? ''
+    templateId.value = ''; entityIds.value = []; length.value = 'medium'; presetTopic = ''
     error.value = ''
   }
 }, { immediate: true })
@@ -80,7 +123,10 @@ function cancel() { const q2 = { ...route.query }; delete q2.new; delete q2.requ
 async function create() {
   busy.value = true; error.value = ''
   try {
-    const n = await post<Narrative>('/narratives', { request: request.value, audience: audience.value, project: target.value || null })
+    const n = await post<Narrative>('/narratives', {
+      request: request.value, audience: audience.value, project: target.value || null, template: templateId.value || null,
+      entities: entityIds.value, length: length.value, language: 'en',
+    })
     qc.invalidateQueries({ queryKey: ['narratives'] })
     router.push({ name: 'narrative', params: { id: n.id }, query: { plan: '1', ...(projectId.value ? { project: projectId.value } : {}) } })
   } catch (e) { error.value = (e as Error).message } finally { busy.value = false }
@@ -117,8 +163,11 @@ const NEXT = [
           <div class="frow">
             <label class="flabel" for="f-template">Template</label>
             <div class="fcontrol">
-              <select id="f-template" class="select wide" disabled><option>No templates yet</option></select>
-              <span class="helper">Templates come from the company profile; not available yet.</span>
+              <select id="f-template" v-model="templateId" class="select wide" data-testid="template">
+                <option value="">No template</option>
+                <option v-for="x in audienceTemplates" :key="x.id" :value="x.id">{{ x.name }}</option></select>
+              <span v-if="template?.description" class="helper" data-testid="template-description">{{ template.description }}</span>
+              <span class="helper">{{ audienceTemplates.length }} template{{ audienceTemplates.length === 1 ? '' : 's' }} for the {{ AUDIENCES[audience] }} audience (from the company profile)</span>
             </div>
           </div>
           <div class="frow">
@@ -130,8 +179,22 @@ const NEXT = [
           </div>
           <div class="frow">
             <span class="flabel">Entities</span>
-            <div class="fcontrol inline">
-              <button type="button" class="add-link" disabled title="Not available yet: the request takes no entities"><Plus class="ico" aria-hidden="true" />Add entity</button>
+            <div class="fcontrol">
+              <div class="inline" data-testid="entities">
+                <span v-for="id in entityIds" :key="id" class="ent-chip"><Layers class="ico" aria-hidden="true" />{{ entityLabel(id) }}
+                  <button type="button" class="ent-x" :aria-label="`Remove ${id}`" @click="removeEntity(id)"><X aria-hidden="true" /></button></span>
+                <div v-if="addingEntity" class="ent-search">
+                  <input v-model="entitySearch" class="input" type="search" placeholder="Product, customer, vessel…" aria-label="Search entities"
+                    data-testid="entity-search" autofocus @keydown.enter.prevent="entityMatches[0] && addEntity(entityMatches[0].id)"
+                    @keydown.esc="addingEntity = false; entitySearch = ''">
+                  <ul v-if="entityMatches.length" class="ent-list" aria-label="Matching entities">
+                    <li v-for="e in entityMatches" :key="e.id">
+                      <button type="button" @click="addEntity(e.id)">{{ e.name !== e.id ? `${e.id} · ${e.name}` : e.id }}<span class="caption ent-type">{{ e.type }}</span></button></li>
+                  </ul>
+                </div>
+                <button v-else type="button" class="add-link" data-testid="add-entity" @click="addingEntity = true"><Plus class="ico" aria-hidden="true" />Add entity</button>
+              </div>
+              <span class="helper">The text is about these entities, as well as any the topic names.</span>
             </div>
           </div>
           <div class="frow">
@@ -145,20 +208,23 @@ const NEXT = [
                 </template>
                 <template v-else>
                   <StatusBadge status="company" />
-                  <select id="f-project" v-model="target" class="select" :disabled="audience === 'report'" aria-label="Project">
+                  <select id="f-project" v-model="target" class="select" :disabled="companyOnly" aria-label="Project">
                     <option value="">None (company level)</option>
                     <option v-for="p in projects.data.value ?? []" :key="p.id" :value="p.id">{{ p.name }}</option></select>
                 </template>
               </div>
-              <span v-if="audience === 'report'" class="helper">Annual report texts are always company level.</span>
+              <span v-if="template?.scope === 'company'" class="helper">The “{{ template.name }}” template is always company level.</span>
+              <span v-else-if="audience === 'report'" class="helper">Annual report texts are always company level.</span>
+              <span v-else-if="needsProject" class="helper err-text" data-testid="needs-project">The “{{ template?.name }}” template needs a project.</span>
               <span v-else class="helper">Company-level texts use none. Values in a project are taken in its scope, including its project assumptions.</span>
             </div>
           </div>
           <div class="frow">
             <span class="flabel">Length</span>
             <div class="fcontrol">
-              <div class="segments" title="Not available yet: the request takes no length">
-                <button type="button" disabled>Short · about 150 words</button><button type="button" disabled>Medium · about 300</button><button type="button" disabled>Long · about 600</button>
+              <div class="segments" role="group" aria-label="Length" data-testid="length">
+                <button v-for="l in LENGTHS" :key="l.key" type="button" :class="{ on: length === l.key }" :aria-pressed="length === l.key"
+                  :data-testid="`length-${l.key}`" @click="length = l.key">{{ l.label }}</button>
               </div>
             </div>
           </div>
@@ -173,7 +239,7 @@ const NEXT = [
         <div v-if="error" class="err" role="alert">{{ error }}</div>
         <div class="form-foot">
           <button type="button" class="btn" @click="cancel">{{ t.common.cancel }}</button>
-          <button type="submit" class="btn primary" :disabled="busy || !request.trim() || !session.can('narrative')" data-testid="create-narrative">Create content plan</button>
+          <button type="submit" class="btn primary" :disabled="busy || !request.trim() || needsProject || !session.can('narrative')" data-testid="create-narrative">Create content plan</button>
         </div>
       </form>
       <aside class="card next">
@@ -212,7 +278,7 @@ const NEXT = [
           <tbody>
             <tr v-for="n in rows" :key="n.id" class="clickable" tabindex="0" @click="openRow(n)" @keydown.enter="openRow(n)">
               <td class="req"><RouterLink :to="{ name: 'narrative', params: { id: n.id } }" class="req-link" :title="n.request" @click.stop>{{ n.request }}</RouterLink>
-                <div class="caption">{{ n.id }}</div></td>
+                <div class="caption" data-testid="template-line">{{ templateName(n.template_id) ?? n.id }}</div></td>
               <td class="secondary">{{ AUDIENCES[n.audience] ?? n.audience }}</td>
               <td><StatusBadge :status="status(n)" plain /></td>
               <td>
@@ -275,6 +341,23 @@ td.actions { width: 120px; }
 .segments { display: inline-flex; border: 1px solid var(--border-default); border-radius: var(--radius-sm); overflow: hidden; }
 .segments button { font: inherit; padding: 6px var(--space-3); background: var(--bg-surface); border: 0; border-right: 1px solid var(--border-default); color: var(--text-disabled); cursor: not-allowed; }
 .segments button:last-child { border-right: 0; }
+.segments button { color: var(--text-primary); cursor: pointer; }
+.segments button:hover { background: var(--bg-muted); }
+.segments button.on { background: var(--bg-selected); color: var(--text-link); font-weight: var(--font-weight-semibold); }
+.segments button:focus-visible { outline: var(--border-width-focus) solid var(--focus-ring); outline-offset: -2px; }
+/* entity chips and search */
+.ent-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 4px 0 6px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--bg-surface); font-size: var(--font-size-sm); }
+.ent-chip .ico { width: 14px; height: 14px; color: var(--icon-default); }
+.ent-x { display: inline-flex; padding: 2px; border: 0; background: none; color: var(--icon-default); cursor: pointer; border-radius: var(--radius-sm); }
+.ent-x:hover { background: var(--bg-muted); }
+.ent-x svg { width: 12px; height: 12px; }
+.ent-search { position: relative; }
+.ent-search .input { width: 240px; }
+.ent-list { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; min-width: 280px; margin: 0; padding: 4px 0; list-style: none; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md); box-shadow: 0 4px 16px rgb(0 0 0 / 0.16); }
+.ent-list button { display: block; width: 100%; text-align: left; font: inherit; padding: 6px var(--space-3); border: 0; background: none; cursor: pointer; color: var(--text-primary); }
+.ent-list button:hover, .ent-list button:focus-visible { background: var(--bg-muted); }
+.ent-type { margin-left: var(--space-2); }
+.err-text { color: var(--status-error-fg); }
 .form-foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-6); border-top: 1px solid var(--border-subtle); }
 .err { margin: 0 var(--space-6) var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--status-error-border); background: var(--status-error-bg); color: var(--status-error-fg); border-radius: var(--radius-sm); }
 .next { padding: 14px var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: 10px; }

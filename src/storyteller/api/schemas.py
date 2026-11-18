@@ -397,6 +397,28 @@ class NarrativeRow(BaseModel):
     outdated: bool = Field(description="an approved narrative whose cited data changed")
     approved_at: str | None
     approved_by: str | None
+    template_id: str | None = None
+
+
+class TemplateEntity(BaseModel):
+    id: str
+    name: str | None = Field(description="None when the entity is not in the index")
+    type: str | None
+
+
+class NarrativeTemplateOut(BaseModel):
+    """A narrative template from the company profile (narrative_templates.yaml)."""
+
+    id: str
+    name: str
+    audience: str
+    description: str
+    scope: Literal["company", "project", "any"] = Field(description="company: never in a project; project: needs one")
+    topic: str
+    entities: list[TemplateEntity]
+    length: Literal["short", "medium", "long"]
+    guidance: str
+    outline: list[str]
 
 
 class PlanFlag(BaseModel):
@@ -458,6 +480,10 @@ class Narrative(BaseModel):
     approved_by: str | None
     approved_at: str | None
     comments: list[NarrativeComment]
+    template_id: str | None = None
+    entities: list[str] | None = None
+    length: str | None = None
+    language: str | None = None
     outdated: list[str] | None = Field(default=None, description="why the narrative no longer matches the data "
                                                             "(GET /api/narratives/{nid} only)")
 

@@ -301,7 +301,7 @@ frame, formula and evidence cards. "Export › HTML graph" still opens the backe
 | | Finding | Status |
 |---|---|---|
 | Wrong place | The request is a **full page** (breadcrumb "Narratives › New narrative") with the 5-step workflow indicator, a form with a 120 px label column and a "What happens next" side card. The app opens a small dialog over the list. Rebuilt as a page state (`?new=1` still opens it, so links and tests keep working). | ✅ |
-| Missing | Audience as three **option cards** (Customer / Report / auditor / Management with descriptions); Template select; Topic; Entities chips + "Add entity"; Project chip + "Set to none (company level)"; Length (Short / Medium / Long); Language (English). The API takes audience, request text and project only: Template, Entities, Length and Language are shown, disabled, with the hint "not available yet" (data gap, already listed). | 🟡 |
+| Missing | Audience as three **option cards** (Customer / Report / auditor / Management with descriptions); Template select; Topic; Entities chips + "Add entity"; Project chip + "Set to none (company level)"; Length (Short / Medium / Long); Language (English). Template (from `narrative_templates.yaml`), Entities and Length work since the templates work; Language stays English only, as designed. | ✅ |
 | Wrong contents | Footer: Cancel + primary "Create content plan". | ✅ |
 
 ### S5c Narrative · Plan review
@@ -445,8 +445,7 @@ not the design's Category 11 / W-32DF story); values, names and counts on screen
 | S2c | Open as issue | Disabled: no endpoint to create an issue. |
 | S3b | Facts extracted from this passage | From the document detail's facts whose locator matches the cited location; hidden when none match. |
 | S3d | Used by (project traces), Set by | Not shown: no reverse lookup from a fact to traces, no setter on the fact. Origin comes from the fact's rule. |
-| S5a | Template line under the title | The narrative id is shown; narratives have no template. |
-| S5b | Template, Entities, Length | Shown disabled: the request takes audience, text and project only. Language is fixed to English. |
+| S5b | Language | English only, as the design says ("English only for now"): the profile has one language. Templates, entities and length are in the request since the templates work (`narrative_templates.yaml`). |
 | S5c | Rebind / Keep and disclose | Only Remove is offered in a flag box; editing a claim's intent or bindings and saving re-runs the checks. |
 | S6a | Draft v2, "after 1 repair round" | "Draft" with date and word count: the narrative has no version counter or repair count. |
 | S6a | Submit for review | Disabled: no submit endpoint or in-review state; a drafted narrative is shown to approvers as step 4. |

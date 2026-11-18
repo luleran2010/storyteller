@@ -40,7 +40,7 @@ shown disabled, read-only or derived from other endpoints, because the API has n
 - evidence panel: which project traces use a project assumption and who set it
 - documents: project memberships are read per project (one members request per active project)
 - data issues: keeping an issue open with a status such as "needs supplier contact"
-- narratives: templates, entities/length/language in the request, regenerate with instructions, version counter and
+- narratives: languages other than the profile's (requests are English only), regenerate with instructions, version counter and
   repair count, a submit-for-review state and "request changes", comments anchored to a paragraph, a source appendix
   in the PDF export, version diff for outdated narratives; stored narrative citations have no offsets or uncited list
   (uncited numbers are not greyed)

@@ -1,0 +1,132 @@
+"""Narrative templates (frontend plan 3.5, step 1): profile presets for audience, entities, length and scope, and
+their guidance in the content-plan and writing prompts."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from storyteller.llm import FakeLLM
+from storyteller.profile import load_profile
+from storyteller.settings import load_settings
+from storyteller.workspace import Workspace
+from storyteller.writer.narrative import AUDIENCES
+
+SETTINGS = load_settings()
+corpus = pytest.mark.skipif(not SETTINGS.workspace().corpus_path.exists(), reason="wartsilli-corpus not found")
+LOOKUP_PLAN = '{"route": "narrative", "calculations": [], "coverage": []}'
+
+
+def test_profile_templates_load_with_valid_audiences() -> None:
+    p = load_profile(Path("profiles/wartsilli"))
+    assert len(p.narrative_templates) >= 3
+    assert all(t.audience in AUDIENCES for t in p.narrative_templates)
+    assert [t.id for t in p.narrative_templates if t.audience == "customer"] == [
+        "customer_engine_efficiency", "customer_fueleu", "tender_answer"]
+    assert p.narrative_template("ar_cat11").scope == "company"
+
+
+def test_duplicate_template_ids_are_refused(tmp_path) -> None:
+    for f in Path("profiles/wartsilli").glob("*.yaml"):
+        (tmp_path / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "narrative_templates.yaml").write_text(
+        "templates:\n  - {id: a, name: A, audience: customer}\n  - {id: a, name: B, audience: report}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate template ids"):
+        load_profile(tmp_path)
+
+
+@pytest.fixture(scope="module")
+def client(tmp_path_factory):
+    from fastapi.testclient import TestClient
+
+    from storyteller.api import create_app
+
+    s = SETTINGS.model_copy(deep=True)
+    wid = s.default_workspace
+    s.workspaces[wid] = s.workspaces[wid].model_copy(update={"data_dir": tmp_path_factory.mktemp("wst")})
+    ws = Workspace(settings=s, llm=FakeLLM())
+    ws.ingest()
+    c = TestClient(create_app(ws))
+    c.ws = ws
+    assert c.post("/api/auth/login", json={"user": "anna", "password": "demo"}).status_code == 200
+    return c
+
+
+@pytest.mark.corpus
+@corpus
+def test_templates_are_listed_per_audience_with_entity_names(client) -> None:
+    every = client.get("/api/narrative-templates").json()
+    assert all(e["name"] for t in every for e in t["entities"]), "every template entity exists in the index"
+    customer = client.get("/api/narrative-templates", params={"audience": "customer"}).json()
+    assert [t["name"] for t in customer] == ["Customer statement on engine efficiency", "Customer FuelEU balance",
+                                             "Tender answer"]
+    assert customer[0]["entities"] == [{"id": "W-32DF", "name": "W-32DF", "type": "product"}]
+    assert customer[1]["entities"][0]["name"] == "NordShip AS"
+    assert customer[2]["scope"] == "project" and customer[0]["length"] == "short"
+
+
+@pytest.mark.corpus
+@corpus
+def test_create_applies_template_defaults_and_rules(client) -> None:
+    def create(**body):
+        return client.post("/api/narratives", json={"request": "Statement", **body})
+
+    n = create(template="customer_engine_efficiency").json()
+    assert (n["audience"], n["entities"], n["length"], n["language"], n["template_id"]) == (
+        "customer", ["W-32DF"], "short", "en", "customer_engine_efficiency")
+    row = next(r for r in client.get("/api/narratives").json() if r["id"] == n["id"])
+    assert row["template_id"] == "customer_engine_efficiency"
+    # explicit fields win over the template's
+    n = create(template="customer_engine_efficiency", entities=["W-38", "K1"], length="long").json()
+    assert (n["entities"], n["length"]) == (["W-38", "K1"], "long")
+    n = create(template="customer_engine_efficiency", entities=[]).json()
+    assert n["entities"] == []
+    # a request without a template
+    n = create(audience="management", entities=["F1"]).json()
+    assert (n["template_id"], n["entities"], n["length"]) == (None, ["F1"], "medium")
+
+    refused = {
+        "always company level": create(template="ar_cat11", project="T1"),
+        "needs a project": create(template="tender_answer"),
+        "is for the report audience": create(template="ar_cat11", audience="customer"),
+        "unknown entities: W-99": create(entities=["W-99"]),
+        "only en is supported": create(language="de"),
+        "unknown template": create(template="nope"),
+    }
+    for message, r in refused.items():
+        assert r.status_code == 422 and message in r.json()["detail"], (message, r.json())
+    assert create(length="huge").status_code == 422
+    assert create(template="ar_cat11").status_code == 200
+    assert create(template="tender_answer", project="T1").status_code == 200
+
+
+@pytest.mark.corpus
+@corpus
+def test_template_guidance_length_and_entities_reach_the_prompts(client) -> None:
+    ws = client.ws
+    ns = ws.narratives
+    # the request text does not name the engine: the template's entity brings its facts into the book
+    n = ns.create("Customer statement on fuel efficiency", None, None, "anna", template="customer_engine_efficiency")
+    ws._llm = FakeLLM([LOOKUP_PLAN, ('{"claims": [{"id": "c1", "kind": "value", "bindings": ["F1"], '
+                                     '"intent": "test-bed SFOC"}]}')])
+    n = ns.plan(n["id"])
+    assert any("W-32DF" in m for m in n["book"])
+    prompt = next(m[-1]["content"] for m in ws.llm.calls if "You plan a short text" in m[-1]["content"])
+    assert "a content plan of 2 to 3 claims" in prompt and "Length: about 150 words" in prompt
+    assert "Entities the text is about: W-32DF (product)" in prompt
+    assert "Template: Customer statement on engine efficiency" in prompt
+    assert "- Measured specific fuel consumption, with its load point" in prompt
+
+    ws._llm = FakeLLM(["The W-32DF reaches {{F1}} on the test bed."])
+    ns.draft(n["id"])
+    prompt = ws.llm.calls[0][-1]["content"]
+    assert "Length: about 150 words" in prompt and "Template: Customer statement on engine efficiency" in prompt
+    assert prompt.index("Template:") < prompt.index("Rules:")
+
+    # without a template: medium length, no template block, entities detected from the request
+    n = ns.create("Scope 1 paragraph", "report", None, "anna")
+    ws._llm = FakeLLM([LOOKUP_PLAN, '{"claims": []}'])
+    ns.plan(n["id"])
+    prompt = next(m[-1]["content"] for m in ws.llm.calls if "You plan a short text" in m[-1]["content"])
+    assert "3 to 6 claims" in prompt and "Template:" not in prompt and "(detected from the request)" in prompt

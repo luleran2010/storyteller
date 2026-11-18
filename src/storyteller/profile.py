@@ -93,6 +93,21 @@ class ProjectDef(BaseModel):
         return cls.model_validate({**raw, "rules": rules})
 
 
+class NarrativeTemplate(BaseModel):
+    """A narrative template (narrative_templates.yaml): preset request fields and writing guidance (plan 3.5)."""
+
+    id: str
+    name: str
+    audience: str                                     # customer | report | management (checked by the writer)
+    description: str = ""
+    scope: Literal["company", "project", "any"] = "any"   # company: never in a project; project: needs one
+    topic: str = ""                                   # pre-fills the request's topic
+    entities: list[str] = []                          # entity ids the text is about
+    length: Literal["short", "medium", "long"] = "medium"
+    guidance: str = ""                                # added to the plan and writing prompts
+    outline: list[str] = []                           # what the content plan should cover, in order
+
+
 class Profile(BaseModel):
     id: str
     company: str
@@ -107,6 +122,7 @@ class Profile(BaseModel):
     source_rules: dict[str, dict[str, Any]] = Field(default_factory=dict)
     calc_modules: dict[str, dict[str, Any]] = Field(default_factory=dict)
     plausibility: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    narrative_templates: list[NarrativeTemplate] = []
 
     def doc_type(self, id: str) -> DocType:
         for t in self.doc_types:
@@ -118,6 +134,12 @@ class Profile(BaseModel):
         for p in self.projects:
             if p.id == id:
                 return p
+        raise KeyError(id)
+
+    def narrative_template(self, id: str) -> NarrativeTemplate:
+        for t in self.narrative_templates:
+            if t.id == id:
+                return t
         raise KeyError(id)
 
 
@@ -147,7 +169,11 @@ def load_profile(root: Path) -> Profile:
     rules = _yaml(root / "source_rules.yaml") or {}
     calc = _yaml(root / "calc_modules.yaml") or {}
     plaus = _yaml(root / "plausibility.yaml") or {}
+    templates = (_yaml(root / "narrative_templates.yaml") or {}).get("templates", [])
+    ids = [t["id"] for t in templates]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"narrative_templates.yaml: duplicate template ids in {ids}")
     return Profile.model_validate(
         {**base, "root": root, "doc_types": types, "entities": ents, "projects": projects, "source_rules": rules,
-         "calc_modules": calc, "plausibility": plaus}
+         "calc_modules": calc, "plausibility": plaus, "narrative_templates": templates}
     )

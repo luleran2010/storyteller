@@ -58,5 +58,6 @@ export type PlanFlag = Schemas['PlanFlag']
 export type NarrativeCitation = Schemas['NarrativeCitation']
 export type NarrativeRow = Schemas['NarrativeRow']
 export type Narrative = Schemas['Narrative']
+export type NarrativeTemplate = Schemas['NarrativeTemplateOut']
 /** One server-sent event of POST /api/narratives/{nid}/draft. */
 export type NarrativeDraftEvent = Schemas['NarrativeDraftEvent']

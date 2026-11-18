@@ -46,7 +46,7 @@ await call('POST', '/api/auth/login', { user: 'anna', password: 'demo' })
 
 const STATIC = [
   '/api/profile', '/api/projects', '/api/overview', '/api/claims', '/api/models',
-  '/api/documents', '/api/calcs', '/api/issues', '/api/narratives', '/api/entities',
+  '/api/documents', '/api/calcs', '/api/issues', '/api/narratives', '/api/entities', '/api/narrative-templates',
 ]
 const projects = await record('/api/projects')
 for (const p of STATIC) await record(p)

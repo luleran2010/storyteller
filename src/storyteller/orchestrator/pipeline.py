@@ -70,9 +70,11 @@ class Gathered:
 
 
 def gather(ws: Workspace, text: str, *, project: str | None = None, detect_project: bool = True, top_k: int = 8,
-           run: str = "interactive") -> Gathered:
-    """Evidence for a question or narrative request: retrieval, a plan, resolved facts and tool results."""
-    result = ws.retriever.search(text, top_k=top_k, project=project, detect_project=detect_project)
+           run: str = "interactive", entities: list[str] | None = None) -> Gathered:
+    """Evidence for a question or narrative request: retrieval, a plan, resolved facts and tool results.
+    ``entities`` are added to the entities found in the text (a narrative request names them explicitly)."""
+    result = ws.retriever.search(text, top_k=top_k, project=project, detect_project=detect_project,
+                                 extra_entities=entities)
     plan = make_plan(ws, text, result.entities)
     tools: list[ToolResult] = []
     rf = resolved_facts(ws, result.entities, result.project)

@@ -33,6 +33,8 @@ if TYPE_CHECKING:
 
 AUDIENCES = {"customer": "Customer", "report": "Annual report / auditor", "management": "Management"}
 KINDS = ("value", "comparison", "change", "trend", "share")
+# length -> (target words, number of claims in the content plan)
+LENGTHS = {"short": (150, "2 to 3"), "medium": (300, "3 to 6"), "long": (600, "5 to 10")}
 
 NARRATIVES_SCHEMA = """
 CREATE TABLE IF NOT EXISTS narratives (
@@ -40,12 +42,17 @@ CREATE TABLE IF NOT EXISTS narratives (
   status TEXT NOT NULL,                 -- created | planned | drafted | approved
   plan_json TEXT, plan_flags_json TEXT, book_json TEXT, text TEXT, consistency_json TEXT,
   citations_json TEXT, traces_json TEXT, removed_json TEXT, overrides_json TEXT NOT NULL DEFAULT '[]',
-  created_by TEXT, created_at TEXT, updated_at TEXT, approved_by TEXT, approved_at TEXT
+  created_by TEXT, created_at TEXT, updated_at TEXT, approved_by TEXT, approved_at TEXT,
+  template_id TEXT, entities_json TEXT, length TEXT, language TEXT
 );
 CREATE TABLE IF NOT EXISTS narrative_comments (
   id INTEGER PRIMARY KEY, narrative_id TEXT NOT NULL, user TEXT NOT NULL, at TEXT NOT NULL, text TEXT NOT NULL
 );
 """
+
+
+# columns added after the first release (CREATE TABLE IF NOT EXISTS does not add them to older databases)
+NARRATIVES_COLUMNS = {"template_id": "TEXT", "entities_json": "TEXT", "length": "TEXT", "language": "TEXT"}
 
 
 class PlannedClaim(BaseModel):
@@ -82,7 +89,8 @@ class NarrativeService:
         if row is None:
             raise KeyError(nid)
         d = dict(row)
-        for k in ("plan", "plan_flags", "book", "consistency", "citations", "traces", "removed", "overrides"):
+        for k in ("plan", "plan_flags", "book", "consistency", "citations", "traces", "removed", "overrides",
+                  "entities"):
             raw = d.pop(f"{k}_json", None)
             d[k] = json.loads(raw) if raw else None
         d["comments"] = [dict(r) for r in self.con.execute(
@@ -90,7 +98,7 @@ class NarrativeService:
         return d
 
     def list(self, project: str | None = None) -> list[dict]:
-        q, args = "SELECT id, request, audience, project_id, status, updated_at FROM narratives", []
+        q, args = "SELECT id, request, audience, project_id, status, updated_at, template_id FROM narratives", []
         if project:
             q, args = q + " WHERE project_id=?", [project]
         return [dict(r) for r in self.con.execute(q + " ORDER BY updated_at DESC", args)]
@@ -104,16 +112,43 @@ class NarrativeService:
             self.con.execute(f"UPDATE narratives SET {', '.join(f'{c}=?' for c in cols)} WHERE id=?",
                              [*cols.values(), nid])
 
-    def create(self, request: str, audience: str = "customer", project: str | None = None,
-               user: str = "system") -> dict:
+    def create(self, request: str, audience: str | None = None, project: str | None = None,
+               user: str = "system", *, template: str | None = None, entities: list[str] | None = None,
+               length: str | None = None, language: str | None = None) -> dict:
+        """A new request. A template presets audience, entities and length and may fix the scope (plan 3.5)."""
+        tpl = None
+        if template:
+            try:
+                tpl = self.ws.profile.narrative_template(template)
+            except KeyError:
+                raise ValueError(f"unknown template {template}") from None
+        audience = audience or (tpl.audience if tpl else "customer")
         if audience not in AUDIENCES:
             raise ValueError(f"audience must be one of {sorted(AUDIENCES)}")
+        if tpl and tpl.audience != audience:
+            raise ValueError(f"template '{tpl.name}' is for the {tpl.audience} audience, not {audience}")
+        if tpl and tpl.scope == "company" and project:
+            raise ValueError(f"template '{tpl.name}' is always company level: set the project to none")
+        if tpl and tpl.scope == "project" and not project:
+            raise ValueError(f"template '{tpl.name}' needs a project")
+        entities = list(dict.fromkeys(tpl.entities if entities is None and tpl else entities or []))
+        unknown = [e for e in entities if e not in self.ws.entity_index.entities]
+        if unknown:
+            raise ValueError(f"unknown entities: {', '.join(unknown)}")
+        length = length or (tpl.length if tpl else "medium")
+        if length not in LENGTHS:
+            raise ValueError(f"length must be one of {list(LENGTHS)}")
+        language = language or self.ws.profile.language
+        if language != self.ws.profile.language:
+            raise ValueError(f"only {self.ws.profile.language} is supported for now")
         nid = uuid.uuid4().hex[:12]
         t = now()
         with self.con:
             self.con.execute("INSERT INTO narratives(id, request, audience, project_id, status, created_by, "
-                             "created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
-                             (nid, request, audience, project, "created", user, t, t))
+                             "created_at, updated_at, template_id, entities_json, length, language) "
+                             "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                             (nid, request, audience, project, "created", user, t, t, tpl.id if tpl else None,
+                              json.dumps(entities), length, language))
         if project:
             self._member(project, nid)
         return self.get(nid)
@@ -134,6 +169,30 @@ class NarrativeService:
                 continue
         return _Ctx(book, resolver, ClaimGuard(self.ws.entity_index), Lexicon.load(self.ws.profile.root))
 
+    def _request_text(self, n: dict) -> dict[str, str]:
+        """Template guidance, length and entities for the prompts (empty when the request has none)."""
+        words, claims = LENGTHS[n.get("length") or "medium"]
+        tpl_text = ""
+        if n.get("template_id"):
+            try:
+                tpl = self.ws.profile.narrative_template(n["template_id"])
+            except KeyError:
+                tpl = None      # removed from the profile since: write without it
+            if tpl:
+                lines = [f"Template: {tpl.name} (the rules below take precedence over this guidance)"]
+                if tpl.guidance:
+                    lines.append(tpl.guidance.strip())
+                if tpl.outline:
+                    lines.append("Cover, in this order where the fact references allow:")
+                    lines += [f"- {o}" for o in tpl.outline]
+                tpl_text = "\n" + "\n".join(lines) + "\n"
+        names = []
+        for eid in n.get("entities") or []:
+            e = self.ws.entity_index.entities.get(eid)
+            names.append(f"{e.name or e.id} ({e.type})" if e else eid)
+        return {"template": tpl_text, "words": str(words), "claim_count": claims,
+                "entities": ", ".join(names) or "(detected from the request)"}
+
     @staticmethod
     def _claims_text(guard: ClaimGuard) -> str:
         return "\n".join(f"- {cid}: \"{text}\" (basis: {basis})" for cid, text, basis in guard.approved()) or "(none)"
@@ -144,7 +203,7 @@ class NarrativeService:
 
         n = self.get(nid)
         g = gather(self.ws, n["request"], project=n["project_id"], detect_project=n["project_id"] is None,
-                   run=f"narrative:{nid}")
+                   run=f"narrative:{nid}", entities=n["entities"] or None)
         book, resolver = build_book(self.ws, g.result.entities, g.result.project, g.runs)
         ctx = _Ctx(book, resolver, ClaimGuard(self.ws.entity_index), Lexicon.load(self.ws.profile.root))
         issues = [i["summary"] for e in g.result.entities for i in issues_for(self.ws.catalog, entity=e)]
@@ -157,6 +216,7 @@ class NarrativeService:
             audience=load_prompt(f"narrative_{n['audience']}.md").template.strip(),
             facts=book.lines() or "(none)", claims=self._claims_text(ctx.guard),
             issues="\n".join(f"- {i}" for i in issues) or "(none)", evidence=format_evidence(g.result.hits[:5]),
+            **self._request_text(n),
         )
         try:
             plan = chat_json(self.ws.llm, [{"role": "user", "content": prompt}], schema)
@@ -230,7 +290,8 @@ class NarrativeService:
             for c in n["plan"])
         base = {"company": self.ws.profile.company, "request": n["request"], "audience_name": AUDIENCES[n["audience"]],
                     "audience": load_prompt(f"narrative_{n['audience']}.md").template.strip(), "plan": plan_text,
-                    "facts": ctx.book.lines() or "(none)", "claims": self._claims_text(ctx.guard)}
+                    "facts": ctx.book.lines() or "(none)", "claims": self._claims_text(ctx.guard),
+                    **self._request_text(n)}
         best = None
         repair = ""
         for round_no in range(2):

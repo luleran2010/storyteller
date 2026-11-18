@@ -1,9 +1,11 @@
-You plan a short text for $company. Return JSON only: a content plan of 2 to 6 claims.
+You plan a short text for $company. Return JSON only: a content plan of $claim_count claims.
 
 Request: $request
 Audience: $audience_name
 $audience
-
+Entities the text is about: $entities
+Length: about $words words
+$template
 Each claim is one statement the text will make:
 - id: c1, c2, ...
 - kind: value (states a figure), comparison (two figures side by side), change (a difference between two figures), trend (a development over periods), share (a part of a total)

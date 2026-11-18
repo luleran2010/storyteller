@@ -14,7 +14,7 @@ import json
 import secrets
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 import yaml
@@ -46,6 +46,7 @@ from storyteller.api.schemas import (
     Narrative,
     NarrativeDraftEvent,
     NarrativeRow,
+    NarrativeTemplateOut,
     Ok,
     OverrideResult,
     Overview,
@@ -108,8 +109,14 @@ class CalcRunRequest(BaseModel):
 
 class NarrativeCreate(BaseModel):
     request: str
-    audience: str = "customer"
+    audience: str | None = Field(default=None, description="customer | report | management; default: the "
+                                                           "template's audience, else customer")
     project: str | None = None
+    template: str | None = Field(default=None, description="a template id from GET /api/narrative-templates")
+    entities: list[str] | None = Field(default=None, description="entity ids; default: the template's entities")
+    length: Literal["short", "medium", "long"] | None = Field(default=None, description="default: the template's "
+                                                                                       "length, else medium")
+    language: str | None = Field(default=None, description="only the profile's language for now")
 
 
 class PlanUpdate(BaseModel):
@@ -736,11 +743,20 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                         "approved_at": n["approved_at"], "approved_by": n["approved_by"]})
         return out
 
+    @app.get("/api/narrative-templates")
+    def narrative_templates(audience: str | None = None, user: dict = Depends(me)) -> list[NarrativeTemplateOut]:
+        """Templates from the company profile (narrative_templates.yaml), with entity names."""
+        index = ws.entity_index.entities
+        return [{**t.model_dump(), "entities": [{"id": e, "name": index[e].name if e in index else None,
+                                                 "type": index[e].type if e in index else None} for e in t.entities]}
+                for t in ws.profile.narrative_templates if not audience or t.audience == audience]
+
     @app.post("/api/narratives")
     def narrative_create(req: NarrativeCreate, user: dict = Depends(me)) -> Narrative:
         allow(user, "narrative")
         try:
-            return ns.create(req.request, req.audience, req.project, user["id"])
+            return ns.create(req.request, req.audience, req.project, user["id"], template=req.template,
+                             entities=req.entities, length=req.length, language=req.language)
         except ValueError as e:
             raise HTTPException(422, str(e)) from None
 
