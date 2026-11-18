@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -19,6 +20,20 @@ from storyteller.store.traces import TraceStore, value_hash
 from storyteller.tracecalc import CalcStep, Qualifiers, Trace
 
 ABSENT = "absent"
+
+
+def _same_number(a: str, b: str) -> bool:
+    try:
+        return Decimal(a) == Decimal(b)
+    except (ArithmeticError, ValueError):
+        return False
+
+
+def _plain(v: Any) -> str:
+    """An input value as text, as the value hash sees it (Decimal exactly as stored, so '64.0' and '64' differ)."""
+    if isinstance(v, (Decimal, str)):
+        return str(v)[:2000]
+    return json.dumps(v, default=str)[:2000]
 
 @dataclass
 class CalcRun:
@@ -191,11 +206,92 @@ class CalcRunner:
             trace, module=module_id, module_version=module_version, inputs_hash=inputs_hash, headline=headline,
             params=params, scenario=scenario, project=project, run=run,
             inputs=[(k, s.project, s.evidence[0].source if s.evidence else "",
-                     value_hash(s.value, s.unit, [e.source for e in s.evidence])) for k, s in used]
+                     value_hash(s.value, s.unit, [e.source for e in s.evidence]), _plain(s.value), s.unit,
+                     sorted({e.source for e in s.evidence})) for k, s in used]
                    + [(b, None, "", ABSENT) for b in absent],
         )
         self._derive_membership(trace, project)
         return CalcRun(trace_id, module_id, params, trace, headline, False, project, scenario)
+
+    def changed_inputs(self, trace_id: str, label=None) -> list[dict]:
+        """The inputs of a stored trace that resolve differently now: what the trace used, what the facts give now,
+        and what differs (value, unit, sources, project; added: an optional input that had no value now has one;
+        removed: no value any more; changed: the previous value was not recorded, for traces stored before inputs
+        kept their value). ``label(fact_key) -> str`` names the input."""
+        row = self.traces.get_row(trace_id)
+        if row is None:
+            raise KeyError(trace_id)
+        project, out = row["project_id"], []
+        steps = json.loads(self.traces.load(trace_id).to_json()).get("steps", {})
+
+        def step_for(key: str, name: str, evidence: set[tuple[str, str]], sources: set[str], value: str | None
+                     ) -> tuple[str, dict] | tuple[None, None]:
+            """The trace step that used the input: an input step with the source and location the input has now,
+            else with a source and the value it had when the trace ran, else (stored before inputs kept their value)
+            the input steps from its source. Several candidates (one table row feeds several steps) are told apart
+            by the step's id and label against the input's attribute and label; a tie is not guessed."""
+            inputs = [(sid, st) for sid, st in steps.items() if st.get("kind") in ("input", "factor", "constant")]
+
+            def srcs(st: dict) -> list[tuple[str, str]]:
+                return [(e.get("source"), e.get("locator")) for e in st.get("evidence") or []]
+
+            attr = key.split("|")[0].split("@")[0].rsplit(".", 1)[-1].lower()
+            words = set(re.findall(r"[a-z]{4,}", f"{name} {attr}".lower()))
+
+            def score(c: tuple[str, dict]) -> tuple[int, int]:
+                sid, st = c
+                label = set(re.findall(r"[a-z]{4,}", f"{st.get('label') or ''} {sid}".lower()))
+                return (sid.rsplit(".", 1)[-1].split("@")[0].lower() == attr, len(words & label))
+
+            for found in (
+                    [(sid, st) for sid, st in inputs if any(x in evidence for x in srcs(st))],
+                    [(sid, st) for sid, st in inputs if value is not None and str(st.get("value")) == value
+                     and any(src in sources for src, _ in srcs(st))],
+                    [(sid, st) for sid, st in inputs if value is None and any(src in sources for src, _ in srcs(st))]):
+                if len(found) == 1:
+                    return found[0]
+                if found:
+                    ranked = sorted(found, key=score, reverse=True)
+                    if score(ranked[0]) > (0, 0) and (len(ranked) == 1 or score(ranked[0]) != score(ranked[1])):
+                        return ranked[0]
+                    return None, None
+            return None, None
+
+        for i in self.traces.inputs_of(trace_id):
+            if self.current_hash(i["fact_key"], project) == i["value_hash"]:
+                continue
+            key, _, filt = i["fact_key"].partition("|")
+            where = dict(kv.split("=", 1) for kv in filt.split(",") if kv) if filt else {}
+            r = None if "*" in key else self.facts.get(key, where, project)
+            now = None if r is None else {"value": _plain(r.value), "unit": r.unit, "project": r.project,
+                                          "sources": sorted({e.source for e in r.evidence})}
+            was_absent = i["value_hash"] == ABSENT
+            sid, st = step_for(i["fact_key"], label(key) if label else key,
+                               {(e.source, e.locator) for e in r.evidence} if r is not None else set(),
+                               set(json.loads(i["sources_json"] or "[]")) | ({i["evidence_source"]} - {""}), i["value"])
+            before = None if was_absent or i["value"] is None else {
+                "value": i["value"], "unit": i["unit"], "project": i["fact_project_id"],
+                "sources": json.loads(i["sources_json"] or "[]")}
+            recorded = was_absent or i["value"] is not None
+            if before is None and not was_absent and st is not None:
+                # stored before inputs kept their value: the step that used it still shows what it was
+                before = {"value": str(st.get("value")), "unit": st.get("unit"), "project": i["fact_project_id"],
+                          "sources": sorted({e.get("source") for e in st.get("evidence") or []})}
+                recorded = True
+            if was_absent:
+                what = "added"
+            elif now is None and "*" not in key:
+                what = "removed"
+            elif before is None or now is None:
+                what = "changed"
+            else:
+                what = next((k for k in ("value", "unit", "project", "sources") if before[k] != now[k]), "changed")
+                if what == "value" and _same_number(before["value"], now["value"]):
+                    what = "precision"      # the same number, stored with a different number of decimals
+            out.append({"fact_key": i["fact_key"], "label": label(key) if label else key, "what": what,
+                        "before": before, "before_recorded": recorded, "now": now, "step": sid,
+                        "used": sid is not None})
+        return out
 
     def current_hash(self, fact_key: str, project: str | None) -> str:
         """Hash of the value a binding resolves to now; ABSENT when there is none."""

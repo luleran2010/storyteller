@@ -490,6 +490,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/calcs/stale-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stale Summary
+         * @description What changed since the stale traces of a project (or of all scopes) ran, grouped by input.
+         */
+        get: operations["stale_summary_api_calcs_stale_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/calcs/{trace_id}": {
         parameters: {
             query?: never;
@@ -1046,6 +1066,36 @@ export interface components {
             created_at: string;
             /** Reused */
             reused: boolean;
+        };
+        /**
+         * ChangedInput
+         * @description An input of a stale trace that resolves differently now.
+         */
+        ChangedInput: {
+            /** Fact Key */
+            fact_key: string;
+            /** Label */
+            label: string;
+            /**
+             * What
+             * @description what differs; precision: the same number with other decimals; added: an optional input that had no value; removed: no value any more; changed: the previous value was not recorded
+             * @enum {string}
+             */
+            what: "value" | "precision" | "unit" | "project" | "sources" | "added" | "removed" | "changed";
+            before: components["schemas"]["InputValue"] | null;
+            /** Before Recorded */
+            before_recorded: boolean;
+            now: components["schemas"]["InputValue"] | null;
+            /**
+             * Step
+             * @description the trace step that used the input, if one did
+             */
+            step: string | null;
+            /**
+             * Used
+             * @description false when no step of this result used the input (it was bound but not needed)
+             */
+            used: boolean;
         };
         /**
          * ChatEvent
@@ -1870,6 +1920,20 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** InputValue */
+        InputValue: {
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string | null;
+            /**
+             * Project
+             * @description the project whose assumption it was; None = company level
+             */
+            project: string | null;
+            /** Sources */
+            sources: string[];
+        };
         /** Issue */
         Issue: {
             /** Id */
@@ -2545,6 +2609,33 @@ export interface components {
              */
             notes: string[];
         };
+        /** StaleChange */
+        StaleChange: {
+            /** Fact Key */
+            fact_key: string;
+            /** Label */
+            label: string;
+            /** What */
+            what: string;
+            before: components["schemas"]["InputValue"] | null;
+            now: components["schemas"]["InputValue"] | null;
+            /**
+             * Scope
+             * @description whether the changed value is a project assumption
+             * @enum {string}
+             */
+            scope: "project" | "company";
+            /**
+             * Traces
+             * @description stale traces that use this input
+             */
+            traces: number;
+            /**
+             * Used
+             * @description of those, traces whose steps actually use it
+             */
+            used: number;
+        };
         /** StaleResult */
         StaleResult: {
             /**
@@ -2552,6 +2643,26 @@ export interface components {
              * @description traces marked stale by the change
              */
             stale: string[];
+        };
+        /**
+         * StaleSummary
+         * @description Why the stale traces of a scope are stale: the inputs that changed since they ran.
+         */
+        StaleSummary: {
+            /** Stale */
+            stale: number;
+            /** Changes */
+            changes: components["schemas"]["StaleChange"][];
+            /**
+             * Unchanged
+             * @description stale traces whose inputs all match again (a change was undone): recomputing marks them current
+             */
+            unchanged: number;
+            /**
+             * Company Stale
+             * @description company-level stale traces that use one of the changed company values
+             */
+            company_stale: number;
         };
         /** StepDependency */
         StepDependency: {
@@ -2666,6 +2777,12 @@ export interface components {
             };
             /** Inputs */
             inputs: components["schemas"]["CalcInput"][];
+            /**
+             * Changed Inputs
+             * @description stale traces: the inputs that changed; empty for a stale trace means none differs now
+             * @default []
+             */
+            changed_inputs: components["schemas"]["ChangedInput"][];
         };
         /** TraceRow */
         TraceRow: {
@@ -3726,6 +3843,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Comparison"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stale_summary_api_calcs_stale_summary_get: {
+        parameters: {
+            query?: {
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaleSummary"];
                 };
             };
             /** @description Validation Error */

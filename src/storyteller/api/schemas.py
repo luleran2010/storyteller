@@ -308,9 +308,54 @@ class CalcInput(BaseModel):
     value_hash: str | None
 
 
+class InputValue(BaseModel):
+    value: str
+    unit: str | None
+    project: str | None = Field(description="the project whose assumption it was; None = company level")
+    sources: list[str]
+
+
+class ChangedInput(BaseModel):
+    """An input of a stale trace that resolves differently now."""
+
+    fact_key: str
+    label: str
+    what: Literal["value", "precision", "unit", "project", "sources", "added", "removed", "changed"] = Field(
+        description="what differs; precision: the same number with other decimals; added: an optional input that "
+                    "had no value; removed: no value any more; changed: the previous value was not recorded")
+    before: InputValue | None
+    before_recorded: bool
+    now: InputValue | None
+    step: str | None = Field(description="the trace step that used the input, if one did")
+    used: bool = Field(description="false when no step of this result used the input (it was bound but not needed)")
+
+
 class TraceDetail(TraceRow):
     trace: dict[str, Any] = Field(description="the stored trace (tracecalc Trace as JSON)")
     inputs: list[CalcInput]
+    changed_inputs: list[ChangedInput] = Field(default=[], description="stale traces: the inputs that changed; empty "
+                                                                        "for a stale trace means none differs now")
+
+
+class StaleChange(BaseModel):
+    fact_key: str
+    label: str
+    what: str
+    before: InputValue | None
+    now: InputValue | None
+    scope: Literal["project", "company"] = Field(description="whether the changed value is a project assumption")
+    traces: int = Field(description="stale traces that use this input")
+    used: int = Field(description="of those, traces whose steps actually use it")
+
+
+class StaleSummary(BaseModel):
+    """Why the stale traces of a scope are stale: the inputs that changed since they ran."""
+
+    stale: int
+    changes: list[StaleChange]
+    unchanged: int = Field(description="stale traces whose inputs all match again (a change was undone): "
+                                       "recomputing marks them current")
+    company_stale: int = Field(description="company-level stale traces that use one of the changed company values")
 
 
 class CalcRunResult(TraceRow):

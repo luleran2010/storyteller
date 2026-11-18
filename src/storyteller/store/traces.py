@@ -36,9 +36,12 @@ CREATE TABLE IF NOT EXISTS calc_results (
 );
 CREATE TABLE IF NOT EXISTS calc_inputs (
   trace_id TEXT, fact_key TEXT, fact_project_id TEXT, evidence_source TEXT, value_hash TEXT,
+  value TEXT, unit TEXT, sources_json TEXT,   -- what the input was when the trace ran (shown when it goes stale)
   PRIMARY KEY (trace_id, fact_key)
 );
 """
+# columns added after the first release (traces stored before them have only the hash: "previous value not recorded")
+CALC_INPUTS_COLUMNS = {"value": "TEXT", "unit": "TEXT", "sources_json": "TEXT"}
 
 
 def value_hash(value, unit, sources) -> str:
@@ -61,7 +64,8 @@ class TraceStore:
 
     def save(self, trace: Trace, *, module: str, module_version: str, inputs_hash: str, headline: dict,
              params: dict, scenario: str, project: str | None, run: str,
-             inputs: list[tuple[str, str | None, str, str]]) -> None:
+             inputs: list[tuple]) -> None:
+        """``inputs``: (fact_key, fact project, first evidence source, value hash[, value, unit, sources])."""
         assert trace.id
         self.dir.mkdir(parents=True, exist_ok=True)
         trace_file(self.dir, trace.id).write_text(trace.to_json(), encoding="utf-8")
@@ -76,8 +80,11 @@ class TraceStore:
                  json.dumps({k: {"id": s.id, "value": str(s.value), "unit": s.unit} for k, s in headline.items()})),
             )
             self.con.execute("DELETE FROM calc_inputs WHERE trace_id=?", (trace.id,))
-            self.con.executemany("INSERT OR REPLACE INTO calc_inputs VALUES (?,?,?,?,?)",
-                                 [(trace.id, k, p, src, h) for k, p, src, h in inputs])
+            self.con.executemany(
+                "INSERT OR REPLACE INTO calc_inputs(trace_id, fact_key, fact_project_id, evidence_source, value_hash, "
+                "value, unit, sources_json) VALUES (?,?,?,?,?,?,?,?)",
+                [(trace.id, *i[:4], *(i[4:6] if len(i) > 4 else (None, None)),
+                  json.dumps(i[6]) if len(i) > 6 and i[6] is not None else None) for i in inputs])
 
     def list(self, *, module: str | None = None, status: str | None = None, scenario: str | None = None,
              project: str | None | bool = False) -> list[sqlite3.Row]:

@@ -7,7 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { FilePenLine, Briefcase, FileText, Layers, Calculator, MessageSquare, AlertCircle, Hash, Trash2, ShieldCheck, Plus, User, XCircle, Link2 } from 'lucide-vue-next'
 import { api, get, post } from '@/api/client'
-import type { Document, EvidenceFact, Member, NarrativeRow, ProjectDetail, TraceDetail, TraceRow } from '@/api/types'
+import type { Document, EvidenceFact, Member, NarrativeRow, ProjectDetail, StaleSummary, TraceDetail, TraceRow } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useEvidence } from '@/composables/useEvidence'
 import { useSession } from '@/stores/session'
@@ -20,6 +20,7 @@ import AuditButton from '@/components/AuditButton.vue'
 import QueryState from '@/components/QueryState.vue'
 import DataHealth from '@/components/DataHealth.vue'
 import Banner from '@/components/Banner.vue'
+import ChangedInputs from '@/components/ChangedInputs.vue'
 import { useProjects } from '@/composables/useScope'
 import EntityChip from '@/components/EntityChip.vue'
 import { t } from '@/strings'
@@ -44,6 +45,14 @@ const def = computed(() => (p.value?.definition ?? {}) as { description?: string
 // -- summary ------------------------------------------------------------------------------------------------------
 const traces = useQuery({ queryKey: computed(() => ['calcs', { project: id.value }]), queryFn: () => get<TraceRow[]>('/calcs', { project: id.value }) })
 const staleTraces = computed(() => (traces.data.value ?? []).filter(r => r.status === 'stale'))
+// why they are stale: the inputs that changed since they ran, summed up over the project's stale traces
+const staleSummary = useQuery({
+  queryKey: computed(() => ['calcs', 'stale-summary', id.value, staleTraces.value.length]),
+  enabled: computed(() => staleTraces.value.length > 0),
+  queryFn: () => get<StaleSummary>('/calcs/stale-summary', { project: id.value }),
+})
+const staleChanges = computed(() => staleSummary.data.value?.changes ?? [])
+const showStale = ref(false)
 
 // -- members ------------------------------------------------------------------------------------------------------
 const members = useQuery({ queryKey: computed(() => ['members', id.value, 'all']), queryFn: () => get<Member[]>(`/projects/${id.value}/members`), enabled: computed(() => tab.value === 'members' || tab.value === 'rules') })
@@ -280,8 +289,17 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
 
         <Banner v-if="staleTraces.length && (tab === 'summary' || tab === 'assumptions')" type="stale" data-testid="project-stale"
           :action="recomputing ? 'Recomputing…' : 'Recompute now'" :action-disabled="recomputing || !session.can('calc')" @action="recompute">
-          {{ staleTraces.length }} project trace{{ staleTraces.length === 1 ? ' is' : 's are' }} stale since an input changed. Company-level calculations are not affected.
+          {{ staleTraces.length }} project trace{{ staleTraces.length === 1 ? ' is' : 's are' }} stale<template v-if="staleChanges.length">
+            since {{ staleChanges.length === 1 ? 'an input' : 'inputs' }} changed: {{ staleChanges.slice(0, 2).map(c => c.label).join(', ') }}{{ staleChanges.length > 2 ? ` and ${staleChanges.length - 2} more` : '' }}.
+            <template v-if="staleChanges.every(c => c.scope === 'project')">Company-level calculations are not affected.</template>
+            <template v-else>{{ staleChanges.every(c => c.scope === 'company') ? 'These are' : 'Some are' }} company-level values<template v-if="staleSummary.data.value?.company_stale">, so {{ staleSummary.data.value.company_stale }} company-level trace{{ staleSummary.data.value.company_stale === 1 ? ' is' : 's are' }} stale too</template>.</template>
+            <button type="button" class="link-btn" :aria-expanded="showStale" data-testid="toggle-stale-changes" @click="showStale = !showStale">{{ showStale ? 'Hide' : 'Show' }} what changed</button>
+          </template><template v-else-if="staleSummary.data.value && staleSummary.data.value.unchanged === staleTraces.length">: their inputs match the values they used again (a change was undone). Recompute to mark them current.</template><template v-else> since an input changed.</template>
+          <template v-if="staleChanges.length && staleSummary.data.value?.unchanged"> {{ staleSummary.data.value.unchanged }} of them use the same values as now again; recomputing marks them current.</template>
         </Banner>
+        <section v-if="showStale && staleChanges.length && (tab === 'summary' || tab === 'assumptions')" class="card stale-card" aria-label="What changed">
+          <ChangedInputs :changes="staleChanges" summary />
+        </section>
 
         <!-- summary (S7a) -->
         <div v-if="tab === 'summary'" class="summary">
@@ -522,4 +540,6 @@ tr.excluded td { opacity: 0.6; }
 .change { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-2) var(--space-4); }
 .change .ico, .stat .ico { color: var(--status-success-fg); width: 14px; height: 14px; margin-top: 3px; }
 .pad { padding: var(--space-3) var(--space-4); }
+.stale-card { padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
+.link-btn { font: inherit; color: var(--text-link); background: none; border: 0; padding: 0; margin-left: 0.3em; cursor: pointer; text-decoration: underline; }
 </style>

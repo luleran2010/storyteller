@@ -69,6 +69,13 @@ test('a project assumption marks project traces stale and is counted on the proj
   await expect(row).toContainText('Manual')
   await expect(row.getByTestId('value')).toHaveCount(2)          // project value and the company value it replaces
   await expect(page.getByTestId('project-stale')).toContainText('Company-level calculations are not affected')
+  // the banner says which input changed, from what to what
+  await expect(page.getByTestId('project-stale')).toContainText('since an input changed: assumption.container.hours')
+  await page.getByTestId('toggle-stale-changes').click()
+  const change = page.getByTestId('changed-input').first()
+  await expect(change).toContainText('assumption.container.hours')
+  await expect(change).toContainText('7,200')
+  await expect(change).toContainText('project FUELEU')
 
   await page.goto('/?scope=all')
   const card = page.getByTestId('project-card').filter({ hasText: 'FUELEU' })

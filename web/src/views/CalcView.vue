@@ -8,7 +8,7 @@ import type { TraceDetail, TraceRow } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
 import { useEvidence } from '@/composables/useEvidence'
 import { useSession } from '@/stores/session'
-import { basename, formatDate, humanize } from '@/lib/format'
+import { basename, formatDate, formatValue, humanize } from '@/lib/format'
 import TraceTable, { type Step } from '@/components/TraceTable.vue'
 import Banner from '@/components/Banner.vue'
 import TraceGraph from '@/components/TraceGraph.vue'
@@ -19,6 +19,7 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import ProjectChip from '@/components/ProjectChip.vue'
 import QueryState from '@/components/QueryState.vue'
 import WhatIfDialog from '@/components/WhatIfDialog.vue'
+import ChangedInputs from '@/components/ChangedInputs.vue'
 import { t } from '@/strings'
 
 const route = useRoute()
@@ -38,6 +39,10 @@ const steps = computed(() => (row.value?.trace.steps ?? {}) as Record<string, St
 const frame = computed(() => (row.value?.trace.qualifiers ?? {}) as Record<string, string>)
 const headlines = computed(() => Object.entries(row.value?.headline ?? {}).map(([k, h]) => ({ key: k, ...h })))
 const stale = computed(() => row.value?.status === 'stale')
+// why it is stale (the API compares each input with the value the trace used); undefined: not known (mock recordings)
+const changed = computed(() => (stale.value ? row.value?.changed_inputs : undefined))
+const changedStep = computed(() => new Map((changed.value ?? []).filter(c => c.step).map(c => [c.step!, c])))
+const showChanges = ref(true)
 
 // inputs (plan 3.4 Inputs tab): every input step with its evidence; inputs from project assumptions are badged
 const inputs = computed(() => Object.values(steps.value).filter(s => ['input', 'factor', 'constant'].includes(s.kind)))
@@ -181,8 +186,20 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
         </Banner>
         <Banner v-if="stale" type="stale" :action="recomputing ? 'Recomputing…' : 'Recompute now'" :action-disabled="recomputing || !session.can('calc')"
           data-testid="trace-stale" @action="recompute">
-          An input of this calculation changed after it was computed. This trace still uses the old value; recompute to use the new one.
+          <template v-if="changed?.length">
+            {{ changed.length }} input{{ changed.length === 1 ? '' : 's' }} changed after this was computed: {{ changed.slice(0, 2).map(c => c.label).join(', ') }}{{ changed.length > 2 ? ` and ${changed.length - 2} more` : '' }}.
+            <template v-if="changed.every(c => !c.used && !['added', 'removed'].includes(c.what))">No step of this result uses {{ changed.length === 1 ? 'it' : 'them' }}, so recomputing should give the same figures and mark it current.</template>
+            <template v-else>This trace still uses the old value{{ changed.length === 1 ? '' : 's' }}; recompute to use the new.</template>
+            <button type="button" class="link-btn" :aria-expanded="showChanges" data-testid="toggle-changes" @click="showChanges = !showChanges">{{ showChanges ? 'Hide' : 'Show' }} what changed</button>
+          </template>
+          <template v-else-if="changed">
+            This trace was marked stale, but its inputs match the values it used again (a change was undone). Recompute to mark it current.
+          </template>
+          <template v-else>An input of this calculation changed after it was computed. This trace still uses the old value; recompute to use the new one.</template>
         </Banner>
+        <section v-if="changed?.length && showChanges" class="card changes-card" aria-label="What changed">
+          <ChangedInputs :changes="changed" />
+        </section>
 
         <div class="tabs" role="tablist">
           <button v-for="tb in ['explanation', 'graph', 'inputs', 'compare']" :key="tb" role="tab" :aria-selected="tab === tb" @click="setTab(tb)">{{ humanize(tb) }}</button>
@@ -196,6 +213,9 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
 
         <!-- inputs (S4b): Input · Value · Basis · Evidence · Rejected alternatives -->
         <div v-else-if="tab === 'inputs'" class="table-wrap">
+          <p v-if="changed?.some(c => !c.step)" class="caption unshown" data-testid="inputs-not-shown">
+            Changed but not among the steps below: {{ changed.filter(c => !c.step).map(c => c.label).join(', ') }}. The calculation read {{ changed.filter(c => !c.step).length === 1 ? 'it' : 'them' }} without using {{ changed.filter(c => !c.step).length === 1 ? 'it' : 'them' }} in this result, or the step that used {{ changed.filter(c => !c.step).length === 1 ? 'it' : 'them' }} could not be identified.
+          </p>
           <table class="data">
             <thead><tr><th>Input</th><th>Value</th><th>Basis</th><th>Evidence</th><th>Rejected alternatives</th></tr></thead>
             <tbody>
@@ -204,6 +224,9 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
                 <td>
                   <ValueCell :value="s.value" :unit="s.unit" :marker="`{{${row.trace_id}::${s.id}}}`" from="trace inputs"
                     :status="factOf(s) && projectFacts.has(factOf(s)!) ? 'project_assumption' : ['assumption', 'estimated'].includes(s.qualifiers?.basis ?? '') ? 'assumption' : null" />
+                  <div v-if="changedStep.get(s.id)" class="changed-now" data-testid="input-changed">
+                    changed: now {{ changedStep.get(s.id)!.now ? formatValue(changedStep.get(s.id)!.now!.value, changedStep.get(s.id)!.now!.unit) : 'no value' }}
+                  </div>
                   <div v-if="factOf(s) && projectFacts.has(factOf(s)!) && companyValues.data.value?.[factOf(s)!]" class="replaces">
                     replaces <ValueCell :value="companyValues.data.value[factOf(s)!]!.value" :unit="companyValues.data.value[factOf(s)!]!.unit"
                       :marker="`{{fact:${factOf(s)}}}`" status="assumption" />
@@ -287,4 +310,8 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
 .compare-with { display: flex; align-items: center; gap: var(--space-2); }
 .cmp-select { max-width: 560px; }
 .diff { display: inline-block; margin-right: var(--space-2); }
+.changes-card { padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
+.changed-now { font-size: var(--font-size-xs); color: var(--status-warning-fg); margin-top: 2px; }
+.unshown { margin: 0 0 var(--space-2); }
+.link-btn { font: inherit; color: var(--text-link); background: none; border: 0; padding: 0; margin-left: 0.3em; cursor: pointer; text-decoration: underline; }
 </style>

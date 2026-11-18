@@ -25,7 +25,7 @@ from storyteller.profile import Profile, load_profile
 from storyteller.projects.assumptions import derive_memberships, split_project_facts
 from storyteller.settings import Settings, WorkspaceSettings, get_settings
 from storyteller.store.structured import STORE_SCHEMA, build_store
-from storyteller.store.traces import TRACES_SCHEMA, TraceStore
+from storyteller.store.traces import CALC_INPUTS_COLUMNS, TRACES_SCHEMA, TraceStore
 
 _DERIVED = ("entity_index", "retriever", "facts", "runner")
 
@@ -51,7 +51,9 @@ class Workspace:
 
     @cached_property
     def store(self):
-        return connect(self.ws.store_db, STORE_SCHEMA + TRACES_SCHEMA)
+        con = connect(self.ws.store_db, STORE_SCHEMA + TRACES_SCHEMA)
+        ensure_columns(con, "calc_inputs", CALC_INPUTS_COLUMNS)     # traces stored before inputs kept their value
+        return con
 
     @cached_property
     def app(self):

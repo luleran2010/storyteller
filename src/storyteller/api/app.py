@@ -58,6 +58,7 @@ from storyteller.api.schemas import (
     ProjectDetail,
     RecomputeResult,
     StaleResult,
+    StaleSummary,
     TraceDetail,
     TraceRow,
     User,
@@ -647,6 +648,45 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                         "qualifiers": d.qualifiers, "marker": d.marker})
         return {"a": a, "b": b, "steps": out}
 
+    def _input_label(key: str) -> str:
+        from storyteller.facts.labels import fact_label
+
+        idx = ws.entity_index
+        return fact_label(key, ws.profile.root, lambda e: idx.entities[e].name if e in idx.entities else e)
+
+    def _changed(trace_id: str) -> list[dict]:
+        return ws.runner.changed_inputs(trace_id, _input_label)
+
+    @app.get("/api/calcs/stale-summary")
+    def stale_summary(project: str | None = None, user: dict = Depends(me)) -> StaleSummary:
+        """What changed since the stale traces of a project (or of all scopes) ran, grouped by input."""
+        rows = ws.traces.list(status="stale", project=project if project else False)
+        groups: dict[tuple, dict] = {}
+        unchanged = 0
+        company_keys: set[str] = set()
+        for r in rows:
+            changes = _changed(r["trace_id"])
+            unchanged += not changes
+            for c in changes:
+                # one row per input and current value; the value used comes from any trace that recorded it
+                v = c["now"] or c["before"] or {}
+                g = groups.setdefault(
+                    (c["fact_key"], json.dumps(c["now"])),
+                    {**{k: c[k] for k in ("fact_key", "label", "what", "before", "now")},
+                     "scope": "project" if v.get("project") else "company", "traces": 0, "used": 0})
+                if g["before"] is None and c["before"] is not None:
+                    g["before"], g["what"] = c["before"], c["what"]
+                g["traces"] += 1
+                g["used"] += c["used"]
+                if g["scope"] == "company":
+                    company_keys.add(c["fact_key"])
+        company_stale = 0
+        if project and company_keys:
+            company_stale = sum(1 for r in ws.traces.list(status="stale", project=None)
+                                if any(i["fact_key"] in company_keys for i in ws.traces.inputs_of(r["trace_id"])))
+        changes = sorted(groups.values(), key=lambda g: (-g["traces"], g["label"]))
+        return {"stale": len(rows), "changes": changes, "unchanged": unchanged, "company_stale": company_stale}
+
     def _trace(trace_id: str):
         if ws.traces.get_row(trace_id) is None:
             raise HTTPException(404, f"unknown trace {trace_id}")
@@ -655,8 +695,11 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
     @app.get("/api/calcs/{trace_id}")
     def calc(trace_id: str, user: dict = Depends(me)) -> TraceDetail:
         t = _trace(trace_id)
-        return {**_row(ws.traces.get_row(trace_id)), "trace": json.loads(t.to_json()),
-                "inputs": [dict(r) for r in ws.traces.inputs_of(trace_id)]}
+        row = ws.traces.get_row(trace_id)
+        return {**_row(row), "trace": json.loads(t.to_json()),
+                "inputs": [{k: r[k] for k in ("trace_id", "fact_key", "fact_project_id", "evidence_source",
+                                              "value_hash")} for r in ws.traces.inputs_of(trace_id)],
+                "changed_inputs": _changed(trace_id) if row["status"] == "stale" else []}
 
     @app.get("/api/calcs/{trace_id}/explain")
     def explain(trace_id: str, step: str | None = None, max_depth: int = 4, user: dict = Depends(me)) -> Explanation:

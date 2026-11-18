@@ -39,6 +39,7 @@ export function createMockState() {
     delay: Number(process.env.MOCK_DELAY ?? 25),
     /** review state (F3): stale traces, resolved issues, overrides and audit entries made in this mock session */
     stale: new Set<string>(),
+    changes: new Map<string, Json[]>(),                 // stale trace -> the inputs changed in this mock session
     resolved: new Map<string, Json>(),
     audit: [] as Json[],
     narratives: new Map<string, Json>(),
@@ -70,6 +71,8 @@ function patch(data: unknown, state: MockState): unknown {
   if (typeof o.trace_id === 'string' && typeof o.status === 'string') {
     if (state.stale.has(o.trace_id)) o.status = 'stale'
     else if (state.fresh.has(o.trace_id)) o.status = 'current'
+    // a trace detail: the inputs changed in this session (recorded stale traces keep no explanation)
+    if ('trace' in o && o.status === 'stale' && state.changes.has(o.trace_id)) o.changed_inputs = state.changes.get(o.trace_id)
   }
   if (typeof o.id === 'string' && 'summary' in o && state.resolved.has(o.id)) Object.assign(o, state.resolved.get(o.id))
   return o
@@ -166,7 +169,7 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/__mock/state' && method === 'POST') {   // test hook
         const b = await body(req)
         if (typeof b.delay === 'number') state.delay = b.delay
-        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.claimsAdded.length = 0; state.claimDecisions.clear(); state.claimSuggestions.clear(); state.nextClaimSuggestion = 1; state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
+        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.changes.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.claimsAdded.length = 0; state.claimDecisions.clear(); state.claimSuggestions.clear(); state.nextClaimSuggestion = 1; state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
         return send(res, 200, { ok: true })
       }
       if (!user) return problem(res, 401, 'Not signed in', 'sign in first')
@@ -376,10 +379,19 @@ export function mockHandler(state = createMockState()) {
         } else {
           stale = issueDetails().filter(d => d.fact_key === key).flatMap(d => (d.affected_traces as Json[]).map(t => String(t.trace_id)))
         }
-        for (const s of stale) { state.stale.add(s); state.fresh.delete(s) }
+        const fact = fixture(`/api/facts/${key}`) as Json | undefined
+        const sources = ((fact?.evidence as Json[] | undefined) ?? []).map(e => String(e.source))
+        const was = { value: String(fact?.value ?? ''), unit: (fact?.unit as string) ?? null, project: null, sources }
+        const change = method === 'POST'
+          ? { fact_key: key, label: key, what: project ? 'project' : 'value', before: was, before_recorded: true,
+              now: { value: String(b.value), unit: (b.unit as string) ?? was.unit, project, sources: ['manual value'] }, step: null, used: true }
+          : { fact_key: key, label: key, what: project ? 'project' : 'value', before: null, before_recorded: false, now: was, step: null, used: true }
+        for (const s of stale) {
+          state.stale.add(s); state.fresh.delete(s)
+          state.changes.set(s, [...(state.changes.get(s) ?? []).filter(c => c.fact_key !== key), change])
+        }
         audit(method === 'POST' ? (project ? 'project_assumption.set' : 'fact.override') : (project ? 'project_assumption.delete' : 'fact.override_removed'),
           'fact', key, project, { value: b.value, unit: b.unit, reason: b.reason })
-        const fact = fixture(`/api/facts/${key}`) as Json | undefined
         return send(res, 200, { fact: fact ? { ...fact, value: b.value ?? fact.value, rule: 'manual' } : null, stale: [...new Set(stale)] })
       }
       const rs = /^\/api\/issues\/(.+)\/resolve$/.exec(path)
@@ -392,11 +404,28 @@ export function mockHandler(state = createMockState()) {
         audit('issue.resolve', 'issue', id, null, { resolution: b.resolution })
         return send(res, 200, patch(fixture(`/api/issues/${encodeURIComponent(id)}`), state))
       }
+      if (path === '/api/calcs/stale-summary' && method === 'GET') {
+        const project = url.searchParams.get('project')
+        const all = ((fixture(project ? `/api/calcs?project=${encodeURIComponent(project)}` : '/api/calcs') as Json[] | undefined) ?? [])
+          .map(t => patch(t, state) as Json).filter(t => t.status === 'stale')
+        const groups = new Map<string, Json>()
+        for (const t of all) for (const c of state.changes.get(String(t.trace_id)) ?? []) {
+          const k = `${c.fact_key}|${JSON.stringify(c.now)}`
+          const g = groups.get(k) ?? { ...c, scope: (c.now as Json | null)?.project ? 'project' : 'company', traces: 0, used: 0 }
+          g.traces = Number(g.traces) + 1; g.used = Number(g.used) + 1
+          groups.set(k, g)
+        }
+        const companyKeys = new Set([...groups.values()].filter(g => g.scope === 'company').map(g => g.fact_key))
+        const companyStale = project && companyKeys.size ? [...state.changes.entries()]
+          .filter(([id, cs]) => !all.some(t => t.trace_id === id) && cs.some(c => companyKeys.has(c.fact_key))).length : 0
+        // recorded stale traces carry no explanation in the mock: they are left out of the counts
+        return send(res, 200, { stale: all.length, changes: [...groups.values()], unchanged: 0, company_stale: companyStale })
+      }
       if (path === '/api/calcs/recompute' && method === 'POST') {
         if (!allow('calc')) return
         const b = await body(req)
         const ids = (b.trace_ids as string[] | undefined)?.length ? (b.trace_ids as string[]) : [...state.stale]
-        const done = ids.map(i => { state.stale.delete(i); state.fresh.add(i); return { old: i, new: i } })
+        const done = ids.map(i => { state.stale.delete(i); state.changes.delete(i); state.fresh.add(i); return { old: i, new: i } })
         if (done.length) audit('calc.recompute', 'trace', done.map(d => d.old).join(','), null, { recomputed: done })
         return send(res, 200, { recomputed: done, failed: [] })
       }
