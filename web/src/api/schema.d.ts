@@ -597,7 +597,11 @@ export interface paths {
         get: operations["narrative_api_narratives__nid__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Narrative Remove
+         * @description Remove a narrative from lists, with a reason (audited). An approved narrative needs the approve right.
+         */
+        delete: operations["narrative_remove_api_narratives__nid__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3603,6 +3607,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Narrative"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    narrative_remove_api_narratives__nid__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description Validation Error */

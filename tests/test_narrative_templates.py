@@ -162,3 +162,32 @@ def test_a_failed_planning_call_keeps_its_flag(client) -> None:
     n = ws.narratives.plan(n["id"])
     assert n["book"] and n["plan"] == []
     assert [f["check"] for f in n["plan_flags"]] == ["plan"] and "planning failed" in n["plan_flags"][0]["message"]
+
+
+@pytest.mark.corpus
+@corpus
+def test_removing_a_narrative_needs_a_reason_and_is_audited(client) -> None:
+    n = client.post("/api/narratives", json={"request": "W-32DF statement", "project": "T1"}).json()
+    members = lambda: [m["object_id"] for m in client.get("/api/projects/T1/members",
+                                                           params={"kind": "narrative"}).json()]
+    assert n["id"] in members()
+    assert client.request("DELETE", f"/api/narratives/{n['id']}", json={"reason": " "}).status_code == 422
+    r = client.request("DELETE", f"/api/narratives/{n['id']}", json={"reason": "duplicate of an older request"})
+    assert r.status_code == 200
+    assert client.get(f"/api/narratives/{n['id']}").status_code == 404
+    assert n["id"] not in [x["id"] for x in client.get("/api/narratives").json()]
+    assert n["id"] not in members()
+    entry = next(a for a in client.get("/api/audit").json()
+                 if a["action"] == "narrative.remove" and a["object_id"] == n["id"])
+    assert entry["details"]["reason"] == "duplicate of an older request" and entry["actor"] == "anna"
+    assert client.ws.narratives.get(n["id"], include_removed=True)["removed_by"] == "anna"   # kept for the trail
+    assert client.request("DELETE", f"/api/narratives/{n['id']}", json={"reason": "again"}).status_code == 404
+
+    # an approved narrative needs the approve right
+    n = client.post("/api/narratives", json={"request": "Approved statement"}).json()
+    with client.ws.app:
+        client.ws.app.execute("UPDATE narratives SET status='approved' WHERE id=?", (n["id"],))
+    assert client.request("DELETE", f"/api/narratives/{n['id']}", json={"reason": "outdated"}).status_code == 403
+    assert client.post("/api/auth/login", json={"user": "henrik", "password": "demo"}).status_code == 200
+    assert client.request("DELETE", f"/api/narratives/{n['id']}", json={"reason": "outdated"}).status_code == 200
+    assert client.post("/api/auth/login", json={"user": "anna", "password": "demo"}).status_code == 200

@@ -45,7 +45,8 @@ CREATE TABLE IF NOT EXISTS narratives (
   plan_json TEXT, plan_flags_json TEXT, book_json TEXT, text TEXT, consistency_json TEXT,
   citations_json TEXT, traces_json TEXT, removed_json TEXT, overrides_json TEXT NOT NULL DEFAULT '[]',
   created_by TEXT, created_at TEXT, updated_at TEXT, approved_by TEXT, approved_at TEXT,
-  template_id TEXT, entities_json TEXT, length TEXT, language TEXT
+  template_id TEXT, entities_json TEXT, length TEXT, language TEXT,
+  removed_at TEXT, removed_by TEXT, removed_reason TEXT
 );
 CREATE TABLE IF NOT EXISTS narrative_comments (
   id INTEGER PRIMARY KEY, narrative_id TEXT NOT NULL, user TEXT NOT NULL, at TEXT NOT NULL, text TEXT NOT NULL
@@ -54,7 +55,8 @@ CREATE TABLE IF NOT EXISTS narrative_comments (
 
 
 # columns added after the first release (CREATE TABLE IF NOT EXISTS does not add them to older databases)
-NARRATIVES_COLUMNS = {"template_id": "TEXT", "entities_json": "TEXT", "length": "TEXT", "language": "TEXT"}
+NARRATIVES_COLUMNS = {"template_id": "TEXT", "entities_json": "TEXT", "length": "TEXT", "language": "TEXT",
+                      "removed_at": "TEXT", "removed_by": "TEXT", "removed_reason": "TEXT"}
 
 
 class PlannedClaim(BaseModel):
@@ -86,9 +88,10 @@ class NarrativeService:
         self.con: sqlite3.Connection = ws.app
 
     # -- storage --------------------------------------------------------------------------------------------
-    def get(self, nid: str) -> dict:
+    def get(self, nid: str, *, include_removed: bool = False) -> dict:
+        """A narrative; a removed one only with ``include_removed=True`` (it stays stored for the audit trail)."""
         row = self.con.execute("SELECT * FROM narratives WHERE id=?", (nid,)).fetchone()
-        if row is None:
+        if row is None or (row["removed_at"] and not include_removed):
             raise KeyError(nid)
         d = dict(row)
         for k in ("plan", "plan_flags", "book", "consistency", "citations", "traces", "removed", "overrides",
@@ -100,9 +103,10 @@ class NarrativeService:
         return d
 
     def list(self, project: str | None = None) -> list[dict]:
-        q, args = "SELECT id, request, audience, project_id, status, updated_at, template_id FROM narratives", []
+        q, args = ("SELECT id, request, audience, project_id, status, updated_at, template_id FROM narratives "
+                   "WHERE removed_at IS NULL"), []
         if project:
-            q, args = q + " WHERE project_id=?", [project]
+            q, args = q + " AND project_id=?", [project]
         return [dict(r) for r in self.con.execute(q + " ORDER BY updated_at DESC", args)]
 
     def _save(self, nid: str, **fields) -> None:
@@ -406,6 +410,20 @@ class NarrativeService:
             if m and not text[m.end():m.end() + 3].lstrip(" .").startswith("["):
                 text = f"{text[:m.end()]} [{reg[0]}]{text[m.end():]}"
         return text
+
+    def remove(self, nid: str, reason: str, user: str) -> None:
+        """Hide a narrative from lists and edits. The row stays (audit entries and exports refer to it); its
+        project membership is dropped, and the removal is audited with its reason."""
+        n = self.get(nid)
+        if not reason.strip():
+            raise ValueError("a reason is required")
+        with self.con:
+            self.con.execute("UPDATE narratives SET removed_at=?, removed_by=?, removed_reason=? WHERE id=?",
+                             (now(), user, reason.strip(), nid))
+        with self.ws.catalog:
+            self.ws.catalog.execute("DELETE FROM project_members WHERE object_kind='narrative' AND object_id=?", (nid,))
+            audit(self.ws.catalog, user, "narrative.remove", "narrative", nid, n["project_id"], reason=reason.strip(),
+                  status=n["status"], request=n["request"])
 
     def comment(self, nid: str, text: str, user: str) -> dict:
         self.get(nid)

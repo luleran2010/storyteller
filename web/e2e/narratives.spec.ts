@@ -66,7 +66,7 @@ test('approving a draft with a v2/v3 comparison requires an override reason per 
   await expect(page.getByTestId('audit-table')).toContainText('explained in the cover memo')
 
   await page.goto('/narratives')
-  await expect(page.getByTestId('narrative-table').locator('tr', { hasText: 'Category 11' }).first()).toContainText('overridden')
+  await expect(page.getByTestId('narrative-row').filter({ hasText: 'Category 11' }).first()).toContainText('overridden')
 })
 
 test('a chat answer can be turned into a narrative request; sales cannot approve', async ({ page }) => {
@@ -117,4 +117,27 @@ test('a template presets topic, entities and length, fixes the scope, and shows 
   // the list shows the template under the title
   await page.goto('/narratives')
   await expect(page.getByTestId('template-line').first()).toHaveText('Investor relations talking points')
+})
+
+test('each narrative is two lines; removing one needs a reason, is audited, and approved ones need an approver', async ({ page }) => {
+  await login(page, 'anna', '/narratives')
+  await page.getByTestId('new-narrative').click()
+  await page.getByTestId('request').fill('A request to remove again')
+  await page.getByTestId('create-narrative').click()
+  await expect(page.getByTestId('plan-review')).toBeVisible()
+  await page.goto('/narratives')
+  const row = page.getByTestId('narrative-row').filter({ hasText: 'A request to remove again' })
+  await expect(row.locator('.line1')).toContainText('customer')
+  await expect(row.locator('.line2')).toContainText('no sentence flags')
+  await expect(row.locator('.line2').getByTestId('open-narrative')).toBeVisible()
+  // an approved narrative can only be removed by an approver
+  await expect(page.getByTestId('narrative-row').filter({ hasText: 'Export PDF' }).first().getByTestId('remove-narrative')).toBeDisabled()
+  await row.getByTestId('remove-narrative').click()
+  await page.getByTestId('audit-confirm').click()
+  await expect(page.locator('.audit-pop')).toBeVisible()                  // no reason yet: the popover stays
+  await page.getByTestId('audit-reason').fill('created by mistake')
+  await page.getByTestId('audit-confirm').click()
+  await expect(row).toHaveCount(0)
+  await page.goto('/audit')
+  await expect(page.getByText('created by mistake')).toBeVisible()
 })

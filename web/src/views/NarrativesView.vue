@@ -6,7 +6,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Flag, Search, X, Info, Users, FileText, BarChart3, Plus, Layers } from 'lucide-vue-next'
-import { get, post } from '@/api/client'
+import { api, get, post } from '@/api/client'
 import type { Narrative, NarrativeRow, NarrativeTemplate } from '@/api/types'
 import { useNarrativeTemplates, LENGTHS, type Length } from '@/composables/useNarrativeTemplates'
 import { useScope } from '@/composables/useScope'
@@ -14,6 +14,8 @@ import { useCrumbs } from '@/composables/useCrumbs'
 import { useSession } from '@/stores/session'
 import { formatDate } from '@/lib/format'
 import StatusBadge from '@/components/StatusBadge.vue'
+import AuditButton from '@/components/AuditButton.vue'
+import { useUi } from '@/stores/ui'
 import ProjectChip from '@/components/ProjectChip.vue'
 import QueryState from '@/components/QueryState.vue'
 import WorkflowSteps from '@/components/WorkflowSteps.vue'
@@ -23,6 +25,7 @@ const route = useRoute()
 const router = useRouter()
 const qc = useQueryClient()
 const session = useSession()
+const ui = useUi()
 const { projectId, project, projects, setProject } = useScope()
 const requesting = computed(() => !!route.query.new)
 useCrumbs(() => requesting.value
@@ -53,7 +56,13 @@ const rows = computed(() => (q.data.value ?? []).filter(n => {
   return true
 }))
 const countLine = computed(() => `${rows.value.length} narrative${rows.value.length === 1 ? '' : 's'}${projectId.value ? ` in ${project.value?.name ?? projectId.value}` : ''}`)
-function openRow(n: NarrativeRow) { router.push({ name: 'narrative', params: { id: n.id } }) }
+// removal (with a reason, audited); an approved narrative needs the approve right
+function canRemove(n: NarrativeRow) { return session.can(n.status === 'approved' ? 'approve' : 'narrative') }
+async function remove(n: NarrativeRow, reason: string) {
+  await api('DELETE', `/narratives/${n.id}`, { body: { reason } })
+  ui.toast('success', `Removed “${n.request}”`)
+  qc.invalidateQueries({ queryKey: ['narratives'] })
+}
 function pickProject(e: Event) { const v = (e.target as HTMLSelectElement).value; setProject(v || null) }
 
 // -- request (plan 3.5 step 1, S5b) -------------------------------------------------------------------------------
@@ -275,30 +284,32 @@ const NEXT = [
         <option v-for="p in projects.data.value ?? []" :key="p.id" :value="p.id">Project: {{ p.name }}</option></select>
     </div>
     <QueryState :loading="q.isLoading.value" :error="q.error.value" :empty="!rows.length" empty-text="No narratives yet." @retry="q.refetch()">
-      <div class="table-wrap">
-        <table class="data" data-testid="narrative-table">
-          <thead><tr><th>Title</th><th>Audience</th><th>Status</th><th>Sentence flags</th><th>Project</th><th>Updated</th><th class="actions"><span class="sr-only">Action</span></th></tr></thead>
-          <tbody>
-            <tr v-for="n in rows" :key="n.id" class="clickable" tabindex="0" @click="openRow(n)" @keydown.enter="openRow(n)">
-              <td class="req"><RouterLink :to="{ name: 'narrative', params: { id: n.id } }" class="req-link" :title="n.request" @click.stop>{{ n.request }}</RouterLink>
-                <div class="caption" data-testid="template-line">{{ templateName(n.template_id) ?? n.id }}</div></td>
-              <td class="secondary">{{ AUDIENCES[n.audience] ?? n.audience }}</td>
-              <td><StatusBadge :status="status(n)" plain /></td>
-              <td>
-                <span v-if="n.flags_open" class="status-text flag-open"><Flag />{{ n.flags_open }} open</span>
-                <span v-if="n.flags_overridden" class="status-text flag-over"><Flag />{{ n.flags_overridden }} overridden</span>
-                <span v-if="!n.flags_open && !n.flags_overridden" class="secondary">—</span>
-              </td>
-              <td><ProjectChip v-if="n.project_id" :id="n.project_id" /><StatusBadge v-else status="company" /></td>
-              <td><div class="secondary">{{ formatDate(n.updated_at) }}</div><div v-if="n.approved_by" class="caption">{{ n.approved_by }}</div></td>
-              <td class="actions">
-                <a v-if="n.status === 'approved'" class="btn ghost" :href="`/api/narratives/${n.id}/export?format=pdf`" @click.stop>Export PDF</a>
-                <RouterLink v-else class="btn ghost" :to="{ name: 'narrative', params: { id: n.id } }" @click.stop>Open</RouterLink>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <!-- one item per narrative: title and audience; then status, flags, project, updated and the actions -->
+      <ul class="nlist" data-testid="narrative-table" aria-label="Narratives">
+        <li v-for="n in rows" :key="n.id" class="nrow" data-testid="narrative-row">
+          <div class="line1">
+            <RouterLink :to="{ name: 'narrative', params: { id: n.id } }" class="req-link" :title="`${n.request} (${n.id})`">{{ n.request }}</RouterLink>
+            <span v-if="n.template_id" class="caption tpl" data-testid="template-line">{{ templateName(n.template_id) }}</span>
+            <span class="aud"><span class="sr-only">Audience: </span>{{ AUDIENCES[n.audience] ?? n.audience }}</span>
+          </div>
+          <div class="line2">
+            <StatusBadge :status="status(n)" plain />
+            <span v-if="n.flags_open" class="status-text flag-open"><Flag aria-hidden="true" />{{ n.flags_open }} open</span>
+            <span v-if="n.flags_overridden" class="status-text flag-over"><Flag aria-hidden="true" />{{ n.flags_overridden }} overridden</span>
+            <span v-if="!n.flags_open && !n.flags_overridden" class="secondary">no sentence flags</span>
+            <ProjectChip v-if="n.project_id" :id="n.project_id" /><StatusBadge v-else status="company" />
+            <span class="secondary">Updated {{ formatDate(n.updated_at) }}<template v-if="n.approved_by"> · approved by {{ n.approved_by }}</template></span>
+            <span class="row-actions">
+              <RouterLink class="btn ghost sm" :to="{ name: 'narrative', params: { id: n.id } }" data-testid="open-narrative">Open</RouterLink>
+              <a v-if="n.status === 'approved'" class="btn ghost sm" :href="`/api/narratives/${n.id}/export?format=pdf`">Export PDF</a>
+              <AuditButton label="Remove" size="sm" variant="ghost" testid="remove-narrative" confirm-label="Remove narrative"
+                :title="`Remove “${n.request}”?`" description="It disappears from the list and can no longer be edited. The removal and your reason are recorded in the audit log."
+                :disabled="!canRemove(n)" :disabled-reason="n.status === 'approved' ? 'Only approvers can remove an approved narrative' : t.common.notAllowed"
+                :action="r => remove(n, r)" />
+            </span>
+          </div>
+        </li>
+      </ul>
     </QueryState>
     <div class="hint"><Info aria-hidden="true" />“Outdated”: an approved narrative whose traces became stale; Regenerate shows what changed. Company-level narratives (for example the annual report) are listed under All projects.</div>
   </div>
@@ -308,12 +319,19 @@ const NEXT = [
 .ico { width: 16px; height: 16px; flex: none; }
 .card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
 /* list */
-.req { max-width: 420px; }
-.req-link { display: block; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nlist { list-style: none; margin: 0; padding: 0; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.nrow { padding: 10px var(--space-4); border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 6px; }
+.nrow:last-child { border-bottom: 0; }
+.nrow:hover { background: var(--bg-muted); }
+.line1 { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.req-link { min-width: 0; color: var(--text-primary); font-weight: var(--font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .req-link:hover { color: var(--text-link); }
-td.actions { width: 120px; }
+.tpl { flex: none; }
+.aud { margin-left: auto; flex: none; color: var(--text-secondary); font-size: var(--font-size-sm); }
+.line2 { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--font-size-sm); }
+.row-actions { margin-left: auto; display: flex; gap: var(--space-1); align-items: center; }
 .flag-open { color: var(--status-warning-fg); }
-.flag-over { color: var(--text-tertiary); margin-left: var(--space-2); }
+.flag-over { color: var(--text-tertiary); }
 /* request page: form 816 + side 320 */
 .request-body { display: grid; grid-template-columns: minmax(0, 816px) 320px; gap: var(--space-4); align-items: start; }
 @media (max-width: 1200px) { .request-body { grid-template-columns: minmax(0, 1fr); } }

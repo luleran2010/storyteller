@@ -41,6 +41,7 @@ export function createMockState() {
     resolved: new Map<string, Json>(),
     audit: [] as Json[],
     narratives: new Map<string, Json>(),
+    removedNarratives: new Set<string>(),
     fresh: new Set<string>(),
     assumptions: new Map<string, Map<string, Json>>(),   // project -> key -> manual project value
     members: new Map<string, Json>(),                    // "project|kind|id" -> manual or excluded membership     // recomputed in this mock session: current even if recorded as stale
@@ -153,7 +154,7 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/__mock/state' && method === 'POST') {   // test hook
         const b = await body(req)
         if (typeof b.delay === 'number') state.delay = b.delay
-        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
+        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
         return send(res, 200, { ok: true })
       }
       if (!user) return problem(res, 401, 'Not signed in', 'sign in first')
@@ -241,7 +242,7 @@ export function mockHandler(state = createMockState()) {
         template_id: n.template_id ?? null })
       if (path === '/api/narratives' && method === 'GET') {
         const project = url.searchParams.get('project')
-        const recorded = ((fixture(pq) as Json[] | undefined) ?? []).filter(r => !state.narratives.has(String(r.id)))
+        const recorded = ((fixture(pq) as Json[] | undefined) ?? []).filter(r => !state.narratives.has(String(r.id)) && !state.removedNarratives.has(String(r.id)))
         const mine = [...state.narratives.values()].filter(n => !project || n.project_id === project).map(listRow)
         return send(res, 200, [...mine.reverse(), ...recorded])
       }
@@ -263,6 +264,17 @@ export function mockHandler(state = createMockState()) {
           length: b.length ?? tpl?.length ?? 'medium', language: b.language ?? 'en' }
         state.narratives.set(String(n.id), n)
         return send(res, 200, n)
+      }
+      const del = /^\/api\/narratives\/([^/]+)$/.exec(path)
+      if (del && method === 'DELETE') {
+        const n = state.narratives.get(del[1]) ?? (fixture(`/api/narratives/${del[1]}`) as Json | undefined)
+        if (!n || state.removedNarratives.has(del[1])) return problem(res, 404, 'Not found', del[1])
+        if (!allow(n.status === 'approved' ? 'approve' : 'narrative')) return
+        const b = await body(req)
+        if (!String(b.reason ?? '').trim()) return problem(res, 422, 'Unprocessable', 'a reason is required')
+        state.removedNarratives.add(del[1]); state.narratives.delete(del[1])
+        audit('narrative.remove', 'narrative', del[1], n.project_id, { reason: b.reason, status: n.status, request: n.request })
+        return send(res, 200, { ok: true })
       }
       const nar = /^\/api\/narratives\/([^/]+)(?:\/(plan|draft|comments|approve|export))?$/.exec(path)
       if (nar && (state.narratives.has(nar[1]) || method !== 'GET' || nar[2] === 'export')) {

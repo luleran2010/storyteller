@@ -765,6 +765,17 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         n = found(ns.get, nid)
         return {**n, "outdated": ns.outdated(nid) if n["status"] in ("drafted", "approved") else []}
 
+    @app.delete("/api/narratives/{nid}")
+    def narrative_remove(nid: str, req: ReasonRequest, user: dict = Depends(me)) -> Ok:
+        """Remove a narrative from lists, with a reason (audited). An approved narrative needs the approve right."""
+        n = found(ns.get, nid)
+        allow(user, "approve" if n["status"] == "approved" else "narrative")
+        try:
+            ns.remove(nid, req.reason, user["id"])
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+        return {"ok": True}
+
     @app.post("/api/narratives/{nid}/plan")
     def narrative_plan(nid: str, user: dict = Depends(me)) -> Narrative:
         allow(user, "narrative")
