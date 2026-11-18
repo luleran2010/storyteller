@@ -326,3 +326,20 @@ def test_document_quote_counts_only_if_the_document_says_it() -> None:
     assert not bad.ok
     outdated = check_citations("The old note said 26,627,911 tCO2e [sustainability/archive/v2.md].", r)
     assert not outdated.ok
+
+
+def test_the_model_is_told_the_project_scope_and_what_the_focus_is(ws) -> None:
+    a, client = agent(ws, [message(text("The tender asks for the W-32DF figures."))])
+    run(a, [], "What does the tender ask for?", project="T1", focus="document:sales/tender_request_NordShip.md")
+    sent = client.calls[0]["messages"][0]["content"]
+    assert sent.startswith("[Scope: this conversation is about project T1 (Tender T1: NordShip feeder newbuilding).")
+    assert "K1 (NordShip AS, customer)" in sent and "W-32DF (product)" in sent
+    assert "sales/tender_request_NordShip.md" in sent.split("[Focus:")[0]          # among the project's documents
+    assert "[Focus: document sales/tender_request_NordShip.md: NordShip AS" in sent and "read_document" in sent
+    assert sent.endswith("\nWhat does the tender ask for?")
+
+    a, client = agent(ws, [message(text("It is a W-38 use-phase result."))])
+    run(a, [], "What is this?", focus=f"trace:{ws.w38.trace_id}")
+    sent = client.calls[0]["messages"][0]["content"]
+    assert "[Scope" not in sent                                                    # company level: no scope line
+    assert f"[Focus: calculation {ws.w38.trace_id}: module cat11_use_phase (" in sent and "get_summary" in sent

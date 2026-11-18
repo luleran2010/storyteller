@@ -349,22 +349,10 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
     @app.get("/api/projects/{pid}/entities")
     def project_entities(pid: str, user: dict = Depends(me)) -> list[str]:
         """What a project's texts can be about: its entity members, the main entities of its documents, the entities
-        those link to (a vessel's engine and operator; the vessels a customer operates), and the entities of types that
-        belong to no project (profile entities.general_types, e.g. vessel segments)."""
-        _project_exists(pid)
-        live = "AND m.origin NOT IN ('excluded', 'suggested')"
-        core = {r[0] for r in ws.catalog.execute(
-            f"SELECT m.object_id FROM project_members m WHERE m.project_id=? AND m.object_kind='entity' {live}", (pid,))}
-        core |= {r[0] for r in ws.catalog.execute(
-            f"SELECT d.main_entity FROM project_members m JOIN documents d ON d.id = m.object_id WHERE m.project_id=? "
-            f"AND m.object_kind='document' AND d.main_entity IS NOT NULL {live}", (pid,))}
-        idx = ws.entity_index
-        expand = ws.profile.entities.expand_relations
-        linked = {t for s_, _r, t in idx.relations if s_ in core}
-        linked |= {s_ for s_, r, t in idx.relations if t in core and r in expand}
-        general = set(ws.profile.entities.general_types)
-        linked |= {e.id for e in idx.entities.values() if e.type in general}
-        return sorted(e for e in core | linked if e in idx.entities and idx.entities[e].type not in ("claim", "person"))
+        those link to, and the entities of types that belong to no project (the chat's scope uses the same list)."""
+        from storyteller.chat.context import project_entities
+
+        return found(project_entities, ws, pid)
 
     @app.post("/api/projects/{pid}/members")
     def member_add(pid: str, req: MemberRequest, user: dict = Depends(me)) -> Ok:

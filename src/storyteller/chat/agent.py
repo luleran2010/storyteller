@@ -233,7 +233,11 @@ class Agent:
         book.start_turn()
         ctx = ToolContext(self.ws, book, self.resolver, project=project, run=run)
         start_len = len(messages)
-        content = f"[Focus: {focus}]\n{user_text}" if focus else user_text
+        from storyteller.chat.context import turn_context
+
+        # the conversation's project and the user's focus, described (the tools already work in the project)
+        prefix = turn_context(self.ws, project, focus)
+        content = f"{prefix}\n{user_text}" if prefix else user_text
         messages.append({"role": "user", "content": content})
         usage = {"input_tokens": 0, "output_tokens": 0}
         state = _TurnState(ctx=ctx)
