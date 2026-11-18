@@ -59,15 +59,21 @@ def plan_schema(ws: Workspace) -> type[BaseModel]:
                         coverage=(list[cov], []))
 
 
+
+def _param_text(name: str, p: dict) -> str:
+    """'year (number, default 2025)', 'slip_source (annex_ii/test_report, default annex_ii)', 'vessel (vessel)'."""
+    kind = p.get("entity_type") or ("/".join(str(c) for c in p["choices"]) if p.get("choices") else "number")
+    extra = f", default {p['default']}" if "default" in p else ", optional" if p.get("list") else ""
+    return f"{name} ({kind}{extra})"
+
 def describe_modules(ws: Workspace) -> str:
     from storyteller.calc.registry import get_module
 
     lines = []
     for mid, cfg in ((m, ws.profile.calc_modules[m]) for m in planner_modules(ws)):
         spec = get_module(mid).spec
-        params = ", ".join(f"{k} ({v.get('entity_type') or ('/'.join(v['choices']) if v.get('choices') else 'number')}"
-                           f"{', optional' if 'default' in v or v.get('list') else ''})"
-                           for k, v in cfg.get("params", {}).items())
+        # the default is named: a model left to guess a year picks one the data (or the regulation) does not cover
+        params = ", ".join(_param_text(k, v) for k, v in cfg.get("params", {}).items())
         lines.append(f"- {mid}: {spec.name}, per {spec.reference_document} ({spec.reference_version}). "
                      f"Parameters: {params}. Outputs: {', '.join(spec.outputs)}.")
     return "\n".join(lines)

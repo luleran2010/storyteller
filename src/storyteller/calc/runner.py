@@ -22,6 +22,20 @@ from storyteller.tracecalc import CalcStep, Qualifiers, Trace
 ABSENT = "absent"
 
 
+def _input_error(e: ValueError) -> str:
+    """'year: must be 2025 or later (got 2023)' from a pydantic validation error; else the error's own text."""
+    from pydantic import ValidationError
+
+    if isinstance(e, ValidationError):
+        parts = []
+        for err in e.errors():
+            where = ".".join(str(x) for x in err.get("loc", ()))
+            got = f" (got {err['input']!r})" if not isinstance(err.get("input"), (dict, list)) else ""
+            parts.append(f"{where}: {err['msg'][0].lower()}{err['msg'][1:]}{got}" if where else err["msg"])
+        return "; ".join(parts)
+    return str(e)
+
+
 def _same_number(a: str, b: str) -> bool:
     try:
         return Decimal(a) == Decimal(b)
@@ -187,7 +201,12 @@ class CalcRunner:
             headline = {k: trace[v["id"]] for k, v in json.loads(row["headline_json"]).items()}
             return CalcRun(trace_id, module_id, params, trace, headline, True, project, scenario)
 
-        result: ModuleResult = module.compute(inputs, params)
+        try:
+            result: ModuleResult = module.compute(inputs, params)
+        except CalcError:
+            raise
+        except ValueError as e:      # a module (or a library it uses) rejects the inputs: not possible, not a crash
+            raise CalcError(_input_error(e)) from None
         cfg = self.profile.calc_modules[module_id]
         fmt = {**{k: str(v) for k, v in params.items()}, "reporting_year": self.profile.reporting_year}
         method = next((f"{module_id} {params[n]}" for n, p in cfg.get("params", {}).items()

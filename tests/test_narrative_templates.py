@@ -238,3 +238,26 @@ def test_a_project_offers_its_own_entities_and_the_general_ones(client) -> None:
     assert {"container", "cruise", "ro-pax"} & set(t1)     # vessel segments belong to no project: always offered
     assert "V01" not in t1 and "C01" not in t1 and not [e for e in t1 if e.startswith("S")]
     assert client.get("/api/projects/NOPE/entities").status_code == 404
+
+
+@pytest.mark.corpus
+@corpus
+def test_a_calculation_that_rejects_its_inputs_is_a_plan_flag_not_a_server_error(client) -> None:
+    from storyteller.calc.api import CalcError
+
+    ws = client.ws
+    with pytest.raises(CalcError, match=r"year: input should be greater than or equal to 2025 \(got 2023\)"):
+        ws.runner.run("fueleu_vessel", {"vessel": "V02", "year": 2023})
+    assert client.post("/api/calc/run", json={"module": "fueleu_vessel",
+                                              "params": {"vessel": "V02", "year": 2023}}).status_code == 422
+    # the planner asks for a year FuelEU does not cover: the plan says so instead of failing
+    n = ws.narratives.create("Emission reduction achievements of Baltic Swift", "customer", "FUELEU", "anna",
+                             entities=["V02"])
+    planner = ('{"route": "narrative", "calculations": [{"module": "fueleu_vessel", "vessel": "V02", "year": 2023}], '
+               '"coverage": []}')
+    ws._llm = FakeLLM([planner, '{"statements": []}'])
+    r = client.post(f"/api/narratives/{n['id']}/plan")
+    assert r.status_code == 200, r.text
+    [flag] = [f for f in r.json()["plan_flags"] if f["check"] == "calc"]
+    assert "Calculation fueleu_vessel not possible: year: input should be greater than or equal to 2025" in \
+        flag["message"]
