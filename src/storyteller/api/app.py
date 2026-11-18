@@ -28,6 +28,7 @@ from storyteller.api.schemas import (
     CalcRunResult,
     ChatEvent,
     Claim,
+    ClaimSuggestion,
     Comparison,
     Conversation,
     ConversationDetail,
@@ -423,7 +424,8 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         projects_ = [dict(r) for r in ws.catalog.execute(
             "SELECT project_id, origin, reason FROM project_members WHERE object_kind='document' AND object_id=?",
             (doc_id,))]
-        return {**{k: v for k, v in dict(row).items() if k != "content_hash"}, "facts": facts, "projects": projects_}
+        return {**{k: v for k, v in dict(row).items() if k != "content_hash"}, "facts": facts, "projects": projects_,
+                "find_claims": row["doc_type"] in ws.claim_finder.doc_types()}
 
     # -- fact suggestions (document page "Find facts") -------------------------------------------------------------------
     from storyteller.facts.suggest import SuggestionError
@@ -457,6 +459,32 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         except SuggestionError as e:
             raise HTTPException(409 if "already" in str(e) else 422, str(e)) from None
         return {"suggestion": s, "facts_added": n, "stale": _refresh_facts() if n else []}
+
+    # -- claim suggestions (document page "Find claims", outgoing material) ----------------------------------------------
+    @app.get("/api/claim-suggestions")
+    def claim_suggestions(doc: str, user: dict = Depends(me)) -> list[ClaimSuggestion]:
+        return found(ws.claim_finder.list, doc)
+
+    @app.post("/api/claim-suggestions")
+    def claim_suggestions_find(req: FindFactsRequest, user: dict = Depends(me)) -> list[ClaimSuggestion]:
+        """The model names the sentences of outgoing material that make a claim (verified quotes only)."""
+        allow(user, "narrative")
+        try:
+            return found(ws.claim_finder.find, req.doc_id, user["id"])
+        except SuggestionError as e:
+            raise HTTPException(422, str(e)) from None
+
+    @app.post("/api/claim-suggestions/{sid}/{decision}")
+    def claim_suggestion_decide(sid: int, decision: Literal["propose", "link", "reject"], req: ReasonRequest,
+                                user: dict = Depends(me)) -> ClaimSuggestion:
+        """propose: a new pending claim in the register; link: the sentence uses the matched registered claim;
+        reject: not a claim. Each with a reason (optional for reject), audited."""
+        allow(user, "narrative")
+        fn = {"propose": ws.claim_finder.propose, "link": ws.claim_finder.link, "reject": ws.claim_finder.reject}
+        try:
+            return found(fn[decision], sid, req.reason, user["id"])
+        except SuggestionError as e:
+            raise HTTPException(409 if "already" in str(e) else 422, str(e)) from None
 
     @app.get("/api/entities")
     def entities(type: str | None = None, q: str | None = None, user: dict = Depends(me)) -> list[Entity]:
@@ -933,14 +961,16 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         """The register document's claims plus claims the app added, with the latest decision applied."""
         from storyteller.writer.claim_register import ClaimRegister
 
-        return ClaimRegister.claims(ws.entity_index)
+        uses = ws.claim_finder.uses()
+        return [{**c, "documents": uses.get(c["id"], [])} for c in ClaimRegister.claims(ws.entity_index)]
 
     def _claim(cid: str) -> dict:
         from storyteller.writer.claim_register import ClaimRegister
 
         for name in ("entity_index", "retriever"):
             ws.__dict__.pop(name, None)
-        return next(c for c in ClaimRegister.claims(ws.entity_index) if c["id"] == cid)
+        c = next(c for c in ClaimRegister.claims(ws.entity_index) if c["id"] == cid)
+        return {**c, "documents": ws.claim_finder.uses().get(cid, [])}
 
     @app.post("/api/claims")
     def claim_propose(req: ClaimProposal, user: dict = Depends(me)) -> Claim:

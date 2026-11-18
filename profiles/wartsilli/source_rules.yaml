@@ -21,7 +21,8 @@ assumption.*:
   project_override: true
 claim.*:
   authority: claim_register         # only claims with status approved may be used in output
-  usage_doc_types: [customer_email, tender_answer]   # outgoing material: a rejected/pending claim here is an issue
+  usage_doc_types: [customer_email, tender_answer, marketing]   # outgoing material: a rejected/pending claim here is an
+                                                                 # issue; the document page offers Find claims
 default:
   precedence: [methodology_note, epd, fat_report, testbed_data, telemetry, management_update, meeting_notes,
                questionnaire, service_report, supplier_email, customer_email]

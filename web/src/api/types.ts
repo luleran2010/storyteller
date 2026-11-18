@@ -61,5 +61,6 @@ export type Narrative = Schemas['Narrative']
 export type NarrativeTemplate = Schemas['NarrativeTemplateOut']
 export type FactSuggestion = Schemas['FactSuggestion']
 export type FactSuggestionResult = Schemas['FactSuggestionResult']
+export type ClaimSuggestion = Schemas['ClaimSuggestion']
 /** One server-sent event of POST /api/narratives/{nid}/draft. */
 export type NarrativeDraftEvent = Schemas['NarrativeDraftEvent']

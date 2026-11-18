@@ -47,6 +47,8 @@ export function createMockState() {
     docFacts: new Map<string, Json[]>(),
     nextSuggestion: 1,
     claimsAdded: [] as Json[],
+    claimSuggestions: new Map<string, Json[]>(),       // doc -> Find claims suggestions
+    nextClaimSuggestion: 1,
     claimDecisions: new Map<string, Json>(),
     fresh: new Set<string>(),
     assumptions: new Map<string, Map<string, Json>>(),   // project -> key -> manual project value
@@ -54,6 +56,10 @@ export function createMockState() {
   }
 }
 type MockState = ReturnType<typeof createMockState>
+/** outgoing material (profile source_rules claim.*.usage_doc_types): the document page offers Find claims */
+const OUTGOING = ['customer_email', 'tender_answer', 'marketing']
+/** claim wording the mock's "model" picks up in outgoing material */
+const CLAIM_CUES = /zero-emission|significantly reduce|less fuel|highly competitive|ideal choice|lower carbon footprint/i
 
 /** Apply the in-memory review state to a recorded response: stale traces and resolved issues. */
 function patch(data: unknown, state: MockState): unknown {
@@ -160,7 +166,7 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/__mock/state' && method === 'POST') {   // test hook
         const b = await body(req)
         if (typeof b.delay === 'number') state.delay = b.delay
-        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.claimsAdded.length = 0; state.claimDecisions.clear(); state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
+        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.claimsAdded.length = 0; state.claimDecisions.clear(); state.claimSuggestions.clear(); state.nextClaimSuggestion = 1; state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
         return send(res, 200, { ok: true })
       }
       if (!user) return problem(res, 401, 'Not signed in', 'sign in first')
@@ -487,15 +493,18 @@ export function mockHandler(state = createMockState()) {
           const ch = [...state.members.values()].filter(m => m.object_kind === 'document' && m.object_id === id)
           const projects = [...(data.projects as Json[]).filter(p => !ch.some(m => m.project_id === p.project_id)),
             ...ch.map(m => ({ project_id: m.project_id, origin: m.origin, reason: m.reason }))]
-          return send(res, 200, { ...data, projects, facts: [...(data.facts as Json[]), ...(state.docFacts.get(id) ?? [])] })
+          return send(res, 200, { ...data, projects, facts: [...(data.facts as Json[]), ...(state.docFacts.get(id) ?? [])],
+            find_claims: OUTGOING.includes(String(data.doc_type)) })
         }
       }
 
       // -- claim register: recorded claims plus claims proposed here, with decisions on top ------------------------
       if (path === '/api/claims' && method === 'GET') {
-        const recorded = ((fixture('/api/claims') as Json[] | undefined) ?? []).map(c => ({ source: 'register', ...c }))
+        const recorded: Json[] = ((fixture('/api/claims') as Json[] | undefined) ?? []).map(c => ({ source: 'register', ...c }))
         const all = [...recorded, ...state.claimsAdded]
-        return send(res, 200, all.map(c => ({ ...c, ...(state.claimDecisions.get(String(c.id)) ?? {}) })))
+        const uses = [...state.claimSuggestions.values()].flat().filter(s => s.status === 'proposed' || s.status === 'linked')
+        return send(res, 200, all.map(c => ({ ...c, ...(state.claimDecisions.get(String(c.id)) ?? {}),
+          documents: uses.filter(s => s.claim_id === c.id).map(s => ({ doc_id: s.doc_id, quote: s.quote, locator: s.locator })) })))
       }
       if (path === '/api/claims' && method === 'POST') {
         if (!allow('narrative')) return
@@ -524,6 +533,72 @@ export function mockHandler(state = createMockState()) {
         state.claimDecisions.set(cd[1], d)
         audit(`claim.${b.status}`, 'claim', cd[1], null, { text: c.text, reason: b.reason, previous: c.status })
         return send(res, 200, { source: 'register', ...c, ...d })
+      }
+
+      // -- claim suggestions (document page "Find claims"): sentences with claim wording stand in for the model -------
+      const allClaims = (): Json[] => [...((fixture('/api/claims') as Json[] | undefined) ?? []), ...state.claimsAdded]
+        .map(c => ({ ...c, ...(state.claimDecisions.get(String(c.id)) ?? {}) }))
+      const claimOut = (s: Json) => {
+        const c = allClaims().find(x => x.id === (s.claim_id ?? s.existing))
+        return { ...s, claim_text: c?.text ?? null, claim_status: c?.status ?? null }
+      }
+      if (path === '/api/claim-suggestions' && method === 'GET') {
+        return send(res, 200, (state.claimSuggestions.get(url.searchParams.get('doc') ?? '') ?? []).map(claimOut))
+      }
+      if (path === '/api/claim-suggestions' && method === 'POST') {
+        if (!allow('narrative')) return
+        const b = await body(req)
+        const doc = fixture(`/api/documents/${b.doc_id}`) as Json | undefined
+        if (!doc) return problem(res, 404, 'Not found', String(b.doc_id))
+        if (!OUTGOING.includes(String(doc.doc_type))) return problem(res, 422, 'Unprocessable', `claims are found in outgoing material only; the profile lists ${OUTGOING.join(', ')} (source_rules claim.*.usage_doc_types)`)
+        const prior = state.claimSuggestions.get(String(doc.id)) ?? []
+        const decided = prior.filter(s => s.status !== 'open')
+        const words = (x: string) => x.toLowerCase().match(/[a-z0-9-]{5,}/g) ?? []
+        const found: Json[] = []
+        String(doc.text).split('\n').forEach((line, i) => {
+          if (line.startsWith('>') || line.startsWith('|')) return
+          for (const quote of line.match(/[^.!?]+[.!?]/g) ?? []) {
+            const q = quote.trim()
+            if (!CLAIM_CUES.test(q) || q.endsWith('?') || [...decided, ...found].some(s => s.quote === q)) continue
+            const existing = allClaims().find(c => { const w = words(String(c.text)); return w.length > 1 && w.every(x => q.toLowerCase().includes(x)) })
+            found.push({ id: state.nextClaimSuggestion++, doc_id: doc.id, quote: q, claim: existing ? String(existing.text) : q,
+              existing: existing?.id ?? null, claim_id: null, locator: `line ${i + 1}`, status: 'open', created_at: now(),
+              decided_by: null, decided_at: null, reason: null })
+          }
+        })
+        state.claimSuggestions.set(String(doc.id), [...found, ...decided])
+        audit('claim.suggestions_found', 'document', String(doc.id), null, { found: found.length })
+        return send(res, 200, [...found, ...decided].map(claimOut))
+      }
+      const cs = /^\/api\/claim-suggestions\/(\d+)\/(propose|link|reject)$/.exec(path)
+      if (cs && method === 'POST') {
+        if (!allow('narrative')) return
+        const s = [...state.claimSuggestions.values()].flat().find(x => x.id === Number(cs[1]))
+        if (!s) return problem(res, 404, 'Not found', cs[1])
+        if (s.status !== 'open') return problem(res, 409, 'Conflict', `this suggestion was already decided (${s.status})`)
+        const b = await body(req)
+        const reason = String(b.reason ?? '').trim()
+        if (cs[2] !== 'reject' && !reason) return problem(res, 422, 'Unprocessable', 'a reason is required')
+        let status = 'rejected'
+        let claimId: unknown = null
+        if (cs[2] === 'link') {
+          if (!s.existing) return problem(res, 422, 'Unprocessable', 'the model matched no registered claim: propose it as a new claim instead')
+          status = 'linked'; claimId = s.existing
+          audit('claim.use_confirmed', 'claim', String(s.existing), null, { document: s.doc_id, quote: s.quote, reason })
+        } else if (cs[2] === 'propose') {
+          const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim()
+          const same = allClaims().find(c => norm(String(c.text)) === norm(String(s.claim)))
+          if (same) { status = 'linked'; claimId = same.id }
+          else {
+            const c: Json = { id: `AC${String(state.claimsAdded.length + 1).padStart(2, '0')}`, text: s.claim, status: 'pending', source: 'document',
+              source_id: s.doc_id, sentence: s.quote, created_by: user.id, created_at: now(), basis: null }
+            state.claimsAdded.push(c)
+            audit('claim.proposed', 'claim', String(c.id), null, { text: s.claim, source: 'document', source_id: s.doc_id, reason })
+            status = 'proposed'; claimId = c.id
+          }
+        } else audit('claim.suggestion_rejected', 'document', String(s.doc_id), null, { quote: s.quote, reason })
+        Object.assign(s, { status, claim_id: claimId, decided_by: user.id, decided_at: now(), reason })
+        return send(res, 200, claimOut(s))
       }
 
       // -- fact suggestions (document page "Find facts"): table rows of the recorded text stand in for the model ----

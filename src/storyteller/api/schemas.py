@@ -153,6 +153,7 @@ class DocumentDetail(Document):
     text: str
     facts: list[DocumentFact]
     projects: list[DocumentProject]
+    find_claims: bool = Field(default=False, description="outgoing material: the page offers Find claims")
 
 
 class Entity(BaseModel):
@@ -192,13 +193,41 @@ class Claim(BaseModel):
     status: str | None = None
     reason: str | None = None
     basis: str | None = None
-    source: str = Field(default="register", description="register (the document) | narrative | manual")
-    source_id: str | None = Field(default=None, description="the narrative a detected claim came from")
-    sentence: str | None = Field(default=None, description="the sentence a detected claim came from")
+    source: str = Field(default="register",
+                        description="register (the document) | narrative | document (found by Find claims) | manual")
+    source_id: str | None = Field(default=None, description="the narrative or document a found claim came from")
+    sentence: str | None = Field(default=None, description="the sentence a found claim came from")
     created_by: str | None = None
     created_at: str | None = None
     decided_by: str | None = Field(default=None, description="the latest decision in the app (over the document)")
     decided_at: str | None = None
+    documents: list[ClaimDocumentUse] = Field(default=[], description="outgoing material where a person proposed or "
+                                                                      "confirmed the claim (Find claims)")
+
+
+class ClaimDocumentUse(BaseModel):
+    doc_id: str
+    quote: str
+    locator: str | None
+
+
+class ClaimSuggestion(BaseModel):
+    """A sentence of outgoing material the model reads as a claim, waiting for a person's decision (or decided)."""
+
+    id: int
+    doc_id: str
+    quote: str = Field(description="the sentence, verbatim in the document")
+    claim: str = Field(description="the claim in general wording, as it would stand in the register")
+    existing: str | None = Field(description="the registered claim the model matched, if any")
+    claim_id: str | None = Field(description="proposed: the new claim; linked: the registered claim")
+    claim_text: str | None = Field(description="wording of the matched or linked claim")
+    claim_status: str | None = Field(description="current register status of the matched or linked claim")
+    locator: str | None
+    status: Literal["open", "proposed", "linked", "rejected"]
+    created_at: str
+    decided_by: str | None
+    decided_at: str | None
+    reason: str | None
 
 
 # --- facts and issues ------------------------------------------------------------------------------------------------

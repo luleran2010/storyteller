@@ -291,6 +291,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/claim-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Claim Suggestions */
+        get: operations["claim_suggestions_api_claim_suggestions_get"];
+        put?: never;
+        /**
+         * Claim Suggestions Find
+         * @description The model names the sentences of outgoing material that make a claim (verified quotes only).
+         */
+        post: operations["claim_suggestions_find_api_claim_suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/claim-suggestions/{sid}/{decision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Claim Suggestion Decide
+         * @description propose: a new pending claim in the register; link: the sentence uses the matched registered claim;
+         *     reject: not a claim. Each with a reason (optional for reject), audited.
+         */
+        post: operations["claim_suggestion_decide_api_claim_suggestions__sid___decision__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/entities": {
         parameters: {
             query?: never;
@@ -1072,18 +1114,18 @@ export interface components {
             basis?: string | null;
             /**
              * Source
-             * @description register (the document) | narrative | manual
+             * @description register (the document) | narrative | document (found by Find claims) | manual
              * @default register
              */
             source: string;
             /**
              * Source Id
-             * @description the narrative a detected claim came from
+             * @description the narrative or document a found claim came from
              */
             source_id?: string | null;
             /**
              * Sentence
-             * @description the sentence a detected claim came from
+             * @description the sentence a found claim came from
              */
             sentence?: string | null;
             /** Created By */
@@ -1097,6 +1139,12 @@ export interface components {
             decided_by?: string | null;
             /** Decided At */
             decided_at?: string | null;
+            /**
+             * Documents
+             * @description outgoing material where a person proposed or confirmed the claim (Find claims)
+             * @default []
+             */
+            documents: components["schemas"]["ClaimDocumentUse"][];
         } & {
             [key: string]: unknown;
         };
@@ -1110,6 +1158,15 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** ClaimDocumentUse */
+        ClaimDocumentUse: {
+            /** Doc Id */
+            doc_id: string;
+            /** Quote */
+            quote: string;
+            /** Locator */
+            locator: string | null;
+        };
         /** ClaimProposal */
         ClaimProposal: {
             /** Text */
@@ -1121,6 +1178,61 @@ export interface components {
             reason: string;
             /** Basis */
             basis?: string | null;
+        };
+        /**
+         * ClaimSuggestion
+         * @description A sentence of outgoing material the model reads as a claim, waiting for a person's decision (or decided).
+         */
+        ClaimSuggestion: {
+            /** Id */
+            id: number;
+            /** Doc Id */
+            doc_id: string;
+            /**
+             * Quote
+             * @description the sentence, verbatim in the document
+             */
+            quote: string;
+            /**
+             * Claim
+             * @description the claim in general wording, as it would stand in the register
+             */
+            claim: string;
+            /**
+             * Existing
+             * @description the registered claim the model matched, if any
+             */
+            existing: string | null;
+            /**
+             * Claim Id
+             * @description proposed: the new claim; linked: the registered claim
+             */
+            claim_id: string | null;
+            /**
+             * Claim Text
+             * @description wording of the matched or linked claim
+             */
+            claim_text: string | null;
+            /**
+             * Claim Status
+             * @description current register status of the matched or linked claim
+             */
+            claim_status: string | null;
+            /** Locator */
+            locator: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "proposed" | "linked" | "rejected";
+            /** Created At */
+            created_at: string;
+            /** Decided By */
+            decided_by: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Reason */
+            reason: string | null;
         };
         /** CommentRequest */
         CommentRequest: {
@@ -1273,6 +1385,12 @@ export interface components {
             facts: components["schemas"]["DocumentFact"][];
             /** Projects */
             projects: components["schemas"]["DocumentProject"][];
+            /**
+             * Find Claims
+             * @description outgoing material: the page offers Find claims
+             * @default false
+             */
+            find_claims: boolean;
         };
         /** DocumentFact */
         DocumentFact: {
@@ -3169,6 +3287,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FactSuggestionResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claim_suggestions_api_claim_suggestions_get: {
+        parameters: {
+            query: {
+                doc: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimSuggestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claim_suggestions_find_api_claim_suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindFactsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimSuggestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claim_suggestion_decide_api_claim_suggestions__sid___decision__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sid: number;
+                decision: "propose" | "link" | "reject";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimSuggestion"];
                 };
             };
             /** @description Validation Error */

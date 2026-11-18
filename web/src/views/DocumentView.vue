@@ -22,6 +22,7 @@ import EntityChip from '@/components/EntityChip.vue'
 import AuditButton from '@/components/AuditButton.vue'
 import QueryState from '@/components/QueryState.vue'
 import FactSuggestions from '@/components/FactSuggestions.vue'
+import ClaimSuggestions from '@/components/ClaimSuggestions.vue'
 import { t } from '@/strings'
 
 const route = useRoute()
@@ -71,7 +72,8 @@ async function highlight() {
       break
     }
   }
-  if (typeof route.query.loc === 'string') {
+  if (typeof route.query.quote === 'string' && route.query.quote) jumpToQuote({ quote: route.query.quote })
+  else if (typeof route.query.loc === 'string') {
     const loc = route.query.loc.split(',')[0].trim().toLowerCase()
     const h = [...root.querySelectorAll('h1,h2,h3,h4,th,td,p')].find(e => e.textContent?.toLowerCase().includes(loc))
     h?.scrollIntoView({ block: 'center' }); h?.classList.add('located')
@@ -91,9 +93,10 @@ function jumpTo(f: { key: string; locator?: string | null }) {
   mark?.focus({ preventScroll: true })
 }
 // a suggested fact: find the smallest block whose text contains its quote (punctuation, spacing and table pipes
-// ignored), mark the value in it (dashed: not a fact yet) and jump there
+// ignored), mark the value in it (dashed: not a fact yet) and jump there. Without a value (a claim's sentence, or
+// ?quote= from the Claims page) the block itself is the target.
 const loose = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, '')
-function jumpToQuote(s: { quote: string; value: string; locator?: string | null }) {
+function jumpToQuote(s: { quote: string; value?: string; locator?: string | null }) {
   const root = body.value
   if (!root) return
   const q = loose(s.quote).slice(0, 60)
@@ -102,10 +105,10 @@ function jumpToQuote(s: { quote: string; value: string; locator?: string | null 
     .sort((a, b) => (a.textContent?.length ?? 0) - (b.textContent?.length ?? 0))[0]
   if (!block) { ui.toast('info', 'The quote was not found in the document text', s.locator ?? undefined); return }
   let target: HTMLElement = block
-  const variants = [...new Set([s.value, Number(s.value).toLocaleString('en-US'), Number(s.value).toString()])].filter(v => v && v !== 'NaN')
+  const variants = s.value ? [...new Set([s.value, Number(s.value).toLocaleString('en-US'), Number(s.value).toString()])].filter(v => v && v !== 'NaN') : []
   const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
   let node: Text | null
-  while ((node = walker.nextNode() as Text | null)) {
+  while (variants.length && (node = walker.nextNode() as Text | null)) {
     const v = variants.find(x => new RegExp(`(?<![\\d.,])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\d])`).test(node!.data))
     if (!v) continue
     const existing = node.parentElement?.closest<HTMLElement>('mark')
@@ -225,6 +228,7 @@ function askInChat() {
               </button>
             </section>
             <FactSuggestions :doc-id="d.id" :doc-type="humanize(d.doc_type)" @locate="jumpToQuote" />
+            <ClaimSuggestions v-if="d.find_claims" :doc-id="d.id" @locate="jumpToQuote" />
           </aside>
         </div>
       </template>

@@ -69,6 +69,12 @@ class Workspace:
         return FactSuggester(self)
 
     @cached_property
+    def claim_finder(self):
+        from storyteller.writer.claim_finder import ClaimFinder
+
+        return ClaimFinder(self)
+
+    @cached_property
     def narratives(self):
         from storyteller.writer.narrative import NarrativeService
 

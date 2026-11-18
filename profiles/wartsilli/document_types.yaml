@@ -212,6 +212,12 @@ types:
         - {attribute: "assumption.{entity}.lifetime", label: "vessel or engine lifetime assumed", unit: yr}
       qualifiers: {scope: cat11, basis: assumption}
 
+  - id: marketing
+    label: Marketing material
+    match: ["marketing/**"]
+    header: [author, date]
+    supersession: series
+
   - id: deliveries
     label: Deliveries
     match: ["sales/deliveries_*.xlsx"]

@@ -2,7 +2,9 @@
 // Claim register (plan 3.7, S8b): title row with the inline description, "Audit log" and "Propose claim"; tabs All ·
 // Approved · Pending · Rejected; ST / FilterBar; left the claim table (ID · Claim · Status · Used in) with the phrase
 // check below it, right the claim detail with the decision. Besides the register document's claims, the list holds
-// claims the app added: detected in narrative drafts (pending, with the narrative and sentence) or proposed here.
+// claims the app added: detected in narrative drafts (pending, with the narrative and sentence), found in outgoing
+// material by Find claims on a document page, or proposed here. "Used in" combines the claim-usage issues (phrase
+// matches of unapproved claims) with the sentences a person proposed or confirmed through Find claims.
 // Decisions (head of sustainability, reason, audit) are stored in the app over the register document.
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -31,13 +33,22 @@ const status = ref('')
 const usedFilter = ref('')
 const showUse = ref(true)
 const claims = useQuery({ queryKey: ['claims'], queryFn: () => get<Claim[]>('/claims') })
-// where a claim is used in outgoing material: the claim-usage issues (open and resolved)
+// where a claim is used in outgoing material: the claim-usage issues (open and resolved), plus the sentences a person
+// proposed or confirmed with Find claims (the claim's documents)
 const usage = useQuery({
   queryKey: ['issues', { type: 'unsupported_claim', status: 'all' }],
   queryFn: async () => [...await get<Issue[]>('/issues', { type: 'unsupported_claim', status: 'open' }), ...await get<Issue[]>('/issues', { type: 'unsupported_claim', status: 'resolved' })],
 })
-function usedIn(id: string) {
-  return (usage.data.value ?? []).map(i => ({ i, d: JSON.parse(i.details_json ?? '{}') as { claim?: string; doc?: string } })).filter(x => x.d.claim === id)
+type Use = { key: string; doc?: string; issue?: Issue; quote?: string }
+function usedIn(id: string): Use[] {
+  const out: Use[] = (usage.data.value ?? []).map(i => ({ i, d: JSON.parse(i.details_json ?? '{}') as { claim?: string; doc?: string } }))
+    .filter(x => x.d.claim === id).map(x => ({ key: x.i.id, doc: x.d.doc, issue: x.i }))
+  for (const u of (claims.data.value ?? []).find(c => c.id === id)?.documents ?? []) {
+    const known = out.find(o => o.doc === u.doc_id)
+    if (known) known.quote = u.quote
+    else out.push({ key: `doc:${u.doc_id}:${u.quote}`, doc: u.doc_id, quote: u.quote })
+  }
+  return out
 }
 function score(text: string, phrase: string) {
   const words = phrase.toLowerCase().split(/\s+/).filter(w => w.length > 2)
@@ -87,7 +98,7 @@ async function decide(status: 'approved' | 'rejected') {
     qc.invalidateQueries({ queryKey: ['narrative'] })
   } catch (e) { decisionError.value = (e as Error).message } finally { deciding.value = false }
 }
-const SOURCE: Record<string, string> = { register: 'register document', narrative: 'detected in a narrative', manual: 'proposed in the app' }
+const SOURCE: Record<string, string> = { register: 'register document', narrative: 'detected in a narrative', document: 'found in a document', manual: 'proposed in the app' }
 
 // propose a claim (pending until the head of sustainability decides); the phrase check can pre-fill it
 const proposing = ref(false)
@@ -151,9 +162,10 @@ async function propose() {
                   <td><span class="status-text" :class="`fg-${st(c.status).tone}`"><component :is="st(c.status).icon" aria-hidden="true" />{{ c.status ?? 'unknown' }}</span></td>
                   <td class="used">
                     <template v-if="showUse">
-                      <div v-for="u in usedIn(c.id)" :key="u.i.id">
-                        <RouterLink v-if="u.d.doc" :to="{ path: docPath(u.d.doc) }" @click.stop>{{ basename(u.d.doc) }}</RouterLink>
-                        <RouterLink :to="{ name: 'issues', query: { issue: u.i.id } }" @click.stop> · issue {{ u.i.status }}</RouterLink>
+                      <div v-for="u in usedIn(c.id)" :key="u.key" data-testid="claim-use">
+                        <RouterLink v-if="u.doc" :to="{ path: docPath(u.doc), query: u.quote ? { quote: u.quote } : {} }" :title="u.quote" @click.stop>{{ basename(u.doc) }}</RouterLink>
+                        <RouterLink v-if="u.issue" :to="{ name: 'issues', query: { issue: u.issue.id } }" @click.stop> · issue {{ u.issue.status }}</RouterLink>
+                        <span v-else class="secondary"> · confirmed</span>
                       </div>
                       <span v-if="!usedIn(c.id).length" class="secondary">not used yet</span>
                     </template>
@@ -196,15 +208,21 @@ async function propose() {
         <div v-if="selected.source === 'narrative'" data-testid="claim-source">Detected in
           <RouterLink :to="{ name: 'narrative', params: { id: selected.source_id ?? '' } }">narrative {{ selected.source_id }}</RouterLink>
           <blockquote class="src-quote">{{ selected.sentence }}</blockquote></div>
+        <div v-else-if="selected.source === 'document'" data-testid="claim-source">Found in
+          <RouterLink :to="{ path: docPath(selected.source_id ?? ''), query: { quote: selected.sentence ?? '' } }">{{ basename(selected.source_id ?? '') }}</RouterLink>,
+          proposed by {{ selected.created_by }} on {{ selected.created_at?.slice(0, 10) }}
+          <blockquote class="src-quote">{{ selected.sentence }}</blockquote></div>
         <div v-else-if="selected.source === 'manual'" data-testid="claim-source">Proposed by {{ selected.created_by }} on {{ selected.created_at?.slice(0, 10) }}</div>
         <div v-else class="muted" data-testid="claim-source">Claim register document</div>
         <h3 class="sec">Evidence attached</h3>
         <div class="muted">{{ selected.basis ?? 'No evidence attached in the register.' }}</div>
         <h3 class="sec">Where it is used</h3>
         <div v-if="usedIn(selected.id).length" class="uses">
-          <div v-for="u in usedIn(selected.id)" :key="u.i.id">
-            <RouterLink v-if="u.d.doc" :to="{ path: docPath(u.d.doc) }">{{ basename(u.d.doc) }}</RouterLink>
-            <RouterLink :to="{ name: 'issues', query: { issue: u.i.id } }"> · issue {{ u.i.status }}</RouterLink>
+          <div v-for="u in usedIn(selected.id)" :key="u.key" data-testid="claim-detail-use">
+            <RouterLink v-if="u.doc" :to="{ path: docPath(u.doc), query: u.quote ? { quote: u.quote } : {} }">{{ basename(u.doc) }}</RouterLink>
+            <RouterLink v-if="u.issue" :to="{ name: 'issues', query: { issue: u.issue.id } }"> · issue {{ u.issue.status }}</RouterLink>
+            <span v-else class="secondary"> · confirmed with Find claims</span>
+            <blockquote v-if="u.quote" class="src-quote">{{ u.quote }}</blockquote>
           </div>
         </div>
         <div v-else class="muted">Not used yet. Until approved, narrative plans block it.</div>
