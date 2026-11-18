@@ -44,7 +44,8 @@ const def = computed(() => (p.value?.definition ?? {}) as { description?: string
 
 // -- summary ------------------------------------------------------------------------------------------------------
 const traces = useQuery({ queryKey: computed(() => ['calcs', { project: id.value }]), queryFn: () => get<TraceRow[]>('/calcs', { project: id.value }) })
-const staleTraces = computed(() => (traces.data.value ?? []).filter(r => r.status === 'stale'))
+// stale traces still to recompute; one a recompute replaced stays stored (superseded_by) but is not counted
+const staleTraces = computed(() => (traces.data.value ?? []).filter(r => r.status === 'stale' && !r.superseded_by))
 // why they are stale: the inputs that changed since they ran, summed up over the project's stale traces
 const staleSummary = useQuery({
   queryKey: computed(() => ['calcs', 'stale-summary', id.value, staleTraces.value.length]),
@@ -160,6 +161,8 @@ async function recompute() {
   recomputing.value = true
   try {
     const r = await post<{ recomputed: unknown[]; failed: { old: string; error: string }[] }>('/calcs/recompute', { project: id.value })
+    // the trace list first (the banner and counts read it), before the wider refresh queues its requests
+    await Promise.all([qc.invalidateQueries({ queryKey: ['calcs'] }), qc.invalidateQueries({ queryKey: ['overview'] })])
     refreshAssumptions()
     ui.toast(r.failed.length ? 'error' : 'success', `Recomputed ${r.recomputed.length} project calculation(s)`, r.failed.map(f => f.error).join('\n') || undefined)
   } catch (e) { ui.fail(e) } finally { recomputing.value = false }
@@ -188,8 +191,8 @@ const reasonOf = (e: AuditRow) => (e.details.reason ?? e.details.resolution ?? '
 
 // -- summary (S7a): headline figures with the company-level value next to them, counts, recent activity -------------
 const companyTraces = useQuery({ queryKey: ['calcs', {}], queryFn: () => get<TraceRow[]>('/calcs', {}), enabled: computed(() => tab.value === 'summary'), staleTime: 60_000 })
-const figures = computed(() => (traces.data.value ?? []).flatMap(r => Object.entries(r.headline).slice(0, 1).map(([k, h]) => {
-  const twin = (companyTraces.data.value ?? []).find(c => !c.project && c.module === r.module && JSON.stringify(c.params) === JSON.stringify(r.params))
+const figures = computed(() => (traces.data.value ?? []).filter(r => !r.superseded_by).flatMap(r => Object.entries(r.headline).slice(0, 1).map(([k, h]) => {
+  const twin = (companyTraces.data.value ?? []).find(c => !c.project && !c.superseded_by && c.module === r.module && JSON.stringify(c.params) === JSON.stringify(r.params))
   return { key: `${r.trace_id}:${k}`, name: humanize(k), row: r, h, twin, twinH: twin?.headline[k] }
 })).slice(0, 3))
 const narrativesQ = useQuery({ queryKey: computed(() => ['narratives', id.value]), queryFn: () => get<NarrativeRow[]>('/narratives', { project: id.value }), enabled: computed(() => tab.value === 'summary') })

@@ -76,6 +76,9 @@ test('a project assumption marks project traces stale and is counted on the proj
   await expect(change).toContainText('assumption.container.hours')
   await expect(change).toContainText('7,200')
   await expect(change).toContainText('project FUELEU')
+  // recomputing replaces the stale traces: the banner and the count clear without a reload
+  await page.getByTestId('project-stale').getByRole('button', { name: 'Recompute now' }).click()
+  await expect(page.getByTestId('project-stale')).toHaveCount(0)
 
   await page.goto('/?scope=all')
   const card = page.getByTestId('project-card').filter({ hasText: 'FUELEU' })

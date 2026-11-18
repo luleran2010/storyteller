@@ -298,6 +298,7 @@ class TraceRow(BaseModel):
     project: str | None
     status: str
     created_at: str
+    superseded_by: str | None = Field(default=None, description="a stale trace a recompute replaced: the new trace")
 
 
 class CalcInput(BaseModel):

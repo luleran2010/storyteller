@@ -1064,6 +1064,11 @@ export interface components {
             status: string;
             /** Created At */
             created_at: string;
+            /**
+             * Superseded By
+             * @description a stale trace a recompute replaced: the new trace
+             */
+            superseded_by?: string | null;
             /** Reused */
             reused: boolean;
         };
@@ -2769,6 +2774,11 @@ export interface components {
             /** Created At */
             created_at: string;
             /**
+             * Superseded By
+             * @description a stale trace a recompute replaced: the new trace
+             */
+            superseded_by?: string | null;
+            /**
              * Trace
              * @description the stored trace (tracecalc Trace as JSON)
              */
@@ -2812,6 +2822,11 @@ export interface components {
             status: string;
             /** Created At */
             created_at: string;
+            /**
+             * Superseded By
+             * @description a stale trace a recompute replaced: the new trace
+             */
+            superseded_by?: string | null;
         };
         /** Turn */
         Turn: {

@@ -110,3 +110,26 @@ def test_a_trace_stored_before_inputs_kept_their_value_reads_it_from_its_step(cl
     [c] = client.get(f"/api/calcs/{tid}").json()["changed_inputs"]
     assert (c["step"], c["before"]["value"], c["now"]["value"], c["what"]) == ("hours", str(step.value), new, "value")
     client.request("DELETE", f"/api/facts/{KEY}/override", json={"reason": "back"})
+
+
+def test_a_recomputed_trace_is_replaced_and_no_longer_counted_as_stale(client) -> None:
+    ws = client.ws
+    tid = run(client, "T1")
+    before = client.get(f"/api/facts/{KEY}").json()
+    client.post(f"/api/facts/{KEY}/override", json={"value": "5100", "reason": "tender value", "project": "T1"})
+    assert tid in [r["trace_id"] for r in ws.traces.list(status="stale", project="T1", superseded=False)]
+    rec = client.post("/api/calcs/recompute", json={"project": "T1"}).json()
+    new = next(d["new"] for d in rec["recomputed"] if d["old"] == tid)
+    old = client.get(f"/api/calcs/{tid}").json()
+    assert (old["status"], old["superseded_by"]) == ("stale", new)              # kept for comparison and citations
+    assert client.get("/api/overview", params={"project": "T1"}).json()["stale_traces"] == 0
+    assert client.get("/api/calcs/stale-summary", params={"project": "T1"}).json()["stale"] == 0
+    assert client.post("/api/calcs/recompute", json={"project": "T1"}).json()["recomputed"] == []
+
+    # back to the company value: the new trace goes stale and recomputing returns to the original, current again
+    client.request("DELETE", f"/api/facts/{KEY}/override", json={"reason": "done", "project": "T1"})
+    rec = client.post("/api/calcs/recompute", json={"project": "T1"}).json()
+    assert {"old": new, "new": tid} in rec["recomputed"]
+    o, n = client.get(f"/api/calcs/{tid}").json(), client.get(f"/api/calcs/{new}").json()
+    assert (o["status"], o["superseded_by"], n["status"], n["superseded_by"]) == ("current", None, "stale", tid)
+    assert before["value"] == client.get(f"/api/facts/{KEY}").json()["value"]

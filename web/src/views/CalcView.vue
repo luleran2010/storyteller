@@ -184,7 +184,12 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
           Project scope: {{ projectName }} · uses {{ projectKeys.size }} project assumption{{ projectKeys.size === 1 ? '' : 's' }}.
           Company-level figures are kept apart; open the company-level trace to compare.
         </Banner>
-        <Banner v-if="stale" type="stale" :action="recomputing ? 'Recomputing…' : 'Recompute now'" :action-disabled="recomputing || !session.can('calc')"
+        <Banner v-if="stale && row.superseded_by" type="stale" action="Open the new trace" data-testid="trace-replaced"
+          @action="router.push({ name: 'calc', params: { id: row.superseded_by }, query: route.query })">
+          This result was recomputed: a newer trace with the current inputs replaces it. It is kept for comparison and
+          for texts that cite it.
+        </Banner>
+        <Banner v-if="stale && !row.superseded_by" type="stale" :action="recomputing ? 'Recomputing…' : 'Recompute now'" :action-disabled="recomputing || !session.can('calc')"
           data-testid="trace-stale" @action="recompute">
           <template v-if="changed?.length">
             {{ changed.length }} input{{ changed.length === 1 ? '' : 's' }} changed after this was computed: {{ changed.slice(0, 2).map(c => c.label).join(', ') }}{{ changed.length > 2 ? ` and ${changed.length - 2} more` : '' }}.

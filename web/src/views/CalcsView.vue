@@ -83,7 +83,8 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
               <td><StatusBadge :status="r.scenario === 'what_if' ? 'what_if' : 'reported'" /></td>
               <!-- in a project every trace is computed in its scope, so the project column is shown for all projects only -->
               <td v-if="!projectId"><ProjectChip v-if="r.project" :id="r.project" /><StatusBadge v-else status="company" /></td>
-              <td><StatusBadge :status="r.status" /></td>
+              <td><StatusBadge :status="r.status" />
+                <RouterLink v-if="r.superseded_by" class="caption replaced" :to="{ name: 'calc', params: { id: r.superseded_by } }" data-testid="replaced-by" @click.stop>replaced</RouterLink></td>
               <td class="caption">{{ formatDate(r.created_at, true) }}</td>
             </tr>
           </tbody>
@@ -101,4 +102,5 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
 .params .param { overflow-wrap: anywhere; }
 .params .pk { color: var(--text-tertiary); }
 .hk { display: block; }
+.replaced { margin-left: 6px; }
 </style>

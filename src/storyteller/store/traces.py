@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS calc_results (
   created_at      TEXT NOT NULL,
   status          TEXT NOT NULL DEFAULT 'current',   -- current | stale
   params_json     TEXT NOT NULL DEFAULT '{}',
-  headline_json   TEXT NOT NULL DEFAULT '{}'
+  headline_json   TEXT NOT NULL DEFAULT '{}',
+  superseded_by   TEXT                -- a stale trace a recompute replaced: the new trace (the old one stays stored)
 );
 CREATE TABLE IF NOT EXISTS calc_inputs (
   trace_id TEXT, fact_key TEXT, fact_project_id TEXT, evidence_source TEXT, value_hash TEXT,
@@ -42,6 +43,7 @@ CREATE TABLE IF NOT EXISTS calc_inputs (
 """
 # columns added after the first release (traces stored before them have only the hash: "previous value not recorded")
 CALC_INPUTS_COLUMNS = {"value": "TEXT", "unit": "TEXT", "sources_json": "TEXT"}
+CALC_RESULTS_COLUMNS = {"superseded_by": "TEXT"}
 
 
 def value_hash(value, unit, sources) -> str:
@@ -73,7 +75,9 @@ class TraceStore:
         q = trace.qualifiers
         with self.con:
             self.con.execute(
-                "INSERT OR REPLACE INTO calc_results VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT OR REPLACE INTO calc_results(trace_id, module, module_version, inputs_hash, headline_id, "
+                "headline_value, unit, period, scope, scenario, project_id, run, created_at, status, params_json, "
+                "headline_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (trace.id, module, module_version, inputs_hash, main.id, str(main.value), main.unit, q.period,
                  q.scope, scenario, project, run, datetime.now(UTC).isoformat(timespec="seconds"), "current",
                  json.dumps(params, default=str),
@@ -87,9 +91,12 @@ class TraceStore:
                   json.dumps(i[6]) if len(i) > 6 and i[6] is not None else None) for i in inputs])
 
     def list(self, *, module: str | None = None, status: str | None = None, scenario: str | None = None,
-             project: str | None | bool = False) -> list[sqlite3.Row]:
-        """``project=False``: any; ``None``: company level only; a string: that project."""
+             project: str | None | bool = False, superseded: bool = True) -> list[sqlite3.Row]:
+        """``project=False``: any; ``None``: company level only; a string: that project. ``superseded=False`` leaves
+        out stale traces a recompute has replaced (what still needs recomputing)."""
         q, args = "SELECT * FROM calc_results WHERE 1=1", []
+        if not superseded:
+            q += " AND superseded_by IS NULL"
         for col, v in (("module", module), ("status", status), ("scenario", scenario)):
             if v:
                 q, args = q + f" AND {col}=?", [*args, v]
@@ -105,6 +112,14 @@ class TraceStore:
 
     def inputs_of(self, trace_id: str) -> list[sqlite3.Row]:
         return list(self.con.execute("SELECT * FROM calc_inputs WHERE trace_id=?", (trace_id,)))
+
+    def supersede(self, old: str, new: str) -> None:
+        """A recompute replaced the stale trace ``old`` with ``new``; ``old`` stays stored (and stale) for comparison
+        and for texts that cite it."""
+        with self.con:
+            self.con.execute("UPDATE calc_results SET superseded_by=? WHERE trace_id=? AND trace_id != ?",
+                             (new, old, new))
+            self.con.execute("UPDATE calc_results SET superseded_by=NULL WHERE trace_id=?", (new,))
 
     def mark_stale(self, current_hash) -> list[str]:
         """``current_hash(fact_key, project) -> value hash | None``; results with a changed input become stale."""

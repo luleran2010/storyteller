@@ -308,7 +308,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             q += " AND id IN (SELECT object_id FROM project_members WHERE project_id=? AND object_kind='issue')"
             args.append(project)
         health = {r["type"]: r["n"] for r in ws.catalog.execute(q + " GROUP BY type", args)}
-        stale = len(ws.traces.list(status="stale", project=project if project else False))
+        stale = len(ws.traces.list(status="stale", project=project if project else False, superseded=False))
         return {"cards": cards, "open_issues": health, "stale_traces": stale}
 
     # -- projects -----------------------------------------------------------------------------------------------------
@@ -621,7 +621,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return {"trace_id": r["trace_id"], "module": r["module"], "module_version": r["module_version"],
                 "params": json.loads(r["params_json"] or "{}"), "headline": json.loads(r["headline_json"]),
                 "period": r["period"], "scope": r["scope"], "scenario": r["scenario"], "project": r["project_id"],
-                "status": r["status"], "created_at": r["created_at"]}
+                "status": r["status"], "created_at": r["created_at"], "superseded_by": r["superseded_by"]}
 
     @app.get("/api/calcs")
     def calcs(module: str | None = None, status: str | None = None, scenario: str | None = None,
@@ -660,7 +660,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
     @app.get("/api/calcs/stale-summary")
     def stale_summary(project: str | None = None, user: dict = Depends(me)) -> StaleSummary:
         """What changed since the stale traces of a project (or of all scopes) ran, grouped by input."""
-        rows = ws.traces.list(status="stale", project=project if project else False)
+        rows = ws.traces.list(status="stale", project=project if project else False, superseded=False)
         groups: dict[tuple, dict] = {}
         unchanged = 0
         company_keys: set[str] = set()
@@ -682,7 +682,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                     company_keys.add(c["fact_key"])
         company_stale = 0
         if project and company_keys:
-            company_stale = sum(1 for r in ws.traces.list(status="stale", project=None)
+            company_stale = sum(1 for r in ws.traces.list(status="stale", project=None, superseded=False)
                                 if any(i["fact_key"] in company_keys for i in ws.traces.inputs_of(r["trace_id"])))
         changes = sorted(groups.values(), key=lambda g: (-g["traces"], g["label"]))
         return {"stale": len(rows), "changes": changes, "unchanged": unchanged, "company_stale": company_stale}
@@ -736,7 +736,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         from storyteller.calc.api import CalcError
 
         allow(user, "calc")
-        rows = ws.traces.list(status="stale", project=req.project or False)
+        rows = ws.traces.list(status="stale", project=req.project or False, superseded=False)
         if req.trace_ids:
             rows = [r for r in rows if r["trace_id"] in set(req.trace_ids)]
         done, failed = [], []
@@ -748,6 +748,9 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             except CalcError as e:
                 failed.append({"old": r["trace_id"], "error": str(e)})
         # a re-run with the same inputs reuses the stored trace (e.g. after an override was removed): current again
+        for d in done:
+            if d["new"] != d["old"]:
+                ws.traces.supersede(d["old"], d["new"])       # no longer counted as needing a recompute
         with ws.store:
             for d in done:
                 if d["new"] == d["old"] and all(ws.runner.current_hash(i["fact_key"], ws.traces.get_row(d["old"])["project_id"])
