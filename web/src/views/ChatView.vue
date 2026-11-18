@@ -74,7 +74,8 @@ function setFocus(f: string | null) {
   pickerOpen.value = false
 }
 const pickerOpen = ref(false)
-const pickKind = ref<'trace' | 'document' | 'project' | 'entity' | 'narrative'>('trace')
+// no Project kind: the conversation's project is its scope (the chip beside the picker); a project link still focuses one
+const pickKind = ref<'trace' | 'document' | 'entity' | 'narrative'>('trace')
 const pickId = ref('')
 // in a project conversation (or, before the first message, with a project selected) the calculations offered are the
 // project's own; traces a recompute replaced are left out
@@ -84,9 +85,23 @@ const traces = useQuery({
   queryFn: () => get<TraceRow[]>('/calcs', pickProject.value ? { project: pickProject.value } : {}),
   enabled: computed(() => pickerOpen.value || focusKind.value === 'trace'),
 })
-const documents = useQuery({ queryKey: ['documents', {}], queryFn: () => get<Document[]>('/documents'), enabled: computed(() => pickerOpen.value && pickKind.value === 'document') })
+// documents, entities and narratives follow the same project as the calculations
+const scopeParams = computed(() => (pickProject.value ? { project: pickProject.value } : {}))
+const documents = useQuery({
+  queryKey: computed(() => ['documents', scopeParams.value]), queryFn: () => get<Document[]>('/documents', scopeParams.value),
+  enabled: computed(() => pickerOpen.value && pickKind.value === 'document'),
+})
 const entities = useQuery({ queryKey: ['entities'], queryFn: () => get<{ id: string; name: string; type: string }[]>('/entities'), enabled: computed(() => pickerOpen.value && pickKind.value === 'entity') })
-const narratives = useQuery({ queryKey: ['narratives', {}], queryFn: () => get<{ id: string; request: string }[]>('/narratives'), enabled: computed(() => pickerOpen.value && pickKind.value === 'narrative') })
+// a project's entities: its members, its documents' main entities, what they link to, and the general types (the API)
+const projectEntities = useQuery({
+  queryKey: computed(() => ['project-entities', pickProject.value]), staleTime: 60_000,
+  queryFn: () => get<string[]>(`/projects/${encodeURIComponent(pickProject.value!)}/entities`),
+  enabled: computed(() => pickerOpen.value && pickKind.value === 'entity' && !!pickProject.value),
+})
+const narratives = useQuery({
+  queryKey: computed(() => ['narratives', pickProject.value ?? '']), queryFn: () => get<{ id: string; request: string }[]>('/narratives', scopeParams.value),
+  enabled: computed(() => pickerOpen.value && pickKind.value === 'narrative'),
+})
 
 function traceLabel(r: TraceRow) {
   const p = Object.values(r.params).map(v => (Array.isArray(v) ? v.join('+') : String(v))).join(', ')
@@ -96,11 +111,20 @@ const pickOptions = computed<{ id: string; label: string }[]>(() => {
   switch (pickKind.value) {
     case 'trace': return (traces.data.value ?? []).filter(r => !r.superseded_by).map(r => ({ id: r.trace_id, label: traceLabel(r) }))
     case 'document': return (documents.data.value ?? []).map(d => ({ id: d.id, label: d.title ?? d.id }))
-    case 'project': return (projects.data.value ?? []).map(p => ({ id: p.id, label: p.name }))
-    case 'entity': return (entities.data.value ?? []).map(e => ({ id: e.id, label: `${e.id} · ${e.name} (${e.type})` }))
+    case 'entity': {
+      const allowed = pickProject.value ? new Set(projectEntities.data.value ?? []) : null
+      return (entities.data.value ?? []).filter(e => !allowed || allowed.has(e.id)).map(e => ({ id: e.id, label: `${e.id} · ${e.name} (${e.type})` }))
+    }
     case 'narrative': return (narratives.data.value ?? []).map(n => ({ id: n.id, label: n.request.slice(0, 80) }))
   }
   return []
+})
+// "No calculations in Tender T1 yet" when the project has none of the chosen kind
+const KIND_WORD: Record<string, string> = { trace: 'calculations', document: 'documents', entity: 'entities', narrative: 'narratives' }
+const emptyText = computed(() => {
+  const loaded = { trace: traces, document: documents, entity: projectEntities, narrative: narratives }[pickKind.value as string]
+  if (!pickProject.value || !loaded?.isSuccess.value || pickOptions.value.length || !KIND_WORD[pickKind.value]) return null
+  return `No ${KIND_WORD[pickKind.value]} in ${projects.data.value?.find(p => p.id === pickProject.value)?.name ?? pickProject.value} yet`
 })
 const focusIcon = computed(() => ({ trace: Calculator, document: FileText, project: Briefcase, entity: Layers, narrative: FilePenLine }[focusKind.value ?? ''] ?? Crosshair))
 const focusLabel = computed(() => {
@@ -269,14 +293,14 @@ function onKey(e: KeyboardEvent) {
           <ProjectChip v-if="conversation?.project_id" :id="conversation.project_id" :title="`Conversation scope`" />
           <div v-if="!focus" class="picker-wrap">
             <button type="button" class="focus-chip picker-btn" :aria-expanded="pickerOpen" @click="pickerOpen = !pickerOpen">
-              <Search aria-hidden="true" />Ask about… (calculation, document, entity, project)<ChevronDown aria-hidden="true" /></button>
+              <Search aria-hidden="true" />Ask about… (calculation, document, entity, narrative)<ChevronDown aria-hidden="true" /></button>
             <div v-if="pickerOpen" class="picker">
               <select v-model="pickKind" class="select" aria-label="Kind" @change="pickId = ''">
                 <option value="trace">Calculation</option><option value="document">Document</option>
-                <option value="project">Project</option><option value="entity">Entity</option><option value="narrative">Narrative</option>
+                <option value="entity">Entity</option><option value="narrative">Narrative</option>
               </select>
               <select v-model="pickId" class="select" aria-label="Item" data-testid="focus-item">
-                <option value="" disabled>{{ pickKind === 'trace' && pickProject && traces.isSuccess.value && !pickOptions.length ? `No calculations in ${projects.data.value?.find(p => p.id === pickProject)?.name ?? pickProject} yet` : 'Choose…' }}</option>
+                <option value="" disabled>{{ emptyText ?? 'Choose…' }}</option>
                 <option v-for="o in pickOptions" :key="o.id" :value="o.id">{{ o.label }}</option>
               </select>
               <button class="btn primary" :disabled="!pickId" @click="setFocus(`${pickKind}:${pickId}`)">Set focus</button>

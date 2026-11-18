@@ -118,13 +118,25 @@ test('the open conversation stays in the list when the project filter leaves it 
   await expect(outside.locator('a')).toHaveAttribute('aria-current', 'page')
 })
 
-test('in a project the focus picker offers only the project calculations', async ({ page }) => {
+test('in a project the focus picker offers only the project calculations, entities and documents; no project kind', async ({ page }) => {
   await login(page, 'anna', '/chat?project=T1')
   await page.getByRole('button', { name: /Ask about/ }).click()
+  const kind = page.getByRole('combobox', { name: 'Kind' })
   const item = page.getByTestId('focus-item')
+  await expect(kind.locator('option')).toHaveText(['Calculation', 'Document', 'Entity', 'Narrative'])   // no Project
   await expect(item.locator('option')).toHaveCount(1)                       // T1 has no calculations yet
   await expect(item.locator('option').first()).toHaveText(/^No calculations in .+ yet$/)
+  // entities and documents follow the same project
+  await kind.selectOption('entity')
+  await expect(item).toContainText('K1 · NordShip AS')
+  await expect(item).not.toContainText('V01 · Nordic Tern')
+  await kind.selectOption('document')
+  await expect.poll(async () => item.locator('option').count()).toBeGreaterThan(1)
+  const docs = await item.locator('option').count()
+  // without a project, everything is offered
   await page.goto('/chat?scope=all')
   await page.getByRole('button', { name: /Ask about/ }).click()
   await expect.poll(async () => page.getByTestId('focus-item').locator('option').count()).toBeGreaterThan(5)
+  await page.getByRole('combobox', { name: 'Kind' }).selectOption('document')
+  await expect.poll(async () => page.getByTestId('focus-item').locator('option').count()).toBeGreaterThan(docs)
 })
