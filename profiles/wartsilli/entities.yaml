@@ -1,5 +1,8 @@
 # Entity types, discovery rules and seed aliases (plan 5.3). Most entities are discovered from structured sources.
 types: [product, supplier, vessel, facility, person, claim, segment, customer]
+# types that belong to no project: a narrative request in a project still offers them (the use-phase calculation
+# needs the vessel segment)
+general_types: [segment]
 
 # Alias variants generated for every name: these legal-form suffixes are also matched without the suffix
 # ("Supplier E Oy" -> "Supplier E").

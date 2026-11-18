@@ -94,7 +94,7 @@ watch(templateId, () => {
   if (!x) return
   if (!request.value.trim() || request.value === presetTopic) request.value = x.topic
   presetTopic = x.topic
-  entityIds.value = x.entities.map(e => e.id)
+  if (x.entities.length) entityIds.value = x.entities.map(e => e.id)     // a template without entities keeps the chosen ones
   length.value = x.length
 })
 
@@ -107,13 +107,21 @@ const entities = useQuery({
 })
 const entitySearch = ref('')
 const addingEntity = ref(false)
+// with a project chosen, only that project's entities are offered: its members, its documents' main entities, what they
+// link to, and the types that belong to no project (the API decides; the profile names those types)
+const projectEntities = useQuery({
+  queryKey: computed(() => ['project-entities', target.value]), staleTime: 60_000,
+  enabled: computed(() => !!target.value),
+  queryFn: () => get<string[]>(`/projects/${encodeURIComponent(target.value)}/entities`),
+})
+const allowed = computed(() => (target.value && projectEntities.data.value ? new Set(projectEntities.data.value) : null))
+const targetName = computed(() => (projects.data.value ?? []).find(p => p.id === target.value)?.name ?? target.value)
 const entityMatches = computed(() => {
   const s = entitySearch.value.trim().toLowerCase()
-  if (!s) return []
-  return (entities.data.value ?? [])
-    .filter(e => !NOT_SUBJECTS.has(e.type) && !entityIds.value.includes(e.id)
-      && `${e.id} ${e.name} ${e.aliases.join(' ')}`.toLowerCase().includes(s))
-    .slice(0, 8)
+  const offered = (entities.data.value ?? [])
+    .filter(e => !NOT_SUBJECTS.has(e.type) && !entityIds.value.includes(e.id) && (!allowed.value || allowed.value.has(e.id)))
+  if (!s) return allowed.value ? offered.slice(0, 25) : []      // a project's few entities are listed before typing
+  return offered.filter(e => `${e.id} ${e.name} ${e.aliases.join(' ')}`.toLowerCase().includes(s)).slice(0, 8)
 })
 function addEntity(id: string) {
   if (!entityIds.value.includes(id)) entityIds.value = [...entityIds.value, id]
@@ -203,10 +211,12 @@ const NEXT = [
                     <li v-for="e in entityMatches" :key="e.id">
                       <button type="button" @click="addEntity(e.id)">{{ e.name !== e.id ? `${e.id} · ${e.name}` : e.id }}<span class="caption ent-type">{{ e.type }}</span></button></li>
                   </ul>
+                  <div v-else-if="entitySearch.trim() && allowed" class="ent-list ent-none caption" data-testid="no-project-entity">No entity of {{ targetName }} matches.</div>
                 </div>
                 <button v-else type="button" class="add-link" data-testid="add-entity" @click="addingEntity = true"><Plus class="ico" aria-hidden="true" />Add entity</button>
               </div>
-              <span class="helper">The text is about these entities, as well as any the topic names.</span>
+              <span class="helper">The text is about these entities, as well as any the topic names.<template v-if="target">
+                Only entities of {{ targetName }} are offered: its members and documents, what they link to, and entities that belong to no project.</template></span>
             </div>
           </div>
           <div class="frow">
@@ -384,4 +394,5 @@ const NEXT = [
 .next { padding: 14px var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: 10px; }
 .next-item { display: flex; gap: var(--space-2); align-items: flex-start; }
 .next-num { width: 8px; flex: none; font-weight: var(--font-weight-semibold); }
+.ent-none { padding: var(--space-2) var(--space-3); }
 </style>

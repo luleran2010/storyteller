@@ -76,7 +76,7 @@ test('a chat answer can be turned into a narrative request; sales cannot approve
   await expect(page.getByText('always company level')).toBeVisible()
 })
 
-test('a template presets topic, entities and length, fixes the scope, and shows in the request summary and the list', async ({ page }) => {
+test('a template presets the length, fixes the scope, and shows in the request summary and the list', async ({ page }) => {
   await login(page, 'anna', '/narratives?project=T1')
   await page.getByTestId('new-narrative').click()
   // report templates are company level: choosing one clears the switcher's project
@@ -85,20 +85,22 @@ test('a template presets topic, entities and length, fixes the scope, and shows 
   // management: a project template needs a project
   await page.getByTestId('audience').getByText('Management').click()
   await page.getByTestId('template').selectOption({ label: 'Tender bid risks' })
-  await expect(page.getByTestId('request')).toHaveValue('Emissions and fuel consumption risks in this tender')
+  await expect(page.getByTestId('request')).toHaveValue('')        // templates preset no topic and no entities
   await expect(page.getByTestId('needs-project')).toBeVisible()
   await expect(page.getByTestId('create-narrative')).toBeDisabled()
   // customer: one template per reader on the customer's side
   await page.getByTestId('audience').getByText('Customer').click()
   await expect(page.getByTestId('template').locator('option')).toHaveText(['No template', 'ESG report contribution', 'Investor relations talking points', 'Regulatory compliance evidence'])
-  // the investor template: its topic replaces the preset one, its entities and length are set
+  // the investor template sets the length; the topic and the entities are the writer's
   await page.getByTestId('template').selectOption({ label: 'Investor relations talking points' })
   await expect(page.getByTestId('template-description')).toContainText('investor relations team')
-  await expect(page.getByTestId('request')).toHaveValue("W-32DF efficiency talking points for NordShip's investor relations")
-  await expect(page.getByTestId('entities')).toContainText('K1 · NordShip AS')
-  await expect(page.getByTestId('entities')).toContainText('W-32DF')
   await expect(page.getByTestId('length-short')).toHaveAttribute('aria-pressed', 'true')
-  // add an engine by search (claims and people are not offered), remove the customer, pick a longer text
+  await page.getByTestId('request').fill('W-38 efficiency talking points for investor relations')
+  // add two entities by search (claims and people are not offered), remove one, pick a longer text
+  await page.getByTestId('add-entity').click()
+  await page.getByTestId('entity-search').fill('nordship')
+  await page.getByRole('list', { name: 'Matching entities' }).getByRole('button').first().click()
+  await expect(page.getByTestId('entities')).toContainText('K1 · NordShip AS')
   await page.getByTestId('add-entity').click()
   await page.getByTestId('entity-search').fill('W-')
   await expect(page.getByRole('list', { name: 'Matching entities' })).toContainText('W-38')
@@ -140,4 +142,17 @@ test('each narrative is two lines; removing one needs a reason, is audited, and 
   await expect(row).toHaveCount(0)
   await page.goto('/audit')
   await expect(page.getByText('created by mistake')).toBeVisible()
+})
+
+test('in a project the entity search offers only the project entities', async ({ page }) => {
+  await login(page, 'anna', '/narratives?project=T1')
+  await page.getByTestId('new-narrative').click()
+  await page.getByTestId('audience').getByText('Customer').click()
+  await page.getByTestId('add-entity').click()
+  const list = page.getByRole('list', { name: 'Matching entities' })
+  await expect(list).toContainText('K1 · NordShip AS')                 // listed before typing
+  await expect(list).toContainText('container')                        // segments belong to no project
+  await page.getByTestId('entity-search').fill('W-38')                 // an engine of no T1 document
+  await expect(page.getByTestId('no-project-entity')).toContainText('No entity of')
+  await expect(page.getByTestId('entities').locator('..')).toContainText('Only entities of')
 })

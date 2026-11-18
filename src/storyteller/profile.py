@@ -66,6 +66,7 @@ class EntityConfig(BaseModel):
     text_relations: list[TextRelationRule] = []
     people_from_author: bool = True
     seeds: list[EntitySeed] = []
+    general_types: list[str] = []          # types that belong to no project (always offered, e.g. a vessel segment)
 
     @property
     def expand_relations(self) -> set[str]:

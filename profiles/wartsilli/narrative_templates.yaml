@@ -1,7 +1,8 @@
 # Narrative templates (frontend plan 3.5, step 1): presets for the "New narrative" request.
 #   audience:  customer | report | management (the request form offers the templates of the chosen audience)
 #   scope:     company (never in a project; the annual report), project (needs a project), any
-#   topic:     pre-fills the request's topic; entities: entity ids the text is about (entities.yaml or discovered)
+#   topic:     pre-fills the request's topic; entities: entity ids the text is about (entities.yaml or discovered).
+#              Left out here on purpose: the person writing the request gives the topic and the entities.
 #   length:    short (about 150 words) | medium (about 300) | long (about 600)
 #   guidance:  added to the content-plan and writing prompts; it cannot override their rules
 #   outline:   what the content plan should cover, in order, where the facts allow
@@ -12,8 +13,6 @@ templates:
     name: ESG report contribution
     audience: customer
     description: Figures the customer's sustainability team can reuse in their own ESG report, with method and boundary.
-    topic: W-32DF emissions that NordShip reports as its own Scope 1
-    entities: [W-32DF, K1, container]      # NordShip's tender is for container feeders: the use-phase segment
     length: medium
     guidance: >-
       The reader prepares the customer's own ESG report and will reuse these figures: a shipowner reports the
@@ -29,8 +28,6 @@ templates:
     name: Investor relations talking points
     audience: customer
     description: Short, defensible statements the customer's investor relations team can use.
-    topic: W-32DF efficiency talking points for NordShip's investor relations
-    entities: [K1, W-32DF, container]
     length: short
     guidance: >-
       The reader speaks to investors and needs a few short statements they can defend. One short sentence per point:
@@ -45,8 +42,6 @@ templates:
     name: Regulatory compliance evidence
     audience: customer
     description: Evidence for the customer's regulatory filing or verifier, for example FuelEU Maritime.
-    topic: FuelEU Maritime compliance evidence for the Nordic Tern in 2025
-    entities: [V01]
     length: medium
     guidance: >-
       The reader is the customer's compliance officer or an external verifier. State each figure with its
@@ -63,7 +58,6 @@ templates:
     audience: report
     description: Scope 3 Category 11 (use of sold products) for the annual report; always company level.
     scope: company
-    topic: Scope 3 Category 11 (use of sold products) emissions for the reporting year
     length: medium
     guidance: >-
       State the total with its method version and boundary. Name the main assumptions (lifetime, load factor,
@@ -78,7 +72,6 @@ templates:
     audience: report
     description: Scope 1 and Scope 2 emissions of own operations; always company level.
     scope: company
-    topic: Scope 1 and Scope 2 emissions for the reporting year
     length: short
     guidance: >-
       Give Scope 1 and Scope 2 (location-based) separately, then the largest contributing site. Name the method.
@@ -90,7 +83,6 @@ templates:
     name: Management brief
     audience: management
     description: Headline figures, what changed and the open risks.
-    topic: Headline emissions figures and their main drivers
     length: short
     guidance: >-
       Headline first, then the main change and its driver, then open data issues or assumptions that put the
@@ -105,7 +97,6 @@ templates:
     audience: management
     description: Emissions and fuel consumption risks in a tender, in the tender's scope.
     scope: project
-    topic: Emissions and fuel consumption risks in this tender
     length: short
     guidance: >-
       Name where the tender's figures rest on project assumptions or open data issues, and how far they differ

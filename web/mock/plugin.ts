@@ -496,6 +496,21 @@ export function mockHandler(state = createMockState()) {
         audit('project.member_removed', memDel[2], oid, memDel[1], { reason: b.reason })
         return send(res, 200, { ok: true })
       }
+      // a project's entities (narrative request): entity members and the main entities of member documents from the
+      // recordings, plus segments (they belong to no project); the backend also adds what those entities link to
+      const projEnt = /^\/api\/projects\/([^/]+)\/entities$/.exec(path)
+      if (projEnt && method === 'GET') {
+        const members = (fixture(`/api/projects/${projEnt[1]}/members`) as Json[] | undefined)
+        if (!members) return problem(res, 404, 'Not found', `unknown project ${projEnt[1]}`)
+        const live = members.filter(m => m.origin !== 'excluded' && m.origin !== 'suggested')
+        const ids = new Set(live.filter(m => m.object_kind === 'entity').map(m => String(m.object_id)))
+        for (const m of live.filter(m => m.object_kind === 'document')) {
+          const main = (fixture(`/api/documents/${m.object_id}`) as Json | undefined)?.main_entity
+          if (main) ids.add(String(main))
+        }
+        for (const e of (fixture('/api/entities') as Json[] | undefined) ?? []) if (e.type === 'segment') ids.add(String(e.id))
+        return send(res, 200, [...ids].sort())
+      }
       const memList = /^\/api\/projects\/([^/]+)\/members$/.exec(path)
       if (memList && method === 'GET') {
         const base = `/api/projects/${memList[1]}/members`

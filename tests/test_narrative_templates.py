@@ -57,15 +57,11 @@ def client(tmp_path_factory):
 @corpus
 def test_templates_are_listed_per_audience_with_entity_names(client) -> None:
     every = client.get("/api/narrative-templates").json()
-    assert all(e["name"] for t in every for e in t["entities"]), "every template entity exists in the index"
+    # the profile's templates preset no topic and no entities: the person writing the request gives them
+    assert all(t["topic"] == "" and t["entities"] == [] for t in every)
     customer = client.get("/api/narrative-templates", params={"audience": "customer"}).json()
     assert [t["name"] for t in customer] == ["ESG report contribution", "Investor relations talking points",
                                              "Regulatory compliance evidence"]
-    assert customer[0]["entities"] == [{"id": "W-32DF", "name": "W-32DF", "type": "product"},
-                                       {"id": "K1", "name": "NordShip AS", "type": "customer"},
-                                       {"id": "container", "name": "container", "type": "segment"}]
-    assert customer[2]["entities"] == [{"id": "V01", "name": "Nordic Tern", "type": "vessel"}]
-    assert [e["name"] for e in customer[1]["entities"]] == ["NordShip AS", "W-32DF", "container"]
     assert customer[0]["length"] == "medium" and customer[1]["length"] == "short"
     assert next(t for t in every if t["id"] == "tender_risks")["scope"] == "project"
 
@@ -78,7 +74,7 @@ def test_create_applies_template_defaults_and_rules(client) -> None:
 
     n = create(template="customer_ir_talking_points").json()
     assert (n["audience"], n["entities"], n["length"], n["language"], n["template_id"]) == (
-        "customer", ["K1", "W-32DF", "container"], "short", "en", "customer_ir_talking_points")
+        "customer", [], "short", "en", "customer_ir_talking_points")
     row = next(r for r in client.get("/api/narratives").json() if r["id"] == n["id"])
     assert row["template_id"] == "customer_ir_talking_points"
     # explicit fields win over the template's
@@ -111,9 +107,9 @@ def test_create_applies_template_defaults_and_rules(client) -> None:
 def test_template_guidance_length_and_entities_reach_the_prompts(client) -> None:
     ws = client.ws
     ns = ws.narratives
-    # the request text does not name the engine: the template's entity brings its facts into the book
+    # the request text does not name the engine: the request's entity brings its facts into the book
     n = ns.create("Investor talking points on fuel efficiency", None, None, "anna",
-                  template="customer_ir_talking_points")
+                  template="customer_ir_talking_points", entities=["K1", "W-32DF", "container"])
     ws._llm = FakeLLM([LOOKUP_PLAN, ('{"statements": [{"id": "c1", "kind": "value", "bindings": ["F1"], '
                                      '"intent": "test-bed SFOC"}]}')])
     n = ns.plan(n["id"])
@@ -200,8 +196,8 @@ def test_removing_a_narrative_needs_a_reason_and_is_audited(client) -> None:
 def test_the_calculation_planner_knows_it_plans_a_narrative_and_keeps_its_calculations(client) -> None:
     ws = client.ws
     ns = ws.narratives
-    n = ns.create("W-32DF emissions that NordShip reports", None, None, "anna", template="customer_esg_contribution")
-    assert n["entities"] == ["W-32DF", "K1", "container"]
+    n = ns.create("W-32DF emissions that NordShip reports", None, None, "anna", template="customer_esg_contribution",
+                  entities=["W-32DF", "K1", "container"])
     # the model answers "lookup" yet asks for the calculation: for a narrative the route is narrative, so it runs
     planner = ('{"route": "lookup", "calculations": [{"module": "cat11_use_phase", "product": "W-32DF", '
                '"segment": "container"}], "coverage": []}')
@@ -232,3 +228,13 @@ def test_plan_flags_stored_before_the_rename_name_their_statement(client) -> Non
     assert ws.narratives.get(n["id"])["plan_flags"] == [
         {"id": "p1-C2", "check": "C2", "message": "x", "statement": "c1"},
         {"id": "p2-C4", "check": "C4", "statement": "p2", "message": "y"}]
+
+
+@pytest.mark.corpus
+@corpus
+def test_a_project_offers_its_own_entities_and_the_general_ones(client) -> None:
+    t1 = client.get("/api/projects/T1/entities").json()
+    assert {"K1", "W-32DF", "V11"} <= set(t1)              # members, documents' main entities and what they link to
+    assert {"container", "cruise", "ro-pax"} & set(t1)     # vessel segments belong to no project: always offered
+    assert "V01" not in t1 and "C01" not in t1 and not [e for e in t1 if e.startswith("S")]
+    assert client.get("/api/projects/NOPE/entities").status_code == 404
