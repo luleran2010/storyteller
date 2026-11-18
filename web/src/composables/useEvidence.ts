@@ -5,6 +5,9 @@ import { useRoute, useRouter } from 'vue-router'
 // links can be shared; the back-stack (headline -> input -> document) is kept in memory.
 const stack = ref<{ marker: string; from: string | null }[]>([])
 const origin = ref<string | null>(null)
+// when evidence was last opened (performance.now() clock, the same as Event.timeStamp): a click that opened evidence
+// switches the drawer instead of counting as a click outside it
+let lastOpen = -1
 
 export function useEvidence() {
   const route = useRoute()
@@ -20,6 +23,7 @@ export function useEvidence() {
 
   /** Open a marker; `from` names where it was opened ("chat answer"), shown above the panel title. */
   function open(m: string, from?: string) {
+    lastOpen = performance.now()
     if (marker.value && marker.value !== m) stack.value.push({ marker: marker.value, from: origin.value })
     else if (!marker.value) stack.value = []
     if (from !== undefined || !marker.value) origin.value = from ?? null
@@ -34,5 +38,7 @@ export function useEvidence() {
   function close() { stack.value = []; origin.value = null; setMarker(null) }
 
   const canGoBack = computed(() => stack.value.length > 0)
-  return { marker, open, back, close, canGoBack, origin }
+  /** Did something open evidence since this moment (an event's timeStamp)? */
+  const openedSince = (t: number) => lastOpen >= t
+  return { marker, open, back, close, canGoBack, origin, openedSince }
 }

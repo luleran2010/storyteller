@@ -86,3 +86,24 @@ test('a project focus sets the conversation scope; the admin role cannot chat', 
   await page.goto('/chat')
   await expect(page.getByTestId('chat-input')).toBeDisabled()
 })
+
+test('the evidence drawer overlays the page: another number switches it, a click elsewhere closes it', async ({ page }) => {
+  await login(page, 'anna', '/chat')
+  await ask(page, 'What is the Scope 1 and Scope 2 total for 2025?')
+  const answer = page.getByTestId('answer').last()
+  const main = page.locator('main.main')
+  const width = (await main.boundingBox())!.width
+  await answer.locator('.cite-value').first().click()
+  const panel = page.getByTestId('evidence-panel')
+  await expect(panel).toBeVisible()
+  expect((await main.boundingBox())!.width).toBe(width)                  // the page keeps its layout
+  const first = new URL(page.url()).searchParams.get('ev')
+  await answer.locator('.cite-value').nth(1).click()                      // another number switches the drawer
+  await expect(panel).toBeVisible()
+  await expect.poll(() => new URL(page.url()).searchParams.get('ev')).not.toBe(first)
+  await panel.locator('header.head').click()                              // inside: stays open
+  await expect(panel).toBeVisible()
+  await page.getByTestId('chat-input').click()                             // elsewhere: closes
+  await expect(panel).toHaveCount(0)
+  await expect(page).not.toHaveURL(/[?&]ev=/)
+})

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // ST / AppShell: ST / TopBar (switcher, breadcrumb, search, help) over ST / Sidebar and the content area; the evidence
 // panel (420 px) is a drawer that slides in over the right of the content, below the top bar. The page layout does not
-// change; the drawer is not modal (numbers on the page stay clickable and switch it), Esc or its close button close it.
-import { computed } from 'vue'
+// change; the drawer is not modal: numbers on the page stay clickable and switch it; a click anywhere else outside it
+// (not in a popover, dialog, tooltip or toast above it, and not the end of a text selection) closes it, as do Esc and
+// its close button.
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   LayoutDashboard, FileText, AlertCircle, Calculator, FilePenLine, MessageSquare, ShieldCheck, Settings,
@@ -20,6 +22,17 @@ import { t } from '@/strings'
 const session = useSession()
 const router = useRouter()
 const evidence = useEvidence()
+// layers above the drawer: clicks there belong to them, not to the page behind the drawer
+const ABOVE = '.evidence, .audit-pop, .st-scrim, .scrim, .toasts, .cite-tip, [role="dialog"]'
+function onDocumentClick(e: MouseEvent) {
+  if (!evidence.marker.value || evidence.openedSince(e.timeStamp)) return
+  const target = e.target as Element | null
+  if (!target?.isConnected || target.closest(ABOVE)) return     // removed by its own handler, or in a layer above
+  if (window.getSelection()?.toString()) return                  // the end of selecting text on the page
+  evidence.close()
+}
+onMounted(() => document.addEventListener('click', onDocumentClick))
+onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
 
 // no "Projects" item: the all-projects overview lists every project and a selected project's overview is its
 // page; "Manage projects…" in the switcher opens the All-projects overview
