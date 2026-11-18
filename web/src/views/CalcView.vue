@@ -159,7 +159,7 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
           <StatusBadge v-if="row.scenario === 'what_if'" status="what_if" />
           <div class="actions">
             <button class="btn ghost" @click="askInChat">Ask about this calculation</button>
-            <button class="btn" :disabled="!session.can('calc')" :title="session.can('calc') ? undefined : t.common.notAllowed" @click="whatIf = true">What-if</button>
+            <button class="btn" :disabled="!session.can('calc')" :title="session.can('calc') ? 'Run this calculation again with other parameters (a what-if or a reported run)' : t.common.notAllowed" @click="whatIf = true">Run with other parameters</button>
             <div class="export" @keydown.esc="exportOpen = false">
               <button class="btn" :aria-expanded="exportOpen" data-testid="export" @click="exportOpen = !exportOpen">Export</button>
               <div v-if="exportOpen" class="menu" role="menu" @click="exportOpen = false">

@@ -184,3 +184,14 @@ test('find claims: outgoing material only; a sentence confirms a registered clai
   await expect(page).toHaveURL(/quote=/)
   await expect(page.locator('.flash')).toContainText('the ideal choice')
 })
+
+test('run a calculation: the dialog says before running whether the result is reported or a what-if', async ({ page }) => {
+  await login(page, 'anna', '/calcs')
+  await page.getByRole('button', { name: 'Run calculation' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Run a calculation' })
+  await dialog.getByRole('combobox').first().selectOption('cat11_use_phase')
+  await expect(dialog.getByTestId('run-kind')).toContainText('Reported')
+  await expect(dialog).toContainText('with methodology v2 it is a what-if')
+  await dialog.locator('label', { hasText: 'methodology' }).getByRole('combobox').selectOption('v2')
+  await expect(dialog.getByTestId('run-kind')).toContainText('What-if: methodology v2 is declared hypothetical')
+})

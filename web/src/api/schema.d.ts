@@ -997,6 +997,14 @@ export interface components {
             };
             /** Planner */
             planner: boolean;
+            /**
+             * What If
+             * @description parameter values that make a run a what-if (hypothetical, never in reported totals); empty: no what-if scenario
+             * @default {}
+             */
+            what_if: {
+                [key: string]: unknown;
+            };
         };
         /**
          * CalcParam

@@ -1,6 +1,8 @@
 <script setup lang="ts">
-// What-if run (plan 3.4): choose a module and its parameters, optionally in a project scope. The backend runs it
-// (POST /api/calc/run) and stores it as its own trace; it is never mixed into reported totals.
+// Run a calculation (plan 3.4): choose a module and its parameters, optionally in a project scope. The backend runs it
+// (POST /api/calc/run) and stores it as its own trace. It is a what-if only when the parameters match the scenario the
+// company profile declares hypothetical (calc_modules.<module>.what_if, e.g. methodology v2); otherwise it is reported.
+// The note under the form says which, for the values chosen, before running.
 import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -36,6 +38,13 @@ watch(module, () => {
 
 function options(type: string) { return (entities.data.value ?? []).filter(e => e.type === type) }
 
+// reported or what-if, as the backend will decide it (the module's declared what-if parameter values)
+const whatIfSpec = computed(() => modules.value[module.value]?.what_if ?? {})
+const isWhatIf = computed(() => Object.keys(whatIfSpec.value).length > 0
+  && Object.entries(whatIfSpec.value).every(([k, v]) => String(values[k] ?? '') === String(v)))
+const whatIfText = computed(() => Object.entries(whatIfSpec.value).map(([k, v]) => `${k} ${v}`).join(', '))
+const scopeName = computed(() => (projects.data.value ?? []).find(p => p.id === scope.value)?.name ?? scope.value)
+
 async function run() {
   busy.value = true; error.value = ''
   const params: Record<string, unknown> = {}
@@ -55,9 +64,11 @@ async function run() {
 <template>
   <Teleport to="body">
     <div class="scrim" @click.self="emit('close')">
-      <form class="dialog panel" role="dialog" aria-modal="true" aria-label="Run what-if" @submit.prevent="run">
+      <form class="dialog panel" role="dialog" aria-modal="true" aria-label="Run a calculation" @submit.prevent="run">
         <h2>Run a calculation</h2>
-        <p class="muted">The result is stored as a separate trace. If the parameters differ from the reported run it is labelled what-if and never counted in reported totals.</p>
+        <p class="muted">The result is stored as its own trace. With the official parameter values it is a reported result;
+          <template v-if="whatIfText"> with {{ whatIfText }} it is a what-if, which is never counted in reported totals.</template>
+          <template v-else> this calculation has no what-if scenario.</template></p>
         <label class="field"><span>Module</span>
           <select v-model="module" class="select"><option v-for="(_, m) in modules" :key="m" :value="m">{{ m }}</option></select></label>
         <label v-for="(p, k) in spec" :key="k" class="field"><span>{{ k }}</span>
@@ -71,6 +82,12 @@ async function run() {
         <label class="field"><span>Project scope</span>
           <select v-model="scope" class="select"><option value="">{{ t.scope.company }}</option>
             <option v-for="p in projects.data.value ?? []" :key="p.id" :value="p.id">{{ p.name }}</option></select></label>
+        <p class="kind" :class="isWhatIf ? 'k-whatif' : 'k-reported'" role="status" data-testid="run-kind">
+          <strong>{{ isWhatIf ? 'What-if' : 'Reported' }}</strong>:
+          <template v-if="isWhatIf">{{ whatIfText }} is declared hypothetical. Every value is labelled what-if and stays out of reported totals.</template>
+          <template v-else-if="scope">a reported result in the scope of {{ scopeName }}, with its project assumptions. Kept apart from company-level figures.</template>
+          <template v-else>a company-level reported result. Reported figures and totals can use it.</template>
+        </p>
         <div v-if="error" class="badge tone-error err" role="alert">{{ error }}</div>
         <div class="row end">
           <button type="button" class="btn" @click="emit('close')">{{ t.common.cancel }}</button>
@@ -87,4 +104,7 @@ async function run() {
 select[multiple] { height: auto; padding: var(--space-1); }
 .end { justify-content: flex-end; }
 .err { height: auto; padding: var(--space-2); white-space: normal; }
+.kind { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); border: 1px solid; font-size: var(--font-size-sm); }
+.k-reported { background: var(--status-neutral-bg); border-color: var(--status-neutral-border); }
+.k-whatif { background: var(--status-purple-bg); border-color: var(--status-purple-border); }
 </style>

@@ -293,8 +293,8 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         p = ws.profile
         return {"company": p.company, "reporting_year": p.reporting_year,
                 "entity_types": sorted({e.type for e in ws.entity_index.entities.values()}),
-                "calc_modules": {m: {"params": c.get("params", {}), "planner": c.get("planner", True)}
-                                 for m, c in p.calc_modules.items()},
+                "calc_modules": {m: {"params": c.get("params", {}), "planner": c.get("planner", True),
+                                     "what_if": c.get("what_if") or {}} for m, c in p.calc_modules.items()},
                 "project_kinds": sorted({pr.kind for pr in p.projects if pr.kind}),
                 # facts whose attribute allows a project assumption (source rule project_override, BP 5.4)
                 "assumption_keys": [k for k in ws.facts.find_keys() if ws.facts._rule(k)[1].get("project_override")]}

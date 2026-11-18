@@ -55,6 +55,8 @@ class CalcParam(BaseModel):
 class CalcModule(BaseModel):
     params: dict[str, CalcParam]
     planner: bool
+    what_if: dict[str, Any] = Field(default={}, description="parameter values that make a run a what-if (hypothetical, "
+                                                            "never in reported totals); empty: no what-if scenario")
 
 
 class Profile(BaseModel):

@@ -54,7 +54,7 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
         <div class="sub">{{ projectId ? `Traces computed in the scope of ${project?.name ?? projectId}.` : 'All traces, company level and project scope. Select a project to see only its traces.' }}</div>
       </div>
       <button class="btn" :disabled="!session.can('calc')" :title="session.can('calc') ? undefined : t.common.notAllowed" @click="whatIf = true">
-        <FlaskConical class="ico" />Run what-if</button>
+        <FlaskConical class="ico" />Run calculation</button>
     </div>
     <div class="toolbar">
       <select v-model="module" class="select" aria-label="Module"><option value="">All modules</option>

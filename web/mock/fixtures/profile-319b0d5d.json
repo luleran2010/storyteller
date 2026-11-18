@@ -43,7 +43,10 @@
      "sets_method": true
     }
    },
-   "planner": true
+   "planner": true,
+   "what_if": {
+    "methodology": "v2"
+   }
   },
   "scope12_operations": {
    "params": {
@@ -52,7 +55,8 @@
      "list": true
     }
    },
-   "planner": true
+   "planner": true,
+   "what_if": {}
   },
   "cat11_use_phase_gen": {
    "params": {
@@ -74,7 +78,8 @@
      "default": 1
     }
    },
-   "planner": false
+   "planner": false,
+   "what_if": {}
   },
   "scope12_operations_gen": {
    "params": {
@@ -83,7 +88,8 @@
      "list": true
     }
    },
-   "planner": false
+   "planner": false,
+   "what_if": {}
   },
   "fueleu_vessel": {
    "params": {
@@ -109,7 +115,10 @@
      "default": 2025
     }
    },
-   "planner": true
+   "planner": true,
+   "what_if": {
+    "slip_source": "test_report"
+   }
   }
  },
  "project_kinds": [
