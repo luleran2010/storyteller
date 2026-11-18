@@ -29,6 +29,10 @@ const whatIf = ref(false)
 
 const query = computed(() => ({ module: module.value, status: status.value, scenario: scenario.value, project: projectId.value ?? '' }))
 const traces = useQuery({ queryKey: computed(() => ['calcs', query.value]), queryFn: () => get<TraceRow[]>('/calcs', query.value) })
+// traces a recompute replaced stay stored (texts written before cite them) but are hidden unless asked for
+const showReplaced = ref(route.query.replaced === '1')
+const replacedCount = computed(() => (traces.data.value ?? []).filter(r => r.superseded_by).length)
+const rows = computed(() => (traces.data.value ?? []).filter(r => showReplaced.value || !r.superseded_by))
 const modules = computed(() => Object.keys(session.profile?.calc_modules ?? {}))
 
 function headline(r: TraceRow) {
@@ -59,15 +63,17 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
         <option value="current">current</option><option value="stale">stale</option></select>
       <select v-model="scenario" class="select" aria-label="Scenario"><option value="">Any scenario</option>
         <option value="reported">reported</option><option value="what_if">what-if</option></select>
-      <span class="caption">{{ traces.data.value?.length ?? 0 }} traces</span>
+      <span class="caption">{{ rows.length }} trace{{ rows.length === 1 ? '' : 's' }}</span>
+      <label v-if="replacedCount" class="caption replaced-toggle" title="Older traces a recompute replaced; kept because texts written before the recompute cite them">
+        <input v-model="showReplaced" type="checkbox" data-testid="show-replaced"> show {{ replacedCount }} replaced</label>
     </div>
-    <QueryState :loading="traces.isLoading.value" :error="traces.error.value" :empty="!traces.data.value?.length" @retry="traces.refetch()">
+    <QueryState :loading="traces.isLoading.value" :error="traces.error.value" :empty="!rows.length" @retry="traces.refetch()">
       <div class="table-wrap">
         <table class="data" data-testid="calc-table">
           <thead><tr><th>Calculation</th><th class="num">Headline</th><th>Period</th><th>Version</th>
             <th>Scenario</th><th v-if="!projectId">Project</th><th>Status</th><th>Created</th></tr></thead>
           <tbody>
-            <tr v-for="r in traces.data.value" :key="r.trace_id" class="clickable" tabindex="0" @click="open(r)" @keydown.enter="open(r)">
+            <tr v-for="r in rows" :key="r.trace_id" class="clickable" tabindex="0" @click="open(r)" @keydown.enter="open(r)">
               <!-- no Module column: the trace id names the module and tells apart traces with the same parameters, and it
                    is the row's link; then one parameter per line -->
               <td class="params caption"><RouterLink class="mono tid" data-testid="trace-id" :to="{ name: 'calc', params: { id: r.trace_id } }" @click.stop>{{ r.trace_id }}</RouterLink>
@@ -103,4 +109,5 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
 .params .pk { color: var(--text-tertiary); }
 .hk { display: block; }
 .replaced { margin-left: 6px; }
+.replaced-toggle { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 </style>
