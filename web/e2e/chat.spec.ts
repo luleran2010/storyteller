@@ -107,3 +107,13 @@ test('the evidence drawer overlays the page: another number switches it, a click
   await expect(panel).toHaveCount(0)
   await expect(page).not.toHaveURL(/[?&]ev=/)
 })
+
+test('the open conversation stays in the list when the project filter leaves it out', async ({ page }) => {
+  await login(page, 'anna', '/chat')
+  await ask(page, 'What is the Scope 1 and Scope 2 total for 2025?')
+  await expect(page.getByTestId('answer').last().locator('.cite-value').first()).toBeVisible()
+  await page.getByTestId('conv-filter').selectOption('T1')
+  const outside = page.getByTestId('conv-outside')
+  await expect(outside).toContainText('company level · not in this filter')
+  await expect(outside.locator('a')).toHaveAttribute('aria-current', 'page')
+})

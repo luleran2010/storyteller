@@ -35,6 +35,14 @@ const list = useQuery({
   queryKey: computed(() => ['conversations', filter.value]),
   queryFn: () => get<Conversation[]>('/conversations', filter.value ? { project: filter.value } : {}),
 })
+// the open conversation is listed even when the project filter leaves it out (first, marked "not in this filter")
+const rows = computed<(Conversation & { outside?: boolean })[]>(() => {
+  const l = list.data.value ?? []
+  const d = detail.data.value
+  if (!d || d.id !== convId.value || l.some(c => c.id === d.id)) return l
+  const { turns: _turns, ...conv } = d
+  return [{ ...conv, outside: true }, ...l]
+})
 const detail = useQuery({
   queryKey: computed(() => ['conversation', convId.value]),
   queryFn: () => get<ConversationDetail>(`/conversations/${convId.value}`),
@@ -197,15 +205,16 @@ function onKey(e: KeyboardEvent) {
           <option v-for="p in projects.data.value ?? []" :key="p.id" :value="p.id">Project: {{ p.name }}</option>
         </select>
       </label>
-      <QueryState :loading="list.isLoading.value" :error="list.error.value" :empty="!list.data.value?.length"
+      <QueryState :loading="list.isLoading.value" :error="list.error.value" :empty="!rows.length"
         empty-text="No conversations yet." @retry="list.refetch()">
         <!-- ST / Chat / ConversationItem (default · active · hover · focused) -->
         <ul class="conv-list">
-          <li v-for="c in list.data.value" :key="c.id" :class="{ active: c.id === convId }">
+          <li v-for="c in rows" :key="c.id" :class="{ active: c.id === convId }" :data-testid="c.outside ? 'conv-outside' : undefined">
             <RouterLink :to="{ name: 'chat', params: { id: c.id }, query: keepQuery() }" class="conv" :aria-current="c.id === convId ? 'page' : undefined">
               <span class="title">{{ c.title ?? 'New conversation' }}</span>
               <span class="meta"><span class="caption">{{ relativeDay(c.updated_at) }}</span>
-                <ProjectChip v-if="c.project_id" :id="c.project_id" /></span>
+                <ProjectChip v-if="c.project_id" :id="c.project_id" />
+                <span v-if="c.outside" class="caption outside">{{ c.project_id ? '' : 'company level · ' }}not in this filter</span></span>
             </RouterLink>
             <!-- not in the design; kept so conversations can still be deleted (appears on hover and focus) -->
             <button v-if="confirmDelete !== c.id" class="icon-btn del" :aria-label="`Delete ${c.title ?? 'conversation'}`" @click="confirmDelete = c.id"><Trash2 /></button>
@@ -284,6 +293,7 @@ function onKey(e: KeyboardEvent) {
 /* conversation list: bg.surface, padding 16 12, right edge */
 .convs { border-right: 1px solid var(--border-subtle); background: var(--bg-surface); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); overflow-y: auto; }
 .head { display: flex; align-items: center; gap: var(--space-2); padding-left: var(--space-1); }
+.outside { font-style: italic; }
 .convs-title { flex: 1; font-size: var(--font-size-lg); line-height: 1.33; }
 .ico { width: 14px; height: 14px; flex: none; }
 /* project filter: 280 × 32 box with filter icon, label and chevron */
