@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // ST / AppShell: ST / TopBar (switcher, breadcrumb, search, help) over ST / Sidebar and the content area; the evidence
-// panel (420 px) opens on the right and narrows the content (Panel = open).
+// panel (420 px) is a drawer that slides in over the right of the content, below the top bar. The page layout does not
+// change; the drawer is not modal (numbers on the page stay clickable and switch it), Esc or its close button close it.
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import {
@@ -42,7 +43,7 @@ async function logout() { await session.logout(); router.push({ name: 'login' })
 </script>
 
 <template>
-  <div class="shell" :class="{ 'with-evidence': !!evidence.marker.value }">
+  <div class="shell">
     <header class="topbar">
       <!-- plan 0 rule 6: the project scope is always visible in the switcher (stack icon = all, briefcase = project) -->
       <ProjectSwitcher />
@@ -91,7 +92,9 @@ async function logout() { await session.logout(); router.push({ name: 'login' })
     </aside>
 
     <main class="main"><slot /></main>
-    <EvidencePanel v-if="evidence.marker.value" class="evidence" :marker="evidence.marker.value" />
+    <Transition name="drawer">
+      <EvidencePanel v-if="evidence.marker.value" class="evidence" :marker="evidence.marker.value" />
+    </Transition>
   </div>
 </template>
 
@@ -102,7 +105,6 @@ async function logout() { await session.logout(); router.push({ name: 'login' })
   grid-template-rows: var(--size-topbar) minmax(0, 1fr);
   grid-template-areas: 'top top' 'side main';
 }
-.shell.with-evidence { grid-template-columns: var(--size-sidebar) minmax(0, 1fr) var(--size-evidence-panel); grid-template-areas: 'top top top' 'side main ev'; }
 /* ST / TopBar: 56 px, bg.surface, padding 0 16, gap 16, bottom edge border.subtle */
 .topbar {
   grid-area: top; display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-4);
@@ -143,5 +145,12 @@ async function logout() { await session.logout(); router.push({ name: 'login' })
 .who .label, .who .caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .logout { width: 28px; height: 28px; }
 .main { grid-area: main; overflow: auto; min-width: 0; }
-.evidence { grid-area: ev; }
+/* evidence drawer: over the content (z 90: above page menus, below toasts 100, dialogs 150 and reason popovers 160) */
+.evidence {
+  position: fixed; top: calc(var(--size-topbar) + env(safe-area-inset-top, 0px)); right: 0; bottom: 0; z-index: 90;
+  width: min(var(--size-evidence-panel), 100vw); box-shadow: -8px 0 24px rgb(0 0 0 / 0.16);
+}
+.drawer-enter-active, .drawer-leave-active { transition: transform 0.18s ease-out; }
+.drawer-enter-from, .drawer-leave-to { transform: translateX(100%); }
+@media (prefers-reduced-motion: reduce) { .drawer-enter-active, .drawer-leave-active { transition: none; } }
 </style>
