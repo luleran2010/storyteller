@@ -90,6 +90,42 @@ function jumpTo(f: { key: string; locator?: string | null }) {
   target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash')
   mark?.focus({ preventScroll: true })
 }
+// a suggested fact: find the smallest block whose text contains its quote (punctuation, spacing and table pipes
+// ignored), mark the value in it (dashed: not a fact yet) and jump there
+const loose = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, '')
+function jumpToQuote(s: { quote: string; value: string; locator?: string | null }) {
+  const root = body.value
+  if (!root) return
+  const q = loose(s.quote).slice(0, 60)
+  const block = [...root.querySelectorAll<HTMLElement>('p,li,tr,td,th,pre,blockquote,h1,h2,h3,h4')]
+    .filter(e => q && loose(e.textContent ?? '').includes(q))
+    .sort((a, b) => (a.textContent?.length ?? 0) - (b.textContent?.length ?? 0))[0]
+  if (!block) { ui.toast('info', 'The quote was not found in the document text', s.locator ?? undefined); return }
+  let target: HTMLElement = block
+  const variants = [...new Set([s.value, Number(s.value).toLocaleString('en-US'), Number(s.value).toString()])].filter(v => v && v !== 'NaN')
+  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+  let node: Text | null
+  while ((node = walker.nextNode() as Text | null)) {
+    const v = variants.find(x => new RegExp(`(?<![\\d.,])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\d])`).test(node!.data))
+    if (!v) continue
+    const existing = node.parentElement?.closest<HTMLElement>('mark')
+    if (existing) { target = existing; break }
+    const i = node.data.search(new RegExp(`(?<![\\d.,])${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\d])`))
+    const range = document.createRange()
+    range.setStart(node, i); range.setEnd(node, i + v.length)
+    const mark = document.createElement('mark')
+    mark.className = 'suggested'
+    mark.title = 'Suggested fact, not accepted yet'
+    mark.tabIndex = -1
+    range.surroundContents(mark)
+    target = mark
+    break
+  }
+  target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash')
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')    // focusable, so keyboard users land there
+  target.focus({ preventScroll: true })
+}
 function onBodyClick(e: Event) {
   const m = (e.target as HTMLElement).closest<HTMLElement>('mark.fact')
   if (m?.dataset.fact) ev.open(`{{fact:${m.dataset.fact}}}`, 'document')
@@ -188,7 +224,7 @@ function askInChat() {
                 <span class="caption loc"><ArrowDownToLine class="loc-ico" aria-hidden="true" />{{ f.locator ?? 'show in the document' }}</span>
               </button>
             </section>
-            <FactSuggestions :doc-id="d.id" :doc-type="humanize(d.doc_type)" />
+            <FactSuggestions :doc-id="d.id" :doc-type="humanize(d.doc_type)" @locate="jumpToQuote" />
           </aside>
         </div>
       </template>
@@ -216,5 +252,6 @@ function askInChat() {
 @keyframes flash { 0%, 40% { outline: 3px solid var(--focus-ring); outline-offset: 2px; } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
 .key { word-break: break-all; }
 :deep(mark.fact) { background: var(--status-success-bg); color: var(--status-success-fg); border-bottom: 1px solid var(--status-success-border); padding: 0 2px; border-radius: 2px; cursor: pointer; }
+:deep(mark.suggested) { background: transparent; color: inherit; border: 1px dashed var(--status-info-border); padding: 0 2px; border-radius: 2px; }
 :deep(.located) { outline: 2px solid var(--status-info-border); outline-offset: 2px; }
 </style>

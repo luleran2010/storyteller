@@ -138,3 +138,15 @@ test('an extracted fact jumps to its highlighted value in the document, without 
   await expect(mark).toBeInViewport()
   await expect(page).not.toHaveURL(/[?&]ev=/)
 })
+
+test('a suggested fact jumps to its quote in the document and marks the value as not yet accepted', async ({ page, request }) => {
+  await request.post('/api/__mock/state', { data: { reset: true } })
+  await login(page, 'anna', '/documents/fleet/service_reports/V15_service_report_2025.md')
+  await page.getByTestId('find-facts').click()
+  await page.getByTestId('suggestion').filter({ hasText: 'running_hours' }).first().getByTestId('locate-suggestion').click()
+  const mark = page.locator('mark.suggested')
+  await expect(mark).toHaveText('5,677')
+  await expect(mark).toHaveClass(/flash/)
+  await expect(mark).toBeFocused()
+  await expect(mark).toBeInViewport()
+})

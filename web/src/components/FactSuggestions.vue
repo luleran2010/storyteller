@@ -5,7 +5,7 @@
 // is an AuditButton (reason, audit entry; optional for Reject).
 import { computed, ref } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Sparkles, Quote } from 'lucide-vue-next'
+import { Sparkles, Quote, ArrowDownToLine } from 'lucide-vue-next'
 import { get, post } from '@/api/client'
 import type { FactSuggestion, FactSuggestionResult } from '@/api/types'
 import { useSession } from '@/stores/session'
@@ -15,6 +15,8 @@ import AuditButton from './AuditButton.vue'
 import { t } from '@/strings'
 
 const props = defineProps<{ docId: string; docType: string }>()
+// the document page scrolls to the quote and marks the value (the suggestion is not highlighted in the text yet)
+const emit = defineEmits<{ locate: [FactSuggestion] }>()
 const session = useSession()
 const ui = useUi()
 const qc = useQueryClient()
@@ -69,8 +71,10 @@ async function decide(s: FactSuggestion, decision: 'accept' | 'rule' | 'reject',
       <li v-for="s in open" :key="s.id" class="item" data-testid="suggestion">
         <span class="caption mono key">{{ s.key }}</span>
         <span class="value">{{ formatValue(s.value, s.unit) }} <span class="label">{{ s.label }}</span></span>
-        <blockquote class="quote" :title="s.quote"><Quote class="qi" aria-hidden="true" />{{ s.quote }}</blockquote>
-        <span v-if="s.locator" class="caption">{{ s.locator }}</span>
+        <button type="button" class="quote-btn" data-testid="locate-suggestion" :aria-label="`Show “${s.quote}” in the document`" @click="emit('locate', s)">
+          <blockquote class="quote" :title="s.quote"><Quote class="qi" aria-hidden="true" />{{ s.quote }}</blockquote>
+          <span class="caption loc"><ArrowDownToLine class="loc-ico" aria-hidden="true" />{{ s.locator ?? 'show in the document' }}</span>
+        </button>
         <div class="actions">
           <AuditButton label="Accept" size="sm" variant="primary" testid="accept-suggestion" confirm-label="Accept as fact"
             :title="`Accept ${s.key} = ${formatValue(s.value, s.unit)}?`" description="It becomes a fact of this document, with the quote as its source. Calculations that use it are marked stale."
@@ -112,6 +116,12 @@ async function decide(s: FactSuggestion, decision: 'accept' | 'rule' | 'reject',
 .quote { position: relative; margin: 0; padding: 4px 8px 4px 22px; border-left: 2px solid var(--border-default); background: var(--bg-muted); font-size: var(--font-size-xs); color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .qi { position: absolute; left: 6px; top: 6px; width: 12px; height: 12px; color: var(--icon-default); }
 .actions { display: flex; gap: var(--space-1); flex-wrap: wrap; margin-top: 2px; }
+.quote-btn { display: flex; flex-direction: column; gap: 4px; padding: 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.quote-btn:hover .loc, .quote-btn:focus-visible .loc { color: var(--text-link); }
+.quote-btn:hover .quote { border-left-color: var(--action-primary); }
+.quote-btn:focus-visible { outline: var(--border-width-focus) solid var(--focus-ring); outline-offset: 2px; }
+.loc { display: inline-flex; align-items: center; gap: 4px; }
+.loc-ico { width: 12px; height: 12px; }
 .decided { margin-top: var(--space-2); }
 .link-btn { font: inherit; font-size: var(--font-size-sm); color: var(--text-link); background: none; border: 0; padding: 0; cursor: pointer; }
 .done .value { font-weight: var(--font-weight-regular, 400); }
