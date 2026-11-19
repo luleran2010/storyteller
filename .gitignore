@@ -23,7 +23,14 @@ web/dist/
 *.db
 .cache/
 data/
-workspaces/
+workspaces/*
+
+# The wartsilli demo workspace is versioned as a snapshot (stores, embedding and extraction caches, traces),
+# so a clone runs without re-ingesting the corpus
+!workspaces/wartsilli/
+!workspaces/wartsilli/*.sqlite
+workspaces/wartsilli/*.sqlite-wal
+workspaces/wartsilli/*.sqlite-shm
 
 # Run outputs (keep the results table)
 runs/*
@@ -41,3 +48,4 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+.claude/worktrees/

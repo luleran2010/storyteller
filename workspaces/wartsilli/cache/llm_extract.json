@@ -1,0 +1,679 @@
+{
+ "996465c8b35056dabde3be42c208ea1a3a0eab8fd78a79bc20ef7b2fa3c61b25": [
+  {
+   "attribute": "pcf",
+   "entity": "S01",
+   "value": 1.55,
+   "unit": "tCO2e/t",
+   "quote": "Based on our latest internal calculation, the cradle-to-gate carbon footprint for these components is 1.55 tCO2e/t."
+  }
+ ],
+ "53553a54d0f133651599a3bb69954bd852527e1e0e110161ad5b217c6e3df7bd": [
+  {
+   "attribute": "pcf",
+   "entity": "S02",
+   "value": 1.61,
+   "unit": "tCO2e/t",
+   "quote": "I would like to confirm that we have received the cradle-to-gate carbon footprint figure of 1.61 tCO2e/t for the castings."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S02",
+   "value": 1.61,
+   "unit": "tCO2e/t",
+   "quote": "From our latest internal calculation, the cradle-to-gate carbon footprint for these specific castings is 1.61 tCO2e/t."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S02",
+   "value": 1.61,
+   "unit": "tCO2e/t",
+   "quote": "Based on our latest internal calculation, we have currently estimated the footprint at 1.61 tCO2e/t, cradle-to-gate."
+  }
+ ],
+ "fcda4b8852a1a86d7d39a3b5fd4250ee51e8d550b0965f4fa49075d18fac7ff0": [
+  {
+   "attribute": "pcf",
+   "entity": "S03",
+   "value": 6.41,
+   "unit": "tCO2e/t",
+   "quote": "From our latest internal calculation, the cradle-to-gate carbon footprint for the units supplied to Wartsilli Oyj is 6.41 tCO2e/t."
+  }
+ ],
+ "940f9743d8de00c51c24b3a8902bb15ed880dba039e81ba8d4983113d5041dfa": [
+  {
+   "attribute": "pcf",
+   "entity": "S05",
+   "value": 2.8,
+   "unit": "tCO2e/t",
+   "quote": "I have reviewed the figures, and the cradle-to-gate carbon footprint value of 2.8 tCO2e/t is well-suited for our calculations."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S05",
+   "value": 2.8,
+   "unit": "tCO2e/t",
+   "quote": "According to our latest verified documentation, the carbon footprint for these specific components is 2.8 tCO2e/t cradle-to-gate."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S05",
+   "value": 2.8,
+   "unit": "tCO2e/t",
+   "quote": "While we have noted your verified EPD value of 2.8 tCO2e/t cradle-to-gate, which is valid until 2027-12-31, our sustainability analyst, Anna Virtanen, has requested that we complete the attached carbon questionnaire to ensure all specific process variables are captured accurately for our internal scope."
+  }
+ ],
+ "38c51054bc82c8f6c66e2543a43c7fe3649eab42ad4cef98a16c5d6b1319d64b": [],
+ "9ac67b4bd01a71f0059ef40ae5d0941b36879b951ede7404ec7ac0a4331ce644": [
+  {
+   "attribute": "pcf",
+   "entity": "S18",
+   "value": 1.29,
+   "unit": "tCO2e/t",
+   "quote": "Having the specific cradle-to-gate carbon footprint value of 1.29 tCO2e/t is exactly what we need to finalize our 2025 Scope 3 Category 1 reporting."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S18",
+   "value": 1.29,
+   "unit": "tCO2e/t",
+   "quote": "Based on our most recent certification, the cradle-to-gate carbon footprint for the castings is 1.29 tCO2e/t."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S18",
+   "value": 1.29,
+   "unit": "tCO2e/t",
+   "quote": "We note that we have previously referenced a value of 1.29 tCO2e/t cradle-to-gate, which is valid until 2027-12-31, but we would appreciate any updated documentation you can provide to ensure our records are fully aligned with your current production methods."
+  }
+ ],
+ "96010b231e0df62a498dd9e90edf22e6edf3045e2d9bf9947060815553ce6688": [
+  {
+   "attribute": "pcf",
+   "entity": "S19",
+   "value": 1.44,
+   "unit": "tCO2e/t",
+   "quote": "I have reviewed the figures, and the cradle-to-gate carbon footprint value of 1.44 tCO2e/t is sufficient for our requirements."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S19",
+   "value": 1.44,
+   "unit": "tCO2e/t",
+   "quote": "Based on our latest verified documentation, the carbon footprint value is 1.44 tCO2e/t cradle-to-gate."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S19",
+   "value": 1.44,
+   "unit": "tCO2e/t",
+   "quote": "This document provides the granular breakdown of the manufacturing processes and material inputs that contribute to the 1.44 tCO2e/t figure, which should provide the level of detail required by your sustainability team."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S19",
+   "value": 1.44,
+   "unit": "tCO2e/t",
+   "quote": "While we have noted the verified EPD value of 1.44 tCO2e/t cradle-to-gate, which is valid until 2027-12-31, our sustainability team requires the full breakdown as outlined in our official documentation."
+  }
+ ],
+ "b3b100e3ba8f7f2855479aca5f27e089bad9ba18be7b7bfcd287d059a1195272": [],
+ "6d793d13bc10976cba363d9b8a78391d18ffd6b9f5ad91771232a11fea5af7f0": [],
+ "5297d13e53b0d40ddc1ed9fd4bc03c406e0b5cd485e481c468e43a39aa080064": [
+  {
+   "attribute": "hours",
+   "entity": "power_plant",
+   "value": 5500.0,
+   "unit": "running hours per year",
+   "quote": "These calculations are based on the following assumptions: 5500 running hours per year, an average load of 60%, and a total vessel lifetime of 25 years."
+  },
+  {
+   "attribute": "load",
+   "entity": "power_plant",
+   "value": 60.0,
+   "unit": "%",
+   "quote": "These calculations are based on the following assumptions: 5500 running hours per year, an average load of 60%, and a total vessel lifetime of 25 years."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "cruise",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "These calculations are based on the following assumptions: 5500 running hours per year, an average load of 60%, and a total vessel lifetime of 25 years."
+  }
+ ],
+ "98df8fada26f2b8a2ea803981194a9e828f288f8f86e7d7f55a4f6055796c68b": [
+  {
+   "attribute": "hours",
+   "entity": "container",
+   "value": 6000.0,
+   "unit": "running hours",
+   "quote": "- An annual operation of 6000 running hours."
+  },
+  {
+   "attribute": "load",
+   "entity": "container",
+   "value": 65.0,
+   "unit": "%",
+   "quote": "- An average load of 65%."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "container",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "- A projected vessel lifetime of 25 years."
+  },
+  {
+   "attribute": "hours",
+   "entity": "power_plant",
+   "value": 6000.0,
+   "unit": "hours",
+   "quote": "- Annual running hours: 6000 hours"
+  },
+  {
+   "attribute": "load",
+   "entity": "power_plant",
+   "value": 65.0,
+   "unit": "%",
+   "quote": "- Average load: 65%"
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "power_plant",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "- Vessel lifetime: 25 years"
+  }
+ ],
+ "d5b388a25e5139cd4c35caefda1169c03b4abdb92989a55040fec588e19c4634": [
+  {
+   "attribute": "hours",
+   "entity": "power_plant",
+   "value": 5500.0,
+   "unit": "running hours per year",
+   "quote": "These figures were derived using the specific fuel consumption data for the 1.5 MW W-20 engines (MGO fuel) at a 60% average load and 5500 running hours per year."
+  },
+  {
+   "attribute": "hours",
+   "entity": "power_plant",
+   "value": 5500.0,
+   "unit": "hours",
+   "quote": "- Annual running hours: 5,500 hours"
+  },
+  {
+   "attribute": "load",
+   "entity": "power_plant",
+   "value": 60.0,
+   "unit": "%",
+   "quote": "These figures were derived using the specific fuel consumption data for the 1.5 MW W-20 engines (MGO fuel) at a 60% average load and 5500 running hours per year."
+  },
+  {
+   "attribute": "load",
+   "entity": "power_plant",
+   "value": 60.0,
+   "unit": "%",
+   "quote": "I noticed that your projections are built on a 60% average load and 5500 running hours per year"
+  },
+  {
+   "attribute": "load",
+   "entity": "power_plant",
+   "value": 60.0,
+   "unit": "%",
+   "quote": "- Average load: 60%"
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "power_plant",
+   "value": 25.0,
+   "unit": "year",
+   "quote": "the total lifetime emission of 80,618 tCO2e per engine over a 25-year period are correct based on the methodology v3."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "power_plant",
+   "value": 25.0,
+   "unit": "year",
+   "quote": "I noticed that your projections are built on a 60% average load and 5500 running hours per year, leading to the annual figure of 3,225 tCO2e per engine and a total lifetime emission of 80,618 tCO2e per engine over a 25-year period."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "power_plant",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "- Total vessel lifetime: 25 years"
+  }
+ ],
+ "e680df2db6fbd52af1224011e8b7fb1ac4065026ffb0d39e839900bda7cad297": [
+  {
+   "attribute": "hours",
+   "entity": "container",
+   "value": 6000.0,
+   "unit": "running hours per year",
+   "quote": "These are based on a 6000 running hours per year, maintaining a 70% average load, over a projected 25 years of lifetime for the vessel."
+  },
+  {
+   "attribute": "load",
+   "entity": "container",
+   "value": 70.0,
+   "unit": "%",
+   "quote": "These are based on a 6000 running hours per year, maintaining a 70% average load, over a projected 25 years of lifetime for the vessel."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "container",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "These are based on a 6000 running hours per year, maintaining a 70% average load, over a projected 25 years of lifetime for the vessel."
+  },
+  {
+   "attribute": "hours",
+   "entity": "container",
+   "value": 6000.0,
+   "unit": "running hours per year",
+   "quote": "This figure is integrated into our standard performance metrics, which assume a 70% average load over 6000 running hours per year, calculated over the 25 years lifetime of the vessel."
+  },
+  {
+   "attribute": "load",
+   "entity": "container",
+   "value": 70.0,
+   "unit": "%",
+   "quote": "This figure is integrated into our standard performance metrics, which assume a 70% average load over 6000 running hours per year, calculated over the 25 years lifetime of the vessel."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "container",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "This figure is integrated into our standard performance metrics, which assume a 70% average load over 6000 running hours per year, calculated over the 25 years lifetime of the vessel."
+  }
+ ],
+ "d63c08d05ac93b21cc80c7c1b8ca1fab78c9d0f88d37414275b1d0d8fb96fbfd": [
+  {
+   "attribute": "load",
+   "entity": "container",
+   "value": 70.0,
+   "unit": "%",
+   "quote": "For this specific vessel type, we have utilized a 70% average load as our baseline for calculating operational efficiency."
+  },
+  {
+   "attribute": "load",
+   "entity": "container",
+   "value": 70.0,
+   "unit": "%",
+   "quote": "For a container vessel of this class, we typically see an average operational load of approximately 70%."
+  },
+  {
+   "attribute": "load",
+   "entity": "container",
+   "value": 70.0,
+   "unit": "%",
+   "quote": "Our internal projections suggest an average load of 70% for this specific feeder route, so having the numbers centered around that performance level would be ideal for our feasibility study."
+  }
+ ],
+ "b8ab82439fab7ebf9b2016e859083e117239eefb2d621f3ac0a24446c2f1a623": [
+  {
+   "attribute": "hours",
+   "entity": "power_plant",
+   "value": 4000.0,
+   "unit": "running hours per year",
+   "quote": "Since your peaking plant will operate significantly less than the 4000 running hours per year and 80% average load assumed in our methodology v3, the total lifetime emissions of 791,335 tCO2e per engine will be lower than the current estimate."
+  },
+  {
+   "attribute": "load",
+   "entity": "power_plant",
+   "value": 80.0,
+   "unit": "% average load",
+   "quote": "Since your peaking plant will operate significantly less than the 4000 running hours per year and 80% average load assumed in our methodology v3, the total lifetime emissions of 791,335 tCO2e per engine will be lower than the current estimate."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "power_plant",
+   "value": 30.0,
+   "unit": "years",
+   "quote": "I have reviewed the calculations provided. Based on your methodology v3, the projected lifetime emissions of 791,335 tCO2e per engine are based on an assumption of 4000 running hours per year at an 80% average load over a 30 years lifetime."
+  },
+  {
+   "attribute": "hours",
+   "entity": "power_plant",
+   "value": 4000.0,
+   "unit": "running hours per year",
+   "quote": "The baseline assumptions used for these projections are 4000 running hours per year, an 80% average load, and a total plant lifetime of 30 years."
+  },
+  {
+   "attribute": "load",
+   "entity": "power_plant",
+   "value": 80.0,
+   "unit": "% average load",
+   "quote": "The baseline assumptions used for these projections are 4000 running hours per year, an 80% average load, and a total plant lifetime of 30 years."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "power_plant",
+   "value": 30.0,
+   "unit": "years",
+   "quote": "The baseline assumptions used for these projections are 4000 running hours per year, an 80% average load, and a total plant lifetime of 30 years."
+  }
+ ],
+ "dd74fba151b2f2a25ae879bec2d0b4c8d0ab71b17531cc89210e29b8eec1e178": [
+  {
+   "attribute": "pcf",
+   "entity": "S01",
+   "value": 1.55,
+   "unit": "tCO2e/t",
+   "quote": "Based on our latest internal calculation, the cradle-to-gate carbon footprint for these components is 1.55 tCO2e/t."
+  }
+ ],
+ "502fccc234f3bab7cd4b882137f66db18bd7eb355991127d4cae52dd024a60d3": [
+  {
+   "attribute": "pcf",
+   "entity": "S02",
+   "value": 1.61,
+   "unit": "tCO2e/t",
+   "quote": "I would like to confirm that we have received the cradle-to-gate carbon footprint figure of 1.61 tCO2e/t for the castings."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S02",
+   "value": 1.61,
+   "unit": "tCO2e/t",
+   "quote": "From our latest internal calculation, the cradle-to-gate carbon footprint for these specific castings is 1.61 tCO2e/t."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S02",
+   "value": 1.61,
+   "unit": "tCO2e/t",
+   "quote": "Based on our latest internal calculation, we have currently estimated the footprint at 1.61 tCO2e/t, cradle-to-gate."
+  }
+ ],
+ "4e33c17fd87549291ecf0d04f49fbc364cc6be8be92aefb706fb61b3f513e391": [
+  {
+   "attribute": "pcf",
+   "entity": "S03",
+   "value": 6.41,
+   "unit": "tCO2e/t",
+   "quote": "From our latest internal calculation, the cradle-to-gate carbon footprint for the units supplied to Wartsilli Oyj is 6.41 tCO2e/t."
+  }
+ ],
+ "0c4ef7b713944c5012832b89504e4be7a1742a4e2d9d73037deca2300b651e5c": [
+  {
+   "attribute": "pcf",
+   "entity": "S05",
+   "value": 2.8,
+   "unit": "tCO2e/t",
+   "quote": "I have reviewed the figures, and the cradle-to-gate carbon footprint value of 2.8 tCO2e/t is well-suited for our calculations."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S05",
+   "value": 2.8,
+   "unit": "tCO2e/t",
+   "quote": "According to our latest verified documentation, the carbon footprint for these specific components is 2.8 tCO2e/t cradle-to-gate."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S05",
+   "value": 2.8,
+   "unit": "tCO2e/t",
+   "quote": "While we have noted your verified EPD value of 2.8 tCO2e/t cradle-to-gate, which is valid until 2027-12-31, our sustainability analyst, Anna Virtanen, has requested that we complete the attached carbon questionnaire to ensure all specific process variables are captured accurately for our internal scope."
+  }
+ ],
+ "45c1903b545e73e40e757b6237bfc9942c269165b63c666a13b5fe478deee24a": [],
+ "3d1d29f76a88a0874df30969ff5c63271cc990f11bea660c9191267ef965ce96": [
+  {
+   "attribute": "pcf",
+   "entity": "S18",
+   "value": 1.29,
+   "unit": "tCO2e/t",
+   "quote": "Having the specific cradle-to-gate carbon footprint value of 1.29 tCO2e/t is exactly what we need to finalize our 2025 Scope 3 Category 1 reporting."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S18",
+   "value": 1.29,
+   "unit": "tCO2e/t",
+   "quote": "Based on our most recent certification, the cradle-to-gate carbon footprint for the castings is 1.29 tCO2e/t."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S18",
+   "value": 1.29,
+   "unit": "tCO2e/t",
+   "quote": "We note that we have previously referenced a value of 1.29 tCO2e/t cradle-to-gate, which is valid until 2027-12-31, but we would appreciate any updated documentation you can provide to ensure our records are fully aligned with your current production methods."
+  }
+ ],
+ "7efddf836a7a8838b814100685d8c8696c0b7d6db4794c943b64718cdd963a35": [
+  {
+   "attribute": "pcf",
+   "entity": "S19",
+   "value": 1.44,
+   "unit": "tCO2e/t",
+   "quote": "I have reviewed the figures, and the cradle-to-gate carbon footprint value of 1.44 tCO2e/t is sufficient for our requirements."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S19",
+   "value": 1.44,
+   "unit": "tCO2e/t",
+   "quote": "Based on our latest verified documentation, the carbon footprint value is 1.44 tCO2e/t cradle-to-gate."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S19",
+   "value": 1.44,
+   "unit": "tCO2e/t",
+   "quote": "This document provides the granular breakdown of the manufacturing processes and material inputs that contribute to the 1.44 tCO2e/t figure, which should provide the level of detail required by your sustainability team."
+  },
+  {
+   "attribute": "pcf",
+   "entity": "S19",
+   "value": 1.44,
+   "unit": "tCO2e/t",
+   "quote": "While we have noted the verified EPD value of 1.44 tCO2e/t cradle-to-gate, which is valid until 2027-12-31, our sustainability team requires the full breakdown as outlined in our official documentation."
+  }
+ ],
+ "266daa2e9fb31f67c659d6f09d36ad69f50d916ecb369cb69d49b10a756149cc": [],
+ "bc4d745d31349ebae98a233914350b4c5020aca187b52913ac4569963d53b47e": [],
+ "57d386842fa7195f348004150d432ef1cd563f9c64be00c517bf3291abccc136": [
+  {
+   "attribute": "hours",
+   "entity": "cruise",
+   "value": 5500.0,
+   "unit": "running hours per year",
+   "quote": "These calculations are based on the following assumptions: 5500 running hours per year, an average load of 60%, and a total vessel lifetime of 25 years."
+  },
+  {
+   "attribute": "load",
+   "entity": "cruise",
+   "value": 60.0,
+   "unit": "%",
+   "quote": "These calculations are based on the following assumptions: 5500 running hours per year, an average load of 60%, and a total vessel lifetime of 25 years."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "cruise",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "These calculations are based on the following assumptions: 5500 running hours per year, an average load of 60%, and a total vessel lifetime of 25 years."
+  }
+ ],
+ "c1f82e2c89cc50b03c34e0a3a526b9d73057294c125d31358337bd83f10dfa08": [
+  {
+   "attribute": "hours",
+   "entity": "container",
+   "value": 6000.0,
+   "unit": "running hours",
+   "quote": "- An annual operation of 6000 running hours."
+  },
+  {
+   "attribute": "load",
+   "entity": "container",
+   "value": 65.0,
+   "unit": "%",
+   "quote": "- An average load of 65%."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "container",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "- A projected vessel lifetime of 25 years."
+  }
+ ],
+ "ed8e424c4b4eaec8edd319443c71e5bed7ed0adbe3d9076b7b10ff1929abacbe": [
+  {
+   "attribute": "hours",
+   "entity": "cruise",
+   "value": 5500.0,
+   "unit": "running hours per year",
+   "quote": "These figures were derived using the specific fuel consumption data for the 1.5 MW W-20 engines (MGO fuel) at a 60% average load and 5500 running hours per year."
+  },
+  {
+   "attribute": "hours",
+   "entity": "cruise",
+   "value": 5500.0,
+   "unit": "hours",
+   "quote": "- Annual running hours: 5,500 hours"
+  },
+  {
+   "attribute": "load",
+   "entity": "cruise",
+   "value": 60.0,
+   "unit": "%",
+   "quote": "These figures were derived using the specific fuel consumption data for the 1.5 MW W-20 engines (MGO fuel) at a 60% average load and 5500 running hours per year."
+  },
+  {
+   "attribute": "load",
+   "entity": "cruise",
+   "value": 60.0,
+   "unit": "%",
+   "quote": "I noticed that your projections are built on a 60% average load and 5500 running hours per year, leading to the annual figure of 3,225 tCO2e per engine and a total lifetime emission of 80,618 tCO2e per engine over a 25-year period."
+  },
+  {
+   "attribute": "load",
+   "entity": "cruise",
+   "value": 60.0,
+   "unit": "%",
+   "quote": "- Average load: 60%"
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "cruise",
+   "value": 25.0,
+   "unit": "year",
+   "quote": "the total lifetime emission of 80,618 tCO2e per engine over a 25-year period are correct based on the methodology v3."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "cruise",
+   "value": 25.0,
+   "unit": "year",
+   "quote": "I noticed that your projections are built on a 60% average load and 5500 running hours per year, leading to the annual figure of 3,225 tCO2e per engine and a total lifetime emission of 80,618 tCO2e per engine over a 25-year period."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "cruise",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "- Total vessel lifetime: 25 years"
+  }
+ ],
+ "c68144d87271565258706a09890a4932700fd4631d826517799917df011b6578": [
+  {
+   "attribute": "hours",
+   "entity": "container",
+   "value": 6000.0,
+   "unit": "running hours per year",
+   "quote": "These are based on a 6000 running hours per year, maintaining a 70% average load, over a projected 25 years of lifetime for the vessel."
+  },
+  {
+   "attribute": "load",
+   "entity": "container",
+   "value": 70.0,
+   "unit": "%",
+   "quote": "These are based on a 6000 running hours per year, maintaining a 70% average load, over a projected 25 years of lifetime for the vessel."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "container",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "These are based on a 6000 running hours per year, maintaining a 70% average load, over a projected 25 years of lifetime for the vessel."
+  },
+  {
+   "attribute": "hours",
+   "entity": "container",
+   "value": 6000.0,
+   "unit": "running hours per year",
+   "quote": "This figure is integrated into our standard performance metrics, which assume a 70% average load over 6000 running hours per year, calculated over the 25 years lifetime of the vessel."
+  },
+  {
+   "attribute": "load",
+   "entity": "container",
+   "value": 70.0,
+   "unit": "%",
+   "quote": "This figure is integrated into our standard performance metrics, which assume a 70% average load over 6000 running hours per year, calculated over the 25 years lifetime of the vessel."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "container",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "This figure is integrated into our standard performance metrics, which assume a 70% average load over 6000 running hours per year, calculated over the 25 years lifetime of the vessel."
+  }
+ ],
+ "bf5a5d1928c80337f9eb2eab0bec72820323dbb22c38c9fc3e65ad4b3db3cf79": [
+  {
+   "attribute": "load",
+   "entity": "container",
+   "value": 70.0,
+   "unit": "%",
+   "quote": "For this specific vessel type, we have utilized a 70% average load as our baseline for calculating operational efficiency."
+  }
+ ],
+ "641e4a8b6f03cdae99a7a95f04b0c9568c7378d8851514eec9673e74a3c44f3a": [
+  {
+   "attribute": "hours",
+   "entity": "power_plant",
+   "value": 4000.0,
+   "unit": "running hours per year",
+   "quote": "Since your peaking plant will operate significantly less than the 4000 running hours per year and 80% average load assumed in our methodology v3, the total lifetime emissions of 791,335 tCO2e per engine will be lower than the current estimate."
+  },
+  {
+   "attribute": "load",
+   "entity": "power_plant",
+   "value": 80.0,
+   "unit": "% average load",
+   "quote": "Since your peaking plant will operate significantly less than the 4000 running hours per year and 80% average load assumed in our methodology v3, the total lifetime emissions of 791,335 tCO2e per engine will be lower than the current estimate."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "power_plant",
+   "value": 30.0,
+   "unit": "years",
+   "quote": "I have reviewed the calculations provided. Based on your methodology v3, the projected lifetime emissions of 791,335 tCO2e per engine are based on an assumption of 4000 running hours per year at an 80% average load over a 30 years lifetime."
+  },
+  {
+   "attribute": "hours",
+   "entity": "power_plant",
+   "value": 4000.0,
+   "unit": "running hours per year",
+   "quote": "The baseline assumptions used for these projections are 4000 running hours per year, an 80% average load, and a total plant lifetime of 30 years."
+  },
+  {
+   "attribute": "load",
+   "entity": "power_plant",
+   "value": 80.0,
+   "unit": "% average load",
+   "quote": "The baseline assumptions used for these projections are 4000 running hours per year, an 80% average load, and a total plant lifetime of 30 years."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "power_plant",
+   "value": 30.0,
+   "unit": "years",
+   "quote": "The baseline assumptions used for these projections are 4000 running hours per year, an 80% average load, and a total plant lifetime of 30 years."
+  }
+ ]
+}

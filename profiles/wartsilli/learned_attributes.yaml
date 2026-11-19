@@ -1,0 +1,14 @@
+# Written by the app: fact suggestions accepted on a document page (labels) and turned into rules for a
+# document type (rules: merged into that type's llm_extract in document_types.yaml at load). Entries may
+# be edited or removed by hand; re-ingest afterwards.
+labels:
+  vessel.total_engine_hours: '{entity} Total Engine Hours'
+  vessel.running_hours: '{entity} 2025 Running Hours'
+  customer.passenger_capacity: '{entity} passenger capacity'
+  customer.engine_count: '{entity} total engines'
+  product.avg_load: '{entity} average load'
+  product.lifetime: '{entity} lifetime'
+  product.lifetime_emissions: '{entity} lifetime emissions'
+  product.sfoc: '{entity} fuel consumption'
+  product.methane_slip: '{entity} methane slip in gas mode'
+rules: {}
