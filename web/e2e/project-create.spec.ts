@@ -5,17 +5,19 @@ test.beforeEach(async ({ request }) => {
   await request.post('/api/__mock/state', { data: { reset: true } })
 })
 
-test('new project: the id follows the name, the rules preview their members, and the project opens after creating', async ({ page }) => {
+test('new project: the id follows the name, an existing id is refused, and the project opens after creating', async ({ page }) => {
   await login(page, 'sara', '/?scope=all')
   await page.getByTestId('new-project').click()
   const dialog = page.getByRole('dialog', { name: 'New project' })
   await dialog.getByTestId('np-name').fill('Tender T4: BalticGrid power plant')
   await expect(dialog.getByTestId('np-id')).toHaveValue('T4')
   await dialog.getByTestId('np-kind').fill('tender')
-  await dialog.getByTestId('np-paths').fill('sales/*power_plant*')
-  await expect(dialog.getByTestId('np-preview')).toContainText('1 document')
-  await dialog.getByRole('checkbox', { name: 'Methodology note' }).first().check()
-  await expect(dialog.getByTestId('np-preview')).toContainText('shared doc type methodology_note')
+  await dialog.getByTestId('np-add-entity').selectOption('W-46F')
+  await expect(dialog.getByTestId('np-entities')).toContainText('W-46F')
+  // only name, id, kind, period, aliases and entities are offered: no paths, document types or preview
+  await expect(dialog.getByTestId('np-paths')).toHaveCount(0)
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0)
+  await expect(dialog.getByTestId('np-preview')).toHaveCount(0)
 
   // an id that exists is refused before saving
   await dialog.getByTestId('np-id').fill('T1')

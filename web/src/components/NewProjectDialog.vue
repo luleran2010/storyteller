@@ -71,7 +71,9 @@ async function refresh() {
     if (mine === seq) { pv.value = r; pvError.value = '' }
   } catch (e) { if (mine === seq) { pv.value = null; pvError.value = (e as Error).message } }
 }
-watch(() => JSON.stringify(body.value.rules), () => { clearTimeout(timer); timer = setTimeout(refresh, 300) }, { immediate: true })
+// hidden with the preview section: no preview requests while it is not shown
+// watch(() => JSON.stringify(body.value.rules), () => { clearTimeout(timer); timer = setTimeout(refresh, 300) }, { immediate: true })
+void refresh
 onBeforeUnmount(() => clearTimeout(timer))
 const showAll = ref(false)
 
@@ -121,7 +123,7 @@ async function save() {
           <input v-model="form.aliases" class="input" placeholder="BalticGrid tender, T4 tender"></label>
 
         <span class="section-label">Membership rules</span>
-        <div class="field"><span>Entities: the entity and the documents linked to it</span>
+        <div class="field"><span>Entities (optional): the entity and the documents linked to it</span>
           <ul v-if="picked.length" class="picked" data-testid="np-entities">
             <li v-for="(p, i) in picked" :key="p.id">
               <span class="label">{{ entityName(p.id) }}</span> <code class="caption">{{ p.id }}</code>
@@ -138,8 +140,10 @@ async function save() {
               <option v-for="e in choosable" :key="e.id" :value="e.id">{{ e.name || e.id }} · {{ e.type }} · {{ e.id }}</option></select>
           </div>
         </div>
+        <!-- hidden: path globs (optional; the API still accepts them, the dialog sends none)
         <label class="field"><span>Paths: corpus folders or files, one glob per line ('*' within a folder, '**' any depth)</span>
-          <textarea v-model="form.paths" class="textarea mono" rows="2" placeholder="sales/*BalticGrid*&#10;meetings/*BalticGrid*" data-testid="np-paths" /></label>
+          <textarea v-model="form.paths" class="textarea mono" rows="2" placeholder="sales/*BalticGrid*&#10;meetings/*BalticGrid*" data-testid="np-paths" /></label> -->
+        <!-- hidden: shared document types and assumption sources (the API still accepts both; the dialog sends none)
         <fieldset class="types"><legend class="field-label">Shared document types: every current document of the type</legend>
           <label v-for="d in types" :key="d.id" class="check"><input v-model="docTypes" type="checkbox" :value="d.id">{{ d.label }}</label>
         </fieldset>
@@ -149,8 +153,9 @@ async function save() {
             <label v-for="d in types" :key="d.id" class="check"><input v-model="sources" type="checkbox" :value="d.id">{{ d.label }}</label>
           </fieldset>
           <p class="caption">Takes effect at the next ingest, when facts are split between company level and projects.</p>
-        </details>
+        </details> -->
 
+        <!-- hidden: the members preview (POST /api/projects/preview still works)
         <section class="preview" aria-label="Preview" data-testid="np-preview">
           <template v-if="pv">
             <div class="label">{{ pv.documents.length }} document{{ pv.documents.length === 1 ? '' : 's' }} · {{ pv.entities.length }} entit{{ pv.entities.length === 1 ? 'y' : 'ies' }} would be members</div>
@@ -161,7 +166,7 @@ async function save() {
             <p v-if="!pv.documents.length && !pv.entities.length" class="caption">No rules yet: the project starts empty, and members can be added on its Members tab.</p>
           </template>
           <p v-else-if="pvError" class="caption fg-error">{{ pvError }}</p>
-        </section>
+        </section> -->
 
         <div v-if="error" class="badge tone-error err" role="alert">{{ error }}</div>
         <div class="row end">
