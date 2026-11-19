@@ -1,8 +1,10 @@
 # Demo accounts, one per role (frontend plan 6, decision 10-2). Simple passwords for presentations only.
+# person: the person entity the user is in the documents (frontend plan 1: role -> typical person); a data request to
+# that person is asked of this user.
 users:
-  - {id: anna, name: "Anna Analyst", role: analyst, password: demo}
-  - {id: henrik, name: "Henrik Head of Sustainability", role: head, password: demo}
-  - {id: erik, name: "Erik Engineer", role: engineer, password: demo}
-  - {id: sara, name: "Sara Sales", role: sales, password: demo}
+  - {id: anna, name: "Anna Analyst", role: analyst, password: demo, person: "person:anna_virtanen"}
+  - {id: henrik, name: "Henrik Head of Sustainability", role: head, password: demo, person: "person:heidi_nieminen"}
+  - {id: erik, name: "Erik Engineer", role: engineer, password: demo, person: "person:petri_salo"}
+  - {id: sara, name: "Sara Sales", role: sales, password: demo, person: "person:jussi_koskinen"}
   - {id: aud, name: "Aino Auditor", role: auditor, password: demo}
   - {id: admin, name: "Admin", role: admin, password: demo}

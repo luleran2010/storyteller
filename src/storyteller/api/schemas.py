@@ -33,6 +33,8 @@ class User(BaseModel):
     id: str
     name: str
     role: Role
+    person: str | None = Field(default=None, description="the person entity this user is in the documents (requests "
+                                                         "to that person are asked of this user)")
 
 
 # --- workspace -------------------------------------------------------------------------------------------------------
@@ -390,6 +392,77 @@ class StaleSummary(BaseModel):
 
 class CalcRunResult(TraceRow):
     reused: bool
+
+
+# --- input check and data requests -----------------------------------------------------------------------------------
+
+class InputSource(BaseModel):
+    doc_id: str
+    title: str | None
+    author: str | None
+
+
+class DocTypeHint(BaseModel):
+    id: str
+    label: str
+    doc_id: str | None = Field(description="the entity's current document of this type (it does not state the value)")
+    doc_title: str | None
+
+
+class RecipientSuggestion(BaseModel):
+    kind: Literal["entity", "user"]
+    id: str
+    name: str
+    why: str
+    doc_id: str | None = Field(default=None, description="their document that does not state the value, if any")
+    doc_title: str | None = None
+    user: str | None = Field(default=None, description="the app user who is this person, if any")
+
+
+class DataRequest(BaseModel):
+    id: int
+    fact_key: str
+    label: str
+    project_id: str | None
+    module: str | None
+    params: dict[str, Any]
+    recipient_kind: Literal["user", "entity", "text"]
+    recipient_id: str | None
+    recipient_name: str
+    message: str | None
+    due_date: str | None
+    status: Literal["open", "answered", "cancelled"]
+    requested_by: str
+    created_at: str
+    closed_at: str | None
+    closed_by: str | None
+    answer_source: str | None
+    cancel_reason: str | None
+
+
+class InputCheck(BaseModel):
+    name: str = Field(description="module input; foreach inputs as '<param>.<item>.<input>'")
+    fact_key: str = Field(description="the binding (fact key with any '|filter'); a request is made for this key")
+    label: str
+    status: Literal["found", "missing", "optional_missing"]
+    optional: bool
+    value: str | None = Field(description="the value in use; for a glob binding (a curve) the number of values")
+    unit: str | None
+    count: int = Field(description="values found (several for a glob binding)")
+    project_value: bool = Field(description="a project assumption replaces the company-level value")
+    sources: list[InputSource]
+    doc_types: list[DocTypeHint] = Field(default=[], description="missing inputs: document types that would state it")
+    recipients: list[RecipientSuggestion] = Field(default=[], description="missing inputs: who could be asked")
+    requests: list[DataRequest] = Field(default=[], description="open requests for this input")
+
+
+class CalcCheck(BaseModel):
+    module: str
+    params: dict[str, Any]
+    project: str | None
+    param_error: str | None = Field(description="the parameters are incomplete or invalid; no inputs are checked")
+    ready: bool = Field(description="every required input has a value: a run is possible")
+    inputs: list[InputCheck]
 
 
 class IssueDetail(IssueRow):

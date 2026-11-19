@@ -50,6 +50,21 @@ def _plain(v: Any) -> str:
     return json.dumps(v, default=str)[:2000]
 
 @dataclass
+class InputRow:
+    """One input of a module as the binding resolves it now (a glob binding, such as a curve, is one row)."""
+
+    name: str                       # module input name; foreach inputs as '<param>.<item>.<input>'
+    binding: str                    # the fact key with any '|filter', as stored in calc_inputs
+    status: str                     # found | missing | optional_missing
+    optional: bool
+    values: list[Sourced]           # the values found (several for a glob)
+
+
+def _missing(optional: bool) -> str:
+    return "optional_missing" if optional else "missing"
+
+
+@dataclass
 class CalcRun:
     trace_id: str
     module: str
@@ -117,6 +132,27 @@ class CalcRunner:
     # -- binding --------------------------------------------------------------------------------------
     def bind(self, module_id: str, params: dict[str, Any], project: str | None = None
              ) -> tuple[dict[str, Any], list[tuple[str, Sourced]], list[str]]:
+        """The module's inputs from the facts; raises CalcError naming every required input without a value. Also
+        returns the inputs used and the optional inputs that had no value (recorded so a later fact makes the result
+        stale)."""
+        inputs, used, rows = self._resolve_inputs(module_id, params, project)
+        missing = [r.binding for r in rows if r.status == "missing"]
+        if missing:
+            raise CalcError(f"{module_id}: no value found for {', '.join(missing)}")
+        return inputs, used, [r.binding for r in rows if r.status == "optional_missing"]
+
+    def check(self, module_id: str, params: dict[str, Any], project: str | None = None
+              ) -> tuple[dict[str, Any], str | None, list[InputRow]]:
+        """Which inputs a run would use and which have no value, without running: (normalised parameters, the
+        parameter error if the parameters are not complete or valid yet, one row per input)."""
+        try:
+            params = self.normalise_params(module_id, params)
+        except (CalcError, ArithmeticError, ValueError) as e:
+            return params, str(e), []
+        return params, None, self._resolve_inputs(module_id, params, project)[2]
+
+    def _resolve_inputs(self, module_id: str, params: dict[str, Any], project: str | None
+                        ) -> tuple[dict[str, Any], list[tuple[str, Sourced]], list[InputRow]]:
         cfg = self.profile.calc_modules[module_id]
         values = {**{k: (str(v) if not isinstance(v, list) else v) for k, v in params.items()},
                   "reporting_year": self.profile.reporting_year}
@@ -127,12 +163,12 @@ class CalcRunner:
             found = self.facts.get(key, {**where, **prefer}, project) if prefer else None
             return found or self.facts.get(key, where, project)
         used: list[tuple[str, Sourced]] = []
-        missing: list[str] = []
-        absent: list[str] = []           # optional inputs with no fact; recorded so a later fact makes results stale
+        rows: list[InputRow] = []
 
-        def resolve(name: str, template: str, vals: dict) -> Any:
+        def resolve(name: str, template: str, vals: dict, shown: str | None = None) -> Any:
             key, where = parse_binding(template, vals)
             binding = template.format(**vals)
+            optional = any(_glob(name, o) for o in cfg.get("optional", []))
             if "*" in key:
                 found = {}
                 for k in self.facts.find_keys(key):
@@ -143,17 +179,16 @@ class CalcRunner:
                     s = sourced(r, binding.replace(key, k))
                     found[_suffix_key(suffix) if "@*" in key else suffix] = s
                     used.append((s.key, s))
-                if not found:
-                    optional = any(_glob(name, o) for o in cfg.get("optional", []))
-                    (absent if optional else missing).append(binding)
+                rows.append(InputRow(shown or name, binding, "found" if found else _missing(optional),
+                                     optional, list(found.values())))
                 return found
             r = get(key, where)
             if r is None:
-                optional = any(_glob(name, o) for o in cfg.get("optional", []))
-                (absent if optional else missing).append(binding)
+                rows.append(InputRow(shown or name, binding, _missing(optional), optional, []))
                 return None
             s = sourced(r, binding)
             used.append((binding, s))
+            rows.append(InputRow(shown or name, binding, "found", optional, [s]))
             return s
 
         inputs: dict[str, Any] = {n: resolve(n, t, values) for n, t in cfg.get("inputs", {}).items()}
@@ -162,12 +197,11 @@ class CalcRunner:
             items = params[fe["param"]]
             singular = fe["param"].rstrip("s")
             inputs[fe["param"]] = {
-                item: {n: resolve(n, t, {**values, singular: item}) for n, t in fe["inputs"].items()}
+                item: {n: resolve(n, t, {**values, singular: item}, f"{fe['param']}.{item}.{n}")
+                       for n, t in fe["inputs"].items()}
                 for item in items
             }
-        if missing:
-            raise CalcError(f"{module_id}: no value found for {', '.join(missing)}")
-        return inputs, used, absent
+        return inputs, used, rows
 
     @staticmethod
     def _fact_filter(cfg: dict, params: dict[str, Any]) -> dict[str, str]:

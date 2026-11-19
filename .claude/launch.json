@@ -34,6 +34,24 @@
         "dev:mock"
       ],
       "port": 5174
+    },
+    {
+      "name": "api-sandbox",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set STORYTELLER_DATA_WARTSILLI=workspaces/sandbox&& uv run storyteller serve --port 8010"
+      ],
+      "port": 8010
+    },
+    {
+      "name": "web-sandbox",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set API=http://127.0.0.1:8010&& npm --prefix web run dev -- --port 5175"
+      ],
+      "port": 5175
     }
   ]
 }

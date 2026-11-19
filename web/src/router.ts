@@ -16,6 +16,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/issues', name: 'issues', component: () => import('@/views/IssuesView.vue') },
   { path: '/calcs', name: 'calcs', component: () => import('@/views/CalcsView.vue') },
   { path: '/calcs/:id', name: 'calc', component: () => import('@/views/CalcView.vue') },
+  { path: '/requests', name: 'requests', component: () => import('@/views/RequestsView.vue') },
   { path: '/narratives', name: 'narratives', component: () => import('@/views/NarrativesView.vue') },
   { path: '/narratives/:id', name: 'narrative', component: () => import('@/views/NarrativeView.vue') },
   { path: '/chat/:id?', name: 'chat', component: () => import('@/views/ChatView.vue') },

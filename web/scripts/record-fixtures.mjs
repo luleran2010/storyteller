@@ -140,4 +140,23 @@ for (const c of calcs.filter(c => wanted.has(c.trace_id))) {
     await record(`/api/calcs/compare?a=${encodeURIComponent(o.trace_id)}&b=${encodeURIComponent(c.trace_id)}`)
   }
 }
+await recordChecks(call, OUT)
 console.log(`recorded ${recorded.size} fixtures into mock/fixtures/`)
+
+// Input checks (POST /api/calc/check) for the Run dialog, keyed by module, parameters and scope: one with a missing
+// required input (a vessel without a voyage report) and one with a missing optional input (an engine without a methane
+// slip). The mock answers a check with the entry whose parameters it matches; open requests are added in memory.
+export async function recordChecks(callApi, out) {
+  const CHECKS = [
+    { module: 'fueleu_vessel', params: { vessel: 'V03', slip_source: 'annex_ii', year: 2025 }, project: null },
+    { module: 'cat11_use_phase', params: { product: 'W-46F', segment: 'container', scenario: 'baseline', units: 1, methodology: 'v3' }, project: null },
+  ]
+  const checks = []
+  for (const c of CHECKS) {
+    const r = await callApi('POST', '/api/calc/check', c)
+    for (const i of r.body?.inputs ?? []) i.requests = []      // open requests come from the mock's memory
+    if (r.status === 200) checks.push({ request: c, response: r.body })
+    else console.warn(`skip check ${c.module}: ${r.status}`)
+  }
+  writeFileSync(new URL('calc_check.json', out), JSON.stringify(checks, null, 1))
+}

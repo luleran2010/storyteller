@@ -4,7 +4,7 @@ export const t = {
   app: 'Storyteller',
   nav: {
     overview: 'Overview', projects: 'Projects', documents: 'Documents', facts: 'Facts', issues: 'Data issues',
-    calcs: 'Calculations', narratives: 'Narratives', chat: 'Chat', claims: 'Claims', settings: 'Settings',
+    calcs: 'Calculations', requests: 'Requests', narratives: 'Narratives', chat: 'Chat', claims: 'Claims', settings: 'Settings',
   },
   roles: {
     analyst: 'Sustainability analyst', head: 'Head of sustainability', engineer: 'Engineer / R&D',
@@ -20,6 +20,7 @@ export const t = {
     assumption: 'assumption', unverified: 'unverified', untraced: 'untraced', reported: 'reported',
     approved: 'approved', pending: 'pending', rejected: 'rejected', draft: 'draft', drafted: 'drafted',
     planned: 'planned', in_review: 'in review', changes_requested: 'changes requested', outdated: 'outdated', open: 'open', resolved: 'resolved',
+    answered: 'answered', cancelled: 'cancelled',
     active: 'active', archived: 'archived', unknown: 'unknown', overridden: 'overridden', flagged: 'flagged',
   } as Record<string, string>,
   login: {

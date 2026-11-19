@@ -1,0 +1,510 @@
+[
+ {
+  "request": {
+   "module": "fueleu_vessel",
+   "params": {
+    "vessel": "V03",
+    "slip_source": "annex_ii",
+    "year": 2025
+   },
+   "project": null
+  },
+  "response": {
+   "module": "fueleu_vessel",
+   "params": {
+    "vessel": "V03",
+    "engine": "W-26",
+    "slip_source": "annex_ii",
+    "year": "2025"
+   },
+   "project": null,
+   "param_error": null,
+   "ready": false,
+   "inputs": [
+    {
+     "name": "mgo_t",
+     "fact_key": "vessel.V03.voyage_mgo_t@*",
+     "label": "Aurora Spirit MGO on all voyages (voyage report)",
+     "status": "missing",
+     "optional": false,
+     "value": null,
+     "unit": null,
+     "count": 0,
+     "project_value": false,
+     "sources": [],
+     "doc_types": [
+      {
+       "id": "voyage_report",
+       "label": "Voyage report",
+       "doc_id": null,
+       "doc_title": null
+      }
+     ],
+     "recipients": [],
+     "requests": []
+    },
+    {
+     "name": "lng_t",
+     "fact_key": "vessel.V03.voyage_lng_t@*",
+     "label": "Aurora Spirit LNG on all voyages (voyage report)",
+     "status": "optional_missing",
+     "optional": true,
+     "value": null,
+     "unit": null,
+     "count": 0,
+     "project_value": false,
+     "sources": [],
+     "doc_types": [
+      {
+       "id": "voyage_report",
+       "label": "Voyage report",
+       "doc_id": null,
+       "doc_title": null
+      }
+     ],
+     "recipients": [],
+     "requests": []
+    },
+    {
+     "name": "telemetry_months",
+     "fact_key": "vessel.V03.telemetry_months",
+     "label": "Aurora Spirit months with telemetry",
+     "status": "found",
+     "optional": true,
+     "value": "9",
+     "unit": "months",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "fleet/telemetry/V03_Aurora_Spirit_2025.csv",
+       "title": null,
+       "author": null
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "telemetry_mgo_t",
+     "fact_key": "vessel.V03.telemetry_mgo_t",
+     "label": "Aurora Spirit MGO in telemetry (year)",
+     "status": "found",
+     "optional": true,
+     "value": "4370.3",
+     "unit": "t",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "fleet/telemetry/V03_Aurora_Spirit_2025.csv",
+       "title": null,
+       "author": null
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "telemetry_lng_t",
+     "fact_key": "vessel.V03.telemetry_lng_t",
+     "label": "Aurora Spirit LNG in telemetry (year)",
+     "status": "found",
+     "optional": true,
+     "value": "0",
+     "unit": "t",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "fleet/telemetry/V03_Aurora_Spirit_2025.csv",
+       "title": null,
+       "author": null
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "avg_load",
+     "fact_key": "vessel.V03.avg_load",
+     "label": "Aurora Spirit average engine load",
+     "status": "found",
+     "optional": true,
+     "value": "68.2",
+     "unit": "%",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "fleet/telemetry/V03_Aurora_Spirit_2025.csv",
+       "title": null,
+       "author": null
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "sfoc_curve",
+     "fact_key": "product.W-26.sfoc@*",
+     "label": "W-26 specific fuel consumption at all load",
+     "status": "found",
+     "optional": true,
+     "value": "4 values",
+     "unit": "g/kWh",
+     "count": 4,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "rnd/FAT_report_W-26.md",
+       "title": "Factory acceptance test report: W-26 specific fuel consumption",
+       "author": "Petri Salo, Senior Test Engineer"
+      },
+      {
+       "doc_id": "rnd/testbed_W-26_FAT.csv",
+       "title": null,
+       "author": null
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "methane_slip",
+     "fact_key": "product.W-26.methane_slip",
+     "label": "W-26 methane slip in gas operation",
+     "status": "optional_missing",
+     "optional": true,
+     "value": null,
+     "unit": null,
+     "count": 0,
+     "project_value": false,
+     "sources": [],
+     "doc_types": [
+      {
+       "id": "methodology_note",
+       "label": "Methodology note",
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "doc_title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)"
+      },
+      {
+       "id": "fat_report",
+       "label": "Factory acceptance test report",
+       "doc_id": "rnd/FAT_report_W-26.md",
+       "doc_title": "Factory acceptance test report: W-26 specific fuel consumption"
+      }
+     ],
+     "recipients": [
+      {
+       "kind": "entity",
+       "id": "person:anna_virtanen",
+       "name": "Anna Virtanen",
+       "why": "wrote Methodology note: Scope 3 Category 11 - use of sold products (v3) (Methodology note), which does not state it",
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "doc_title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+       "user": "anna"
+      },
+      {
+       "kind": "entity",
+       "id": "person:petri_salo",
+       "name": "Petri Salo",
+       "why": "wrote Factory acceptance test report: W-26 specific fuel consumption (Factory acceptance test report), which does not state it",
+       "doc_id": "rnd/FAT_report_W-26.md",
+       "doc_title": "Factory acceptance test report: W-26 specific fuel consumption",
+       "user": "erik"
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "voyages",
+     "fact_key": "vessel.V03.voyages@*",
+     "label": "Aurora Spirit number of all voyages (voyage report)",
+     "status": "optional_missing",
+     "optional": true,
+     "value": null,
+     "unit": null,
+     "count": 0,
+     "project_value": false,
+     "sources": [],
+     "doc_types": [
+      {
+       "id": "voyage_report",
+       "label": "Voyage report",
+       "doc_id": null,
+       "doc_title": null
+      }
+     ],
+     "recipients": [],
+     "requests": []
+    }
+   ]
+  }
+ },
+ {
+  "request": {
+   "module": "cat11_use_phase",
+   "params": {
+    "product": "W-46F",
+    "segment": "container",
+    "scenario": "baseline",
+    "units": 1,
+    "methodology": "v3"
+   },
+   "project": null
+  },
+  "response": {
+   "module": "cat11_use_phase",
+   "params": {
+    "product": "W-46F",
+    "segment": "container",
+    "scenario": "baseline",
+    "units": "1",
+    "methodology": "v3"
+   },
+   "project": null,
+   "param_error": null,
+   "ready": true,
+   "inputs": [
+    {
+     "name": "rated_power_mw",
+     "fact_key": "product.W-46F.rated_mw",
+     "label": "W-46F rated power",
+     "status": "found",
+     "optional": false,
+     "value": "14.3",
+     "unit": "MW",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+       "author": "Anna Virtanen, Sustainability Analyst"
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "fuel_type",
+     "fact_key": "product.W-46F.fuel_type",
+     "label": "W-46F fuel type",
+     "status": "found",
+     "optional": false,
+     "value": "MGO",
+     "unit": null,
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+       "author": "Anna Virtanen, Sustainability Analyst"
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "sfoc_curve",
+     "fact_key": "product.W-46F.sfoc@*",
+     "label": "W-46F specific fuel consumption at all load",
+     "status": "found",
+     "optional": false,
+     "value": "4 values",
+     "unit": "g/kWh",
+     "count": 4,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "rnd/FAT_report_W-46F.md",
+       "title": "Factory acceptance test report: W-46F specific fuel consumption",
+       "author": "Petri Salo, Senior Test Engineer"
+      },
+      {
+       "doc_id": "rnd/testbed_W-46F_FAT.csv",
+       "title": null,
+       "author": null
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "avg_load_pct",
+     "fact_key": "assumption.container.load",
+     "label": "average engine load assumed for container",
+     "status": "found",
+     "optional": false,
+     "value": "65",
+     "unit": "%",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+       "author": "Anna Virtanen, Sustainability Analyst"
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "hours_per_year",
+     "fact_key": "assumption.container.hours",
+     "label": "annual running hours assumed for container",
+     "status": "found",
+     "optional": false,
+     "value": "6000",
+     "unit": "h/yr",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+       "author": "Anna Virtanen, Sustainability Analyst"
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "lifetime_years",
+     "fact_key": "assumption.container.lifetime",
+     "label": "lifetime assumed for container",
+     "status": "found",
+     "optional": false,
+     "value": "25",
+     "unit": "yr",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+       "author": "Anna Virtanen, Sustainability Analyst"
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "ef_mgo",
+     "fact_key": "emission_factor.mgo|scope=cat11",
+     "label": "MGO emission factor",
+     "status": "found",
+     "optional": false,
+     "value": "3.206",
+     "unit": "tCO2/t",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+       "author": "Anna Virtanen, Sustainability Analyst"
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "ef_lng",
+     "fact_key": "emission_factor.lng|scope=cat11",
+     "label": "LNG emission factor",
+     "status": "found",
+     "optional": true,
+     "value": "2.75",
+     "unit": "tCO2/t",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+       "author": "Anna Virtanen, Sustainability Analyst"
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "lng_share",
+     "fact_key": "assumption.lng_share.baseline",
+     "label": "LNG share in the baseline fuel scenario",
+     "status": "found",
+     "optional": true,
+     "value": "40",
+     "unit": "%",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+       "author": "Anna Virtanen, Sustainability Analyst"
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "methane_slip",
+     "fact_key": "product.W-46F.methane_slip",
+     "label": "W-46F methane slip in gas operation",
+     "status": "optional_missing",
+     "optional": true,
+     "value": null,
+     "unit": null,
+     "count": 0,
+     "project_value": false,
+     "sources": [],
+     "doc_types": [
+      {
+       "id": "methodology_note",
+       "label": "Methodology note",
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "doc_title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)"
+      },
+      {
+       "id": "fat_report",
+       "label": "Factory acceptance test report",
+       "doc_id": "rnd/FAT_report_W-46F.md",
+       "doc_title": "Factory acceptance test report: W-46F specific fuel consumption"
+      }
+     ],
+     "recipients": [
+      {
+       "kind": "entity",
+       "id": "person:anna_virtanen",
+       "name": "Anna Virtanen",
+       "why": "wrote Methodology note: Scope 3 Category 11 - use of sold products (v3) (Methodology note), which does not state it",
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "doc_title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+       "user": "anna"
+      },
+      {
+       "kind": "entity",
+       "id": "person:petri_salo",
+       "name": "Petri Salo",
+       "why": "wrote Factory acceptance test report: W-46F specific fuel consumption (Factory acceptance test report), which does not state it",
+       "doc_id": "rnd/FAT_report_W-46F.md",
+       "doc_title": "Factory acceptance test report: W-46F specific fuel consumption",
+       "user": "erik"
+      }
+     ],
+     "requests": []
+    },
+    {
+     "name": "gwp_ch4",
+     "fact_key": "gwp_ch4|scope=cat11",
+     "label": "GWP100 of methane",
+     "status": "found",
+     "optional": true,
+     "value": "29.8",
+     "unit": "-",
+     "count": 1,
+     "project_value": false,
+     "sources": [
+      {
+       "doc_id": "sustainability/methodology_note_cat11_v3.md",
+       "title": "Methodology note: Scope 3 Category 11 - use of sold products (v3)",
+       "author": "Anna Virtanen, Sustainability Analyst"
+      }
+     ],
+     "requests": []
+    }
+   ]
+  }
+ }
+]

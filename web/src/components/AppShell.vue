@@ -7,7 +7,7 @@
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  LayoutDashboard, FileText, Hash, AlertCircle, Calculator, FilePenLine, MessageSquare, ShieldCheck, Settings,
+  LayoutDashboard, FileText, Hash, AlertCircle, Calculator, Inbox, FilePenLine, MessageSquare, ShieldCheck, Settings,
   LogOut, ChevronRight,
 } from 'lucide-vue-next'
 import ProjectSwitcher from './ProjectSwitcher.vue'
@@ -42,13 +42,14 @@ const nav = [
   { name: 'facts', label: t.nav.facts, icon: Hash },
   { name: 'issues', label: t.nav.issues, icon: AlertCircle },
   { name: 'calcs', label: t.nav.calcs, icon: Calculator },
+  { name: 'requests', label: t.nav.requests, icon: Inbox },
   { name: 'narratives', label: t.nav.narratives, icon: FilePenLine },
   { name: 'chat', label: t.nav.chat, icon: MessageSquare },
   { name: 'claims', label: t.nav.claims, icon: ShieldCheck },
 ]
 const sections: Record<string, string> = {
   overview: 'overview', project: 'overview', documents: 'documents', document: 'documents', facts: 'facts',
-  issues: 'issues', calcs: 'calcs', calc: 'calcs', narratives: 'narratives', narrative: 'narratives', chat: 'chat',
+  issues: 'issues', calcs: 'calcs', calc: 'calcs', requests: 'requests', narratives: 'narratives', narrative: 'narratives', chat: 'chat',
   claims: 'claims', settings: 'settings',
 }
 const current = computed(() => sections[String(router.currentRoute.value.name)] ?? '')

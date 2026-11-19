@@ -28,6 +28,7 @@ const PERMS: Record<string, string[]> = {
   calc: ['analyst', 'head', 'engineer', 'sales'],
   assumption: ['analyst', 'head', 'sales'],
   profile: ['head', 'admin'],
+  request: ['analyst', 'head', 'engineer', 'sales'],
 }
 
 export function createMockState() {
@@ -53,6 +54,10 @@ export function createMockState() {
     claimDecisions: new Map<string, Json>(),
     fresh: new Set<string>(),
     assumptions: new Map<string, Map<string, Json>>(),   // project -> key -> manual project value
+    /** data requests made in this mock session, and the values entered manually (they answer requests) */
+    requests: [] as Json[],
+    nextRequest: 1,
+    manualFacts: new Set<string>(),                      // "project|key" ('' for company level)
     members: new Map<string, Json>(),                    // "project|kind|id" -> manual or excluded membership     // recomputed in this mock session: current even if recorded as stale
   }
 }
@@ -159,7 +164,7 @@ export function mockHandler(state = createMockState()) {
         const t = randomUUID()
         state.sessions.set(t, String(u.id))
         res.setHeader('set-cookie', `st_session=${t}; HttpOnly; SameSite=Strict; Path=/`)
-        return send(res, 200, { id: u.id, name: u.name, role: u.role })
+        return send(res, 200, { id: u.id, name: u.name, role: u.role, ...(u.person ? { person: u.person } : {}) })
       }
       if (path === '/api/auth/logout') {
         if (token) state.sessions.delete(token)
@@ -169,11 +174,11 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/__mock/state' && method === 'POST') {   // test hook
         const b = await body(req)
         if (typeof b.delay === 'number') state.delay = b.delay
-        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.changes.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.claimsAdded.length = 0; state.claimDecisions.clear(); state.claimSuggestions.clear(); state.nextClaimSuggestion = 1; state.fresh.clear(); state.assumptions.clear(); state.members.clear() }
+        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.changes.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.claimsAdded.length = 0; state.claimDecisions.clear(); state.claimSuggestions.clear(); state.nextClaimSuggestion = 1; state.fresh.clear(); state.assumptions.clear(); state.members.clear(); state.requests.length = 0; state.nextRequest = 1; state.manualFacts.clear() }
         return send(res, 200, { ok: true })
       }
       if (!user) return problem(res, 401, 'Not signed in', 'sign in first')
-      if (path === '/api/me') return send(res, 200, { id: user.id, name: user.name, role: user.role })
+      if (path === '/api/me') return send(res, 200, { id: user.id, name: user.name, role: user.role, ...(user.person ? { person: user.person } : {}) })
 
       // -- chat -----------------------------------------------------------------------------------------------------
       if (path === '/api/conversations' && method === 'GET') {
@@ -383,6 +388,78 @@ export function mockHandler(state = createMockState()) {
         }
       }
 
+      // -- input check and data requests: recorded checks (mock/fixtures/calc_check.json), requests in memory --------
+      if (path === '/api/calc/check' && method === 'POST') {
+        const b = await body(req)
+        const project = (b.project as string) ?? null
+        const given = (b.params as Json) ?? {}
+        const recorded = existsSync(FIX + 'calc_check.json') ? readJson(FIX + 'calc_check.json') as { request: Json; response: Json }[] : []
+        const hit = recorded.find(c => c.request.module === b.module && (c.request.project ?? null) === project
+          && Object.entries(c.request.params as Json).every(([k, v]) => String(given[k] ?? '') === String(v)))
+        if (!hit) {
+          return send(res, 200, { module: b.module, params: given, project, ready: true, inputs: [],
+            param_error: 'the mock API has no recorded input check for these parameters' })
+        }
+        const inputs = (hit.response.inputs as Json[]).map(i => {
+          const manual = state.manualFacts.has(`${project ?? ''}|${i.fact_key}`)
+          const open = state.requests.filter(r => r.status === 'open' && r.fact_key === i.fact_key && r.project_id === project)
+          return (manual ? { ...i, status: 'found', value: 'manual', count: 1, requests: [] } : { ...i, requests: open }) as Json
+        })
+        return send(res, 200, { ...hit.response, inputs, ready: inputs.every(i => i.status !== 'missing') })
+      }
+      if (path === '/api/requests' && method === 'GET') {
+        const view = url.searchParams.get('view') ?? 'asked_of'
+        const status = url.searchParams.get('status')
+        const project = url.searchParams.get('project')
+        const rows = state.requests.filter(r => (view !== 'asked_by' || r.requested_by === user.id)
+          && (view !== 'asked_of' || (r.recipient_kind === 'user' && r.recipient_id === user.id)
+            || (r.recipient_kind === 'entity' && !!user.person && r.recipient_id === user.person))
+          && (!status || r.status === status) && (!project || r.project_id === project))
+        return send(res, 200, [...rows].sort((a, b) => Number(a.status !== 'open') - Number(b.status !== 'open') || Number(b.id) - Number(a.id)))
+      }
+      if (path === '/api/requests' && method === 'POST') {
+        if (!allow('request')) return
+        const b = await body(req)
+        const kind = String(b.recipient_kind ?? '')
+        const project = (b.project as string) ?? null
+        let name = String(b.recipient_name ?? '').trim()
+        if (kind === 'user') name = String(users().find(u => u.id === b.recipient_id)?.name ?? '')
+        if (kind === 'entity') {
+          const e = ((fixture('/api/entities') as Json[] | undefined) ?? []).find(x => x.id === b.recipient_id)
+          name = String(e?.name || b.recipient_id || '')
+        }
+        if (!name) return problem(res, 422, 'Error', 'say who is asked (recipient_name)')
+        const rid = kind === 'text' ? null : String(b.recipient_id)
+        if (state.requests.some(r => r.status === 'open' && r.fact_key === b.fact_key && r.project_id === project
+          && r.recipient_kind === kind && (r.recipient_id ?? r.recipient_name) === (rid ?? name))) {
+          return problem(res, 409, 'Conflict', `${name} was already asked for ${b.fact_key}`)
+        }
+        const label = String(b.fact_key).split('|')[0]
+        const checks = existsSync(FIX + 'calc_check.json') ? readJson(FIX + 'calc_check.json') as { response: Json }[] : []
+        const known = checks.flatMap(c => c.response.inputs as Json[]).find(i => i.fact_key === b.fact_key)
+        const r: Json = { id: state.nextRequest++, fact_key: b.fact_key, label: known?.label ?? label, project_id: project,
+          module: b.module ?? null, params: b.params ?? {}, recipient_kind: kind, recipient_id: rid, recipient_name: name,
+          message: b.message ?? null, due_date: b.due_date ?? null, status: 'open', requested_by: user.id, created_at: now(),
+          closed_at: null, closed_by: null, answer_source: null, cancel_reason: null }
+        state.requests.push(r)
+        audit('request.create', 'request', String(r.id), project, { fact_key: b.fact_key, recipient: `${kind}:${rid ?? name}` })
+        return send(res, 200, r)
+      }
+      const rc = /^\/api\/requests\/(\d+)\/cancel$/.exec(path)
+      if (rc && method === 'POST') {
+        const r = state.requests.find(x => x.id === Number(rc[1]))
+        if (!r) return problem(res, 404, 'Not found', `unknown request ${rc[1]}`)
+        if (r.requested_by !== user.id && !PERMS.override.includes(String(user.role))) {
+          return problem(res, 403, 'Not allowed', 'only the person who asked, or an analyst or head, may cancel a request')
+        }
+        const b = await body(req)
+        if (r.status !== 'open') return problem(res, 409, 'Conflict', `request ${r.id} is ${r.status}, not open`)
+        if (!String(b.reason ?? '').trim()) return problem(res, 422, 'Error', 'a reason is required')
+        Object.assign(r, { status: 'cancelled', closed_at: now(), closed_by: user.id, cancel_reason: String(b.reason).trim() })
+        audit('request.cancel', 'request', String(r.id), r.project_id, { reason: b.reason })
+        return send(res, 200, r)
+      }
+
       // -- review (F3): overrides, issue resolution, recompute, audit -----------------------------------------------
       const ov = /^\/api\/facts\/(.+)\/override$/.exec(path)
       if (ov && (method === 'POST' || method === 'DELETE')) {
@@ -415,6 +492,13 @@ export function mockHandler(state = createMockState()) {
         }
         audit(method === 'POST' ? (project ? 'project_assumption.set' : 'fact.override') : (project ? 'project_assumption.delete' : 'fact.override_removed'),
           'fact', key, project, { value: b.value, unit: b.unit, reason: b.reason })
+        if (method === 'POST') {      // a value for a requested input answers the request (the API's DataRequests.sync)
+          state.manualFacts.add(`${project ?? ''}|${key}`)
+          for (const r of state.requests.filter(x => x.status === 'open' && x.fact_key === key && x.project_id === project)) {
+            Object.assign(r, { status: 'answered', closed_at: now(), closed_by: 'system', answer_source: `manual:${user.id}` })
+            audit('request.answered', 'request', String(r.id), project, { fact_key: key, source: `manual:${user.id}` })
+          }
+        } else state.manualFacts.delete(`${project ?? ''}|${key}`)
         return send(res, 200, { fact: fact ? { ...fact, value: b.value ?? fact.value, rule: 'manual' } : null, stale: [...new Set(stale)] })
       }
       const rs = /^\/api\/issues\/(.+)\/resolve$/.exec(path)

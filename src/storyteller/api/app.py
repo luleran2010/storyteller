@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 
 from storyteller.api.schemas import (
     AuditEntry,
+    CalcCheck,
     CalcRunResult,
     ChatEvent,
     Claim,
@@ -33,6 +34,7 @@ from storyteller.api.schemas import (
     Comparison,
     Conversation,
     ConversationDetail,
+    DataRequest,
     Document,
     DocumentDetail,
     Entity,
@@ -80,6 +82,7 @@ PERMISSIONS = {   # frontend plan 6
     "project": {"analyst", "head", "engineer", "sales", "admin"},
     "assumption": {"analyst", "head", "sales"},
     "profile": {"head", "admin"},     # changes to how documents are read (rules learned from fact suggestions)
+    "request": {"analyst", "head", "engineer", "sales"},   # ask someone for a missing value (data requests)
 }
 
 
@@ -112,6 +115,18 @@ class CalcRunRequest(BaseModel):
     module: str
     params: dict[str, Any] = {}
     project: str | None = None
+
+
+class DataRequestCreate(BaseModel):
+    fact_key: str = Field(description="the binding of the missing input, as POST /api/calc/check gives it")
+    project: str | None = None
+    module: str | None = Field(default=None, description="the calculation the value is needed for")
+    params: dict[str, Any] = {}
+    recipient_kind: Literal["user", "entity", "text"]
+    recipient_id: str | None = Field(default=None, description="user id or entity id; empty for a typed name")
+    recipient_name: str = Field(default="", description="for a typed name; filled in from the user or entity else")
+    message: str | None = None
+    due_date: str | None = Field(default=None, description="YYYY-MM-DD")
 
 
 class NarrativeCreate(BaseModel):
@@ -182,6 +197,11 @@ class MemberRequest(BaseModel):
 class RecomputeRequest(BaseModel):
     trace_ids: list[str] | None = Field(default=None, description="stale traces to re-run; all stale traces if empty")
     project: str | None = None
+
+
+def _public(u: dict) -> dict:
+    """A user as the API shows it (no password); 'person' only when the user is linked to a person entity."""
+    return {k: u[k] for k in ("id", "name", "role", "person") if u.get(k) is not None}
 
 
 def load_users(path: Path | None = None) -> dict[str, dict]:
@@ -272,7 +292,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         token = secrets.token_urlsafe(24)
         sessions[token] = u["id"]
         response.set_cookie(COOKIE, token, httponly=True, samesite="strict")
-        return {k: u[k] for k in ("id", "name", "role")}
+        return _public(u)
 
     @app.post("/api/auth/logout")
     def logout(request: Request, response: Response) -> Ok:
@@ -282,11 +302,11 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     @app.get("/api/auth/users")
     def demo_users() -> list[User]:
-        return [{k: u[k] for k in ("id", "name", "role")} for u in users.values()]
+        return [_public(u) for u in users.values()]
 
     @app.get("/api/me")
     def get_me(user: dict = Depends(me)) -> User:
-        return {k: user[k] for k in ("id", "name", "role")}
+        return _public(user)
 
     # -- workspace ----------------------------------------------------------------------------------------------------
     @app.get("/api/profile")
@@ -636,7 +656,9 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
         for name in _DERIVED:
             ws.__dict__.pop(name, None)
-        return ws.traces.mark_stale(ws.runner.current_hash)
+        stale = ws.traces.mark_stale(ws.runner.current_hash)
+        ws.requests.sync()          # data requests whose value is there now are answered
+        return stale
 
     @app.post("/api/facts/{key:path}/override")
     def fact_override(key: str, req: OverrideRequest, user: dict = Depends(me)) -> OverrideResult:
@@ -792,6 +814,109 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         except CalcError as e:
             return _problem(422, "Calculation not possible", str(e))  # type: ignore[return-value]
         return {**_row(ws.traces.get_row(r.trace_id)), "reused": r.reused}
+
+    def input_label(binding: str) -> str:
+        """A readable label for an input binding; a curve or group ('sfoc@*', 'voyage_mgo_t@*') reads as 'all'."""
+        from storyteller.facts.labels import fact_label
+
+        idx = ws.entity_index
+        key = binding.partition("|")[0].replace("@*", "@all")
+        text = fact_label(key, ws.profile.root, lambda e: idx.entities[e].name if e in idx.entities else e)
+        return " ".join(text.replace("all%", "all").split())
+
+    @app.post("/api/calc/check")
+    def calc_check(req: CalcRunRequest, user: dict = Depends(me)) -> CalcCheck:
+        """Which inputs a run would use and which have no value, without running; for a missing input, the document
+        types that would state it, who could be asked and the open requests."""
+        from storyteller.facts.sources import suggest_sources
+
+        if req.module not in ws.profile.calc_modules:
+            raise HTTPException(404, f"unknown module {req.module}")
+        if req.project and not ws.catalog.execute("SELECT 1 FROM projects WHERE id=?", (req.project,)).fetchone():
+            raise HTTPException(404, f"unknown project {req.project}")
+        params, error, rows = ws.runner.check(req.module, req.params, req.project)
+        by_person = {u["person"]: u["id"] for u in users.values() if u.get("person")}
+        docs: dict[str, Any] = {}
+
+        def source(doc_id: str) -> dict:
+            if doc_id not in docs:
+                r = ws.catalog.execute("SELECT title, author FROM documents WHERE id=?", (doc_id,)).fetchone()
+                docs[doc_id] = {"doc_id": doc_id, "title": r["title"] if r else None, "author": r["author"] if r else None}
+            return docs[doc_id]
+
+        inputs = []
+        for r in rows:
+            key = r.binding.partition("|")[0]
+            label = input_label(r.binding)
+            one = r.values[0] if len(r.values) == 1 and "*" not in key else None
+            row: dict[str, Any] = {
+                "name": r.name, "fact_key": r.binding, "label": label, "status": r.status, "optional": r.optional,
+                "value": (str(one.value) if one else (f"{len(r.values)} values" if r.values else None)),
+                "unit": (one.unit if one else (r.values[0].unit if r.values else None)), "count": len(r.values),
+                "project_value": any(s.project for s in r.values),
+                "sources": [source(d) for d in sorted({e.source for s in r.values for e in s.evidence if e.source})],
+                "requests": ws.requests.list(status="open", project=req.project, fact_key=r.binding)
+                if req.project else [q for q in ws.requests.list(status="open", fact_key=r.binding)
+                                     if q["project_id"] is None]}
+            if r.status != "found":
+                hints = suggest_sources(ws, r.binding, req.project)
+                row["doc_types"] = [vars(h) for h in hints.doc_types]
+                row["recipients"] = [{**vars(h), **({"user": by_person[h.id]} if h.id in by_person else {})}
+                                     for h in hints.recipients]
+            inputs.append(row)
+        return {"module": req.module, "params": {k: (str(v) if not isinstance(v, (list, str)) else v)
+                                                  for k, v in params.items()},
+                "project": req.project, "param_error": error,
+                "ready": error is None and all(i["status"] != "missing" for i in inputs), "inputs": inputs}
+
+    # -- data requests ------------------------------------------------------------------------------------------------
+    @app.get("/api/requests")
+    def requests_list(view: Literal["asked_of", "asked_by", "all"] = "asked_of", status: str | None = None,
+                      project: str | None = None, user: dict = Depends(me)) -> list[DataRequest]:
+        """Requests for missing values: asked of me (me, or the person I am in the documents), asked by me, or all."""
+        return ws.requests.list(asked_by=user["id"] if view == "asked_by" else None,
+                                asked_of=(user["id"], user.get("person")) if view == "asked_of" else None,
+                                status=status or None, project=project or None)
+
+    @app.post("/api/requests")
+    def request_create(req: DataRequestCreate, user: dict = Depends(me)) -> DataRequest:
+        from storyteller.facts.requests import RequestError
+
+        allow(user, "request")
+        if req.project and not ws.catalog.execute("SELECT 1 FROM projects WHERE id=?", (req.project,)).fetchone():
+            raise HTTPException(404, f"unknown project {req.project}")
+        if req.module and req.module not in ws.profile.calc_modules:
+            raise HTTPException(404, f"unknown module {req.module}")
+        name = req.recipient_name.strip()
+        if req.recipient_kind == "user":
+            if req.recipient_id not in users:
+                raise HTTPException(404, f"unknown user {req.recipient_id}")
+            name = users[req.recipient_id]["name"]
+        elif req.recipient_kind == "entity":
+            e = ws.entity_index.entities.get(req.recipient_id or "")
+            if e is None:
+                raise HTTPException(404, f"unknown entity {req.recipient_id}")
+            name = e.name or e.id
+        label = input_label(req.fact_key)
+        try:
+            return ws.requests.create(fact_key=req.fact_key, label=label, project=req.project, module=req.module,
+                                      params=req.params, recipient_kind=req.recipient_kind,
+                                      recipient_id=req.recipient_id, recipient_name=name, message=req.message,
+                                      due_date=req.due_date, user=user["id"])
+        except RequestError as e:
+            raise HTTPException(e.status, str(e)) from None
+
+    @app.post("/api/requests/{rid}/cancel")
+    def request_cancel(rid: int, req: ReasonRequest, user: dict = Depends(me)) -> DataRequest:
+        from storyteller.facts.requests import RequestError
+
+        r = found(ws.requests.get, rid)
+        if r["requested_by"] != user["id"] and user["role"] not in PERMISSIONS["override"]:
+            raise HTTPException(403, "only the person who asked, or an analyst or head, may cancel a request")
+        try:
+            return ws.requests.cancel(rid, req.reason, user["id"])
+        except RequestError as e:
+            raise HTTPException(e.status, str(e)) from None
 
     @app.post("/api/calcs/recompute")
     def recompute(req: RecomputeRequest, user: dict = Depends(me)) -> RecomputeResult:

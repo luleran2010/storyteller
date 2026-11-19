@@ -620,6 +620,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/calc/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calc Check
+         * @description Which inputs a run would use and which have no value, without running; for a missing input, the document
+         *     types that would state it, who could be asked and the open requests.
+         */
+        post: operations["calc_check_api_calc_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Requests List
+         * @description Requests for missing values: asked of me (me, or the person I am in the documents), asked by me, or all.
+         */
+        get: operations["requests_list_api_requests_get"];
+        put?: never;
+        /** Request Create */
+        post: operations["request_create_api_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requests/{rid}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Cancel */
+        post: operations["request_cancel_api_requests__rid__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/calcs/recompute": {
         parameters: {
             query?: never;
@@ -1058,6 +1117,29 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** CalcCheck */
+        CalcCheck: {
+            /** Module */
+            module: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Project */
+            project: string | null;
+            /**
+             * Param Error
+             * @description the parameters are incomplete or invalid; no inputs are checked
+             */
+            param_error: string | null;
+            /**
+             * Ready
+             * @description every required input has a value: a run is possible
+             */
+            ready: boolean;
+            /** Inputs */
+            inputs: components["schemas"]["InputCheck"][];
+        };
         /** CalcInput */
         CalcInput: {
             /** Trace Id */
@@ -1464,6 +1546,112 @@ export interface components {
             updated_at: string;
             /** Turns */
             turns: components["schemas"]["Turn"][];
+        };
+        /** DataRequest */
+        DataRequest: {
+            /** Id */
+            id: number;
+            /** Fact Key */
+            fact_key: string;
+            /** Label */
+            label: string;
+            /** Project Id */
+            project_id: string | null;
+            /** Module */
+            module: string | null;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /**
+             * Recipient Kind
+             * @enum {string}
+             */
+            recipient_kind: "user" | "entity" | "text";
+            /** Recipient Id */
+            recipient_id: string | null;
+            /** Recipient Name */
+            recipient_name: string;
+            /** Message */
+            message: string | null;
+            /** Due Date */
+            due_date: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "answered" | "cancelled";
+            /** Requested By */
+            requested_by: string;
+            /** Created At */
+            created_at: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Closed By */
+            closed_by: string | null;
+            /** Answer Source */
+            answer_source: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+        };
+        /** DataRequestCreate */
+        DataRequestCreate: {
+            /**
+             * Fact Key
+             * @description the binding of the missing input, as POST /api/calc/check gives it
+             */
+            fact_key: string;
+            /** Project */
+            project?: string | null;
+            /**
+             * Module
+             * @description the calculation the value is needed for
+             */
+            module?: string | null;
+            /**
+             * Params
+             * @default {}
+             */
+            params: {
+                [key: string]: unknown;
+            };
+            /**
+             * Recipient Kind
+             * @enum {string}
+             */
+            recipient_kind: "user" | "entity" | "text";
+            /**
+             * Recipient Id
+             * @description user id or entity id; empty for a typed name
+             */
+            recipient_id?: string | null;
+            /**
+             * Recipient Name
+             * @description for a typed name; filled in from the user or entity else
+             * @default
+             */
+            recipient_name: string;
+            /** Message */
+            message?: string | null;
+            /**
+             * Due Date
+             * @description YYYY-MM-DD
+             */
+            due_date?: string | null;
+        };
+        /** DocTypeHint */
+        DocTypeHint: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Doc Id
+             * @description the entity's current document of this type (it does not state the value)
+             */
+            doc_id: string | null;
+            /** Doc Title */
+            doc_title: string | null;
         };
         /** Document */
         Document: {
@@ -2074,6 +2262,74 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** InputCheck */
+        InputCheck: {
+            /**
+             * Name
+             * @description module input; foreach inputs as '<param>.<item>.<input>'
+             */
+            name: string;
+            /**
+             * Fact Key
+             * @description the binding (fact key with any '|filter'); a request is made for this key
+             */
+            fact_key: string;
+            /** Label */
+            label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "found" | "missing" | "optional_missing";
+            /** Optional */
+            optional: boolean;
+            /**
+             * Value
+             * @description the value in use; for a glob binding (a curve) the number of values
+             */
+            value: string | null;
+            /** Unit */
+            unit: string | null;
+            /**
+             * Count
+             * @description values found (several for a glob binding)
+             */
+            count: number;
+            /**
+             * Project Value
+             * @description a project assumption replaces the company-level value
+             */
+            project_value: boolean;
+            /** Sources */
+            sources: components["schemas"]["InputSource"][];
+            /**
+             * Doc Types
+             * @description missing inputs: document types that would state it
+             * @default []
+             */
+            doc_types: components["schemas"]["DocTypeHint"][];
+            /**
+             * Recipients
+             * @description missing inputs: who could be asked
+             * @default []
+             */
+            recipients: components["schemas"]["RecipientSuggestion"][];
+            /**
+             * Requests
+             * @description open requests for this input
+             * @default []
+             */
+            requests: components["schemas"]["DataRequest"][];
+        };
+        /** InputSource */
+        InputSource: {
+            /** Doc Id */
+            doc_id: string;
+            /** Title */
+            title: string | null;
+            /** Author */
+            author: string | null;
+        };
         /** InputValue */
         InputValue: {
             /** Value */
@@ -2657,6 +2913,32 @@ export interface components {
              */
             reason: string;
         };
+        /** RecipientSuggestion */
+        RecipientSuggestion: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "entity" | "user";
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Why */
+            why: string;
+            /**
+             * Doc Id
+             * @description their document that does not state the value, if any
+             */
+            doc_id?: string | null;
+            /** Doc Title */
+            doc_title?: string | null;
+            /**
+             * User
+             * @description the app user who is this person, if any
+             */
+            user?: string | null;
+        };
         /** RecomputeFailed */
         RecomputeFailed: {
             /** Old */
@@ -3027,6 +3309,11 @@ export interface components {
              * @enum {string}
              */
             role: "analyst" | "head" | "engineer" | "sales" | "auditor" | "admin";
+            /**
+             * Person
+             * @description the person entity this user is in the documents (requests to that person are asked of this user)
+             */
+            person?: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -4264,6 +4551,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CalcRunResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calc_check_api_calc_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalcRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalcCheck"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    requests_list_api_requests_get: {
+        parameters: {
+            query?: {
+                view?: "asked_of" | "asked_by" | "all";
+                status?: string | null;
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_create_api_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_cancel_api_requests__rid__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rid: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
                 };
             };
             /** @description Validation Error */

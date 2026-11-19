@@ -69,3 +69,9 @@ export type FactSuggestionResult = Schemas['FactSuggestionResult']
 export type ClaimSuggestion = Schemas['ClaimSuggestion']
 /** One server-sent event of POST /api/narratives/{nid}/draft. */
 export type NarrativeDraftEvent = Schemas['NarrativeDraftEvent']
+
+// --- input check and data requests ------------------------------------------------------------------------------
+export type CalcCheck = Schemas['CalcCheck']
+export type InputCheck = Schemas['InputCheck']
+export type RecipientSuggestion = Schemas['RecipientSuggestion']
+export type DataRequest = Schemas['DataRequest']

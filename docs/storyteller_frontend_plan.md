@@ -164,7 +164,7 @@ This is the human-in-the-loop part of BP 5.4.
 |---|---|---|
 | Conflict | Supplier E: EPD 2.10 vs questionnaire 2.45 tCO2e/t | Accept rule winner, choose another value, mark "needs supplier contact" |
 | Plausibility | Questionnaire value 2,100 "tCO2e/t" (probable kg/t) | Accept diagnosis (convert), reject value |
-| Coverage gap | V20 Riga Courier: telemetry 9 of 12 months | Acknowledge, attach explanation, request data |
+| Coverage gap | V20 Riga Courier: telemetry 9 of 12 months | Acknowledge, attach explanation, request data (3.10) |
 | Expired / superseded source in use | 2021 EPD referenced in a draft | Replace with current, keep with justification |
 | Unapproved claim in a draft | "lowest lifecycle emissions in class" (rejected C03) | Remove, request claim review |
 | Conflict within a project | Two T1 documents state different running hours | Accept rule winner, choose another value (project scope) |
@@ -329,6 +329,29 @@ BP 5.8.
 - **Audit log:** every override, approval, sentence-flag override, project and membership change, project
   assumption change, profile change and upload, with who, when, what, why and links. Filterable and exportable
   (CSV).
+
+### 3.10 Data requests
+
+Asking someone for a value a calculation needs and the facts do not have.
+
+- **Input check:** the Run a calculation dialog lists the inputs a run would use (`POST /api/calc/check`, nothing is
+  calculated): found inputs with their value and source document, missing ones and optional missing ones. Run waits
+  until every required input has a value.
+- **Where it would come from:** for a missing input, the document types that state it (profile `fields` and
+  extraction rules, in source-rule precedence) and who could be asked: the author of the entity's document that does
+  not state it, else the people who write that kind of document, the supplier or customer the value is about, and in
+  a project scope the project's customers. Inferred only; spreadsheets have no author, so some inputs have no
+  suggestion.
+- **Request:** to an app user, a person or organisation from the documents, or a typed name, with a message and an
+  optional date (`POST /api/requests`). A demo user is linked to the person they are in the documents
+  (`config/demo_users.yaml` `person`), so a request to that person is asked of them. Storyteller sends nothing: for
+  someone without a login the user copies the message.
+- **Requests page:** Asked of me · Asked by me · All, by status and project scope. A request closes by itself when its
+  value arrives (a manual value, or a new document and re-ingest) and records where the value came from; an answered
+  request offers to run its calculation. The requester (or an analyst or head) may cancel one, with a reason. Every
+  step is audited (`request.create`, `request.answered`, `request.cancel`).
+- Later: answering in the app (the person asked enters the value), document upload, owners configured per attribute
+  or document type, requests from data issues ("needs supplier contact", "request data").
 
 ---
 

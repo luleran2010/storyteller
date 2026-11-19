@@ -2,22 +2,26 @@
  {
   "id": "anna",
   "name": "Anna Analyst",
-  "role": "analyst"
+  "role": "analyst",
+  "person": "person:anna_virtanen"
  },
  {
   "id": "henrik",
   "name": "Henrik Head of Sustainability",
-  "role": "head"
+  "role": "head",
+  "person": "person:heidi_nieminen"
  },
  {
   "id": "erik",
   "name": "Erik Engineer",
-  "role": "engineer"
+  "role": "engineer",
+  "person": "person:petri_salo"
  },
  {
   "id": "sara",
   "name": "Sara Sales",
-  "role": "sales"
+  "role": "sales",
+  "person": "person:jussi_koskinen"
  },
  {
   "id": "aud",

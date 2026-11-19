@@ -67,6 +67,12 @@ class Workspace:
         return con
 
     @cached_property
+    def requests(self):
+        from storyteller.facts.requests import DataRequests
+
+        return DataRequests(self)
+
+    @cached_property
     def suggestions(self):
         from storyteller.facts.suggest import FactSuggester
 
@@ -157,6 +163,7 @@ class Workspace:
         say("detecting issues")
         stats.issues = self.refresh_issues()
         stale = self.traces.mark_stale(self.runner.current_hash)
+        stats.requests_answered = len(self.requests.sync())     # data requests whose value arrived
         stats.facts = len(facts)
         stats.stale_traces = len(stale)
         return stats

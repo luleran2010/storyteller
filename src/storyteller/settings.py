@@ -82,8 +82,9 @@ def load_settings(path: Path | None = None) -> Settings:
     workspaces = {}
     for wid, w in raw.get("workspaces", {}).items():
         corpus = os.environ.get(f"STORYTELLER_CORPUS_{wid.upper()}") or w["corpus_path"]
+        data = os.environ.get(f"STORYTELLER_DATA_{wid.upper()}") or w["data_dir"]
         workspaces[wid] = WorkspaceSettings(
-            id=wid, corpus_path=_resolve(corpus), profile=_resolve(w["profile"]), data_dir=_resolve(w["data_dir"])
+            id=wid, corpus_path=_resolve(corpus), profile=_resolve(w["profile"]), data_dir=_resolve(data)
         )
     raw["workspaces"] = workspaces
     raw["runs_dir"] = _resolve(raw.get("runs_dir", "runs"))
