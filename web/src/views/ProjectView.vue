@@ -233,13 +233,13 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
             </div>
             <div v-if="!traces.isLoading.value && !figures.length" class="card figure empty-fig">No calculations in this project's scope yet. Run one from Calculations with this project selected.</div>
           </div>
-          <div class="counts">
+          <!-- <div class="counts"> -->
             <!-- <div class="card cnt"><div class="cnt-label">Members</div><div class="cnt-n">{{ memberTotal }}</div><div class="cnt-sub">{{ memberBreakdown }}</div></div> -->
-            <RouterLink class="card cnt" :to="{ name: 'issues', query: { project: id } }"><div class="cnt-label">Open issues</div><div class="cnt-n">{{ p.counts.issue ?? 0 }}</div><div class="cnt-sub">within the project</div></RouterLink>
-            <div class="card cnt"><div class="cnt-label">Stale traces</div><div class="cnt-n">{{ staleTraces.length }}</div><div class="cnt-sub">{{ staleTraces.length ? 'recompute to refresh' : 'all project traces current' }}</div></div>
-            <div class="card cnt"><div class="cnt-label">Narratives in review</div><div class="cnt-n">{{ inReview.length }}</div><div class="cnt-sub">{{ inReview[0]?.request.slice(0, 60) ?? 'none' }}</div></div>
+            <!-- <RouterLink class="card cnt" :to="{ name: 'issues', query: { project: id } }"><div class="cnt-label">Open issues</div><div class="cnt-n">{{ p.counts.issue ?? 0 }}</div><div class="cnt-sub">within the project</div></RouterLink> -->
+            <!-- <div class="card cnt"><div class="cnt-label">Stale traces</div><div class="cnt-n">{{ staleTraces.length }}</div><div class="cnt-sub">{{ staleTraces.length ? 'recompute to refresh' : 'all project traces current' }}</div></div> -->
+            <!-- <div class="card cnt"><div class="cnt-label">Narratives in review</div><div class="cnt-n">{{ inReview.length }}</div><div class="cnt-sub">{{ inReview[0]?.request.slice(0, 60) ?? 'none' }}</div></div> -->
             <!-- <div class="card cnt"><div class="cnt-label">Project assumptions</div><div class="cnt-n">{{ p.assumptions.length }}</div><div class="cnt-sub">{{ p.assumptions.map(k => humanize(k.split('.').pop()!)).join(', ') || 'company-level values' }}</div></div> -->
-          </div>
+          <!-- </div> -->
           <div class="summary-two">
           <!-- the project's data health, first, as on the all-projects overview -->
           <DataHealth :project-id="id" />
