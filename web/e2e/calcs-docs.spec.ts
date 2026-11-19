@@ -56,6 +56,31 @@ test('the graph tab draws the trace in the app; nodes select steps and values op
   }
 })
 
+test('the step list and the step details are drawers over the graph', async ({ page }) => {
+  await login(page, 'anna', `/calcs/${SCOPE12}?tab=graph`)
+  const graph = page.getByTestId('trace-graph')
+  await expect(graph.locator('g.node').first()).toBeVisible()
+  // both closed at first: the graph has the full width
+  await expect(graph.locator('#tg-steps')).toBeHidden()
+  await expect(graph.locator('#tg-details')).toHaveCount(0)
+  // Steps opens the list; choosing a step makes it the root and keeps the list open; Escape closes it
+  await graph.getByTestId('toggle-steps').click()
+  const item = graph.locator('#tg-steps .item').nth(1)
+  const label = (await item.locator('.item-label').textContent())!.trim()
+  await item.click()
+  await expect(graph.locator('.root-name .label')).toHaveText(label)
+  await expect(graph.locator('#tg-steps')).toBeVisible()
+  await graph.getByLabel('Filter steps').press('Escape')
+  await expect(graph.locator('#tg-steps')).toBeHidden()
+  // a node opens the details; the close button and the toolbar toggle close and reopen them
+  await graph.locator('g.node.root').click()
+  await expect(graph.locator('#tg-details .d-title')).toHaveText(label)
+  await graph.getByRole('button', { name: 'Close step details' }).click()
+  await expect(graph.locator('#tg-details')).toHaveCount(0)
+  await graph.getByTestId('toggle-details').click()
+  await expect(graph.locator('#tg-details .d-title')).toHaveText(label)
+})
+
 test('"Open graph" in the evidence panel opens the graph with that step selected', async ({ page }) => {
   await login(page, 'anna', `/calcs/${SCOPE12}`)
   const tree = page.getByTestId('trace-tree')

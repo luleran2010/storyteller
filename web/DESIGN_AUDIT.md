@@ -257,9 +257,10 @@ All four: the conversation list is hidden while the panel is open (AppShell). He
 
 No board. The tab embedded the backend's HTML explorer in a frame: its numbers could not open the evidence panel
 (rule 1), it ignored the design tokens and the theme, loaded Google Fonts, and stayed blank where frames are blocked.
-It is now drawn by the app (`TraceGraph.vue`): steps list with filter, the dependency graph around a root step
-(Inputs / Effects, depth, All, Back; layout ported from the backend explorer) and the step details with chips,
-frame, formula and evidence cards. "Export › HTML graph" still opens the backend page. | ✅
+It is now drawn by the app (`TraceGraph.vue`): the dependency graph around a root step (Inputs / Effects, depth, All,
+Back; layout ported from the backend explorer) has the full width; the steps list with filter and the step details
+(chips, frame, formula and evidence cards) are drawers over the canvas, opened from the toolbar (a node click opens
+the details; Escape or × closes). "Export › HTML graph" still opens the backend page. | ✅
 
 ### S4b Trace · Inputs (project scope)
 

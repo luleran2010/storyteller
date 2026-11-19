@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // Graph tab (plan 3.4): the trace explorer drawn by the app instead of embedding the backend's HTML page, so it
 // uses the design tokens, follows the theme, works where frames are blocked, and its values open the evidence panel
-// (rule 1). Three columns like the backend explorer: steps (filterable), the dependency graph around a root step
-// (Inputs / Effects, depth, All, Back), and the selected step's details. Layout ported from
+// (rule 1). The dependency graph around a root step (Inputs / Effects, depth, All, Back) fills the width; the
+// filterable step list and the selected step's details are drawers over the canvas (left and right), opened from the
+// toolbar; a node click opens the details, Escape or the close button closes them. Layout ported from
 // storyteller/tracecalc/graph_template.html: columns by longest path from the root, rows ordered by the mean
 // position of their neighbours (a few sweeps), bezier edges.
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { Search, ArrowLeft } from 'lucide-vue-next'
+import { Search, ArrowLeft, PanelLeft, PanelRight, X } from 'lucide-vue-next'
 import type { Step } from './TraceTable.vue'
 import ValueCell from './ValueCell.vue'
 import QualifierList from './QualifierList.vue'
@@ -134,10 +135,18 @@ const groups = computed(() => {
   return out
 })
 
+// ---- drawers -----------------------------------------------------------------------------------------------------------
+// while a drawer is open the canvas gets that much extra room on its side, so every node can be scrolled clear of it
+const STEPS_W = 260, DETAILS_W = 340
+const stepsOpen = ref(false)
+const detailsOpen = ref(false)
+const padL = computed(() => (stepsOpen.value ? STEPS_W : 0))
+const padR = computed(() => (detailsOpen.value && props.steps[state.sel] ? DETAILS_W : 0))
+
 // ---- actions -----------------------------------------------------------------------------------------------------------
 const scroller = ref<HTMLElement>()
 const listBox = ref<HTMLElement>()
-function select(id: string) { state.sel = id }
+function select(id: string) { state.sel = id; detailsOpen.value = true }
 async function setRoot(id: string, dir?: 'up' | 'down', fromHistory = false) {
   if (!fromHistory && (id !== state.root || (dir && dir !== state.dir))) state.history.push({ root: state.root, dir: state.dir })
   const hasIn = deps(id).length, hasOut = uses(id).length
@@ -164,10 +173,12 @@ async function focusStep(id: string | null | undefined) {
   if (!id || !props.steps[id]) return
   if (layout.value.xy.has(id)) state.sel = id
   else await setRoot(id, undefined, true)
+  detailsOpen.value = true
   await nextTick()
   const sc = scroller.value, p = layout.value.xy.get(id)
   if (sc && p) {
-    sc.scrollLeft = Math.max(0, p.x - sc.clientWidth / 2 + W / 2)
+    // centre it in the part of the canvas no drawer covers
+    sc.scrollLeft = Math.max(0, p.x + W / 2 - (sc.clientWidth - padL.value - padR.value) / 2)
     sc.scrollTop = Math.max(0, p.y - sc.clientHeight / 2 + H / 2)
   }
   listBox.value?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' })
@@ -181,26 +192,11 @@ const alternatives = computed(() => (sel.value?.alternatives ?? []) as { value: 
 
 <template>
   <div class="tg" data-testid="trace-graph">
-    <!-- steps -->
-    <section class="col steps" aria-label="Steps">
-      <div class="col-head">Steps</div>
-      <label class="fb-search filter"><Search aria-hidden="true" />
-        <input v-model="filter" type="search" placeholder="Filter by name, id, reference or source" aria-label="Filter steps"></label>
-      <div ref="listBox" class="list">
-        <template v-for="g in groups" :key="g.group">
-          <div class="group mono">{{ g.group }}</div>
-          <button v-for="s in g.items" :key="s.id" type="button" class="item" :class="{ on: s.id === state.sel }" :data-id="s.id" @click="setRoot(s.id)">
-            <span class="item-label">{{ s.label }}</span>
-            <span class="item-val">{{ formatValue(s.value, unitOf(s.unit)) }}</span>
-          </button>
-        </template>
-        <p v-if="!groups.length" class="muted pad">No step matches this filter. Clear it to see all steps.</p>
-      </div>
-    </section>
-
     <!-- graph -->
     <section class="col graph" aria-label="Dependency graph">
       <div class="toolbar">
+        <button type="button" class="btn" :class="{ on: stepsOpen }" :aria-pressed="stepsOpen" aria-controls="tg-steps"
+          data-testid="toggle-steps" @click="stepsOpen = !stepsOpen"><PanelLeft aria-hidden="true" />Steps</button>
         <button type="button" class="btn" :disabled="!state.history.length" @click="goBack"><ArrowLeft aria-hidden="true" />Back</button>
         <div class="root-name"><span class="dir-word">{{ state.dir === 'up' ? 'Inputs to' : 'Effects of' }}</span>
           <span class="label">{{ steps[state.root]?.label }}</span></div>
@@ -214,83 +210,111 @@ const alternatives = computed(() => (sel.value?.alternatives ?? []) as { value: 
           <button type="button" class="icon-btn sm" aria-label="More levels" :disabled="state.depth === Infinity" @click="more">+</button>
         </div>
         <button type="button" class="btn" :aria-pressed="state.depth === Infinity" :class="{ on: state.depth === Infinity }" @click="toggleAll">All</button>
+        <button type="button" class="btn" :class="{ on: detailsOpen && sel }" :aria-pressed="detailsOpen && !!sel" aria-controls="tg-details"
+          :disabled="!sel" data-testid="toggle-details" @click="detailsOpen = !detailsOpen"><PanelRight aria-hidden="true" />Details</button>
       </div>
       <div class="legend" aria-label="Legend">
         <span v-for="k in KINDS" :key="k"><i :class="kindClass(k)" />{{ k }}</span>
         <span><i class="proj-swatch" />project assumption</span>
         <span><i class="whatif-swatch" />what-if</span>
       </div>
-      <div ref="scroller" class="canvas">
-        <svg :width="layout.width" :height="layout.height" :viewBox="`0 0 ${layout.width} ${layout.height}`" role="group" :aria-label="`${state.dir === 'up' ? 'Inputs to' : 'Effects of'} ${steps[state.root]?.label}`">
-          <path v-for="e in layout.edges" :key="`${e.from}>${e.to}`" class="edge" :class="{ hot: e.from === state.sel || e.to === state.sel }" :d="e.d" />
-          <g v-for="id in layout.nodes" :key="id" class="node" tabindex="0" role="button"
-            :class="{ root: id === state.root, sel: id === state.sel, dim: state.sel !== state.root && !near.has(id), proj: isProject(steps[id]), whatif: basis(steps[id]) === 'what_if', stale }"
-            :transform="`translate(${layout.xy.get(id)!.x},${layout.xy.get(id)!.y})`"
-            :aria-label="`${steps[id].label}: ${formatValue(steps[id].value, unitOf(steps[id].unit))}`" :data-id="id"
-            @click="select(id)" @dblclick="setRoot(id)" @keydown="onNodeKey($event, id)">
-            <title>{{ steps[id].label }}&#10;{{ id }}{{ steps[id].legal_ref ? `\n${steps[id].legal_ref}` : '' }}&#10;Double-click or Shift+Enter: make it the root</title>
-            <rect class="box" :width="W" :height="H" rx="4" />
-            <rect :class="kindClass(steps[id].kind)" x="10" y="9" width="7" height="7" rx="1.5" />
-            <text class="kind" :class="kindClass(steps[id].kind)" x="22" y="16">{{ steps[id].kind }}</text>
-            <text v-if="layout.hidden(id)" class="more" :x="W - 10" y="16" text-anchor="end">+{{ layout.hidden(id) }} {{ state.dir === 'up' ? (layout.hidden(id) > 1 ? 'inputs' : 'input') : (layout.hidden(id) > 1 ? 'uses' : 'use') }}</text>
-            <text v-else-if="isProject(steps[id]) || basis(steps[id]) === 'what_if'" class="tag" :x="W - 10" y="16" text-anchor="end">{{ isProject(steps[id]) ? 'project assumption' : 'what-if' }}</text>
-            <text class="lab" x="10" y="34">{{ trunc(steps[id].label, 33) }}</text>
-            <text class="num" x="10" y="51">{{ formatValue(steps[id].value, null) }}<tspan class="unit" dx="5">{{ unitOf(steps[id].unit) }}</tspan></text>
-          </g>
-        </svg>
-      </div>
-    </section>
-
-    <!-- step details -->
-    <section v-if="sel" class="col details" aria-label="Step details">
-      <div class="col-head">Step details</div>
-      <div class="d-body">
-        <span class="kind-tag" :class="`c-${kindClass(sel.kind)}`">{{ sel.kind }}</span>
-        <h2 class="d-title">{{ sel.label }}</h2>
-        <ValueCell :value="sel.value" :unit="unitOf(sel.unit)" :marker="marker(sel.id)" size="lg" from="trace graph" :status="status(sel)" />
-        <dl class="kv">
-          <template v-if="sel.legal_ref"><dt>Reference</dt><dd>{{ sel.legal_ref }}</dd></template>
-          <dt>Step id</dt><dd class="mono">{{ sel.id }}</dd>
-        </dl>
-        <div class="sub">Frame</div>
-        <QualifierList :qualifiers="quals" />
-        <template v-if="sel.formula"><div class="sub">Formula</div><div class="formula mono">{{ sel.formula }}</div></template>
-        <template v-if="(sel.evidence ?? []).length || alternatives.length">
-          <div class="sub">Evidence ({{ (sel.evidence ?? []).length }})</div>
-          <EvidenceItem v-for="(e, i) in sel.evidence ?? []" :key="'e' + i" :evidence="{ ...e, status: (e.status ?? 'unknown') } as Evidence" @open="m => ev.open(m, 'trace graph')" />
-          <EvidenceItem v-for="(a, i) in alternatives" :key="'a' + i" :evidence="a.evidence" :value="a.value" :unit="a.unit" :rejection="a.reason" @open="m => ev.open(m, 'trace graph')" />
-        </template>
-        <template v-if="(sel.notes ?? []).filter(n => !n.startsWith('fact ')).length">
-          <div class="sub">Notes</div>
-          <ul class="notes"><li v-for="n in (sel.notes ?? []).filter(n => !n.startsWith('fact '))" :key="n">{{ n }}</li></ul>
-        </template>
-        <div class="sub">Inputs ({{ deps(sel.id).length }})</div>
-        <div v-if="deps(sel.id).length" class="links">
-          <div v-for="d in deps(sel.id)" :key="d" class="link">
-            <button type="button" class="link-name" @click="layout.xy.has(d) ? select(d) : setRoot(d)">{{ steps[d].label }}</button>
-            <ValueCell :value="steps[d].value" :unit="unitOf(steps[d].unit)" :marker="marker(d)" from="trace graph" :status="status(steps[d])" />
+      <div class="stage">
+        <div ref="scroller" class="canvas">
+          <div class="canvas-inner" :style="{ paddingLeft: `${padL}px`, paddingRight: `${padR}px` }">
+          <svg :width="layout.width" :height="layout.height" :viewBox="`0 0 ${layout.width} ${layout.height}`" role="group" :aria-label="`${state.dir === 'up' ? 'Inputs to' : 'Effects of'} ${steps[state.root]?.label}`">
+            <path v-for="e in layout.edges" :key="`${e.from}>${e.to}`" class="edge" :class="{ hot: e.from === state.sel || e.to === state.sel }" :d="e.d" />
+            <g v-for="id in layout.nodes" :key="id" class="node" tabindex="0" role="button"
+              :class="{ root: id === state.root, sel: id === state.sel, dim: state.sel !== state.root && !near.has(id), proj: isProject(steps[id]), whatif: basis(steps[id]) === 'what_if', stale }"
+              :transform="`translate(${layout.xy.get(id)!.x},${layout.xy.get(id)!.y})`"
+              :aria-label="`${steps[id].label}: ${formatValue(steps[id].value, unitOf(steps[id].unit))}`" :data-id="id"
+              @click="select(id)" @dblclick="setRoot(id)" @keydown="onNodeKey($event, id)">
+              <title>{{ steps[id].label }}&#10;{{ id }}{{ steps[id].legal_ref ? `\n${steps[id].legal_ref}` : '' }}&#10;Double-click or Shift+Enter: make it the root</title>
+              <rect class="box" :width="W" :height="H" rx="4" />
+              <rect :class="kindClass(steps[id].kind)" x="10" y="9" width="7" height="7" rx="1.5" />
+              <text class="kind" :class="kindClass(steps[id].kind)" x="22" y="16">{{ steps[id].kind }}</text>
+              <text v-if="layout.hidden(id)" class="more" :x="W - 10" y="16" text-anchor="end">+{{ layout.hidden(id) }} {{ state.dir === 'up' ? (layout.hidden(id) > 1 ? 'inputs' : 'input') : (layout.hidden(id) > 1 ? 'uses' : 'use') }}</text>
+              <text v-else-if="isProject(steps[id]) || basis(steps[id]) === 'what_if'" class="tag" :x="W - 10" y="16" text-anchor="end">{{ isProject(steps[id]) ? 'project assumption' : 'what-if' }}</text>
+              <text class="lab" x="10" y="34">{{ trunc(steps[id].label, 33) }}</text>
+              <text class="num" x="10" y="51">{{ formatValue(steps[id].value, null) }}<tspan class="unit" dx="5">{{ unitOf(steps[id].unit) }}</tspan></text>
+            </g>
+          </svg>
           </div>
         </div>
-        <p v-else class="muted">None. This value enters the calculation here.</p>
-        <div class="sub">Used by ({{ uses(sel.id).length }})</div>
-        <div v-if="uses(sel.id).length" class="links">
-          <div v-for="u in uses(sel.id)" :key="u" class="link">
-            <button type="button" class="link-name" @click="layout.xy.has(u) ? select(u) : setRoot(u)">{{ steps[u].label }}</button>
-            <ValueCell :value="steps[u].value" :unit="unitOf(steps[u].unit)" :marker="marker(u)" from="trace graph" :status="status(steps[u])" />
-          </div>
-        </div>
-        <p v-else class="muted">Nothing. This is a final result.</p>
-        <div class="d-actions">
-          <button v-if="deps(sel.id).length && !(sel.id === state.root && state.dir === 'up')" type="button" class="btn" @click="setRoot(sel.id, 'up')">Show its inputs</button>
-          <button v-if="uses(sel.id).length && !(sel.id === state.root && state.dir === 'down')" type="button" class="btn" @click="setRoot(sel.id, 'down')">Show what it affects</button>
-        </div>
+        <!-- steps drawer -->
+        <Transition name="tg-left">
+          <section v-show="stepsOpen" id="tg-steps" class="drawer left steps" aria-label="Steps" @keydown.esc.stop="stepsOpen = false">
+            <div class="col-head">Steps
+              <button type="button" class="icon-btn close" aria-label="Close steps" @click="stepsOpen = false"><X aria-hidden="true" /></button></div>
+            <label class="fb-search filter"><Search aria-hidden="true" />
+              <input v-model="filter" type="search" placeholder="Filter by name, id, reference or source" aria-label="Filter steps"></label>
+            <div ref="listBox" class="list">
+              <template v-for="g in groups" :key="g.group">
+                <div class="group mono">{{ g.group }}</div>
+                <button v-for="s in g.items" :key="s.id" type="button" class="item" :class="{ on: s.id === state.sel }" :data-id="s.id" @click="setRoot(s.id)">
+                  <span class="item-label">{{ s.label }}</span>
+                  <span class="item-val">{{ formatValue(s.value, unitOf(s.unit)) }}</span>
+                </button>
+              </template>
+              <p v-if="!groups.length" class="muted pad">No step matches this filter. Clear it to see all steps.</p>
+            </div>
+          </section>
+        </Transition>
+        <!-- step details drawer -->
+        <Transition name="tg-right">
+          <section v-if="sel && detailsOpen" id="tg-details" class="drawer right details" aria-label="Step details" @keydown.esc.stop="detailsOpen = false">
+            <div class="col-head">Step details
+              <button type="button" class="icon-btn close" aria-label="Close step details" @click="detailsOpen = false"><X aria-hidden="true" /></button></div>
+            <div class="d-body">
+              <span class="kind-tag" :class="`c-${kindClass(sel.kind)}`">{{ sel.kind }}</span>
+              <h2 class="d-title">{{ sel.label }}</h2>
+              <ValueCell :value="sel.value" :unit="unitOf(sel.unit)" :marker="marker(sel.id)" size="lg" from="trace graph" :status="status(sel)" />
+              <dl class="kv">
+                <template v-if="sel.legal_ref"><dt>Reference</dt><dd>{{ sel.legal_ref }}</dd></template>
+                <dt>Step id</dt><dd class="mono">{{ sel.id }}</dd>
+              </dl>
+              <div class="sub">Frame</div>
+              <QualifierList :qualifiers="quals" />
+              <template v-if="sel.formula"><div class="sub">Formula</div><div class="formula mono">{{ sel.formula }}</div></template>
+              <template v-if="(sel.evidence ?? []).length || alternatives.length">
+                <div class="sub">Evidence ({{ (sel.evidence ?? []).length }})</div>
+                <EvidenceItem v-for="(e, i) in sel.evidence ?? []" :key="'e' + i" :evidence="{ ...e, status: (e.status ?? 'unknown') } as Evidence" @open="m => ev.open(m, 'trace graph')" />
+                <EvidenceItem v-for="(a, i) in alternatives" :key="'a' + i" :evidence="a.evidence" :value="a.value" :unit="a.unit" :rejection="a.reason" @open="m => ev.open(m, 'trace graph')" />
+              </template>
+              <template v-if="(sel.notes ?? []).filter(n => !n.startsWith('fact ')).length">
+                <div class="sub">Notes</div>
+                <ul class="notes"><li v-for="n in (sel.notes ?? []).filter(n => !n.startsWith('fact '))" :key="n">{{ n }}</li></ul>
+              </template>
+              <div class="sub">Inputs ({{ deps(sel.id).length }})</div>
+              <div v-if="deps(sel.id).length" class="links">
+                <div v-for="d in deps(sel.id)" :key="d" class="link">
+                  <button type="button" class="link-name" @click="layout.xy.has(d) ? select(d) : setRoot(d)">{{ steps[d].label }}</button>
+                  <ValueCell :value="steps[d].value" :unit="unitOf(steps[d].unit)" :marker="marker(d)" from="trace graph" :status="status(steps[d])" />
+                </div>
+              </div>
+              <p v-else class="muted">None. This value enters the calculation here.</p>
+              <div class="sub">Used by ({{ uses(sel.id).length }})</div>
+              <div v-if="uses(sel.id).length" class="links">
+                <div v-for="u in uses(sel.id)" :key="u" class="link">
+                  <button type="button" class="link-name" @click="layout.xy.has(u) ? select(u) : setRoot(u)">{{ steps[u].label }}</button>
+                  <ValueCell :value="steps[u].value" :unit="unitOf(steps[u].unit)" :marker="marker(u)" from="trace graph" :status="status(steps[u])" />
+                </div>
+              </div>
+              <p v-else class="muted">Nothing. This is a final result.</p>
+              <div class="d-actions">
+                <button v-if="deps(sel.id).length && !(sel.id === state.root && state.dir === 'up')" type="button" class="btn" @click="setRoot(sel.id, 'up')">Show its inputs</button>
+                <button v-if="uses(sel.id).length && !(sel.id === state.root && state.dir === 'down')" type="button" class="btn" @click="setRoot(sel.id, 'down')">Show what it affects</button>
+              </div>
+            </div>
+          </section>
+        </Transition>
       </div>
     </section>
   </div>
 </template>
 
 <style scoped>
-.tg { display: grid; grid-template-columns: 250px minmax(0, 1fr) 330px; gap: var(--space-3); height: 640px; }
+.tg { display: flex; height: 640px; }
+.graph { flex: 1; min-width: 0; }
 .col { display: flex; flex-direction: column; min-height: 0; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; }
 .col-head { padding: var(--space-3) var(--space-4) var(--space-2); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-tertiary); }
 /* steps */
@@ -323,6 +347,23 @@ const alternatives = computed(() => (sel.value?.alternatives ?? []) as { value: 
 .legend i.k-constant { background: var(--status-neutral-fg); } .legend i.k-calculated { background: var(--status-success-fg); }
 .proj-swatch { border: 1.5px dashed var(--status-info-fg); }
 .whatif-swatch { border: 1.5px dotted var(--status-purple-fg); }
+/* the canvas and the drawers over it */
+.stage { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
+.canvas-inner { width: max-content; min-width: 100%; transition: padding 0.18s ease-out; }
+.drawer {
+  position: absolute; top: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; min-height: 0;
+  background: var(--bg-surface); border: 0 solid var(--border-subtle);
+}
+.drawer.left { left: 0; width: min(260px, 85%); border-right-width: 1px; box-shadow: 8px 0 24px rgb(0 0 0 / 0.16); }
+.drawer.right { right: 0; width: min(340px, 90%); border-left-width: 1px; box-shadow: -8px 0 24px rgb(0 0 0 / 0.16); }
+.drawer .col-head { display: flex; align-items: center; justify-content: space-between; }
+.close { width: 26px; height: 26px; margin: -4px -6px -4px 0; }
+.tg-left-enter-active, .tg-left-leave-active, .tg-right-enter-active, .tg-right-leave-active { transition: transform 0.18s ease-out; }
+.tg-left-enter-from, .tg-left-leave-to { transform: translateX(-100%); }
+.tg-right-enter-from, .tg-right-leave-to { transform: translateX(100%); }
+@media (prefers-reduced-motion: reduce) {
+  .canvas-inner, .tg-left-enter-active, .tg-left-leave-active, .tg-right-enter-active, .tg-right-leave-active { transition: none; }
+}
 .canvas { flex: 1; overflow: auto; background-color: var(--bg-surface); background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px); background-size: 16px 16px; }
 /* svg: nodes and edges from the tokens */
 svg { display: block; }
@@ -363,9 +404,4 @@ rect.k-calculated, text.k-calculated { fill: var(--status-success-fg); }
 .link-name { font: inherit; text-align: left; color: var(--text-primary); background: none; border: 0; padding: 0; cursor: pointer; min-width: 0; }
 .link-name:hover { color: var(--text-link); text-decoration: underline; }
 .d-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-2); }
-/* narrow screens: steps and graph side by side, details below */
-@media (max-width: 1200px) {
-  .tg { grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: 640px auto; height: auto; }
-  .tg .details { grid-column: 1 / -1; max-height: 520px; }
-}
 </style>
