@@ -157,7 +157,9 @@ async function logout() { await session.logout(); router.push({ name: 'login' })
 .who { flex: 1; min-width: 0; }
 .who .label, .who .caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .logout { width: 28px; height: 28px; }
-.main { grid-area: main; overflow: auto; min-width: 0; }
+/* position: relative makes the scrolling area the containing block of absolutely positioned content (the sr-only
+   labels in long lists); otherwise those are placed against the page and give the document a second scrollbar */
+.main { grid-area: main; overflow: auto; min-width: 0; position: relative; }
 /* evidence drawer: over the content (z 90: above page menus, below toasts 100, dialogs 150 and reason popovers 160) */
 .evidence {
   position: fixed; top: calc(var(--size-topbar) + env(safe-area-inset-top, 0px)); right: 0; bottom: 0; z-index: 90;
