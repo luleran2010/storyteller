@@ -7,7 +7,7 @@
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  LayoutDashboard, FileText, AlertCircle, Calculator, FilePenLine, MessageSquare, ShieldCheck, Settings,
+  LayoutDashboard, FileText, Hash, AlertCircle, Calculator, FilePenLine, MessageSquare, ShieldCheck, Settings,
   LogOut, ChevronRight,
 } from 'lucide-vue-next'
 import ProjectSwitcher from './ProjectSwitcher.vue'
@@ -39,6 +39,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
 const nav = [
   { name: 'overview', label: t.nav.overview, icon: LayoutDashboard },
   { name: 'documents', label: t.nav.documents, icon: FileText },
+  { name: 'facts', label: t.nav.facts, icon: Hash },
   { name: 'issues', label: t.nav.issues, icon: AlertCircle },
   { name: 'calcs', label: t.nav.calcs, icon: Calculator },
   { name: 'narratives', label: t.nav.narratives, icon: FilePenLine },
@@ -46,7 +47,7 @@ const nav = [
   { name: 'claims', label: t.nav.claims, icon: ShieldCheck },
 ]
 const sections: Record<string, string> = {
-  overview: 'overview', project: 'overview', documents: 'documents', document: 'documents',
+  overview: 'overview', project: 'overview', documents: 'documents', document: 'documents', facts: 'facts',
   issues: 'issues', calcs: 'calcs', calc: 'calcs', narratives: 'narratives', narrative: 'narratives', chat: 'chat',
   claims: 'claims', settings: 'settings',
 }

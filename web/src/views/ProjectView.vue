@@ -1,19 +1,17 @@
 <script setup lang="ts">
 // Project page (plan 3.8): summary with project-scope figures (stale traces, what changed, "recompute now"), members
-// (add, remove as exclusion, confirm or reject suggestions), rules, activity. The board's Assumptions tab is left out
+// (the project's entities: add, remove as exclusion, confirm or reject suggestions), rules, activity. The board's Assumptions tab is left out
 // on purpose: project assumptions are set by resolving a data issue in the project, and the summary counts them.
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { FilePenLine, Briefcase, FileText, Layers, Calculator, MessageSquare, AlertCircle, Hash, Trash2, ShieldCheck, Plus, XCircle, Link2 } from 'lucide-vue-next'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { FilePenLine, Briefcase, Layers, Calculator, Trash2, ShieldCheck, Plus, XCircle, Link2 } from 'lucide-vue-next'
 import { api, get, post } from '@/api/client'
-import type { Document, Member, NarrativeRow, ProjectDetail, StaleSummary, TraceDetail, TraceRow } from '@/api/types'
+import type { Document, Entity, Member, NarrativeRow, ProjectDetail, StaleSummary, TraceRow } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
-import { useEvidence } from '@/composables/useEvidence'
 import { useSession } from '@/stores/session'
 import { useUi } from '@/stores/ui'
 import { basename, formatDate, humanize } from '@/lib/format'
-import { docPath } from '@/router'
 import StatusBadge from '@/components/StatusBadge.vue'
 import ValueCell from '@/components/ValueCell.vue'
 import AuditButton from '@/components/AuditButton.vue'
@@ -21,7 +19,6 @@ import QueryState from '@/components/QueryState.vue'
 import DataHealth from '@/components/DataHealth.vue'
 import Banner from '@/components/Banner.vue'
 import ChangedInputs from '@/components/ChangedInputs.vue'
-import { useProjects } from '@/composables/useScope'
 import EntityChip from '@/components/EntityChip.vue'
 import { t } from '@/strings'
 
@@ -57,76 +54,53 @@ const staleSummary = useQuery({
 const staleChanges = computed(() => staleSummary.data.value?.changes ?? [])
 const showStale = ref(false)
 
-// -- members ------------------------------------------------------------------------------------------------------
+// -- members (S7c): the project's entities. Its documents, calculations, facts, data issues, narratives and chats are
+// listed on their own pages while the project is selected, so this tab keeps only what has no page of its own.
 const members = useQuery({ queryKey: computed(() => ['members', id.value, 'all']), queryFn: () => get<Member[]>(`/projects/${id.value}/members`), enabled: computed(() => tab.value === 'members' || tab.value === 'rules') })
-// where each trace was computed (company level, this project or another project): a trace is a member when it was
-// computed in this project's scope or when its evidence uses this project's documents
-const allTraces = useQuery({ queryKey: ['calcs', { all: true }], queryFn: () => get<TraceRow[]>('/calcs'), enabled: computed(() => tab.value === 'members') })
-const traceScope = computed(() => new Map((allTraces.data.value ?? []).map(r => [r.trace_id, r.project ?? null])))
-// every trace computed in this project's scope is listed, also one the stored memberships miss
-const memberList = computed(() => {
-  const list = members.data.value ?? []
-  const have = new Set(list.filter(m => m.object_kind === 'trace').map(m => m.object_id))
-  const owned: Member[] = (traces.data.value ?? []).filter(r => !have.has(r.trace_id)).map(r => ({
-    project_id: id.value, object_kind: 'trace', object_id: r.trace_id, origin: 'derived', reason: "calculated in this project's scope", added_by: null, added_at: r.created_at ?? null }))
-  return [...list, ...owned]
+const docs = useQuery({ queryKey: ['documents', {}], queryFn: () => get<Document[]>('/documents'), enabled: computed(() => tab.value === 'rules') })
+const entities = useQuery({ queryKey: ['entities'], queryFn: () => get<Entity[]>('/entities'), staleTime: 300_000, enabled: computed(() => tab.value === 'members' || tab.value === 'rules') })
+const entityById = computed(() => new Map((entities.data.value ?? []).map(e => [e.id, e])))
+const entityName = (eid: string) => entityById.value.get(eid)?.name ?? eid
+const entityMembers = computed(() => (members.data.value ?? []).filter(m => m.object_kind === 'entity'))
+const live = (m: Member) => !['excluded', 'suggested'].includes(m.origin)
+// the entities the project also reaches (its documents' main entities, what they link to, types that apply to every
+// project): not members, but chat and narratives use them in the project as well
+const scopeEntities = useQuery({
+  queryKey: computed(() => ['project-entities', id.value]), staleTime: 60_000, enabled: computed(() => tab.value === 'members'),
+  queryFn: () => get<string[]>(`/projects/${encodeURIComponent(id.value)}/entities`),
 })
-const ownFirst = (a: Member, b: Member) => Number(traceScope.value.get(b.object_id) === id.value) - Number(traceScope.value.get(a.object_id) === id.value)
-const memberGroups = computed(() => {
-  const by = new Map<string, Member[]>()
-  for (const m of memberList.value) by.set(m.object_kind, [...(by.get(m.object_kind) ?? []), m])
-  const trace = by.get('trace')
-  if (trace) by.set('trace', [...trace].sort(ownFirst))
-  return [...by.entries()].sort()
+const byType = (ids: string[]) => {
+  const by = new Map<string, string[]>()
+  for (const e of ids) { const type = entityById.value.get(e)?.type ?? 'other'; by.set(type, [...(by.get(type) ?? []), e]) }
+  return [...by.entries()].sort(([a], [b]) => a.localeCompare(b))
+}
+const linkedByType = computed(() => {
+  const own = new Set(entityMembers.value.filter(live).map(m => m.object_id))
+  return byType((scopeEntities.data.value ?? []).filter(e => !own.has(e)))
 })
-const allProjects = useProjects()
-/** where a calculation member was computed: "this project", "company level" or the other project's short name */
-function scopeLabel(m: Member): string | null {
-  if (m.object_kind !== 'trace' || !traceScope.value.has(m.object_id)) return null
-  const pid = traceScope.value.get(m.object_id)
-  if (pid === id.value) return 'this project'
-  if (!pid) return 'company level'
-  const name = allProjects.data.value?.find(p => p.id === pid)?.name ?? pid
-  return name.split(': ')[0].trim() || name
-}
-function memberTip(m: Member): string {
-  const pid = traceScope.value.get(m.object_id)
-  const where = m.object_kind !== 'trace' || !traceScope.value.has(m.object_id) ? null
-    : pid === id.value ? "Computed in this project's scope, with its assumptions"
-      : !pid ? "Computed at company level; a member because its evidence uses this project's documents"
-        : `Computed in ${allProjects.data.value?.find(p => p.id === pid)?.name ?? pid}; a member because its evidence uses this project's documents`
-  return [`origin: ${m.origin}`, m.reason, where].filter(Boolean).join('\n')
-}
-const ownCount = (list: readonly Member[]) => list.filter(m => traceScope.value.get(m.object_id) === id.value).length
-const docs = useQuery({ queryKey: ['documents', {}], queryFn: () => get<Document[]>('/documents'), enabled: computed(() => tab.value === 'members' || tab.value === 'rules') })
-const addDoc = ref('')
+// entities that can be added: not a member yet (an excluded one can come back), and a subject (no claims or people)
+const addable = computed(() => {
+  const have = new Set(entityMembers.value.filter(m => m.origin !== 'excluded').map(m => m.object_id))
+  return byType((entities.data.value ?? []).filter(e => !have.has(e.id) && !['claim', 'person'].includes(e.type)).map(e => e.id))
+})
+const addEntity = ref('')
 function invalidateMembers() {
-  for (const k of ['members', 'project', 'documents', 'document', 'audit']) qc.invalidateQueries({ queryKey: [k] })
+  for (const k of ['members', 'project', 'project-entities', 'documents', 'document', 'audit']) qc.invalidateQueries({ queryKey: [k] })
 }
 async function addMember(reason: string) {
-  await post(`/projects/${id.value}/members`, { kind: 'document', object_id: addDoc.value, reason })
-  addDoc.value = ''
+  await post(`/projects/${id.value}/members`, { kind: 'entity', object_id: addEntity.value, reason })
+  addEntity.value = ''
   invalidateMembers()
-  ui.toast('success', 'Member added')
+  ui.toast('success', 'Entity added')
 }
 async function removeMember(m: Member, reason: string) {
-  await api('DELETE', `/projects/${id.value}/members/${m.object_kind}/${m.object_id}`, { body: { reason } })
+  await api('DELETE', `/projects/${id.value}/members/${m.object_kind}/${encodeURIComponent(m.object_id)}`, { body: { reason } })
   invalidateMembers()
-  ui.toast('success', 'Member removed; it stays excluded')
+  ui.toast('success', 'Entity removed; it stays excluded')
 }
 async function decide(m: Member, verb: 'confirm' | 'reject', reason: string) {
   await post(`/projects/${id.value}/members/${m.object_kind}/${encodeURIComponent(m.object_id)}/${verb}`, { reason })
   invalidateMembers()
-}
-function memberLink(m: Member) {
-  switch (m.object_kind) {
-    case 'document': return { path: docPath(m.object_id) }
-    case 'trace': return { name: 'calc', params: { id: m.object_id } }
-    case 'narrative': return { name: 'narrative', params: { id: m.object_id } }
-    case 'conversation': return { name: 'chat', params: { id: m.object_id } }
-    case 'issue': return { name: 'issues', query: { issue: m.object_id } }
-    default: return null
-  }
 }
 
 // after a recompute: project, facts, traces, evidence, activity and overview counts
@@ -192,66 +166,17 @@ const period = computed(() => {
   return a ? `${formatDate(a)} – ${formatDate(b ?? null)}` : 'No period'
 })
 
-// -- members (S7c): origin filter, grouped rows ------------------------------------------------------------------------
+// -- members (S7c): origin filter over the entity members ------------------------------------------------------------
 const originFilter = ref('')
-const KIND_ICON: Record<string, unknown> = { document: FileText, entity: Layers, trace: Calculator, narrative: FilePenLine, conversation: MessageSquare, issue: AlertCircle, fact: Hash }
-const KIND_LABEL: Record<string, string> = { document: 'Documents', entity: 'Entities', trace: 'Calculations', narrative: 'Narratives', conversation: 'Conversations', issue: 'Issues', fact: 'Facts' }
-const originCount = (o: string) => memberList.value.filter(m => m.origin === o).length
-const visibleGroups = computed(() => memberGroups.value.map(([k, list]) => [k, list.filter(m => !originFilter.value || m.origin === originFilter.value)] as const).filter(([, l]) => l.length))
-// a fact member opens its evidence in the project's scope (a project assumption shows the project value)
-const evidence = useEvidence()
-function openFact(m: Member) { evidence.open(`{{fact:${id.value}/${m.object_id}}}`, 'project members') }
-
-// a calculation is named like its page title: the label of its first headline step (from the trace details, shared
-// with the calculation page's cache); while that loads, the module and parameters. Names that repeat in the list get
-// what tells them apart appended: the parameters that differ (e.g. the vessel), else where it was computed, version, scenario, run date or run id.
-const traceRow = computed(() => new Map((allTraces.data.value ?? []).map(r => [r.trace_id, r])))
-const traceIds = computed(() => (tab.value === 'members' ? memberList.value.filter(m => m.object_kind === 'trace').map(m => m.object_id) : []))
-const traceDetails = useQueries({ queries: computed(() => traceIds.value.map(tid => ({
-  queryKey: ['calc', tid], queryFn: () => get<TraceDetail>(`/calcs/${tid}`), staleTime: 60_000 }))) })
-const paramValues = (r: TraceRow) => Object.values(r.params).map(v => (Array.isArray(v) ? v.join(', ') : String(v))).join(' · ')
-const paramText = (r: TraceRow) => Object.entries(r.params).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' · ')
-const traceNames = computed(() => {
-  const base = new Map<string, string>()
-  traceIds.value.forEach((tid, i) => {
-    const d = traceDetails.value[i]?.data
-    const first = d ? Object.values(d.headline)[0] : undefined
-    const label = first ? (d!.trace.steps as Record<string, { label?: string }> | undefined)?.[first.id]?.label : undefined
-    const r = traceRow.value.get(tid)
-    base.set(tid, label || (r ? [humanize(r.module), paramValues(r)].filter(Boolean).join(' · ') : tid))
-  })
-  const groups = new Map<string, string[]>()
-  for (const [tid, n] of base) groups.set(n, [...(groups.get(n) ?? []), tid])
-  const out = new Map(base)
-  for (const [n, tids] of groups) {
-    if (tids.length < 2) continue
-    const rows = tids.map(tid => traceRow.value.get(tid))
-    if (rows.some(r => !r)) continue
-    const val = (v: unknown) => (Array.isArray(v) ? v.join(', ') : v == null || v === '' ? '(none)' : String(v))
-    const keys = [...new Set(rows.flatMap(r => Object.keys(r!.params)))].filter(k => new Set(rows.map(r => val(r!.params[k]))).size > 1)
-    const parts: ((r: TraceRow) => string)[] = keys.map(k => (r: TraceRow) => `${k}: ${val(r.params[k])}`)
-    const differs = (g: (r: TraceRow) => string) => new Set(rows.map(r => g(r!))).size > 1
-    const where = (r: TraceRow) => (r.project === id.value ? 'this project' : r.project ? (allProjects.data.value?.find(p => p.id === r.project)?.name.split(': ')[0] ?? r.project) : 'company level')
-    const extra: ((r: TraceRow) => string)[] = [where, r => `version ${r.module_version}`, r => (r.scenario === 'what_if' ? 'what-if' : r.scenario ?? ''), r => formatDate(r.created_at, true)]
-    for (const g of extra) {
-      const label = (r: TraceRow) => parts.map(p => p(r)).join(' · ')
-      if (new Set(rows.map(r => label(r!))).size === rows.length) break
-      if (differs(g)) parts.push(g)
-    }
-    // identical runs (same inputs, minutes apart): the run id tells them apart
-    if (new Set(rows.map(r => parts.map(p => p(r!)).join(' · '))).size < rows.length) parts.push(r => `run ${r.trace_id.split(':').pop()!.slice(0, 6)}`)
-    tids.forEach((tid, i) => out.set(tid, `${n} · ${parts.map(p => p(rows[i]!)).filter(Boolean).join(' · ')}`))
-  }
-  return out
-})
+const ORIGINS = ['rule', 'manual', 'suggested']
+const originCount = (o: string) => entityMembers.value.filter(m => m.origin === o).length
+const liveCount = computed(() => entityMembers.value.filter(live).length)
+const visibleMembers = computed(() => entityMembers.value.filter(m => !originFilter.value || m.origin === originFilter.value))
+/** a rule member's name in the Rules tab preview: a document's title or an entity's name */
 function memberTitle(m: Member) {
   if (m.object_kind === 'document') return docs.data.value?.find(d => d.id === m.object_id)?.title ?? basename(m.object_id)
-  if (m.object_kind === 'trace') return traceNames.value.get(m.object_id) ?? m.object_id
+  if (m.object_kind === 'entity') return entityName(m.object_id)
   return m.object_id
-}
-function memberHint(m: Member) {
-  const r = m.object_kind === 'trace' ? traceRow.value.get(m.object_id) : undefined
-  return r ? [m.object_id, paramText(r)].filter(Boolean).join('\n') : m.object_id
 }
 
 // -- rules (S7d): read-only from the project definition ----------------------------------------------------------------
@@ -331,49 +256,57 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
           </div>
         </div>
 
-        <!-- members (S7c) -->
+        <!-- members (S7c): the project's entities; its other objects are on their own pages with the project selected -->
         <div v-else-if="tab === 'members'" class="stack">
           <div class="toolbar members-bar">
             <div class="segmented" role="group" aria-label="Origin">
-              <button :aria-pressed="!originFilter" @click="originFilter = ''">All {{ members.data.value?.length ?? '' }}</button>
-              <button v-for="o in ['rule', 'derived', 'manual', 'suggested']" :key="o" :aria-pressed="originFilter === o" @click="originFilter = o">
-                {{ o }}<template v-if="o === 'suggested' && originCount(o)"> {{ originCount(o) }}</template></button>
+              <button :aria-pressed="!originFilter" @click="originFilter = ''">All {{ members.data.value ? liveCount : '' }}</button>
+              <button v-for="o in ORIGINS" :key="o" :aria-pressed="originFilter === o" @click="originFilter = o">
+                {{ originCount(o) ? `${o} ${originCount(o)}` : o }}</button>
             </div>
             <span class="spacer" />
-            <AuditButton label="Add member" variant="primary" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
-              title="Add a member" :description="addDoc ? `Adds ${addDoc} to ${p.name} as a manual member.` : 'Choose a document to add as a manual member.'" :action="addMember">
-              <label class="field"><span>Document</span>
-                <select v-model="addDoc" class="select" aria-label="Document" data-testid="add-member-doc"><option value="" disabled>Choose a document…</option>
-                  <option v-for="d in docs.data.value ?? []" :key="d.id" :value="d.id">{{ d.title ?? d.id }}</option></select></label>
+            <AuditButton label="Add entity" variant="primary" testid="add-member" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
+              title="Add an entity" :description="addEntity ? `Adds ${entityName(addEntity)} to ${p.name} as a manual member.` : 'Choose an entity to add as a manual member.'" :action="addMember">
+              <label class="field"><span>Entity</span>
+                <select v-model="addEntity" class="select" aria-label="Entity" data-testid="add-member-entity"><option value="" disabled>Choose an entity…</option>
+                  <optgroup v-for="[type, ids] in addable" :key="type" :label="humanize(type)">
+                    <option v-for="e in ids" :key="e" :value="e">{{ entityName(e) !== e ? `${entityName(e)} (${e})` : e }}</option></optgroup></select></label>
             </AuditButton>
           </div>
-          <QueryState :loading="members.isLoading.value" :error="members.error.value" :empty="!members.data.value?.length">
-            <table v-for="[kind, list] in visibleGroups" :key="kind" class="data members" :data-testid="`members-${kind}`">
-              <thead><tr><th colspan="4" class="group">{{ KIND_LABEL[kind] ?? humanize(kind) }} · {{ list.filter(m => m.origin !== 'suggested').length }}<template v-if="list.some(m => m.origin === 'suggested')"> (+{{ list.filter(m => m.origin === 'suggested').length }} suggested)</template><span v-if="kind === 'trace' && allTraces.data.value" class="group-sub"> · {{ ownCount(list) }} computed in this project, the others use its data</span></th></tr></thead>
+          <QueryState :loading="members.isLoading.value" :error="members.error.value" :empty="!visibleMembers.length"
+            :empty-text="originFilter ? `No ${originFilter} entities.` : 'No entity is a member of this project yet. Add one, or rely on the linked entities below.'">
+            <table class="data members" data-testid="members-entity">
+              <thead><tr><th colspan="5" class="group">Entities · {{ liveCount }}<template v-if="originCount('suggested')"> (+{{ originCount('suggested') }} suggested)</template></th></tr></thead>
               <tbody>
-                <tr v-for="m in list" :key="m.object_id" :class="{ excluded: m.origin === 'excluded' }">
-                  <td class="obj"><span class="obj-cell"><component :is="KIND_ICON[kind] ?? FileText" class="ico" aria-hidden="true" />
-                    <RouterLink v-if="memberLink(m)" :to="memberLink(m)!" :title="memberHint(m)">{{ memberTitle(m) }}</RouterLink>
-                    <button v-else-if="m.object_kind === 'fact'" type="button" class="obj-link" :title="`${m.object_id}: open its evidence`" data-testid="member-fact" @click="openFact(m)">{{ memberTitle(m) }}</button>
-                    <span v-else>{{ memberTitle(m) }}</span></span></td>
-                  <!-- every row is in this project, so the chip names only the origin and, for a calculation, where it was computed -->
-                  <td class="chip-cell"><span class="chip member" :class="{ suggested: m.origin === 'suggested' }" :title="memberTip(m)" data-testid="member-chip">
-                    <span class="chip-text">{{ m.origin }}</span><span v-if="scopeLabel(m)" class="origin scope" data-testid="trace-scope">· {{ scopeLabel(m) }}</span></span></td>
-                  <td class="reason">{{ m.origin }}{{ m.reason ? `: ${m.reason}` : '' }}{{ m.added_by ? ` · ${m.added_by}` : '' }}</td>
+                <tr v-for="m in visibleMembers" :key="m.object_id" :class="{ excluded: m.origin === 'excluded' }">
+                  <td class="obj"><span class="obj-cell"><Layers class="ico" aria-hidden="true" />
+                    <span :title="m.object_id">{{ entityName(m.object_id) }}</span>
+                    <span v-if="entityName(m.object_id) !== m.object_id" class="mono secondary">{{ m.object_id }}</span></span></td>
+                  <td class="type secondary">{{ humanize(entityById.get(m.object_id)?.type ?? '') }}</td>
+                  <td class="chip-cell"><span class="chip member" :class="{ suggested: m.origin === 'suggested' }" :title="`origin: ${m.origin}`" data-testid="member-chip">
+                    <span class="chip-text">{{ m.origin }}</span></span></td>
+                  <td class="reason" :title="m.reason ?? ''">{{ m.reason }}{{ m.added_by ? ` · ${m.added_by}` : '' }}</td>
                   <td class="acts">
                     <template v-if="m.origin === 'suggested'">
                       <AuditButton label="Confirm" reason-optional :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed" :action="r => decide(m, 'confirm', r)" />
                       <AuditButton label="Reject" variant="ghost" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed" :action="r => decide(m, 'reject', r)" />
                     </template>
                     <AuditButton v-else-if="m.origin !== 'excluded'" label="Remove" icon-only :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
-                      title="Remove from project" description="Stored as an exclusion, so rules and derived memberships do not add it again." :action="r => removeMember(m, r)">
+                      title="Remove from project" description="Stored as an exclusion, so the rules do not add it again." :action="r => removeMember(m, r)">
                       <template #icon><Trash2 /></template></AuditButton>
                   </td>
                 </tr>
               </tbody>
             </table>
           </QueryState>
-          <div class="hint"><ShieldCheck aria-hidden="true" />Removing stores an exclusion with a reason, so a removed derived member stays removed after a recompute.</div>
+          <section v-if="linkedByType.length" class="card rules linked" data-testid="linked-entities">
+            <div class="card-head"><span class="card-title">Linked entities</span>
+              <span class="caption">not members: the project reaches them through its documents and their relations, or their type applies to every project; chat and narratives use them too</span></div>
+            <div v-for="[type, ids] in linkedByType" :key="type" class="rule"><span class="rule-kind">{{ humanize(type) }}</span>
+              <span class="rule-vals"><EntityChip v-for="e in ids" :key="e" :id="e" /></span></div>
+          </section>
+          <div class="hint"><ShieldCheck aria-hidden="true" />Removing stores an exclusion with a reason, so a removed entity stays removed after a re-ingest.
+            The project's documents, calculations, facts, data issues, narratives and chats are on their own pages while it is selected.</div>
         </div>
 
 
@@ -458,6 +391,9 @@ table.members { table-layout: fixed; margin-bottom: var(--space-2); }
 .members th.group { background: var(--bg-muted); color: var(--text-primary); padding-left: var(--space-4); }
 .members td { height: 40px; }
 .obj { width: 380px; }
+.members td.type { width: 140px; }
+.obj-cell .secondary { flex: none; font-size: var(--font-size-xs); }
+.linked .caption { flex: 1; min-width: 0; }
 .obj-cell { display: flex; align-items: center; gap: 10px; min-width: 0; padding-left: var(--space-2); }
 .obj-cell a, .obj-cell span, .obj-cell .obj-link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .obj-link { font: inherit; color: var(--text-link); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; min-width: 0; }

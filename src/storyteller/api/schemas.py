@@ -240,6 +240,33 @@ class FactConflict(BaseModel):
     source: str
 
 
+class FactRow(BaseModel):
+    """One fact in the facts list: the value in use for its key (in a project: with the project's assumptions), where
+    it comes from, and what speaks against it."""
+
+    key: str
+    label: str
+    category: str                    # the key's first part: vessel, product, facility, supplier, assumption, ...
+    entity_id: str | None
+    value: str
+    unit: str | None
+    is_text: bool
+    basis: str | None
+    period: str | None
+    qualifiers: dict[str, str]
+    rule: str
+    source: str                      # the winning document; '' for a manual or profile entry
+    locator: str | None
+    extracted_by: str                # rule:* | store:* | llm | profile | manual | confirmed
+    sources: int                     # documents that give this value (agreeing evidence)
+    alternatives: int                # values that lost, each with its reason
+    conflicts: int                   # current sources that disagree (each is a data issue)
+    implausible: str | None          # why the value in use fails a plausibility check, if it does
+    project: str | None              # set when the value is that project's assumption
+    projects: list[str]              # projects the fact belongs to
+    issues: list[str]                # open data issues on this fact
+
+
 class EvidenceFact(BaseModel):
     """A resolved fact with its evidence, rejected alternatives and disagreeing sources."""
 

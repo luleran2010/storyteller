@@ -12,6 +12,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/projects/:id', name: 'project', redirect: to => ({ name: 'overview', query: { ...to.query, project: String(to.params.id) } }) },
   { path: '/documents', name: 'documents', component: () => import('@/views/DocumentsView.vue') },
   { path: '/documents/:id(.*)', name: 'document', component: () => import('@/views/DocumentView.vue') },
+  { path: '/facts', name: 'facts', component: () => import('@/views/FactsView.vue') },
   { path: '/issues', name: 'issues', component: () => import('@/views/IssuesView.vue') },
   { path: '/calcs', name: 'calcs', component: () => import('@/views/CalcsView.vue') },
   { path: '/calcs/:id', name: 'calc', component: () => import('@/views/CalcView.vue') },

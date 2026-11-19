@@ -171,8 +171,7 @@ export interface paths {
         /**
          * Project Entities
          * @description What a project's texts can be about: its entity members, the main entities of its documents, the entities
-         *     those link to (a vessel's engine and operator; the vessels a customer operates), and the entities of types that
-         *     belong to no project (profile entities.general_types, e.g. vessel segments).
+         *     those link to, and the entities of types that belong to no project (the chat's scope uses the same list).
          */
         get: operations["project_entities_api_projects__pid__entities_get"];
         put?: never;
@@ -381,6 +380,27 @@ export interface paths {
         };
         /** Entity */
         get: operations["entity_api_entities__eid__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Facts
+         * @description Every fact key with its value in use. With a project: the project's facts (members and project assumptions),
+         *     resolved with its assumptions; without: the company-level facts.
+         */
+        get: operations["facts_api_facts_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1873,6 +1893,57 @@ export interface components {
             label: string;
             /** Unit */
             unit: string;
+        };
+        /**
+         * FactRow
+         * @description One fact in the facts list: the value in use for its key (in a project: with the project's assumptions), where
+         *     it comes from, and what speaks against it.
+         */
+        FactRow: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Category */
+            category: string;
+            /** Entity Id */
+            entity_id: string | null;
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string | null;
+            /** Is Text */
+            is_text: boolean;
+            /** Basis */
+            basis: string | null;
+            /** Period */
+            period: string | null;
+            /** Qualifiers */
+            qualifiers: {
+                [key: string]: string;
+            };
+            /** Rule */
+            rule: string;
+            /** Source */
+            source: string;
+            /** Locator */
+            locator: string | null;
+            /** Extracted By */
+            extracted_by: string;
+            /** Sources */
+            sources: number;
+            /** Alternatives */
+            alternatives: number;
+            /** Conflicts */
+            conflicts: number;
+            /** Implausible */
+            implausible: string | null;
+            /** Project */
+            project: string | null;
+            /** Projects */
+            projects: string[];
+            /** Issues */
+            issues: string[];
         };
         /**
          * FactSuggestion
@@ -3730,6 +3801,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EntityDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    facts_api_facts_get: {
+        parameters: {
+            query?: {
+                project?: string | null;
+                entity?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactRow"][];
                 };
             };
             /** @description Validation Error */

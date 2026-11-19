@@ -40,6 +40,7 @@ from storyteller.api.schemas import (
     EvidenceFact,
     EvidenceTarget,
     Explanation,
+    FactRow,
     FactSuggestion,
     FactSuggestionResult,
     Issue,
@@ -532,6 +533,51 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                     "SELECT project_id FROM project_members WHERE object_kind='entity' AND object_id=?", (eid,))]}
 
     # -- facts and issues -----------------------------------------------------------------------------------------------
+    @app.get("/api/facts")
+    def facts(project: str | None = None, entity: str | None = None, user: dict = Depends(me)) -> list[FactRow]:
+        """Every fact key with its value in use. With a project: the project's facts (members and project assumptions),
+        resolved with its assumptions; without: the company-level facts."""
+        from storyteller.facts.extract import entity_of
+        from storyteller.facts.labels import fact_label
+
+        if project:
+            _project_exists(project)
+        projects_of: dict[str, list[str]] = {}
+        for pid, key in ws.catalog.execute("SELECT project_id, object_id FROM project_members WHERE object_kind='fact' "
+                                           "AND origin NOT IN ('excluded','suggested') ORDER BY project_id"):
+            projects_of.setdefault(key, []).append(pid)
+        issue_q = "SELECT id, fact_key FROM issues WHERE status='open' AND fact_key IS NOT NULL AND "
+        issue_q += "(project_id IS NULL OR project_id=?)" if project else "project_id IS NULL"
+        open_issues: dict[str, list[str]] = {}
+        for iid, fk in ws.catalog.execute(issue_q + " ORDER BY severity, id", (project,) if project else ()):
+            open_issues.setdefault(fk.partition("|")[0], []).append(iid)
+        if project:
+            keys = sorted({k for k, ps in projects_of.items() if project in ps} | set(ws.facts.project_keys(project)))
+        else:
+            keys = ws.facts.find_keys()
+        idx = ws.entity_index
+        name = lambda e: idx.entities[e].name if e in idx.entities else e
+        out = []
+        for key in keys:
+            if entity and entity_of(key) != entity:
+                continue
+            r = ws.facts.get(key, project=project)
+            if r is None:
+                continue
+            q = r.qualifiers.compact()
+            w = r.winner
+            bad = r.implausible[0][1] if r.implausible and r.implausible[0][0] is w else None
+            out.append({
+                "key": key, "label": fact_label(key, ws.profile.root, name), "category": key.split(".")[0],
+                "entity_id": entity_of(key), "value": str(r.value), "unit": r.unit, "is_text": r.is_text,
+                "basis": q.get("basis"), "period": q.get("period"), "qualifiers": q, "rule": r.rule,
+                "source": w.doc_id, "locator": w.locator, "extracted_by": w.extracted_by,
+                "sources": len(r.evidence), "alternatives": len(r.alternatives), "conflicts": len(r.conflicts),
+                "implausible": bad, "project": r.project, "projects": projects_of.get(key, []),
+                "issues": open_issues.get(key, []),
+            })
+        return out
+
     @app.get("/api/facts/{key:path}")
     def fact(key: str, project: str | None = None, user: dict = Depends(me)) -> EvidenceFact:
         r = ws.facts.get(key, project=project)

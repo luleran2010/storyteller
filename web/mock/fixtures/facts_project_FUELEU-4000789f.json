@@ -1,0 +1,2522 @@
+[
+ {
+  "key": "vessel.V01.avg_load",
+  "label": "Nordic Tern average engine load",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "63.4",
+  "unit": "%",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "vessel.avg_load",
+  "source": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "locator": "column AvgLoad_%",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.telemetry_lng_t",
+  "label": "Nordic Tern LNG in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "5488.6",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "locator": "column LNG_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.telemetry_mgo_t",
+  "label": "Nordic Tern MGO in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "6809.6",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "locator": "column MGO_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.telemetry_months",
+  "label": "Nordic Tern months with telemetry",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "12",
+  "unit": "months",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
+  "locator": "column Month",
+  "extracted_by": "store:completeness",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyage_lng_t@EU-to-non-EU",
+  "label": "Nordic Tern LNG on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "591.9",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyage_lng_t@intra-EU",
+  "label": "Nordic Tern LNG on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "3841.9",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyage_lng_t@non-EU",
+  "label": "Nordic Tern LNG on non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "130.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyage_lng_t@non-EU-to-EU",
+  "label": "Nordic Tern LNG on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "924.7",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyage_mgo_t@EU-to-non-EU",
+  "label": "Nordic Tern MGO on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "863.3",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyage_mgo_t@intra-EU",
+  "label": "Nordic Tern MGO on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "4648.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyage_mgo_t@non-EU",
+  "label": "Nordic Tern MGO on non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "300.2",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyage_mgo_t@non-EU-to-EU",
+  "label": "Nordic Tern MGO on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "998",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyages@EU-to-non-EU",
+  "label": "Nordic Tern number of EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "5",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyages@intra-EU",
+  "label": "Nordic Tern number of intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "24",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyages@non-EU",
+  "label": "Nordic Tern number of non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "1",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V01.voyages@non-EU-to-EU",
+  "label": "Nordic Tern number of non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V01",
+  "value": "5",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.avg_load",
+  "label": "Baltic Swift average engine load",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "58.8",
+  "unit": "%",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "vessel.avg_load",
+  "source": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "locator": "column AvgLoad_%",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.telemetry_lng_t",
+  "label": "Baltic Swift LNG in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "4688.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "locator": "column LNG_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.telemetry_mgo_t",
+  "label": "Baltic Swift MGO in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "6276.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "locator": "column MGO_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.telemetry_months",
+  "label": "Baltic Swift months with telemetry",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "12",
+  "unit": "months",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
+  "locator": "column Month",
+  "extracted_by": "store:completeness",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyage_lng_t@EU-to-non-EU",
+  "label": "Baltic Swift LNG on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "676.3",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyage_lng_t@intra-EU",
+  "label": "Baltic Swift LNG on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "3059.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyage_lng_t@non-EU",
+  "label": "Baltic Swift LNG on non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "235.7",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyage_lng_t@non-EU-to-EU",
+  "label": "Baltic Swift LNG on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "717",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyage_mgo_t@EU-to-non-EU",
+  "label": "Baltic Swift MGO on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "852.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyage_mgo_t@intra-EU",
+  "label": "Baltic Swift MGO on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "4274.3",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyage_mgo_t@non-EU",
+  "label": "Baltic Swift MGO on non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "259.5",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyage_mgo_t@non-EU-to-EU",
+  "label": "Baltic Swift MGO on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "890.2",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyages@EU-to-non-EU",
+  "label": "Baltic Swift number of EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "7",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyages@intra-EU",
+  "label": "Baltic Swift number of intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "22",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyages@non-EU",
+  "label": "Baltic Swift number of non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "2",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V02.voyages@non-EU-to-EU",
+  "label": "Baltic Swift number of non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V02",
+  "value": "7",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.avg_load",
+  "label": "Kvarken Star average engine load",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "63.6",
+  "unit": "%",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "vessel.avg_load",
+  "source": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "locator": "column AvgLoad_%",
+  "extracted_by": "store:aggregate",
+  "sources": 2,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.telemetry_lng_t",
+  "label": "Kvarken Star LNG in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "4805.5",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "locator": "column LNG_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.telemetry_mgo_t",
+  "label": "Kvarken Star MGO in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "7219.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "locator": "column MGO_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.telemetry_months",
+  "label": "Kvarken Star months with telemetry",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "12",
+  "unit": "months",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
+  "locator": "column Month",
+  "extracted_by": "store:completeness",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.voyage_lng_t@EU-to-non-EU",
+  "label": "Kvarken Star LNG on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "657.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.voyage_lng_t@intra-EU",
+  "label": "Kvarken Star LNG on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "3415.4",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.voyage_lng_t@non-EU-to-EU",
+  "label": "Kvarken Star LNG on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "733",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.voyage_mgo_t@EU-to-non-EU",
+  "label": "Kvarken Star MGO on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "1063.9",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.voyage_mgo_t@intra-EU",
+  "label": "Kvarken Star MGO on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "5181.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.voyage_mgo_t@non-EU-to-EU",
+  "label": "Kvarken Star MGO on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "974.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.voyages@EU-to-non-EU",
+  "label": "Kvarken Star number of EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "5",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.voyages@intra-EU",
+  "label": "Kvarken Star number of intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "28",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V04.voyages@non-EU-to-EU",
+  "label": "Kvarken Star number of non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V04",
+  "value": "5",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.avg_load",
+  "label": "Skagen Light average engine load",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "59",
+  "unit": "%",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "vessel.avg_load",
+  "source": "fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "locator": "column AvgLoad_%",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.telemetry_lng_t",
+  "label": "Skagen Light LNG in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "5468.5",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "locator": "column LNG_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.telemetry_mgo_t",
+  "label": "Skagen Light MGO in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "6443.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "locator": "column MGO_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.telemetry_months",
+  "label": "Skagen Light months with telemetry",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "12",
+  "unit": "months",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V09_Skagen_Light_2025.csv",
+  "locator": "column Month",
+  "extracted_by": "store:completeness",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.voyage_lng_t@EU-to-non-EU",
+  "label": "Skagen Light LNG on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "540.8",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.voyage_lng_t@intra-EU",
+  "label": "Skagen Light LNG on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "4255.9",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.voyage_lng_t@non-EU-to-EU",
+  "label": "Skagen Light LNG on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "671.8",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.voyage_mgo_t@EU-to-non-EU",
+  "label": "Skagen Light MGO on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "872",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.voyage_mgo_t@intra-EU",
+  "label": "Skagen Light MGO on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "4577.2",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.voyage_mgo_t@non-EU-to-EU",
+  "label": "Skagen Light MGO on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "993.9",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.voyages@EU-to-non-EU",
+  "label": "Skagen Light number of EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "4",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.voyages@intra-EU",
+  "label": "Skagen Light number of intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "24",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V09.voyages@non-EU-to-EU",
+  "label": "Skagen Light number of non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V09",
+  "value": "4",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V09_Skagen_Light_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.avg_load",
+  "label": "Oresund Pearl average engine load",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "65.1",
+  "unit": "%",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "vessel.avg_load",
+  "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "locator": "column AvgLoad_%",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.telemetry_lng_t",
+  "label": "Oresund Pearl LNG in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "5133.9",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "locator": "column LNG_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.telemetry_mgo_t",
+  "label": "Oresund Pearl MGO in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "8336",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "locator": "column MGO_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.telemetry_months",
+  "label": "Oresund Pearl months with telemetry",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "12",
+  "unit": "months",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
+  "locator": "column Month",
+  "extracted_by": "store:completeness",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyage_lng_t@EU-to-non-EU",
+  "label": "Oresund Pearl LNG on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "1246.2",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyage_lng_t@intra-EU",
+  "label": "Oresund Pearl LNG on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "2521.3",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyage_lng_t@non-EU",
+  "label": "Oresund Pearl LNG on non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "137.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyage_lng_t@non-EU-to-EU",
+  "label": "Oresund Pearl LNG on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "1229.3",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyage_mgo_t@EU-to-non-EU",
+  "label": "Oresund Pearl MGO on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "1861.8",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyage_mgo_t@intra-EU",
+  "label": "Oresund Pearl MGO on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "4634.9",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyage_mgo_t@non-EU",
+  "label": "Oresund Pearl MGO on non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "150.6",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyage_mgo_t@non-EU-to-EU",
+  "label": "Oresund Pearl MGO on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "1688.7",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyages@EU-to-non-EU",
+  "label": "Oresund Pearl number of EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "9",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyages@intra-EU",
+  "label": "Oresund Pearl number of intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "18",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyages@non-EU",
+  "label": "Oresund Pearl number of non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "1",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V10.voyages@non-EU-to-EU",
+  "label": "Oresund Pearl number of non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V10",
+  "value": "8",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.avg_load",
+  "label": "Elbe Carrier average engine load",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "64",
+  "unit": "%",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "vessel.avg_load",
+  "source": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "locator": "column AvgLoad_%",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.telemetry_lng_t",
+  "label": "Elbe Carrier LNG in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "10467.6",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "locator": "column LNG_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.telemetry_mgo_t",
+  "label": "Elbe Carrier MGO in telemetry (year)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "14984.1",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "locator": "column MGO_t",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.telemetry_months",
+  "label": "Elbe Carrier months with telemetry",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "12",
+  "unit": "months",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
+  "locator": "column Month",
+  "extracted_by": "store:completeness",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyage_lng_t@EU-to-non-EU",
+  "label": "Elbe Carrier LNG on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "1814.6",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyage_lng_t@intra-EU",
+  "label": "Elbe Carrier LNG on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "5430.6",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyage_lng_t@non-EU",
+  "label": "Elbe Carrier LNG on non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "1266.6",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyage_lng_t@non-EU-to-EU",
+  "label": "Elbe Carrier LNG on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "1955.8",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column LNG consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyage_mgo_t@EU-to-non-EU",
+  "label": "Elbe Carrier MGO on EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "2545.4",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyage_mgo_t@intra-EU",
+  "label": "Elbe Carrier MGO on intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "7831",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyage_mgo_t@non-EU",
+  "label": "Elbe Carrier MGO on non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "1870",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyage_mgo_t@non-EU-to-EU",
+  "label": "Elbe Carrier MGO on non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "2737.7",
+  "unit": "t",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column MGO consumed (t)",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyages@EU-to-non-EU",
+  "label": "Elbe Carrier number of EU-to-non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "5",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyages@intra-EU",
+  "label": "Elbe Carrier number of intra-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "21",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyages@non-EU",
+  "label": "Elbe Carrier number of non-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "4",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V13.voyages@non-EU-to-EU",
+  "label": "Elbe Carrier number of non-EU-to-EU voyages (voyage report)",
+  "category": "vessel",
+  "entity_id": "V13",
+  "value": "5",
+  "unit": "voyages",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "default",
+  "source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
+  "locator": "column MRV scope",
+  "extracted_by": "store:aggregate",
+  "sources": 1,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "project": null,
+  "projects": [
+   "FUELEU"
+  ],
+  "issues": []
+ }
+]

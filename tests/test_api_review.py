@@ -90,6 +90,27 @@ def test_permissions_for_overrides_and_assumptions(client) -> None:
     assert client.post("/api/calcs/recompute", json={}).status_code == 403
 
 
+def test_facts_list_has_values_sources_and_project_assumptions(client) -> None:
+    login(client, "anna")
+    rows = client.get("/api/facts").json()
+    assert len(rows) == len(client.ws.facts.find_keys())
+    by = {r["key"]: r for r in rows}
+    r = by["assumption.container.hours"]
+    assert r["value"] == client.get("/api/facts/assumption.container.hours").json()["value"]
+    assert r["source"] and r["label"] != r["key"] and r["category"] == "assumption" and r["project"] is None
+    w38 = client.get("/api/facts", params={"entity": "W-38"}).json()
+    assert w38 and all(f["entity_id"] == "W-38" for f in w38)
+    assert client.get("/api/facts", params={"project": "NOPE"}).status_code == 404
+    # a project assumption replaces the company value in the project's list, never in the company list
+    login(client, "sara")
+    key = "assumption.cruise.hours"
+    r = client.post(f"/api/facts/{key}/override", json={"value": "4321", "reason": "tender value", "project": "T2"})
+    assert r.status_code == 200, r.text
+    t2 = {f["key"]: f for f in client.get("/api/facts", params={"project": "T2"}).json()}
+    assert (t2[key]["value"], t2[key]["project"]) == ("4321", "T2")
+    assert {f["key"]: f for f in client.get("/api/facts").json()}[key]["value"] != "4321"
+
+
 def test_resolve_issue_and_export_audit(client) -> None:
     login(client, "henrik")
     iid = client.get("/api/issues").json()[-1]["id"]

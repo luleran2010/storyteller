@@ -40,6 +40,11 @@ const issues = useQueries({ queries: computed(() => list.value.map(p => ({
   queryKey: ['issues', { project: p.id, status: 'open' }], queryFn: () => get<Issue[]>('/issues', { project: p.id, status: 'open' }), enabled: company.value }))) })
 function members(i: number) { return Object.entries(details.value[i]?.data?.counts ?? {}) }
 const plural = (k: string) => (k.endsWith('y') ? `${k.slice(0, -1)}ies` : `${k}s`)
+// each member count opens the page that lists that kind in the project's scope; entities are on the Members tab
+const KIND_PAGE: Record<string, string> = { document: 'documents', fact: 'facts', trace: 'calcs', issue: 'issues', narrative: 'narratives', conversation: 'chat' }
+const memberTo = (kind: string, pid: string) => (KIND_PAGE[kind]
+  ? { name: KIND_PAGE[kind], query: { project: pid } }
+  : { name: 'overview', query: { project: pid, tab: 'members' } })
 function open(id: string) { router.push({ name: 'overview', query: { project: id } }) }
 
 const activity = useQuery({
@@ -99,7 +104,7 @@ const ACTION: Record<string, string> = {
             </dl>
             <div class="members caption">
               <span class="caption">Members</span>
-              <RouterLink v-for="[k, n] in members(i)" :key="k" :to="{ name: 'overview', query: { project: p.id, tab: 'members' } }" @click.stop>{{ n }} {{ n === 1 ? k : plural(k) }}</RouterLink>
+              <RouterLink v-for="[k, n] in members(i)" :key="k" :to="memberTo(k, p.id)" :data-kind="k" @click.stop>{{ n }} {{ n === 1 ? k : plural(k) }}</RouterLink>
               <span v-if="details[i]?.data && !members(i).length">none yet</span>
             </div>
           </article>

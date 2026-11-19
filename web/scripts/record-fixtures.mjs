@@ -46,13 +46,13 @@ await call('POST', '/api/auth/login', { user: 'anna', password: 'demo' })
 
 const STATIC = [
   '/api/profile', '/api/projects', '/api/overview', '/api/claims', '/api/models',
-  '/api/documents', '/api/calcs', '/api/issues', '/api/narratives', '/api/entities', '/api/narrative-templates',
+  '/api/documents', '/api/facts', '/api/calcs', '/api/issues', '/api/narratives', '/api/entities', '/api/narrative-templates',
 ]
 const projects = await record('/api/projects')
 for (const p of STATIC) await record(p)
 for (const p of projects ?? []) {
   for (const path of [`/api/projects/${p.id}`, `/api/projects/${p.id}/members`, `/api/documents?project=${p.id}`,
-    `/api/calcs?project=${p.id}`, `/api/issues?project=${p.id}`, `/api/narratives?project=${p.id}`,
+    `/api/calcs?project=${p.id}`, `/api/issues?project=${p.id}`, `/api/narratives?project=${p.id}`, `/api/facts?project=${p.id}`,
     `/api/overview?project=${p.id}`]) await record(path)
 }
 

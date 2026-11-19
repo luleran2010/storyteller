@@ -3,7 +3,7 @@
 export const t = {
   app: 'Storyteller',
   nav: {
-    overview: 'Overview', projects: 'Projects', documents: 'Documents', issues: 'Data issues',
+    overview: 'Overview', projects: 'Projects', documents: 'Documents', facts: 'Facts', issues: 'Data issues',
     calcs: 'Calculations', narratives: 'Narratives', chat: 'Chat', claims: 'Claims', settings: 'Settings',
   },
   roles: {

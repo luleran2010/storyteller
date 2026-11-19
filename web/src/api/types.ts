@@ -25,6 +25,8 @@ export type Evidence = Schemas['Evidence']
 export type Alternative = Schemas['Alternative']
 
 export type Document = Schemas['Document']
+export type FactRow = Schemas['FactRow']
+export type Entity = Schemas['Entity']
 export type DocumentDetail = Schemas['DocumentDetail']
 
 export type Issue = Schemas['Issue']

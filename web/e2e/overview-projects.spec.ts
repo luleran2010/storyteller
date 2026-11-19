@@ -57,7 +57,7 @@ test('the overview lists the projects for all projects and is the project page w
   await expect(page.locator('select[aria-label="Type"]')).toHaveValue('conflict')
 })
 
-test('a project assumption marks project traces stale and is counted on the project card', async ({ page }) => {
+test('a project assumption marks project traces stale', async ({ page }) => {
   await login(page, 'anna', '/projects/FUELEU?project=FUELEU')
   // the project page has no Assumptions tab: a project assumption comes from a data issue in the project (same call)
   await expect(page.getByRole('tab', { name: 'Assumptions' })).toHaveCount(0)
@@ -78,26 +78,78 @@ test('a project assumption marks project traces stale and is counted on the proj
   await page.getByTestId('project-stale').getByRole('button', { name: 'Recompute now' }).click()
   await expect(page.getByTestId('project-stale')).toHaveCount(0)
 
-  await page.goto('/?scope=all')
-  const card = page.getByTestId('project-card').filter({ hasText: 'FUELEU' })
-  await expect(card.getByTestId('card-assumptions')).toHaveText(/^[1-9]\d*$/)
-
   await page.goto('/audit')
   await expect(page.getByTestId('audit-table')).toContainText('project_assumption.set')
 })
 
-test('removing a member is stored as an exclusion and stays removed; adding needs a reason', async ({ page }) => {
+test('members are the project entities: removing one is stored as an exclusion; adding one needs a reason', async ({ page, request }) => {
+  await request.post('/api/__mock/state', { data: { reset: true } })
   await login(page, 'sara', '/projects/T1?project=T1&tab=members')
-  const docs = page.getByTestId('members-document')
-  await expect(docs.locator('tbody tr').first()).toBeVisible()
-  const first = docs.locator('tbody tr').first()
-  const docId = (await first.locator('td.obj').textContent())!.trim()
+  const table = page.getByTestId('members-entity')
+  await expect(table.locator('tbody tr').first()).toBeVisible()
+  // only entities: the project's documents, calculations and facts are on their own pages
+  await expect(page.locator('[data-testid="members-document"], [data-testid="members-trace"], [data-testid="members-fact"]')).toHaveCount(0)
+  const first = table.locator('tbody tr').first()
+  const name = (await first.locator('td.obj').textContent())!.trim()
   await first.getByRole('button', { name: 'Remove' }).click()
   await page.getByTestId('audit-reason').fill('Belongs to another tender')
   await page.getByTestId('audit-confirm').click()
-  await expect(docs.locator('tr', { hasText: docId })).toContainText('excluded')
-  await page.goto('/documents?project=T1')
-  await expect(page.getByTestId('doc-table')).not.toContainText(docId)
+  await expect(table.locator('tr', { hasText: name })).toContainText('excluded')
+  // add an entity with a reason: it is listed as a manual member
+  await page.getByTestId('add-member').click()
+  const pick = page.getByTestId('add-member-entity')
+  const value = await pick.locator('option:not([disabled])').first().getAttribute('value')
+  await pick.selectOption(value!)
+  await page.getByTestId('audit-reason').fill('Sister vessel in the same tender')
+  await page.getByTestId('audit-confirm').click()
+  await expect(table.locator('tr', { hasText: value! })).toContainText('manual')
+})
+
+test('a member count on a project card opens the page that lists that kind in the project', async ({ page }) => {
+  await login(page, 'anna', '/?scope=all')
+  const card = page.getByTestId('project-card').filter({ hasText: 'FUELEU' })
+  await card.locator('.members a[data-kind="fact"]').click()
+  await expect(page).toHaveURL(/\/facts\?project=FUELEU/)
+  await expect(page.getByTestId('fact-table').locator('tbody tr').first()).toBeVisible()
+})
+
+test('the members tab lists the entities the project reaches through its documents', async ({ page }) => {
+  await login(page, 'anna', '/?project=AR2025&tab=members')
+  await expect(page.getByTestId('linked-entities')).toBeVisible()
+  await expect(page.getByTestId('linked-entities').locator('.chip').first()).toBeVisible()
+})
+
+test('the facts page lists the facts with their values; a project shows its facts and the value opens its evidence', async ({ page }) => {
+  await login(page, 'anna', '/?scope=all')
+  // the item sits right below Documents
+  const items = page.locator('nav.nav a.nav-item')
+  const labels = (await items.allTextContents()).map(x => x.trim())
+  expect(labels.indexOf('Facts')).toBe(labels.indexOf('Documents') + 1)
+  await page.getByRole('link', { name: 'Facts', exact: true }).click()
+  await expect(page).toHaveURL(/\/facts/)
+  const table = page.getByTestId('fact-table')
+  await expect(table.locator('tbody tr').first()).toBeVisible()
+  const total = await table.locator('tbody tr').count()
+  await expect(page.getByTestId('fact-count')).toHaveText(`${total} of ${total} facts`)
+  // filters narrow the list; Clear filters brings it back
+  await page.locator('select[aria-label="Category"]').selectOption('vessel')
+  const vessels = await table.locator('tbody tr').count()
+  expect(vessels).toBeGreaterThan(0)
+  expect(vessels).toBeLessThan(total)
+  await expect(table.locator('tbody tr td.fact-cell .fact-key').first()).toHaveText(/^vessel\./)
+  await page.getByTestId('clear-filters').click()
+  await expect(table.locator('tbody tr')).toHaveCount(total)
+  // in a project: only its facts, and the value opens the evidence in its scope
+  await page.goto('/facts?project=T1')
+  await expect(page.getByText("only the project's facts are listed")).toBeVisible()
+  await expect(table.locator('tbody tr').first()).toBeVisible()
+  expect(await table.locator('tbody tr').count()).toBeLessThan(total)
+  // a company value opens as a resolved fact; only a project assumption opens in the project's scope
+  const first = table.locator('tbody tr').first()
+  const key = await first.getAttribute('data-fact')
+  await first.getByTestId('value').click()
+  await expect(page).toHaveURL(new RegExp(`ev=.*fact(:|%3A)${key!.replace(/\./g, '\\.')}`))
+  await expect(page.getByTestId('evidence-panel')).toContainText('Resolved fact')
 })
 
 test('claims: a phrase check finds the rejected claim and where it is used; settings show roles and modules', async ({ page }) => {
@@ -110,25 +162,6 @@ test('claims: a phrase check finds the rejected claim and where it is used; sett
   await page.goto('/settings')
   await expect(page.getByText('Approve narratives, decide claims')).toBeVisible()
   await expect(page.getByText('cat11_use_phase').first()).toBeVisible()
-})
-
-test('a fact in the project members opens its evidence in the project scope', async ({ page }) => {
-  await login(page, 'anna', '/?project=T1&tab=members')
-  const fact = page.getByTestId('member-fact').first()
-  const key = (await fact.textContent())!.trim()
-  await fact.click()
-  await expect(page).toHaveURL(new RegExp(`ev=.*fact.*T1(/|%2F)${key.replace(/\./g, '\.')}`))
-  await expect(page.getByTestId('evidence-panel')).toContainText('project members')
-})
-
-test('calculation members say where each trace was computed; the project own runs come first', async ({ page }) => {
-  await login(page, 'anna', '/?project=AR2025&tab=members')
-  const traces = page.getByTestId('members-trace')
-  await expect(traces.locator('tbody tr').first()).toBeVisible()
-  await expect(traces.locator('th.group')).toContainText('computed in this project')
-  const tags = traces.getByTestId('trace-scope')
-  expect(await tags.count()).toBe(await traces.locator('tbody tr').count())
-  await expect(tags.first()).toHaveText('· this project')
 })
 
 test('claims: a proposed claim is pending until the head of sustainability decides, with a reason', async ({ page, request }) => {
