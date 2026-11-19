@@ -102,11 +102,11 @@ const ACTION: Record<string, string> = {
                 <span v-if="details[i]?.data" data-testid="card-assumptions">{{ details[i].data!.assumptions.length }}</span>
                 <span v-else class="caption">…</span></dd></div> -->
             </dl>
-            <div class="members caption">
+            <!-- <div class="members caption">
               <span class="caption">Members</span>
               <RouterLink v-for="[k, n] in members(i)" :key="k" :to="memberTo(k, p.id)" :data-kind="k" @click.stop>{{ n }} {{ n === 1 ? k : plural(k) }}</RouterLink>
               <span v-if="details[i]?.data && !members(i).length">none yet</span>
-            </div>
+            </div> -->
           </article>
         </div>
       </QueryState>

@@ -219,7 +219,7 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
 
         <!-- summary (S7a) -->
         <div v-if="tab === 'summary'" class="summary">
-          <p v-if="def.aliases?.length" class="desc">Also known as {{ def.aliases.join(', ') }}. Project figures use the project's assumptions; company-level figures are shown next to them.</p>
+          <!-- <p v-if="def.aliases?.length" class="desc">Also known as {{ def.aliases.join(', ') }}. Project figures use the project's assumptions; company-level figures are shown next to them.</p> -->
           <div class="figures">
             <div v-for="f in figures" :key="f.key" class="card figure">
               <div class="fig-top"><span class="fig-name">{{ f.name }}</span><StatusBadge status="project" label="project scope" plain class="ps" /></div>
@@ -234,11 +234,11 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
             <div v-if="!traces.isLoading.value && !figures.length" class="card figure empty-fig">No calculations in this project's scope yet. Run one from Calculations with this project selected.</div>
           </div>
           <div class="counts">
-            <div class="card cnt"><div class="cnt-label">Members</div><div class="cnt-n">{{ memberTotal }}</div><div class="cnt-sub">{{ memberBreakdown }}</div></div>
+            <!-- <div class="card cnt"><div class="cnt-label">Members</div><div class="cnt-n">{{ memberTotal }}</div><div class="cnt-sub">{{ memberBreakdown }}</div></div> -->
             <RouterLink class="card cnt" :to="{ name: 'issues', query: { project: id } }"><div class="cnt-label">Open issues</div><div class="cnt-n">{{ p.counts.issue ?? 0 }}</div><div class="cnt-sub">within the project</div></RouterLink>
             <div class="card cnt"><div class="cnt-label">Stale traces</div><div class="cnt-n">{{ staleTraces.length }}</div><div class="cnt-sub">{{ staleTraces.length ? 'recompute to refresh' : 'all project traces current' }}</div></div>
             <div class="card cnt"><div class="cnt-label">Narratives in review</div><div class="cnt-n">{{ inReview.length }}</div><div class="cnt-sub">{{ inReview[0]?.request.slice(0, 60) ?? 'none' }}</div></div>
-            <div class="card cnt"><div class="cnt-label">Project assumptions</div><div class="cnt-n">{{ p.assumptions.length }}</div><div class="cnt-sub">{{ p.assumptions.map(k => humanize(k.split('.').pop()!)).join(', ') || 'company-level values' }}</div></div>
+            <!-- <div class="card cnt"><div class="cnt-label">Project assumptions</div><div class="cnt-n">{{ p.assumptions.length }}</div><div class="cnt-sub">{{ p.assumptions.map(k => humanize(k.split('.').pop()!)).join(', ') || 'company-level values' }}</div></div> -->
           </div>
           <div class="summary-two">
           <!-- the project's data health, first, as on the all-projects overview -->
@@ -259,11 +259,11 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
         <!-- members (S7c): the project's entities; its other objects are on their own pages with the project selected -->
         <div v-else-if="tab === 'members'" class="stack">
           <div class="toolbar members-bar">
-            <div class="segmented" role="group" aria-label="Origin">
+            <!-- <div class="segmented" role="group" aria-label="Origin">
               <button :aria-pressed="!originFilter" @click="originFilter = ''">All {{ members.data.value ? liveCount : '' }}</button>
               <button v-for="o in ORIGINS" :key="o" :aria-pressed="originFilter === o" @click="originFilter = o">
                 {{ originCount(o) ? `${o} ${originCount(o)}` : o }}</button>
-            </div>
+            </div> -->
             <span class="spacer" />
             <AuditButton label="Add entity" variant="primary" testid="add-member" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
               title="Add an entity" :description="addEntity ? `Adds ${entityName(addEntity)} to ${p.name} as a manual member.` : 'Choose an entity to add as a manual member.'" :action="addMember">
@@ -369,7 +369,7 @@ a.card:hover { border-color: var(--border-default); }
 .fig-company { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .open-trace { font-size: var(--font-size-xs); }
 /* counts: 5 cards */
-.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); }
+.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
 .cnt { padding: var(--space-3) 14px; display: flex; flex-direction: column; gap: 2px; }
 .cnt-label { font-size: var(--font-size-xs); color: var(--text-tertiary); }
 .cnt-n { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: 28px; }
