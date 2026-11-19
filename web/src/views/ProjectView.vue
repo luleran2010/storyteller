@@ -137,7 +137,7 @@ const activity = useQuery({
   queryFn: () => get<AuditRow[]>('/audit', { project: id.value }),
 })
 const ACTION_TEXT: Record<string, string> = {
-  'project.member_added': 'added member', 'project.member_removed': 'removed member', 'project.member_confirmed': 'confirmed member',
+  'project.create': 'created the project', 'project.member_added': 'added member', 'project.member_removed': 'removed member', 'project.member_confirmed': 'confirmed member',
   'project.member_rejected': 'rejected suggested member', 'project_assumption.set': 'set project assumption',
   'project_assumption.removed': 'removed project assumption', 'narrative.create': 'created narrative', 'narrative.approve': 'approved narrative',
   'calc.recompute': 'recomputed calculations', 'calc.run': 'ran a calculation',

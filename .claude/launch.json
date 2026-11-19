@@ -40,7 +40,7 @@
       "runtimeExecutable": "cmd",
       "runtimeArgs": [
         "/c",
-        "set STORYTELLER_DATA_WARTSILLI=workspaces/sandbox&& uv run storyteller serve --port 8010"
+        "set STORYTELLER_DATA_WARTSILLI=workspaces/sandbox&& set STORYTELLER_PROFILE_WARTSILLI=workspaces/sandbox/profile&& uv run storyteller serve --port 8010"
       ],
       "port": 8010
     },

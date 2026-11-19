@@ -61,12 +61,18 @@ class CalcModule(BaseModel):
                                                             "never in reported totals); empty: no what-if scenario")
 
 
+class DocTypeRef(BaseModel):
+    id: str
+    label: str
+
+
 class Profile(BaseModel):
     company: str
     reporting_year: int
     entity_types: list[str]
     calc_modules: dict[str, CalcModule]
     project_kinds: list[str]
+    doc_types: list[DocTypeRef] = Field(default=[], description="the profile's document types (id and label)")
     assumption_keys: list[str] = Field(description="facts whose attribute allows a project assumption "
                                                    "(source rule project_override)")
 
@@ -99,6 +105,17 @@ class Project(BaseModel):
     status: str
     period_from: str | None
     period_to: str | None
+
+
+class PreviewMember(BaseModel):
+    kind: str
+    id: str
+    reason: str
+
+
+class ProjectPreview(BaseModel):
+    documents: list[PreviewMember]
+    entities: list[PreviewMember]
 
 
 class ProjectDetail(Project):

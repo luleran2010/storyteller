@@ -13,8 +13,8 @@ test('the overview lists the projects for all projects and is the project page w
   await expect(page.getByTestId('headline-card')).toHaveCount(0)
   const projectsLink = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Projects' })
   await expect(projectsLink).toHaveCount(0)
-  // the project list's filters and New project (disabled: no write path) are on the overview
-  await expect(page.getByRole('button', { name: 'New project' })).toBeDisabled()
+  // the project list's filters and New project are on the overview (creating: project-create.spec.ts)
+  await expect(page.getByRole('button', { name: 'New project' })).toBeEnabled()
   await page.locator('select[aria-label="Kind"]').selectOption('tender')
   await expect(cards.first()).toBeVisible()
   for (const text of await cards.allTextContents()) expect(text.toLowerCase()).toContain('tender')

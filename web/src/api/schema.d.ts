@@ -116,7 +116,11 @@ export interface paths {
         /** Projects */
         get: operations["projects_api_projects_get"];
         put?: never;
-        post?: never;
+        /**
+         * Project Create
+         * @description A new project: appended to the profile (projects.yaml) and written to the catalog with its members.
+         */
+        post: operations["project_create_api_projects_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -155,6 +159,26 @@ export interface paths {
          * @description Manual membership with a reason (plan 3.8), audited.
          */
         post: operations["member_add_api_projects__pid__members_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Project Preview
+         * @description The members a new project's rules would give, before saving (nothing is stored).
+         */
+        post: operations["project_preview_api_projects_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1653,6 +1677,13 @@ export interface components {
             /** Doc Title */
             doc_title: string | null;
         };
+        /** DocTypeRef */
+        DocTypeRef: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /** Document */
         Document: {
             /** Id */
@@ -1855,6 +1886,18 @@ export interface components {
             relation: string;
             /** Target */
             target: string;
+        };
+        /** EntityRule */
+        EntityRule: {
+            /** Id */
+            id: string;
+            /**
+             * Link
+             * @description main: only documents whose main entity it is
+             * @default any
+             * @enum {string}
+             */
+            link: "any" | "main";
         };
         /** ErrorEvent */
         ErrorEvent: {
@@ -2830,6 +2873,15 @@ export interface components {
             /** Intent */
             intent: string;
         };
+        /** PreviewMember */
+        PreviewMember: {
+            /** Kind */
+            kind: string;
+            /** Id */
+            id: string;
+            /** Reason */
+            reason: string;
+        };
         /** Profile */
         Profile: {
             /** Company */
@@ -2844,6 +2896,12 @@ export interface components {
             };
             /** Project Kinds */
             project_kinds: string[];
+            /**
+             * Doc Types
+             * @description the profile's document types (id and label)
+             * @default []
+             */
+            doc_types: components["schemas"]["DocTypeRef"][];
             /**
              * Assumption Keys
              * @description facts whose attribute allows a project assumption (source rule project_override)
@@ -2878,6 +2936,51 @@ export interface components {
             /** Period To */
             period_to: string | null;
         };
+        /** ProjectCreate */
+        ProjectCreate: {
+            /**
+             * Id
+             * @description short id, e.g. T4; a letter, then letters, digits, '-' or '_'
+             * @default
+             */
+            id: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Kind
+             * @description one of the profile's kinds, or a new one
+             */
+            kind?: string | null;
+            /**
+             * Aliases
+             * @default []
+             */
+            aliases: string[];
+            /**
+             * Period
+             * @default {}
+             */
+            period: {
+                [key: string]: string | null;
+            };
+            /**
+             * @default {
+             *       "paths": [],
+             *       "entities": [],
+             *       "doc_types": []
+             *     }
+             */
+            rules: components["schemas"]["ProjectRulesIn"];
+            /**
+             * Assumption Sources
+             * @description document types whose assumptions become project assumptions (from the next ingest)
+             * @default []
+             */
+            assumption_sources: string[];
+        };
         /** ProjectDetail */
         ProjectDetail: {
             /** Id */
@@ -2904,6 +3007,33 @@ export interface components {
             };
             /** Assumptions */
             assumptions: string[];
+        };
+        /** ProjectPreview */
+        ProjectPreview: {
+            /** Documents */
+            documents: components["schemas"]["PreviewMember"][];
+            /** Entities */
+            entities: components["schemas"]["PreviewMember"][];
+        };
+        /** ProjectRulesIn */
+        ProjectRulesIn: {
+            /**
+             * Paths
+             * @description corpus-relative globs ('*' within a folder, '**' any depth)
+             * @default []
+             */
+            paths: string[];
+            /**
+             * Entities
+             * @default []
+             */
+            entities: components["schemas"]["EntityRule"][];
+            /**
+             * Doc Types
+             * @description shared document types pulled in (current documents only)
+             * @default []
+             */
+            doc_types: string[];
         };
         /** ReasonRequest */
         ReasonRequest: {
@@ -3531,6 +3661,39 @@ export interface operations {
             };
         };
     };
+    project_create_api_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     project_api_projects__pid__get: {
         parameters: {
             query?: never;
@@ -3618,6 +3781,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_preview_api_projects_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectPreview"];
                 };
             };
             /** @description Validation Error */

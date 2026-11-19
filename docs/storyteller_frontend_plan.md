@@ -309,6 +309,12 @@ BP 5.8.
   - "Ask about this project" opens the chat with a project focus; "New narrative" opens the request with the
     project set.
 - **Create project:** name, kind (from the profile's list, free text allowed), period, initial rules with preview.
+  Implemented as the New project dialog on the All-projects overview: id (suggested from the name), aliases, entity
+  rules (any linked document, or only documents mainly about the entity), path globs, shared document types and
+  assumption sources; the preview (`POST /api/projects/preview`) lists the documents and entities the rules give.
+  `POST /api/projects` appends the project to the profile's `projects.yaml` (comments kept, the entry says who created
+  it), writes it to the catalog with its rule members and derived memberships, and is audited (`project.create`).
+  Assumption sources take effect at the next ingest.
 - **Archive project:** archived projects are hidden from the switcher and stay readable.
 
 ### 3.9 Settings

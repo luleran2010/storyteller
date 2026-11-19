@@ -17,6 +17,7 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import QueryState from '@/components/QueryState.vue'
 import DataHealth from '@/components/DataHealth.vue'
 import ProjectView from '@/views/ProjectView.vue'
+import NewProjectDialog from '@/components/NewProjectDialog.vue'
 import { t } from '@/strings'
 
 const session = useSession()
@@ -46,6 +47,8 @@ const memberTo = (kind: string, pid: string) => (KIND_PAGE[kind]
   ? { name: KIND_PAGE[kind], query: { project: pid } }
   : { name: 'overview', query: { project: pid, tab: 'members' } })
 function open(id: string) { router.push({ name: 'overview', query: { project: id } }) }
+const creating = ref(false)
+function created(p: ProjectDetail) { creating.value = false; open(p.id) }
 
 const activity = useQuery({
   queryKey: ['audit', { project: '', recent: true }], enabled: company,
@@ -55,7 +58,7 @@ const ACTION: Record<string, string> = {
   'fact.override': 'overrode a value', 'fact.override_removed': 'removed an override', 'project_assumption.set': 'set a project assumption',
   'project_assumption.delete': 'removed a project assumption', 'issue.resolve': 'resolved an issue', 'narrative.approve': 'approved a narrative',
   'narrative.plan_edit': 'edited a content plan', 'calc.recompute': 'recomputed calculations', 'project.member_added': 'added a project member',
-  'project.member_removed': 'removed a project member', 'project.suggestion_confirmed': 'confirmed a suggested member', 'project.suggestion_rejected': 'rejected a suggested member',
+  'project.member_removed': 'removed a project member', 'project.create': 'created a project', 'project.suggestion_confirmed': 'confirmed a suggested member', 'project.suggestion_rejected': 'rejected a suggested member',
 }
 </script>
 
@@ -73,7 +76,8 @@ const ACTION: Record<string, string> = {
       <div class="row head">
         <h2>{{ t.nav.projects }}</h2><span class="count">{{ list.length }}</span>
         <span class="spacer" />
-        <button class="btn primary" disabled title="Not available yet: project definitions live in the company profile (projects.yaml) and the API has no write path for them">New project</button>
+        <button class="btn primary" :disabled="!session.can('project')" :title="session.can('project') ? undefined : t.common.notAllowed"
+          data-testid="new-project" @click="creating = true">New project</button>
       </div>
       <div class="toolbar">
         <select v-model="kind" class="select" aria-label="Kind"><option value="">All kinds</option><option v-for="k in kinds" :key="k" :value="k">{{ k.replace(/_/g, ' ') }}</option></select>
@@ -127,6 +131,7 @@ const ACTION: Record<string, string> = {
         </QueryState>
       </section>
     </div>
+    <NewProjectDialog v-if="creating" @close="creating = false" @created="created" />
   </div>
 </template>
 

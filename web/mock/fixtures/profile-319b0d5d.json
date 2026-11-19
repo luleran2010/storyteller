@@ -138,5 +138,87 @@
   "assumption.power_plant.hours",
   "assumption.power_plant.lifetime",
   "assumption.power_plant.load"
+ ],
+ "doc_types": [
+  {
+   "id": "epd",
+   "label": "EPD summary"
+  },
+  {
+   "id": "supplier_email",
+   "label": "Supplier email"
+  },
+  {
+   "id": "questionnaire",
+   "label": "Supplier carbon questionnaire"
+  },
+  {
+   "id": "vendor_spend",
+   "label": "Vendor spend"
+  },
+  {
+   "id": "fat_report",
+   "label": "Factory acceptance test report"
+  },
+  {
+   "id": "testbed_data",
+   "label": "Test-bench export"
+  },
+  {
+   "id": "methodology_note",
+   "label": "Methodology note"
+  },
+  {
+   "id": "management_update",
+   "label": "Management update"
+  },
+  {
+   "id": "claim_register",
+   "label": "Claim register"
+  },
+  {
+   "id": "meeting_notes",
+   "label": "Meeting notes"
+  },
+  {
+   "id": "tender_request",
+   "label": "Tender request"
+  },
+  {
+   "id": "tender_answer",
+   "label": "Tender answer (draft)"
+  },
+  {
+   "id": "customer_email",
+   "label": "Customer email"
+  },
+  {
+   "id": "marketing",
+   "label": "Marketing material"
+  },
+  {
+   "id": "deliveries",
+   "label": "Deliveries"
+  },
+  {
+   "id": "service_report",
+   "label": "Service report"
+  },
+  {
+   "id": "telemetry",
+   "label": "Vessel telemetry"
+  },
+  {
+   "id": "voyage_report",
+   "label": "Voyage report"
+  },
+  {
+   "id": "facility_energy",
+   "label": "Facility energy data"
+  },
+  {
+   "id": "other",
+   "label": "Other document"
+  }
  ]
 }

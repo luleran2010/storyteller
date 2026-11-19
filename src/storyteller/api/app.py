@@ -60,6 +60,7 @@ from storyteller.api.schemas import (
     Profile,
     Project,
     ProjectDetail,
+    ProjectPreview,
     RecomputeResult,
     StaleResult,
     StaleSummary,
@@ -194,6 +195,28 @@ class MemberRequest(BaseModel):
     reason: str
 
 
+class EntityRule(BaseModel):
+    id: str
+    link: Literal["any", "main"] = Field(default="any", description="main: only documents whose main entity it is")
+
+
+class ProjectRulesIn(BaseModel):
+    paths: list[str] = Field(default=[], description="corpus-relative globs ('*' within a folder, '**' any depth)")
+    entities: list[EntityRule] = []
+    doc_types: list[str] = Field(default=[], description="shared document types pulled in (current documents only)")
+
+
+class ProjectCreate(BaseModel):
+    id: str = Field(default="", description="short id, e.g. T4; a letter, then letters, digits, '-' or '_'")
+    name: str = ""
+    kind: str | None = Field(default=None, description="one of the profile's kinds, or a new one")
+    aliases: list[str] = []
+    period: dict[Literal["from", "to"], str | None] = {}
+    rules: ProjectRulesIn = ProjectRulesIn()
+    assumption_sources: list[str] = Field(default=[], description="document types whose assumptions become "
+                                                                  "project assumptions (from the next ingest)")
+
+
 class RecomputeRequest(BaseModel):
     trace_ids: list[str] | None = Field(default=None, description="stale traces to re-run; all stale traces if empty")
     project: str | None = None
@@ -317,6 +340,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                 "calc_modules": {m: {"params": c.get("params", {}), "planner": c.get("planner", True),
                                      "what_if": c.get("what_if") or {}} for m, c in p.calc_modules.items()},
                 "project_kinds": sorted({pr.kind for pr in p.projects if pr.kind}),
+                "doc_types": [{"id": t.id, "label": t.label or t.id} for t in p.doc_types],
                 # facts whose attribute allows a project assumption (source rule project_override, BP 5.4)
                 "assumption_keys": [k for k in ws.facts.find_keys() if ws.facts._rule(k)[1].get("project_override")]}
 
@@ -362,6 +386,33 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             if v:
                 q, args = q + f" AND {col}=?", [*args, v]
         return [dict(r) for r in ws.catalog.execute(q + " ORDER BY object_kind, object_id", args)]
+
+    @app.post("/api/projects/preview")
+    def project_preview(req: ProjectCreate, user: dict = Depends(me)) -> ProjectPreview:
+        """The members a new project's rules would give, before saving (nothing is stored)."""
+        from storyteller.projects.create import ProjectError, definition, preview
+
+        raw = req.model_dump(by_alias=True)
+        raw["id"], raw["name"] = raw["id"] or "NEW", raw["name"] or "new project"
+        try:
+            members = preview(ws, definition(raw, ws, new=False))
+        except ProjectError as e:
+            raise HTTPException(e.status, str(e)) from None
+        rows = [{"kind": k, "id": oid, "reason": r} for (k, oid), r in sorted(members.items())]
+        return {"documents": [r for r in rows if r["kind"] == "document"],
+                "entities": [r for r in rows if r["kind"] == "entity"]}
+
+    @app.post("/api/projects")
+    def project_create(req: ProjectCreate, user: dict = Depends(me)) -> ProjectDetail:
+        """A new project: appended to the profile (projects.yaml) and written to the catalog with its members."""
+        from storyteller.projects.create import ProjectError, create, definition
+
+        allow(user, "project")
+        try:
+            create(ws, definition(req.model_dump(by_alias=True), ws), user["id"])
+        except ProjectError as e:
+            raise HTTPException(e.status, str(e)) from None
+        return project(req.id.strip(), user)
 
     def _project_exists(pid: str) -> None:
         if not ws.catalog.execute("SELECT 1 FROM projects WHERE id=?", (pid,)).fetchone():

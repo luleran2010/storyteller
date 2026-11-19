@@ -58,6 +58,7 @@ export function createMockState() {
     requests: [] as Json[],
     nextRequest: 1,
     manualFacts: new Set<string>(),                      // "project|key" ('' for company level)
+    projectsAdded: new Map<string, Json>(),              // projects created in this mock session (detail)
     members: new Map<string, Json>(),                    // "project|kind|id" -> manual or excluded membership     // recomputed in this mock session: current even if recorded as stale
   }
 }
@@ -174,7 +175,7 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/__mock/state' && method === 'POST') {   // test hook
         const b = await body(req)
         if (typeof b.delay === 'number') state.delay = b.delay
-        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.changes.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.claimsAdded.length = 0; state.claimDecisions.clear(); state.claimSuggestions.clear(); state.nextClaimSuggestion = 1; state.fresh.clear(); state.assumptions.clear(); state.members.clear(); state.requests.length = 0; state.nextRequest = 1; state.manualFacts.clear() }
+        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.changes.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.claimsAdded.length = 0; state.claimDecisions.clear(); state.claimSuggestions.clear(); state.nextClaimSuggestion = 1; state.fresh.clear(); state.assumptions.clear(); state.members.clear(); state.requests.length = 0; state.nextRequest = 1; state.manualFacts.clear(); state.projectsAdded.clear() }
         return send(res, 200, { ok: true })
       }
       if (!user) return problem(res, 401, 'Not signed in', 'sign in first')
@@ -575,7 +576,55 @@ export function mockHandler(state = createMockState()) {
           alternatives: company ? [{ value: company.value, unit: company.unit, reason: `overridden for project ${pid}: manual entry`,
             evidence: (company.evidence as Json[])[0] }] : [], conflicts: [] })
       }
+      // create project: the rules' members from the recorded documents (paths, shared types, main entity; the
+      // backend also links documents that mention an entity), the project kept in memory
+      const rulesPreview = (b: Json) => {
+        const rules = (b.rules as Json | undefined) ?? {}
+        const docs = (fixture('/api/documents') as Json[] | undefined) ?? []
+        const glob = (g: string) => new RegExp('^' + g.split('**/').map(part => part.split('**').map(x => x.split('*')
+          .map(y => y.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*')).join('(?:.*/)?') + '$')
+        const out = new Map<string, Json>()
+        for (const d of docs) {
+          const id = String(d.id)
+          const path = ((rules.paths as string[]) ?? []).find(g => glob(g).test(id))
+          if (path) out.set(id, { kind: 'document', id, reason: `path ${path}` })
+          else if (((rules.doc_types as string[]) ?? []).includes(String(d.doc_type)) && d.status === 'current') out.set(id, { kind: 'document', id, reason: `shared doc type ${d.doc_type}` })
+          else {
+            const e = ((rules.entities as Json[]) ?? []).find(x => x.id === d.main_entity)
+            if (e) out.set(id, { kind: 'document', id, reason: `entity ${e.id} (main)` })
+          }
+        }
+        return { documents: [...out.values()].sort((x, y) => String(x.id).localeCompare(String(y.id))),
+          entities: ((rules.entities as Json[]) ?? []).map(e => ({ kind: 'entity', id: e.id, reason: 'listed entity' })) }
+      }
+      if (path === '/api/projects/preview' && method === 'POST') return send(res, 200, rulesPreview(await body(req)))
+      if (path === '/api/projects' && method === 'POST') {
+        if (!allow('project')) return
+        const b = await body(req)
+        const id = String(b.id ?? '').trim()
+        const name = String(b.name ?? '').trim()
+        const known = [...((fixture('/api/projects') as Json[] | undefined) ?? []), ...state.projectsAdded.values()]
+        if (!/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(id)) return problem(res, 422, 'Error', 'the id starts with a letter and has at most 32 letters, digits, \'-\' or \'_\'')
+        if (!name) return problem(res, 422, 'Error', 'a project needs a name')
+        if (known.some(x => String(x.id).toLowerCase() === id.toLowerCase())) return problem(res, 409, 'Conflict', `there is already a project ${id}`)
+        const pv = rulesPreview(b)
+        const period = (b.period as Json | undefined) ?? {}
+        const detail: Json = { id, name, kind: b.kind || null, status: 'active', period_from: period.from || null, period_to: period.to || null,
+          updated_at: now(), counts: { ...(pv.documents.length ? { document: pv.documents.length } : {}), ...(pv.entities.length ? { entity: pv.entities.length } : {}) },
+          assumptions: [], definition: { id, name, kind: b.kind || null, aliases: b.aliases ?? [], status: 'active', rules: b.rules ?? {}, assumption_sources: b.assumption_sources ?? [] } }
+        state.projectsAdded.set(id, detail)
+        for (const m of [...pv.documents, ...pv.entities]) {
+          state.members.set(`${id}|${m.kind}|${m.id}`, { project_id: id, object_kind: m.kind, object_id: m.id, origin: 'rule', reason: m.reason, added_by: 'profile', added_at: now() })
+        }
+        audit('project.create', 'project', id, id, { name, project_kind: b.kind ?? null, members: pv.documents.length + pv.entities.length })
+        return send(res, 200, detail)
+      }
+      if (path === '/api/projects' && method === 'GET') {
+        const added = [...state.projectsAdded.values()].map(({ id, name, kind, status, period_from, period_to }) => ({ id, name, kind, status, period_from, period_to }))
+        return send(res, 200, [...(((fixture(pq) as Json[] | undefined) ?? [])), ...added])
+      }
       const projM = /^\/api\/projects\/([^/]+)$/.exec(path)
+      if (projM && method === 'GET' && state.projectsAdded.has(projM[1])) return send(res, 200, state.projectsAdded.get(projM[1]))
       if (projM && method === 'GET') {
         const data = fixture(pq) as Json | undefined
         if (!data) return problem(res, 404, 'Not found', projM[1])
@@ -807,6 +856,10 @@ export function mockHandler(state = createMockState()) {
       // -- everything else: recorded fixtures --------------------------------------------------------------------
       if (method === 'GET') {
         const data = fixture(pq)
+        // a project created in this mock session has no recordings: its lists are empty
+        if (data === undefined && state.projectsAdded.has(url.searchParams.get('project') ?? '')) {
+          return path === '/api/overview' ? send(res, 200, { cards: [], open_issues: {}, stale_traces: 0 }) : send(res, 200, [])
+        }
         if (data === undefined) return problem(res, 404, 'Not found', `no fixture for ${pq}`)
         if (data && typeof data === 'object' && '__html' in (data as Json)) return send(res, 200, (data as Json).__html, 'text/html')
         if (path === '/api/overview') return send(res, 200, { ...(data as Json), stale_traces: Number((data as Json).stale_traces) + state.stale.size })
