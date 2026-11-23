@@ -675,5 +675,86 @@
    "unit": "years",
    "quote": "The baseline assumptions used for these projections are 4000 running hours per year, an 80% average load, and a total plant lifetime of 30 years."
   }
+ ],
+ "441ce66c4fb6274ad93be50a8e6af93544aff34ae7e5c5c06e2f386d7c1f6686": [
+  {
+   "attribute": "hours",
+   "entity": "cruise",
+   "value": 5500.0,
+   "unit": "running hours per year",
+   "quote": "including the 5500 running hours per year and the 60% average load"
+  },
+  {
+   "attribute": "hours",
+   "entity": "cruise",
+   "value": 6000.0,
+   "unit": "running hours per year",
+   "quote": "These calculations are based on the following assumptions: 6000 running hours per year, an average load of 60%, and a total vessel lifetime of 25 years."
+  },
+  {
+   "attribute": "load",
+   "entity": "cruise",
+   "value": 60.0,
+   "unit": "%",
+   "quote": "including the 5500 running hours per year and the 60% average load"
+  },
+  {
+   "attribute": "load",
+   "entity": "cruise",
+   "value": 60.0,
+   "unit": "%",
+   "quote": "These calculations are based on the following assumptions: 6000 running hours per year, an average load of 60%, and a total vessel lifetime of 25 years."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "cruise",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "These calculations are based on the following assumptions: 6000 running hours per year, an average load of 60%, and a total vessel lifetime of 25 years."
+  }
+ ],
+ "4f358e0c67fbc4028c517ae7ae8a8f1f290a66253b817b270d3fdbf13088ce2d": [
+  {
+   "attribute": "hours",
+   "entity": "power_plant",
+   "value": 4000.0,
+   "unit": "running hours per year",
+   "quote": "Since your peaking plant will operate significantly less than the 4000 running hours per year and 80% average load assumed in our methodology v3, the total lifetime emissions of 791,335 tCO2e per engine will be lower than the current estimate."
+  },
+  {
+   "attribute": "load",
+   "entity": "power_plant",
+   "value": 80.0,
+   "unit": "% average load",
+   "quote": "Since your peaking plant will operate significantly less than the 4000 running hours per year and 80% average load assumed in our methodology v3, the total lifetime emissions of 791,335 tCO2e per engine will be lower than the current estimate."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "power_plant",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "I have reviewed the calculations provided. Based on your methodology v3, the projected lifetime emissions of 791,335 tCO2e per engine are based on an assumption of 4000 running hours per year at an 80% average load over a 25 years lifetime."
+  },
+  {
+   "attribute": "hours",
+   "entity": "power_plant",
+   "value": 4000.0,
+   "unit": "running hours per year",
+   "quote": "The baseline assumptions used for these projections are 4000 running hours per year, an 80% average load, and a total plant lifetime of 25 years."
+  },
+  {
+   "attribute": "load",
+   "entity": "power_plant",
+   "value": 80.0,
+   "unit": "% average load",
+   "quote": "The baseline assumptions used for these projections are 4000 running hours per year, an 80% average load, and a total plant lifetime of 25 years."
+  },
+  {
+   "attribute": "lifetime",
+   "entity": "power_plant",
+   "value": 25.0,
+   "unit": "years",
+   "quote": "The baseline assumptions used for these projections are 4000 running hours per year, an 80% average load, and a total plant lifetime of 25 years."
+  }
  ]
 }

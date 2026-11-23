@@ -2,7 +2,7 @@
 # Relative paths are resolved against the repository root.
 workspaces:
   wartsilli:
-    corpus_path: ../wartsilli-corpus/corpus   # override with STORYTELLER_CORPUS_WARTSILLI
+    corpus_path: ../wartsilli-corpus/corpus_demo   # override with STORYTELLER_CORPUS_WARTSILLI
     profile: profiles/wartsilli               # override with STORYTELLER_PROFILE_WARTSILLI
     data_dir: workspaces/wartsilli            # SQLite stores, embedding cache, traces; override with STORYTELLER_DATA_WARTSILLI
 default_workspace: wartsilli

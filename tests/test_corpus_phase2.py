@@ -20,14 +20,17 @@ pytestmark = [pytest.mark.corpus,
 # Hand-checked T1 members (until truth/projects.json exists, plan 9.3)
 T1_DOCUMENTS = {
     "fleet/service_reports/V11_service_report_2025.md",
+    "fleet/telemetry/V11_Saimaa_Runner_2025.csv",
+    "meetings/2025-08-21_assumptions_workshop.txt",
     "meetings/2025-11-13_tender_kickoff_NordShip.txt",
     "rnd/FAT_report_W-32DF.md",
     "rnd/testbed_W-32DF_FAT.csv",
+    "sales/deliveries_2025.xlsx",
     "sales/email_customer_W-32DF_offer.eml",
     "sales/tender_answer_NordShip_DRAFT.md",
     "sales/tender_request_NordShip.md",
+    "sustainability/claim_register.xlsx",
     "sustainability/methodology_note_cat11_v3.md",
-    "sustainability/methodology_note_scope12_operations.md",
 }
 
 

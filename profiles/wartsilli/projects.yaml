@@ -5,6 +5,10 @@
 #                   A plain id links documents whose main entity it is or that mention it; {id, link: main}
 #                   restricts to documents whose main entity it is.
 # rules.doc_types:  shared material pulled into the project (current documents only)
+#
+# The workspace reads the demo corpus (wartsilli-corpus/corpus_demo, built by generators/make_demo_corpus.py):
+# every document there belongs to at least one project below, and a shared document (methodology note,
+# claim register, deliveries) only to the projects that use it.
 - id: T1
   name: "Tender T1: NordShip feeder newbuilding"
   kind: tender
@@ -12,9 +16,16 @@
   period: {from: 2025-11-10, to: 2026-01-31}
   status: active
   rules:
-    paths: ["sales/*NordShip*", "meetings/*NordShip*"]
-    entities: [K1, {id: W-32DF, link: main}]
-    doc_types: [methodology_note]
+    paths:
+      - "sales/*NordShip*"
+      - "meetings/*NordShip*"
+      - "meetings/2025-08-21_assumptions_workshop.txt"
+      - "sales/email_customer_W-32DF_offer.eml"
+      - "fleet/*/V11_*"
+      - "sustainability/methodology_note_cat11_v3.md"
+      - "sustainability/claim_register.xlsx"
+      - "sales/deliveries_2025.xlsx"
+    entities: [{id: K1, link: main}, {id: W-32DF, link: main}]
 
 - id: T2
   name: "Tender T2: Aurora cruise ship"
@@ -23,9 +34,14 @@
   period: {from: 2025-11-01, to: 2026-02-27}
   status: active
   rules:
-    paths: ["sales/*Aurora*", "meetings/*Aurora*"]
-    entities: [K3, {id: W-34DF, link: main}]
-    doc_types: [methodology_note]
+    paths:
+      - "sales/*Aurora*"
+      - "meetings/*Aurora*"
+      - "sustainability/methodology_note_cat11_v3.md"
+      - "sustainability/archive/methodology_note_cat11_v2.md"
+      - "sustainability/claim_register.xlsx"
+      - "sales/deliveries_2025.xlsx"
+    entities: [{id: K3, link: main}, {id: W-34DF, link: main}]
 
 - id: T3
   name: "Tender T3: Kvarken ro-pax"
@@ -34,9 +50,30 @@
   period: {from: 2025-12-01, to: 2026-03-13}
   status: active
   rules:
-    paths: ["sales/*Kvarken*", "meetings/*Kvarken*"]
-    entities: [K4, {id: W-31, link: main}]
-    doc_types: [methodology_note]
+    paths:
+      - "sales/*Kvarken*"
+      - "meetings/*Kvarken*"
+      - "sales/email_customer_K4_W-26.eml"
+      - "sales/email_customer_K6_W-32DF.eml"
+      - "fleet/telemetry/V03_*"
+      - "sustainability/methodology_note_cat11_v3.md"
+      - "sustainability/claim_register.xlsx"
+      - "sales/deliveries_2025.xlsx"
+    entities: [{id: K4, link: main}, {id: W-31, link: main}]
+
+# created in the app by anna on 2026-11-20
+- id: T4
+  name: 'Tender T4: BalticGrid power plant'
+  kind: tender
+  period: {from: 2025-07-01, to: 2026-12-31}
+  status: active
+  rules:
+    paths:
+      - "sales/email_customer_W-46F_power_plant.eml"
+      - "sustainability/methodology_note_cat11_v3.md"
+      - "sustainability/claim_register.xlsx"
+      - "sales/deliveries_2025.xlsx"
+    entities: [{id: K2, link: main}, {id: W-46F, link: main}]
 
 - id: AR2025
   name: "Annual report 2025"
@@ -45,7 +82,16 @@
   period: {from: 2025-01-01, to: 2025-12-31}
   status: active
   rules:
-    paths: ["sustainability/**", "facilities/**"]
+    paths:
+      - "sustainability/*_sustainability_*"
+      - "sustainability/methodology_note_scope12_operations.md"
+      - "sustainability/methodology_note_cat11_v3.md"
+      - "sustainability/claim_register.xlsx"
+      - "sales/deliveries_2025.xlsx"
+      - "facilities/**"
+      - "procurement/**"
+      - "meetings/2025-10-15_supplier_data_review.txt"
+      - "meetings/2025-10-20_claims_review.txt"
 
 - id: FUELEU
   name: "Customer FuelEU story"
@@ -53,6 +99,5 @@
   aliases: ["FuelEU story", "customer FuelEU"]
   status: active
   rules:
-    paths: ["fleet/voyage_reports/**"]
-    entities: [{id: V01, link: main}, {id: V02, link: main}, {id: V04, link: main},
-               {id: V09, link: main}, {id: V10, link: main}, {id: V13, link: main}]
+    paths: ["fleet/**", "meetings/2025-11-26_fleet_data_review.txt", "sustainability/claim_register.xlsx"]
+    entities: [{id: V01, link: main}, {id: V04, link: main}]
