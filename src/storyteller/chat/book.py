@@ -28,8 +28,13 @@ def resolver_for(ws: Workspace) -> WorkspaceResolver:
                                  (path.replace("\\", "/"),)).fetchone()
         return row[0] if row else None
 
+    def approved_claims() -> list[str]:
+        from storyteller.writer.claims import ClaimGuard
+
+        return ClaimGuard(ws.entity_index).approved_texts()
+
     return WorkspaceResolver(ws.traces, ws.facts, label=lambda key: fact_label(key, ws.profile.root, name),
-                             documents=document)
+                             documents=document, claims=approved_claims)
 
 
 def build_book(ws: Workspace, entities: list[str], runs: list[CalcRun],

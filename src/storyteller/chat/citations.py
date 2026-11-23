@@ -29,6 +29,7 @@ _LEGAL_BEFORE = re.compile(
 )
 _YEAR = range(1990, 2101)
 FACT_LEFTOVER = re.compile(r"\{\{?\s*(F\d+)\s*\}?\}")
+BRACES = re.compile(r"\{\{[^{}\n]*\}\}")     # anything written as a reference, valid or not
 Status = Literal["ok", "mismatch", "ref", "unknown", "invalid", "document"]
 _DOC_CITE = re.compile(r"\[(?P<path>[^\[\]\n#;]+?\.[A-Za-z0-9]{2,5})(?:#[^\[\]\n]*)?\]")
 
@@ -146,11 +147,21 @@ def check_citations(text: str, resolver: Resolver) -> CitationReport:
     for m in FACT_LEFTOVER.finditer(masked):
         citations.append(Citation(marker=m.group(0), start=m.start(), end=m.end(), status="unknown",
                                   message=f"{m.group(1)} is not a known fact reference"))
+    # a made-up reference ({{ref_change}}, {{C04}}) would reach the reader as raw braces: it is a problem to repair
+    taken = {c.start for c in citations}
+    for m in BRACES.finditer(masked):
+        if m.start() not in taken:
+            citations.append(Citation(marker=m.group(0), start=m.start(), end=m.end(), status="invalid",
+                                      message="is not a reference from a tool result; write the value's own ref "
+                                              "(for example {{F3}}) or say it in words"))
     citations.sort(key=lambda c: c.start)
     no_markers = MARKER.sub(lambda m: " " * len(m.group(0)), masked)
     no_markers = re.sub(r"\[[^\[\]\n]*\]", lambda m: " " * len(m.group(0)), no_markers)   # [path] citations
     uncited = [UncitedNumber(text=n.text, start=n.start, end=n.end) for n in numbers(no_markers)
                if n.start not in used and not n.is_year and not n.legal and not (n.small_int and not n.pct)]
+    claim_texts = getattr(resolver, "claim_texts", None)
+    if claim_texts is not None and uncited:
+        uncited = _claim_quotes(masked, uncited, claim_texts())
     doc_text = getattr(resolver, "document_text", None)
     if doc_text is not None and uncited:
         uncited = _document_quotes(masked, uncited, citations, doc_text)
@@ -160,6 +171,19 @@ def check_citations(text: str, resolver: Resolver) -> CitationReport:
 
 def _digits(text: str) -> str:
     return re.sub(r"[,   ]", "", text)
+
+
+def _claim_quotes(text: str, uncited: list[UncitedNumber], claims: list[str]) -> list[UncitedNumber]:
+    """Numbers inside an approved claim, written in its approved wording (case and spacing aside), need no
+    reference: the claim register is their source, and the claim guard checks the claim itself."""
+    spans = []
+    for claim in claims:
+        words = claim.strip().rstrip(".").split()
+        if not words:
+            continue
+        pattern = r"\s+".join(re.escape(w) for w in words)
+        spans += [(m.start(), m.end()) for m in re.finditer(pattern, text, re.IGNORECASE)]
+    return [u for u in uncited if not any(a <= u.start and u.end <= b for a, b in spans)]
 
 
 def _document_quotes(text: str, uncited: list[UncitedNumber], citations: list[Citation],

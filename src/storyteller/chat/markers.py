@@ -65,10 +65,11 @@ _CHANGE_WORDS = re.compile(r"change|delta|difference|share|reduction|saving|incr
 class WorkspaceResolver:
     """Resolves markers against a workspace's stored traces and fact store."""
 
-    def __init__(self, traces, facts, label=None, documents=None):
+    def __init__(self, traces, facts, label=None, documents=None, claims=None):
         self.traces, self.facts = traces, facts
         self.label = label or (lambda key: key)      # fact key -> readable label
         self.documents = documents                   # path -> text of a current document (None if outdated/unknown)
+        self.claims = claims                         # () -> approved claim texts (their numbers need no reference)
         self._cache: dict[str, object] = {}
 
     def _trace(self, trace_id: str):
@@ -80,6 +81,9 @@ class WorkspaceResolver:
 
     def document_text(self, path: str) -> str | None:
         return self.documents(path) if self.documents else None
+
+    def claim_texts(self) -> list[str]:
+        return self.claims() if self.claims else []
 
     def resolve(self, marker: str) -> Resolved:
         m = parse(marker)
