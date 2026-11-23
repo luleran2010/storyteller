@@ -9,6 +9,7 @@ import {
   Lightbulb, Ban, Flag, PenLine, XCircle, Loader, FlaskConical, RotateCcw,
 } from 'lucide-vue-next'
 import { t } from '@/strings'
+import { GLOSSARY, STATUS_TERM } from '@/lib/guide'
 
 const props = defineProps<{ status: string; label?: string; title?: string; plain?: boolean }>()
 
@@ -49,13 +50,15 @@ const MAP: Record<string, { tone: string; icon: unknown }> = {
 
 const spec = computed(() => MAP[props.status] ?? { tone: 'neutral', icon: CircleHelp })
 const text = computed(() => props.label ?? t.status[props.status] ?? props.status.replace(/_/g, ' '))
+// a given title wins; otherwise the glossary definition of the status, so a hover explains stale, what-if, superseded…
+const hint = computed(() => props.title ?? (STATUS_TERM[props.status] ? GLOSSARY[STATUS_TERM[props.status]] : undefined))
 </script>
 
 <template>
-  <span v-if="plain" class="status-text" :title="title" :data-status="status">
+  <span v-if="plain" class="status-text" :title="hint" :data-status="status">
     <component :is="spec.icon" aria-hidden="true" />{{ text }}
   </span>
-  <span v-else class="badge" :class="`tone-${spec.tone}`" :title="title" :data-status="status">
+  <span v-else class="badge" :class="`tone-${spec.tone}`" :title="hint" :data-status="status">
     <component :is="spec.icon" aria-hidden="true" />{{ text }}
   </span>
 </template>

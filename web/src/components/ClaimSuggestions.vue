@@ -64,7 +64,7 @@ async function decide(s: ClaimSuggestion, decision: 'propose' | 'link' | 'reject
   <section class="panel panel-pad" data-testid="claim-suggestions">
     <div class="head">
       <div class="section-label">Suggested claims<template v-if="open.length"> ({{ open.length }})</template></div>
-      <button class="btn sm" :disabled="finding || !session.can('narrative')" :title="session.can('narrative') ? undefined : t.common.notAllowed"
+      <button class="btn sm" :disabled="finding || !session.can('narrative')" :title="session.can('narrative') ? undefined : session.whyNot('narrative')"
         data-testid="find-claims" @click="find"><Megaphone class="ico" aria-hidden="true" />{{ finding ? 'Reading…' : 'Find claims' }}</button>
     </div>
     <p class="caption intro">The model names sentences where this document makes an environmental or performance claim and matches them to the claim register. Nothing enters the register until you decide.</p>
@@ -87,13 +87,13 @@ async function decide(s: ClaimSuggestion, decision: 'propose' | 'link' | 'reject
         <div class="actions">
           <AuditButton v-if="s.existing" label="Confirm use" size="sm" variant="primary" testid="link-claim" confirm-label="Confirm use"
             :title="`Does this sentence use ${s.existing}?`" :description="`The document is listed as using ${s.existing} on the Claims page.${s.claim_status !== 'approved' ? ` ${s.existing} is ${s.claim_status}: a data issue stays open until the claim is approved or the sentence is changed.` : ''}`"
-            :disabled="!session.can('narrative')" :disabled-reason="t.common.notAllowed" :action="r => decide(s, 'link', r)" />
+            :disabled="!session.can('narrative')" :disabled-reason="session.whyNot('narrative')" :action="r => decide(s, 'link', r)" />
           <AuditButton label="Propose claim" size="sm" :variant="s.existing ? 'default' : 'primary'" testid="propose-found-claim" confirm-label="Propose"
             :title="`Propose “${s.claim}”?`" description="It enters the claim register as pending, with this document and sentence as its source. The head of sustainability approves or rejects it."
-            :disabled="!session.can('narrative')" :disabled-reason="t.common.notAllowed" :action="r => decide(s, 'propose', r)" />
+            :disabled="!session.can('narrative')" :disabled-reason="session.whyNot('narrative')" :action="r => decide(s, 'propose', r)" />
           <AuditButton label="Reject" size="sm" variant="ghost" testid="reject-found-claim" reason-optional confirm-label="Reject"
             title="Not a claim?" description="It will not be suggested again for this document."
-            :disabled="!session.can('narrative')" :disabled-reason="t.common.notAllowed" :action="r => decide(s, 'reject', r)" />
+            :disabled="!session.can('narrative')" :disabled-reason="session.whyNot('narrative')" :action="r => decide(s, 'reject', r)" />
         </div>
       </li>
     </ul>

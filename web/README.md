@@ -26,13 +26,22 @@ The screens follow the Penpot file "Storyteller prototype" (boards S1a–S8b on 
 `node scripts/capture-screens.mjs <dir>` (with `npm run dev:mock` running) captures every designed state at 1440 × 900
 as a screenshot and a structural outline, for checking a screen against its board.
 
+## Navigation and guidance
+
+- The sidebar groups the pages by workflow stage (Sources · Calculate · Publish · Ask) with counters of waiting work in
+  the current project scope; `[` or the button at its foot collapses it (automatic below 1100 px).
+- Search doubles as a quick switcher: Ctrl+K or `/`. `?` opens the help drawer; `g` then a letter goes to a page.
+- List filters live in the URL (`useUrlFilters`); coming back from a detail page restores the list's filters and scroll.
+- Each page shows a one-time tip (dismissable; "Show page tips again" in the help drawer); the Overview has a
+  role-aware Getting started checklist. The text for all of it is in `src/lib/guide.ts`.
+
 ## Known gaps (need backend work)
 
 The screens follow `docs/storyteller_frontend_plan.md` phases F0-F5 and the Penpot design. These parts are built but
 shown disabled, read-only or derived from other endpoints, because the API has no endpoint for them yet:
 
-- top bar: global search (matches the cached document, calculation and entity lists in the browser instead) and help
-  content (the help button shows the reading rules)
+- top bar: global search (matches pages, actions, recent items and the cached document, calculation and entity lists in
+  the browser instead) and help content (page guides, workflow, glossary and shortcuts live in `src/lib/guide.ts`)
 - profile editing (source rules, plausibility, lexicon, project definitions and rules with preview, create/archive
   project), claim owners and attached evidence, document upload with job progress,
   users management

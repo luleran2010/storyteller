@@ -11,6 +11,7 @@ import { get } from '@/api/client'
 import type { Document, Member } from '@/api/types'
 import { useScope } from '@/composables/useScope'
 import { useCrumbs } from '@/composables/useCrumbs'
+import { useUrlFilters } from '@/composables/useUrlFilters'
 import { basename, formatDate, humanize } from '@/lib/format'
 import StatusBadge from '@/components/StatusBadge.vue'
 import EntityChip from '@/components/EntityChip.vue'
@@ -25,11 +26,12 @@ useCrumbs([{ label: t.nav.documents }, { label: 'Catalog' }])
 const route = useRoute()
 const router = useRouter()
 const { projectId, project, projects, setProject } = useScope()
-const type = ref('')
-const status = ref('')
-const entity = ref(typeof route.query.entity === 'string' ? route.query.entity : '')
-const search = ref('')
-const shared = ref(false)
+const filters = useUrlFilters()
+const type = filters.text('type')
+const status = filters.text('status')
+const entity = filters.text('entity')
+const search = filters.text('q')
+const shared = filters.flag('shared')
 const sort = ref<{ col: string; dir: 1 | -1 } | null>(null)
 
 const all = useQuery({ queryKey: ['documents', {}], queryFn: () => get<Document[]>('/documents') })
@@ -119,7 +121,11 @@ function pickProject(e: Event) { const v = (e.target as HTMLSelectElement).value
       <label v-if="projectId" class="fb-toggle"><input v-model="shared" type="checkbox" data-testid="show-shared">Show shared documents</label>
     </div>
 
-    <QueryState :loading="docs.isLoading.value" :error="docs.error.value" :empty="!rows.length" @retry="docs.refetch()">
+    <QueryState :loading="docs.isLoading.value" :error="docs.error.value" :empty="!rows.length" @retry="docs.refetch()"
+      :empty-text="type || status || entity || search.trim() ? 'No document matches these filters.' : projectId ? 'No documents belong to this project yet.' : 'The corpus has no documents yet.'"
+      :empty-hint="type || status || entity || search.trim() ? 'Clear a filter or change the search.'
+        : projectId ? 'Turn on “Show shared documents”, or add a document to the project from the document’s page.'
+        : 'An administrator builds the catalog on the server with “storyteller ingest”.'">
       <div class="table-wrap">
         <table class="data" data-testid="doc-table">
           <colgroup><col class="c-title"><col class="c-type"><col class="c-date"><col class="c-ver"><col class="c-status"><col class="c-ent"><col class="c-proj"><col class="c-act"></colgroup>

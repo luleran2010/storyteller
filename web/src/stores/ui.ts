@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { safeStorage } from '@/lib/storage'
 
+export type HelpTab = 'page' | 'workflow' | 'reading' | 'glossary'
 export interface Toast { id: number; kind: 'error' | 'info' | 'success'; title: string; detail?: string }
 
 export const useUi = defineStore('ui', () => {
@@ -26,5 +27,12 @@ export const useUi = defineStore('ui', () => {
     toast('error', err.title && err.title !== 'Error' ? err.title : title, detail)
   }
 
-  return { theme, toasts, toast, dismiss, fail }
+  // help drawer (top bar "?", or the ? key) and the collapsed sidebar (remembered per browser)
+  const helpOpen = ref(false)
+  const helpTab = ref<HelpTab>('page')
+  function openHelp(tab: HelpTab = 'page') { helpTab.value = tab; helpOpen.value = true }
+  const sidebarCollapsed = ref(safeStorage.get('st:sidebar') === 'collapsed')
+  watch(sidebarCollapsed, v => safeStorage.set('st:sidebar', v ? 'collapsed' : null))
+
+  return { theme, toasts, toast, dismiss, fail, helpOpen, helpTab, openHelp, sidebarCollapsed }
 })

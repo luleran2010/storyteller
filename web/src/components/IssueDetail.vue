@@ -89,7 +89,7 @@ async function recompute() {
   } catch (e) { ui.fail(e) } finally { recomputing.value = false }
 }
 const canAct = computed(() => session.can('override') && issue.value?.status === 'open')
-const noPerm = computed(() => (issue.value?.status !== 'open' ? 'This issue is resolved' : t.common.notAllowed))
+const noPerm = computed(() => (issue.value?.status !== 'open' ? 'This issue is resolved' : session.whyNot('override')))
 
 // -- presentation (S8a detail) ---------------------------------------------------------------------------------------
 const TYPE: Record<string, { label: string; icon: unknown; tone: string }> = {

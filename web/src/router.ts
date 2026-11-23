@@ -31,6 +31,17 @@ export const router = createRouter({ history: createWebHistory(), routes })
 let firstNavigation = true
 let explicitAll = false   // the previous navigation chose "All projects": do not carry the old scope over
 
+// List memory: the last query (filters, tab, selection) of each list page per project scope. Going from a detail page
+// back to its list (breadcrumb, sidebar) without filters of its own returns to that query, so the list looks as it
+// was left; the list keeps its filters in the URL (useUrlFilters) and AppShell restores the scroll position.
+const LIST_OF: Record<string, string> = { document: 'documents', calc: 'calcs', narrative: 'narratives' }
+const LISTS = new Set(Object.values(LIST_OF))
+const listMemory = new Map<string, LocationQuery>()
+const memoryKey = (name: string, project: unknown) => `${name}|${typeof project === 'string' ? project : ''}`
+router.afterEach((to, _from, failure) => {
+  if (!failure && LISTS.has(String(to.name)) && !to.query.new) listMemory.set(memoryKey(String(to.name), to.query.project), to.query)
+})
+
 router.beforeEach(async (to, from) => {
   const session = useSession()
   if (!session.checked) await session.load()
@@ -38,6 +49,10 @@ router.beforeEach(async (to, from) => {
     return { name: 'login', query: to.fullPath !== '/' ? { next: to.fullPath } : {} }
   }
   if (to.name === 'login' && session.user) return { path: '/' }
+  if (LIST_OF[String(from.name)] === to.name && Object.keys(to.query).every(k => k === 'project')) {
+    const saved = listMemory.get(memoryKey(String(to.name), to.query.project ?? from.query.project))
+    if (saved && Object.keys(saved).some(k => k !== 'project')) return { name: to.name, query: saved, hash: to.hash }
+  }
   if (to.meta.public || 'project' in to.query) { firstNavigation = false; return true }
 
   // Project scope (plan 4.3): ?project= in the URL always wins; links inside the app keep the scope;

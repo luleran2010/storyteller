@@ -14,6 +14,7 @@ import { Search, CheckCircle2, XCircle, Clock, CircleHelp } from 'lucide-vue-nex
 import { get, post } from '@/api/client'
 import type { Claim, Issue } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
+import { useUrlFilters } from '@/composables/useUrlFilters'
 import { useScope } from '@/composables/useScope'
 import { useSession } from '@/stores/session'
 import { docPath } from '@/router'
@@ -22,6 +23,7 @@ import QueryState from '@/components/QueryState.vue'
 import Banner from '@/components/Banner.vue'
 import ReasonField from '@/components/ReasonField.vue'
 import StDialog from '@/components/StDialog.vue'
+import Term from '@/components/Term.vue'
 import { useUi } from '@/stores/ui'
 import { t } from '@/strings'
 
@@ -31,8 +33,9 @@ const router = useRouter()
 const session = useSession()
 const ui = useUi()
 const qc = useQueryClient()
-const search = ref('')
-const status = ref(['approved', 'pending', 'rejected'].includes(String(route.query.status)) ? String(route.query.status) : '')
+const filters = useUrlFilters()
+const search = filters.text('q')
+const status = filters.text('status', '', ['', 'approved', 'pending', 'rejected'])
 const usedFilter = ref('')
 const showUse = ref(true)
 const { projectId, project } = useScope()
@@ -128,10 +131,10 @@ async function propose() {
   <div class="page">
     <div class="title-row">
       <h1>{{ t.nav.claims }}</h1>
-      <span class="count">claim register  ·  only approved claims can appear in narratives and chat answers</span>
+      <span class="count"><Term name="claim">claim</Term> register  ·  only <Term name="approved">approved</Term> claims can appear in narratives and chat answers</span>
       <div class="actions">
         <RouterLink class="btn ghost" :to="{ name: 'audit' }">Audit log</RouterLink>
-        <button class="btn" :disabled="!session.can('narrative')" :title="session.can('narrative') ? undefined : t.common.notAllowed" data-testid="propose-claim" @click="openProposal()">Propose claim</button>
+        <button class="btn" :disabled="!session.can('narrative')" :title="session.can('narrative') ? undefined : session.whyNot('narrative')" data-testid="propose-claim" @click="openProposal()">Propose claim</button>
       </div>
     </div>
     <Banner v-if="projectId" type="project-scope" data-testid="claims-scope">

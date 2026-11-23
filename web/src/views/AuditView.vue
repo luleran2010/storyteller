@@ -8,6 +8,7 @@ import { get, qs } from '@/api/client'
 import type { User } from '@/api/types'
 import { useScope } from '@/composables/useScope'
 import { useCrumbs } from '@/composables/useCrumbs'
+import { useUrlFilters } from '@/composables/useUrlFilters'
 import { formatDate } from '@/lib/format'
 import ProjectChip from '@/components/ProjectChip.vue'
 import QueryState from '@/components/QueryState.vue'
@@ -16,10 +17,11 @@ interface Entry { id: number; at: string; actor: string; action: string; object_
 
 useCrumbs([{ label: 'Audit log' }])
 const { projectId } = useScope()
-const actor = ref('')
-const type = ref('')
-const from = ref('')
-const to = ref('')
+const filters = useUrlFilters()
+const actor = filters.text('actor')
+const type = filters.text('type')
+const from = filters.text('from')
+const to = filters.text('to')
 const users = useQuery({ queryKey: ['demo-users'], queryFn: () => get<User[]>('/auth/users'), staleTime: Infinity })
 const query = computed(() => ({ actor: actor.value, type: type.value, project: projectId.value ?? '', from: from.value, to: to.value ? `${to.value}T23:59:59` : '' }))
 const q = useQuery({ queryKey: computed(() => ['audit', query.value]), queryFn: () => get<Entry[]>('/audit', query.value) })

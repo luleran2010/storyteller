@@ -11,6 +11,7 @@ import type { Narrative, NarrativeRow, NarrativeTemplate } from '@/api/types'
 import { useNarrativeTemplates, LENGTHS, type Length } from '@/composables/useNarrativeTemplates'
 import { useScope } from '@/composables/useScope'
 import { useCrumbs } from '@/composables/useCrumbs'
+import { useUrlFilters } from '@/composables/useUrlFilters'
 import { useSession } from '@/stores/session'
 import { formatDate } from '@/lib/format'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -41,10 +42,11 @@ const AUDIENCES: Record<string, string> = { customer: 'customer', report: 'repor
 function status(n: NarrativeRow) { return n.outdated ? 'outdated' : n.status === 'created' ? 'draft' : n.status }
 
 // -- list filters (S5a) -------------------------------------------------------------------------------------------
-const search = ref('')
-const fStatus = ref('')
-const fAudience = ref('')
-const fFlags = ref('')
+const filters = useUrlFilters()
+const search = filters.text('q')
+const fStatus = filters.text('status')
+const fAudience = filters.text('audience')
+const fFlags = filters.text('flags')
 const rows = computed(() => (q.data.value ?? []).filter(n => {
   const s = search.value.trim().toLowerCase()
   if (s && !n.request.toLowerCase().includes(s)) return false
@@ -277,7 +279,7 @@ const NEXT = [
       <h1>{{ t.nav.narratives }}</h1>
       <span class="count">{{ countLine }}</span>
       <div class="actions">
-        <button class="btn primary" :disabled="!session.can('narrative')" :title="session.can('narrative') ? undefined : t.common.notAllowed" data-testid="new-narrative" @click="start">New narrative</button>
+        <button class="btn primary" :disabled="!session.can('narrative')" :title="session.can('narrative') ? undefined : session.whyNot('narrative', 'write narratives')" data-testid="new-narrative" @click="start">New narrative</button>
       </div>
     </div>
     <div class="filterbar">
@@ -293,7 +295,13 @@ const NEXT = [
         <option value="">Project: All</option>
         <option v-for="p in projects.data.value ?? []" :key="p.id" :value="p.id">Project: {{ p.name }}</option></select>
     </div>
-    <QueryState :loading="q.isLoading.value" :error="q.error.value" :empty="!rows.length" empty-text="No narratives yet." @retry="q.refetch()">
+    <QueryState :loading="q.isLoading.value" :error="q.error.value" :empty="!rows.length" @retry="q.refetch()"
+      :empty-text="q.data.value?.length ? 'No narrative matches these filters.' : projectId ? 'No narratives for this project yet.' : 'No narratives yet.'"
+      :empty-hint="q.data.value?.length ? 'Clear a filter or change the search.'
+        : 'A narrative is written from traced figures and approved claims, then checked sentence by sentence and approved before export.'">
+      <template v-if="!q.data.value?.length && session.can('narrative')" #empty-action>
+        <button class="btn primary" @click="start">Start a narrative</button>
+      </template>
       <!-- one item per narrative: title and audience; then status, flags, project, updated and the actions -->
       <ul class="nlist" data-testid="narrative-table" aria-label="Narratives">
         <li v-for="n in rows" :key="n.id" class="nrow" data-testid="narrative-row">
@@ -314,7 +322,7 @@ const NEXT = [
               <a v-if="n.status === 'approved'" class="btn ghost sm" :href="`/api/narratives/${n.id}/export?format=pdf`">Export PDF</a>
               <AuditButton label="Remove" size="sm" variant="ghost" testid="remove-narrative" confirm-label="Remove narrative"
                 :title="`Remove “${n.request}”?`" description="It disappears from the list and can no longer be edited. The removal and your reason are recorded in the audit log."
-                :disabled="!canRemove(n)" :disabled-reason="n.status === 'approved' ? 'Only approvers can remove an approved narrative' : t.common.notAllowed"
+                :disabled="!canRemove(n)" :disabled-reason="n.status === 'approved' ? 'Only approvers can remove an approved narrative' : session.whyNot('narrative')"
                 :action="r => remove(n, r)" />
             </span>
           </div>

@@ -36,8 +36,8 @@ function setTab(name: string) { router.replace({ query: { ...route.query, tab: n
 
 const q = useQuery({ queryKey: computed(() => ['project', id.value]), queryFn: () => get<ProjectDetail>(`/projects/${id.value}`) })
 const p = computed(() => q.data.value)
-// the Overview crumb leads to this project's overview (its Summary), the project stays selected
-useCrumbs(() => [{ label: t.nav.overview, to: { name: 'overview', query: { project: id.value } } }, { label: p.value?.name ?? id.value }])
+// "Overview" goes back to the all-projects overview (?scope=all clears the project scope, router.ts)
+useCrumbs(() => [{ label: t.nav.overview, to: { name: 'overview', query: { scope: 'all' } } }, { label: p.value?.name ?? id.value }])
 const def = computed(() => (p.value?.definition ?? {}) as { description?: string; rules?: { paths?: string[]; entities?: { id: string; link?: string }[]; doc_types?: string[] }; aliases?: string[] })
 
 // -- summary ------------------------------------------------------------------------------------------------------
@@ -262,7 +262,7 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
                 {{ originCount(o) ? `${o} ${originCount(o)}` : o }}</button>
             </div> -->
             <span class="spacer" />
-            <AuditButton label="Add entity" variant="primary" testid="add-member" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
+            <AuditButton label="Add entity" variant="primary" testid="add-member" :disabled="!session.can('project')" :disabled-reason="session.whyNot('project')"
               title="Add an entity" :description="addEntity ? `Adds ${entityName(addEntity)} to ${p.name} as a manual member.` : 'Choose an entity to add as a manual member.'" :action="addMember">
               <label class="field"><span>Entity</span>
                 <select v-model="addEntity" class="select" aria-label="Entity" data-testid="add-member-entity"><option value="" disabled>Choose an entity…</option>
@@ -285,10 +285,10 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
                   <td class="reason" :title="m.reason ?? ''">{{ m.reason }}{{ m.added_by ? ` · ${m.added_by}` : '' }}</td>
                   <td class="acts">
                     <template v-if="m.origin === 'suggested'">
-                      <AuditButton label="Confirm" reason-optional :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed" :action="r => decide(m, 'confirm', r)" />
-                      <AuditButton label="Reject" variant="ghost" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed" :action="r => decide(m, 'reject', r)" />
+                      <AuditButton label="Confirm" reason-optional :disabled="!session.can('project')" :disabled-reason="session.whyNot('project')" :action="r => decide(m, 'confirm', r)" />
+                      <AuditButton label="Reject" variant="ghost" :disabled="!session.can('project')" :disabled-reason="session.whyNot('project')" :action="r => decide(m, 'reject', r)" />
                     </template>
-                    <AuditButton v-else-if="m.origin !== 'excluded'" label="Remove" icon-only :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
+                    <AuditButton v-else-if="m.origin !== 'excluded'" label="Remove" icon-only :disabled="!session.can('project')" :disabled-reason="session.whyNot('project')"
                       title="Remove from project" description="Stored as an exclusion, so the rules do not add it again." :action="r => removeMember(m, r)">
                       <template #icon><Trash2 /></template></AuditButton>
                   </td>

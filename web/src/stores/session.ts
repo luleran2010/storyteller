@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { ApiError, get, post } from '@/api/client'
 import type { Profile, Role, User } from '@/api/types'
+import { t } from '@/strings'
 
 // Plan 6 permission table. The server enforces these; the UI uses them to hide or disable actions.
 const PERMISSIONS: Record<string, Role[]> = {
@@ -16,6 +17,12 @@ const PERMISSIONS: Record<string, Role[]> = {
   admin: ['admin'],
 }
 export type Permission = keyof typeof PERMISSIONS
+// what each permission allows, for the reason shown next to a disabled action
+const ACTIONS: Record<string, string> = {
+  upload: 'upload documents', override: 'decide data issues or override values', project: 'change projects or their members',
+  narrative: 'write narratives or propose claims', chat: 'ask questions', calc: 'run calculations', approve: 'approve claims or narratives',
+  profile: 'edit the company profile', admin: 'manage users',
+}
 
 export const useSession = defineStore('session', () => {
   const user = ref<User | null>(null)
@@ -48,7 +55,14 @@ export const useSession = defineStore('session', () => {
     return !!user.value && PERMISSIONS[p].includes(user.value.role)
   }
 
+  /** Why the current role may not do something, naming the roles that may: shown next to disabled actions. */
+  function whyNot(p: Permission, action = ACTIONS[p] ?? 'do this'): string {
+    const role = user.value ? t.roles[user.value.role] ?? user.value.role : 'signed out'
+    const who = PERMISSIONS[p].map(r => t.roles[r] ?? r)
+    return `Your role (${role}) may not ${action}.${who.length ? ` Allowed for: ${who.join(', ')}.` : ''}`
+  }
+
   const initials = computed(() => (user.value?.name ?? '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())
 
-  return { user, profile, checked, load, login, logout, can, initials }
+  return { user, profile, checked, load, login, logout, can, whyNot, initials }
 })

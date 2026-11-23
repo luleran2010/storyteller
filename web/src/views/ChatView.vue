@@ -343,7 +343,7 @@ function onKey(e: KeyboardEvent) {
         </div>
         <div class="input-field" :class="{ running, disabled: !session.can('chat') }">
           <textarea v-model="input" class="ta" rows="1" :disabled="running || !session.can('chat')" data-testid="chat-input"
-            :placeholder="running ? 'Answer in progress…' : session.can('chat') ? 'Ask about calculations, documents or projects…' : t.common.notAllowed"
+            :placeholder="running ? 'Answer in progress…' : session.can('chat') ? 'Ask about calculations, documents or projects…' : session.whyNot('chat')"
             aria-label="Message" @keydown="onKey" />
           <button v-if="running" class="stop" data-testid="stop" @click="stop"><span class="stop-sq" aria-hidden="true" />Stop</button>
           <button v-else class="send" aria-label="Send" data-testid="send" :disabled="!input.trim() || !session.can('chat')" @click="send()"><SendHorizontal /></button>

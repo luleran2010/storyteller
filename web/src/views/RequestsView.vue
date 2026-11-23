@@ -10,6 +10,7 @@ import { get, post } from '@/api/client'
 import type { DataRequest, User } from '@/api/types'
 import { useScope } from '@/composables/useScope'
 import { useCrumbs } from '@/composables/useCrumbs'
+import { useUrlFilters } from '@/composables/useUrlFilters'
 import { useEvidence } from '@/composables/useEvidence'
 import { useSession } from '@/stores/session'
 import { basename, formatDate } from '@/lib/format'
@@ -25,14 +26,16 @@ const ev = useEvidence()
 const qc = useQueryClient()
 
 type View = 'asked_of' | 'asked_by' | 'all'
-const view = ref<View>('asked_of')
-const status = ref<'open' | 'answered' | 'cancelled' | ''>('open')
+const filters = useUrlFilters()
+const view = filters.text<View>('view', 'asked_of', ['asked_of', 'asked_by', 'all'])
+const status = filters.text<'open' | 'answered' | 'cancelled' | 'any'>('status', 'open', ['open', 'answered', 'cancelled', 'any'])
+const apiStatus = computed(() => (status.value === 'any' ? '' : status.value))
 const users = useQuery({ queryKey: ['demo-users'], queryFn: () => get<User[]>('/auth/users'), staleTime: Infinity })
 
 function listQuery(v: View) {
   return useQuery({
-    queryKey: computed(() => ['requests', { view: v, status: status.value, project: projectId.value ?? '' }]),
-    queryFn: () => get<DataRequest[]>('/requests', { view: v, status: status.value, project: projectId.value ?? '' }),
+    queryKey: computed(() => ['requests', { view: v, status: apiStatus.value, project: projectId.value ?? '' }]),
+    queryFn: () => get<DataRequest[]>('/requests', { view: v, status: apiStatus.value, project: projectId.value ?? '' }),
   })
 }
 const queries: Record<View, ReturnType<typeof listQuery>> = { asked_of: listQuery('asked_of'), asked_by: listQuery('asked_by'), all: listQuery('all') }
@@ -98,12 +101,17 @@ const running = ref<DataRequest | null>(null)
     <div class="filterbar">
       <select v-model="status" class="fb-select" :class="{ set: status }" aria-label="Status" data-testid="request-status">
         <option value="open">Status: open</option><option value="answered">Status: answered</option>
-        <option value="cancelled">Status: cancelled</option><option value="">Status: all</option></select>
+        <option value="cancelled">Status: cancelled</option><option value="any">Status: all</option></select>
       <span class="spacer" />
       <span class="caption">To ask for a value, open Run a calculation on the Calculations page: missing inputs have a Request button.</span>
     </div>
     <QueryState :loading="q.isLoading.value" :error="q.error.value" :empty="!rows.length"
-      :empty-text="view === 'asked_of' ? 'Nobody has asked you for a value.' : 'No requests match.'" @retry="q.refetch()">
+      :empty-text="view === 'asked_of' ? 'Nobody has asked you for a value.' : 'No requests match.'" @retry="q.refetch()"
+      :empty-hint="view === 'asked_by' ? 'When a calculation lacks an input, use its Request button to ask a colleague or supplier; the request is listed here until the value arrives.'
+        : view === 'asked_of' ? 'Requests from colleagues appear here with the calculation that needs the value.' : 'Change the status filter to see answered or cancelled requests.'">
+      <template v-if="view === 'asked_by' && session.can('calc')" #empty-action>
+        <RouterLink class="btn" :to="{ name: 'calcs', query: { run: '1' } }">Run a calculation</RouterLink>
+      </template>
       <div class="table-wrap">
         <table class="data" data-testid="requests-table">
           <thead><tr><th>What</th><th>For</th><th>Asked</th><th>By</th><th>When</th><th>Status</th><th /></tr></thead>

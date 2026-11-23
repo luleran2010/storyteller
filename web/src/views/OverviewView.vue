@@ -11,6 +11,7 @@ import { get } from '@/api/client'
 import type { Claim, Issue, ProjectDetail } from '@/api/types'
 import { useProjects, useScope } from '@/composables/useScope'
 import { useCrumbs } from '@/composables/useCrumbs'
+import { useUrlAction } from '@/composables/useUrlFilters'
 import { useSession } from '@/stores/session'
 import { formatDate, humanize } from '@/lib/format'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -18,6 +19,7 @@ import QueryState from '@/components/QueryState.vue'
 import DataHealth from '@/components/DataHealth.vue'
 import ProjectView from '@/views/ProjectView.vue'
 import NewProjectDialog from '@/components/NewProjectDialog.vue'
+import GettingStarted from '@/components/GettingStarted.vue'
 import { t } from '@/strings'
 
 const session = useSession()
@@ -74,6 +76,7 @@ const memberTo = (kind: string, pid: string) => (KIND_PAGE[kind]
   : { name: 'overview', query: { project: pid, tab: 'members' } })
 function open(id: string) { router.push({ name: 'overview', query: { project: id } }) }
 const creating = ref(false)
+useUrlAction('new', () => { if (session.can('project') && company.value) creating.value = true })
 function created(p: ProjectDetail) { creating.value = false; open(p.id) }
 
 const activity = useQuery({
@@ -98,11 +101,12 @@ const ACTION: Record<string, string> = {
       <span class="count">{{ session.profile?.company }} · reporting year {{ session.profile?.reporting_year }}</span>
     </div>
 
+    <GettingStarted />
     <section class="block">
       <div class="row head">
         <h2>{{ t.nav.projects }}</h2><span class="count">{{ list.length }}</span>
         <span class="spacer" />
-        <button class="btn primary" :disabled="!session.can('project')" :title="session.can('project') ? undefined : t.common.notAllowed"
+        <button class="btn primary" :disabled="!session.can('project')" :title="session.can('project') ? undefined : session.whyNot('project')"
           data-testid="new-project" @click="creating = true">New project</button>
       </div>
       <div class="toolbar">
@@ -110,7 +114,12 @@ const ACTION: Record<string, string> = {
         <select v-model="status" class="select" aria-label="Status"><option value="active">Active</option><option value="archived">Archived</option><option value="">All</option></select>
       </div>
       <QueryState :loading="projects.isLoading.value" :error="projects.error.value" :empty="!list.length"
-        :empty-text="projects.data.value?.length ? 'No projects match these filters.' : 'No projects defined yet.'" @retry="projects.refetch()">
+        :empty-text="projects.data.value?.length ? 'No projects match these filters.' : 'No projects defined yet.'" @retry="projects.refetch()"
+        :empty-hint="projects.data.value?.length ? 'Choose “All” in the status filter to include archived projects.'
+          : 'A project groups the documents, figures and narratives of one report, customer story or tender, and keeps its figures apart from company-level ones.'">
+        <template v-if="!projects.data.value?.length && session.can('project')" #empty-action>
+          <button class="btn primary" @click="creating = true">Create the first project</button>
+        </template>
         <div class="cards">
           <article v-for="(p, i) in list" :key="p.id" class="card panel" :class="{ archived: p.status === 'archived' }"
             data-testid="project-card" @click="open(p.id)">

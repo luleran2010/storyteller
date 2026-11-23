@@ -8,6 +8,7 @@ import { get } from '@/api/client'
 import type { TraceRow } from '@/api/types'
 import { useScope } from '@/composables/useScope'
 import { useCrumbs } from '@/composables/useCrumbs'
+import { useUrlFilters, useUrlAction } from '@/composables/useUrlFilters'
 import { useSession } from '@/stores/session'
 import { formatDate, humanize } from '@/lib/format'
 import ValueCell from '@/components/ValueCell.vue'
@@ -15,6 +16,7 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import ProjectChip from '@/components/ProjectChip.vue'
 import QueryState from '@/components/QueryState.vue'
 import WhatIfDialog from '@/components/WhatIfDialog.vue'
+import Term from '@/components/Term.vue'
 import { t } from '@/strings'
 
 useCrumbs([{ label: t.nav.calcs }])
@@ -22,15 +24,17 @@ const router = useRouter()
 const route = useRoute()
 const session = useSession()
 const { projectId, project } = useScope()
-const module = ref(typeof route.query.module === 'string' ? route.query.module : '')
-const status = ref(typeof route.query.status === 'string' ? route.query.status : '')
-const scenario = ref(typeof route.query.scenario === 'string' ? route.query.scenario : '')
+const filters = useUrlFilters()
+const module = filters.text('module')
+const status = filters.text('status')
+const scenario = filters.text('scenario')
 const whatIf = ref(false)
+useUrlAction('run', () => { if (session.can('calc')) whatIf.value = true })
 
 const query = computed(() => ({ module: module.value, status: status.value, scenario: scenario.value, project: projectId.value ?? '' }))
 const traces = useQuery({ queryKey: computed(() => ['calcs', query.value]), queryFn: () => get<TraceRow[]>('/calcs', query.value) })
 // traces a recompute replaced stay stored (texts written before cite them) but are hidden unless asked for
-const showReplaced = ref(route.query.replaced === '1')
+const showReplaced = filters.flag('replaced')
 const replacedCount = computed(() => (traces.data.value ?? []).filter(r => r.superseded_by).length)
 const rows = computed(() => (traces.data.value ?? []).filter(r => showReplaced.value || !r.superseded_by))
 const modules = computed(() => Object.keys(session.profile?.calc_modules ?? {}))
@@ -43,6 +47,12 @@ function headline(r: TraceRow) {
 function paramList(r: TraceRow): [string, string][] {
   return Object.entries(r.params).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v)])
 }
+const filtered = computed(() => !!(module.value || status.value || scenario.value))
+const emptyState = computed(() => filtered.value
+  ? { text: 'No calculation matches these filters.', hint: replacedCount.value ? 'Clear a filter, or show the replaced traces.' : 'Clear a filter to see more traces.' }
+  : projectId.value
+    ? { text: 'No calculations in this project’s scope yet.', hint: 'Run one with this project selected: it uses only the documents that belong to the project.' }
+    : { text: 'No calculations yet.', hint: 'Run a calculation to compute a figure from the facts. Every result is stored as a trace you can open and check.' })
 function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_id } }) }
 </script>
 
@@ -51,9 +61,10 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
     <div class="page-header">
       <div>
         <h1>{{ t.nav.calcs }}</h1>
-        <div class="sub">{{ projectId ? `Traces computed in the scope of ${project?.name ?? projectId}.` : 'All traces, company level and project scope. Select a project to see only its traces.' }}</div>
+        <div v-if="projectId" class="sub"><Term name="trace">Traces</Term> computed in the scope of {{ project?.name ?? projectId }}.</div>
+        <div v-else class="sub">All <Term name="trace">traces</Term>, <Term name="company level" /> and <Term name="project scope" />. Select a project to see only its traces.</div>
       </div>
-      <button class="btn" :disabled="!session.can('calc')" :title="session.can('calc') ? undefined : t.common.notAllowed" @click="whatIf = true">
+      <button class="btn" :disabled="!session.can('calc')" :title="session.can('calc') ? undefined : session.whyNot('calc', 'run calculations')" @click="whatIf = true">
         <FlaskConical class="ico" />Run calculation</button>
     </div>
     <div class="toolbar">
@@ -67,7 +78,11 @@ function open(r: TraceRow) { router.push({ name: 'calc', params: { id: r.trace_i
       <label v-if="replacedCount" class="caption replaced-toggle" title="Older traces a recompute replaced; kept because texts written before the recompute cite them">
         <input v-model="showReplaced" type="checkbox" data-testid="show-replaced"> show {{ replacedCount }} replaced</label>
     </div>
-    <QueryState :loading="traces.isLoading.value" :error="traces.error.value" :empty="!rows.length" @retry="traces.refetch()">
+    <QueryState :loading="traces.isLoading.value" :error="traces.error.value" :empty="!rows.length" @retry="traces.refetch()"
+      :empty-text="emptyState.text" :empty-hint="emptyState.hint">
+      <template v-if="!filtered && session.can('calc')" #empty-action>
+        <button class="btn primary" @click="whatIf = true"><FlaskConical class="ico" />Run calculation</button>
+      </template>
       <div class="table-wrap">
         <table class="data" data-testid="calc-table">
           <thead><tr><th>Calculation</th><th class="num">Headline</th><th>Period</th><th>Version</th>

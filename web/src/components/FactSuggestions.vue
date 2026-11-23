@@ -77,7 +77,7 @@ async function decide(s: FactSuggestion, decision: 'accept' | 'rule' | 'reject',
   <section class="panel panel-pad" data-testid="fact-suggestions">
     <div class="head">
       <div class="section-label">Suggested facts<template v-if="open.length"> ({{ open.length }})</template></div>
-      <button class="btn sm" :disabled="finding || !session.can('override')" :title="session.can('override') ? undefined : t.common.notAllowed"
+      <button class="btn sm" :disabled="finding || !session.can('override')" :title="session.can('override') ? undefined : session.whyNot('override')"
         data-testid="find-facts" @click="find"><Sparkles class="ico" aria-hidden="true" />{{ finding ? 'Reading…' : 'Find facts' }}</button>
     </div>
     <p class="caption intro">The model proposes figures this document states beyond its rules. Each is checked against a quote from the document; nothing becomes a fact until you accept it.</p>
@@ -100,7 +100,7 @@ async function decide(s: FactSuggestion, decision: 'accept' | 'rule' | 'reject',
         <div class="actions">
           <AuditButton label="Accept" size="sm" variant="primary" testid="accept-suggestion" confirm-label="Accept as fact"
             :title="`Accept ${s.key} = ${formatValue(s.value, s.unit)}?`" :description="acceptText(s)"
-            :disabled="!session.can('override')" :disabled-reason="t.common.notAllowed" :action="r => decide(s, 'accept', r)" />
+            :disabled="!session.can('override')" :disabled-reason="session.whyNot('override')" :action="r => decide(s, 'accept', r)" />
           <AuditButton label="Make rule" size="sm" testid="rule-suggestion" confirm-label="Add rule"
             :title="`Read “${s.label}” from every ${docType} document?`"
             :description="`Adds the attribute to the company profile for ${docType} documents and reads it from each of them now. Every value is checked against a quote.`"
@@ -108,7 +108,7 @@ async function decide(s: FactSuggestion, decision: 'accept' | 'rule' | 'reject',
             :action="r => decide(s, 'rule', r)" />
           <AuditButton label="Reject" size="sm" variant="ghost" testid="reject-suggestion" reason-optional confirm-label="Reject"
             :title="`Reject ${s.key}?`" description="It will not be proposed again for this document."
-            :disabled="!session.can('override')" :disabled-reason="t.common.notAllowed" :action="r => decide(s, 'reject', r)" />
+            :disabled="!session.can('override')" :disabled-reason="session.whyNot('override')" :action="r => decide(s, 'reject', r)" />
         </div>
       </li>
     </ul>

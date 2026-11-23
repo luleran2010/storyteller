@@ -12,6 +12,7 @@ import type { Issue } from '@/api/types'
 import { useScope } from '@/composables/useScope'
 import { useEvidence } from '@/composables/useEvidence'
 import { useCrumbs } from '@/composables/useCrumbs'
+import { useUrlFilters } from '@/composables/useUrlFilters'
 import { basename, formatDate, formatValue, humanize } from '@/lib/format'
 import IssueDetail from '@/components/IssueDetail.vue'
 import QueryState from '@/components/QueryState.vue'
@@ -23,11 +24,12 @@ const route = useRoute()
 const router = useRouter()
 const { projectId, project } = useScope()
 const ev = useEvidence()
-const type = ref(typeof route.query.type === 'string' ? route.query.type : '')
-const status = ref<'open' | 'resolved' | 'all'>('open')
-const entity = ref('')
-const search = ref('')
-const headlineOnly = ref(false)
+const filters = useUrlFilters()
+const type = filters.text('type')
+const status = filters.text<'open' | 'resolved' | 'all'>('status', 'open', ['open', 'resolved', 'all'])
+const entity = filters.text('entity')
+const search = filters.text('q')
+const headlineOnly = filters.flag('headline')
 
 type Row = Issue & { impact: number; dependent_traces: number }
 const base = computed(() => ({ type: type.value, entity: entity.value, project: projectId.value ?? '' }))
@@ -119,7 +121,11 @@ function line3(i: Row): string {
 
     <div class="issue-body">
       <div class="issue-list" aria-label="Issues">
-        <QueryState :loading="loading" :error="openQ.error.value ?? resolvedQ.error.value" :empty="!rows.length" empty-text="No issues match."
+        <QueryState :loading="loading" :error="openQ.error.value ?? resolvedQ.error.value" :empty="!rows.length"
+          :empty-text="status === 'open' && !type && !entity && !search.trim() && !headlineOnly ? 'No open issues. The data is consistent.' : 'No issues match.'"
+          :empty-hint="status === 'open' && !type && !entity && !search.trim() && !headlineOnly
+            ? 'New issues appear here when documents disagree, a value looks implausible or a claim is used without approval.'
+            : 'Clear a filter, or look at the resolved issues.'"
           @retry="openQ.refetch(); resolvedQ.refetch()">
           <template v-for="g in groups" :key="g.entity">
             <div class="group-head"><Layers class="ico" aria-hidden="true" /><span class="label">{{ g.entity }}</span><span class="spacer" />
@@ -145,7 +151,8 @@ function line3(i: Row): string {
       </div>
       <aside class="issue-detail" aria-label="Issue detail">
         <IssueDetail v-if="selected" :id="selected" :key="selected" />
-        <div v-else class="empty">Choose an issue to see its values, evidence and decision.</div>
+        <div v-else class="empty">Choose an issue to see its values, evidence and decision.
+          <div class="caption" style="margin-top: 8px">Decide the issues that affect headline figures first; each decision needs a reason and makes dependent calculations stale.</div></div>
       </aside>
     </div>
   </div>

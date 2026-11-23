@@ -30,8 +30,8 @@ const outdated = computed(() => (narratives.data.value ?? []).filter(n => n.outd
       </li>
       <li><RouterLink :to="{ name: 'calcs', query: { status: 'stale', ...scope } }" data-testid="health-stale">
         <span class="count" :class="{ zero: !q.data.value?.stale_traces }">{{ q.data.value?.stale_traces ?? 0 }}</span>Stale calculations</RouterLink></li>
-      <li><RouterLink :to="{ name: 'narratives', query: scope }"><span class="count" :class="{ zero: !flagged }">{{ flagged }}</span>Narratives with open sentence flags</RouterLink></li>
-      <li><RouterLink :to="{ name: 'narratives', query: scope }"><span class="count" :class="{ zero: !outdated }">{{ outdated }}</span>Approved narratives now outdated</RouterLink></li>
+      <li><RouterLink :to="{ name: 'narratives', query: { flags: 'open', ...scope } }" data-testid="health-flags"><span class="count" :class="{ zero: !flagged }">{{ flagged }}</span>Narratives with open sentence flags</RouterLink></li>
+      <li><RouterLink :to="{ name: 'narratives', query: { status: 'outdated', ...scope } }" data-testid="health-outdated"><span class="count" :class="{ zero: !outdated }">{{ outdated }}</span>Approved narratives now outdated</RouterLink></li>
     </ul>
   </section>
 </template>

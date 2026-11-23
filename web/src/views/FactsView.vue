@@ -11,6 +11,7 @@ import { get } from '@/api/client'
 import type { Document, FactRow } from '@/api/types'
 import { useScope } from '@/composables/useScope'
 import { useCrumbs } from '@/composables/useCrumbs'
+import { useUrlFilters } from '@/composables/useUrlFilters'
 import { useEvidence } from '@/composables/useEvidence'
 import { basename, humanize } from '@/lib/format'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -29,11 +30,12 @@ const router = useRouter()
 const ev = useEvidence()
 const { projectId, project, projects, setProject } = useScope()
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
-const category = ref(str(route.query.category))
-const entity = ref(str(route.query.entity))
-const basis = ref('')
-const status = ref('')
-const search = ref('')
+const filters = useUrlFilters()
+const category = filters.text('category')
+const entity = filters.text('entity')
+const basis = filters.text('basis')
+const status = filters.text('status')
+const search = filters.text('q')
 const sort = ref<{ col: string; dir: 1 | -1 } | null>(null)
 
 const facts = useQuery({
@@ -140,7 +142,12 @@ function pickProject(e: Event) { const v = (e.target as HTMLSelectElement).value
 
     <QueryState :loading="facts.isLoading.value" :error="facts.error.value" :empty="!rows.length"
       :empty-text="filtered ? 'No fact matches these filters.' : projectId ? 'This project has no facts yet.' : 'No facts yet. Ingest the corpus first.'"
+      :empty-hint="filtered ? 'Use “Clear filters” to see every fact again.'
+        : projectId ? 'Facts come from the project’s documents. Add documents to the project, or choose All projects in the switcher.'
+        : 'Facts are read from the documents when an administrator runs “storyteller ingest” on the server.'"
       @retry="facts.refetch()">
+      <template v-if="filtered" #empty-action><button type="button" class="btn" @click="clear">Clear filters</button></template>
+      <template v-else-if="projectId" #empty-action><RouterLink class="btn" :to="{ name: 'documents', query: { project: projectId } }">Open the project’s documents</RouterLink></template>
       <div class="table-wrap">
         <table class="data" data-testid="fact-table">
           <colgroup><col class="c-fact"><col class="c-val"><col class="c-ent"><col class="c-basis"><col class="c-src"><col class="c-status"><col v-if="!projectId" class="c-proj"><col class="c-act"></colgroup>

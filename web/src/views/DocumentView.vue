@@ -198,13 +198,13 @@ function askInChat() {
                   <StatusBadge v-if="p.origin === 'excluded'" status="rejected" label="excluded" /></div>
                 <div v-if="p.reason" class="caption">{{ p.reason }}</div>
                 <div v-if="p.origin === 'suggested'" class="row">
-                  <AuditButton label="Confirm" size="sm" variant="primary" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
+                  <AuditButton label="Confirm" size="sm" variant="primary" :disabled="!session.can('project')" :disabled-reason="session.whyNot('project')"
                     title="Confirm suggested membership" reason-optional :action="r => decide(p.project_id, 'confirm', r)" />
-                  <AuditButton label="Reject" size="sm" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
+                  <AuditButton label="Reject" size="sm" :disabled="!session.can('project')" :disabled-reason="session.whyNot('project')"
                     title="Reject suggested membership" :action="r => decide(p.project_id, 'reject', r)" />
                 </div>
                 <div v-else-if="p.origin !== 'excluded'">
-                  <AuditButton label="Remove from project" size="sm" variant="link" :disabled="!session.can('project')" :disabled-reason="t.common.notAllowed"
+                  <AuditButton label="Remove from project" size="sm" variant="link" :disabled="!session.can('project')" :disabled-reason="session.whyNot('project')"
                     title="Remove from project" description="Stored as an exclusion, so rules and derived memberships do not add it again." :action="r => removeFrom(p.project_id, r)" />
                 </div>
               </div>
@@ -213,7 +213,7 @@ function askInChat() {
                   <option value="" disabled>Add to project…</option>
                   <option v-for="pr in (projects.data.value ?? []).filter(x => !d!.projects.some(m => m.project_id === x.id && m.origin !== 'excluded'))" :key="pr.id" :value="pr.id">{{ pr.name }}</option>
                 </select>
-                <AuditButton label="Add" size="sm" :disabled="!addTo || !session.can('project')" :disabled-reason="t.common.notAllowed"
+                <AuditButton label="Add" size="sm" :disabled="!addTo || !session.can('project')" :disabled-reason="session.whyNot('project')"
                   title="Add to project" :description="`Adds this document to ${addTo} as a manual member.`" :action="addToProject" />
               </div>
             </section>
