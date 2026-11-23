@@ -5,7 +5,8 @@
 // claims the app added: detected in narrative drafts (pending, with the narrative and sentence), found in outgoing
 // material by Find claims on a document page, or proposed here. "Used in" combines the claim-usage issues (phrase
 // matches of unapproved claims) with the sentences a person proposed or confirmed through Find claims.
-// Decisions (head of sustainability, reason, audit) are stored in the app over the register document.
+// Decisions (head of sustainability, reason, audit) are stored in the app over the register document. In a project:
+// the claims from its documents (the register, a document Find claims found it in, a document that uses it).
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -13,10 +14,12 @@ import { Search, CheckCircle2, XCircle, Clock, CircleHelp } from 'lucide-vue-nex
 import { get, post } from '@/api/client'
 import type { Claim, Issue } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
+import { useScope } from '@/composables/useScope'
 import { useSession } from '@/stores/session'
 import { docPath } from '@/router'
 import { basename } from '@/lib/format'
 import QueryState from '@/components/QueryState.vue'
+import Banner from '@/components/Banner.vue'
 import ReasonField from '@/components/ReasonField.vue'
 import StDialog from '@/components/StDialog.vue'
 import { useUi } from '@/stores/ui'
@@ -29,10 +32,12 @@ const session = useSession()
 const ui = useUi()
 const qc = useQueryClient()
 const search = ref('')
-const status = ref('')
+const status = ref(['approved', 'pending', 'rejected'].includes(String(route.query.status)) ? String(route.query.status) : '')
 const usedFilter = ref('')
 const showUse = ref(true)
-const claims = useQuery({ queryKey: ['claims'], queryFn: () => get<Claim[]>('/claims') })
+const { projectId, project } = useScope()
+const claims = useQuery({ queryKey: computed(() => ['claims', projectId.value ?? '']),
+  queryFn: () => get<Claim[]>('/claims', projectId.value ? { project: projectId.value } : {}) })
 // where a claim is used in outgoing material: the claim-usage issues (open and resolved), plus the sentences a person
 // proposed or confirmed with Find claims (the claim's documents)
 const usage = useQuery({
@@ -123,12 +128,15 @@ async function propose() {
   <div class="page">
     <div class="title-row">
       <h1>{{ t.nav.claims }}</h1>
-      <span class="count">claim register  ·  company level  ·  only approved claims can appear in narratives and chat answers</span>
+      <span class="count">claim register  ·  only approved claims can appear in narratives and chat answers</span>
       <div class="actions">
         <RouterLink class="btn ghost" :to="{ name: 'audit' }">Audit log</RouterLink>
         <button class="btn" :disabled="!session.can('narrative')" :title="session.can('narrative') ? undefined : t.common.notAllowed" data-testid="propose-claim" @click="openProposal()">Propose claim</button>
       </div>
     </div>
+    <Banner v-if="projectId" type="project-scope" data-testid="claims-scope">
+      Project scope: {{ project?.name ?? projectId }} · claims from its documents: the claim register, documents a claim was found in, and documents that use it.
+    </Banner>
     <div class="tabs" role="tablist" aria-label="Claim status">
       <button role="tab" :aria-selected="!status" @click="status = ''">All · {{ claims.data.value?.length ?? 0 }}</button>
       <button role="tab" :aria-selected="status === 'approved'" @click="status = 'approved'">Approved · {{ count('approved') }}</button>

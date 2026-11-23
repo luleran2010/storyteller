@@ -21,7 +21,6 @@ const MATRIX: [string, string[]][] = [
   ['Upload documents', ['analyst', 'head', 'engineer', 'admin']],
   ['Override facts, resolve issues', ['analyst', 'head']],
   ['Create and edit projects, change memberships', ['analyst', 'head', 'engineer', 'sales', 'admin']],
-  ['Set project assumptions', ['analyst', 'head', 'sales']],
   ['Create narratives', ['analyst', 'head', 'engineer', 'sales']],
   ['Chat', ['analyst', 'head', 'engineer', 'sales', 'auditor']],
   ['Approve narratives, decide claims', ['head']],

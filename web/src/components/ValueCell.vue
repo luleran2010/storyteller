@@ -9,10 +9,10 @@ const props = defineProps<{ value: string | number | null | undefined; unit?: st
 const ev = useEvidence()
 const text = computed(() => formatValue(props.value, props.unit))
 const title = computed(() => (props.value !== null && props.value !== undefined ? fullValue(props.value, props.unit) : undefined))
-const LABEL: Record<string, string> = { what_if: 'what-if', project_assumption: 'project', assumption: 'assumption' }
+const LABEL: Record<string, string> = { what_if: 'what-if', assumption: 'assumption' }
 const chipStatus = computed(() => {
   const s = props.status ?? 'current'
-  return ['current', 'stale', 'what_if', 'project_assumption', 'assumption', 'superseded', 'expired', 'unverified'].includes(s) ? s : 'current'
+  return ['current', 'stale', 'what_if', 'assumption', 'superseded', 'expired', 'unverified'].includes(s) ? s : 'current'
 })
 </script>
 

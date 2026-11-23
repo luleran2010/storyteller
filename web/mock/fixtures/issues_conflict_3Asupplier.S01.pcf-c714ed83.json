@@ -5,7 +5,6 @@
  "severity": "medium",
  "fact_key": "supplier.S01.pcf",
  "entity_id": "S01",
- "project_id": null,
  "summary": "supplier.S01.pcf: supplier_email [procurement/email_S01_footprint.eml] says 1.55 tCO2e/t; epd [procurement/EPD_summary_S01.md] says 1.31 tCO2e/t. Used: 1.31 tCO2e/t (source rule supplier.pcf).",
  "details_json": "{\"winner\": {\"value\": \"1.31\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/EPD_summary_S01.md\"}, \"competing\": [{\"value\": \"1.55\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/email_S01_footprint.eml\", \"quote\": \"Based on our latest internal calculation, the cradle-to-gate carbon footprint for these components is 1.55 tCO2e/t.\"}], \"rule\": \"supplier.pcf\"}",
  "fingerprint": "65af0f02bccc8770",

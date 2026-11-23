@@ -46,7 +46,7 @@ export function focusSuggestions(kind: string | null): string[] {
   switch (kind) {
     case 'trace': return ['Where does this number come from?', 'Which inputs are assumptions?', 'What changes with the previous methodology version?']
     case 'document': return ['Which values does this document provide?', 'Is this document current?', 'Which calculations use it?']
-    case 'project': return ['Which assumptions differ in this project?', 'What are the project-scope headline figures?', 'Which documents belong to this project?']
+    case 'project': return ['What are the project-scope headline figures?', 'Which documents belong to this project?', 'Which data issues affect this project?']
     case 'entity': return ['What do we know about this entity?', 'Which calculations use it?']
     case 'narrative': return ['Which sources does this narrative use?', 'Which sentences are flagged and why?']
     default: return STARTERS

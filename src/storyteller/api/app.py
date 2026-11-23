@@ -81,7 +81,6 @@ PERMISSIONS = {   # frontend plan 6
     "override": {"analyst", "head"},
     "calc": {"analyst", "head", "engineer", "sales"},
     "project": {"analyst", "head", "engineer", "sales", "admin"},
-    "assumption": {"analyst", "head", "sales"},
     "profile": {"head", "admin"},     # changes to how documents are read (rules learned from fact suggestions)
     "request": {"analyst", "head", "engineer", "sales"},   # ask someone for a missing value (data requests)
 }
@@ -97,6 +96,10 @@ class LoginRequest(BaseModel):
 class ConversationCreate(BaseModel):
     project: str | None = None
     title: str | None = None
+
+
+class ConversationUpdate(BaseModel):
+    project: str | None = Field(description="the project the conversation is answered in; empty for company level")
 
 
 class ChatRequest(BaseModel):
@@ -177,12 +180,10 @@ class OverrideRequest(BaseModel):
     value: str
     unit: str | None = None
     reason: str
-    project: str | None = Field(default=None, description="set for a project assumption, empty for a company override")
 
 
 class RemoveOverrideRequest(BaseModel):
     reason: str
-    project: str | None = None
 
 
 class ResolveRequest(BaseModel):
@@ -213,8 +214,6 @@ class ProjectCreate(BaseModel):
     aliases: list[str] = []
     period: dict[Literal["from", "to"], str | None] = {}
     rules: ProjectRulesIn = ProjectRulesIn()
-    assumption_sources: list[str] = Field(default=[], description="document types whose assumptions become "
-                                                                  "project assumptions (from the next ingest)")
 
 
 class RecomputeRequest(BaseModel):
@@ -340,20 +339,17 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                 "calc_modules": {m: {"params": c.get("params", {}), "planner": c.get("planner", True),
                                      "what_if": c.get("what_if") or {}} for m, c in p.calc_modules.items()},
                 "project_kinds": sorted({pr.kind for pr in p.projects if pr.kind}),
-                "doc_types": [{"id": t.id, "label": t.label or t.id} for t in p.doc_types],
-                # facts whose attribute allows a project assumption (source rule project_override, BP 5.4)
-                "assumption_keys": [k for k in ws.facts.find_keys() if ws.facts._rule(k)[1].get("project_override")]}
+                "doc_types": [{"id": t.id, "label": t.label or t.id} for t in p.doc_types]}
 
     @app.get("/api/overview")
     def overview(project: str | None = None, user: dict = Depends(me)) -> Overview:
         cards = [{"trace_id": r["trace_id"], "module": r["module"], "params": json.loads(r["params_json"] or "{}"),
                   "headline": json.loads(r["headline_json"])} for r in ws.traces.reported()]   # company level (rule 6)
-        q = "SELECT type, COUNT(*) n FROM issues WHERE status='open'"
-        args: list = []
-        if project:
-            q += " AND id IN (SELECT object_id FROM project_members WHERE project_id=? AND object_kind='issue')"
-            args.append(project)
-        health = {r["type"]: r["n"] for r in ws.catalog.execute(q + " GROUP BY type", args)}
+        from storyteller.facts.issues import issues_for
+
+        health: dict[str, int] = {}
+        for r in issues_for(ws.catalog, project=project, profile=ws.profile):
+            health[r["type"]] = health.get(r["type"], 0) + 1
         stale = len(ws.traces.list(status="stale", project=project if project else False, superseded=False))
         return {"cards": cards, "open_issues": health, "stale_traces": stale}
 
@@ -371,12 +367,18 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         row = ws.catalog.execute("SELECT * FROM projects WHERE id=?", (pid,)).fetchone()
         if row is None:
             raise HTTPException(404, f"unknown project {pid}")
+        from storyteller.facts.issues import issues_for
+        from storyteller.projects.scope import project_facts
+
         counts = {r["object_kind"]: r["n"] for r in ws.catalog.execute(
             "SELECT object_kind, COUNT(*) n FROM project_members WHERE project_id=? AND origin NOT IN "
             "('excluded','suggested') GROUP BY object_kind", (pid,))}
+        # not members: the facts read from its documents and the open issues they induce
+        counts["fact"] = len(project_facts(ws.facts, ws.catalog, pid))
+        counts["issue"] = len(issues_for(ws.catalog, project=pid, profile=ws.profile))
+        counts = {k: n for k, n in counts.items() if n}
         return {**{k: v for k, v in dict(row).items() if k != "definition_json"},
-                "definition": json.loads(row["definition_json"]), "counts": counts,
-                "assumptions": ws.facts.project_keys(pid)}
+                "definition": json.loads(row["definition_json"]), "counts": counts}
 
     @app.get("/api/projects/{pid}/members")
     def project_members(pid: str, kind: str | None = None, origin: str | None = None,
@@ -606,24 +608,20 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
     # -- facts and issues -----------------------------------------------------------------------------------------------
     @app.get("/api/facts")
     def facts(project: str | None = None, entity: str | None = None, user: dict = Depends(me)) -> list[FactRow]:
-        """Every fact key with its value in use. With a project: the project's facts (members and project assumptions),
-        resolved with its assumptions; without: the company-level facts."""
+        """Every fact key with its value in use; with a project, only the project's facts (read from its documents)."""
         from storyteller.facts.extract import entity_of
         from storyteller.facts.labels import fact_label
+        from storyteller.projects.scope import doc_projects, fact_projects
 
         if project:
             _project_exists(project)
-        projects_of: dict[str, list[str]] = {}
-        for pid, key in ws.catalog.execute("SELECT project_id, object_id FROM project_members WHERE object_kind='fact' "
-                                           "AND origin NOT IN ('excluded','suggested') ORDER BY project_id"):
-            projects_of.setdefault(key, []).append(pid)
-        issue_q = "SELECT id, fact_key FROM issues WHERE status='open' AND fact_key IS NOT NULL AND "
-        issue_q += "(project_id IS NULL OR project_id=?)" if project else "project_id IS NULL"
+        projects_of = {k: sorted(ps) for k, ps in fact_projects(ws.facts, doc_projects(ws.catalog)).items()}
         open_issues: dict[str, list[str]] = {}
-        for iid, fk in ws.catalog.execute(issue_q + " ORDER BY severity, id", (project,) if project else ()):
+        for iid, fk in ws.catalog.execute("SELECT id, fact_key FROM issues WHERE status='open' AND fact_key IS NOT NULL "
+                                          "ORDER BY severity, id"):
             open_issues.setdefault(fk.partition("|")[0], []).append(iid)
         if project:
-            keys = sorted({k for k, ps in projects_of.items() if project in ps} | set(ws.facts.project_keys(project)))
+            keys = sorted(k for k, ps in projects_of.items() if project in ps)
         else:
             keys = ws.facts.find_keys()
         idx = ws.entity_index
@@ -632,7 +630,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         for key in keys:
             if entity and entity_of(key) != entity:
                 continue
-            r = ws.facts.get(key, project=project)
+            r = ws.facts.get(key)
             if r is None:
                 continue
             q = r.qualifiers.compact()
@@ -644,17 +642,17 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                 "basis": q.get("basis"), "period": q.get("period"), "qualifiers": q, "rule": r.rule,
                 "source": w.doc_id, "locator": w.locator, "extracted_by": w.extracted_by,
                 "sources": len(r.evidence), "alternatives": len(r.alternatives), "conflicts": len(r.conflicts),
-                "implausible": bad, "project": r.project, "projects": projects_of.get(key, []),
+                "implausible": bad, "projects": projects_of.get(key, []),
                 "issues": open_issues.get(key, []),
             })
         return out
 
     @app.get("/api/facts/{key:path}")
-    def fact(key: str, project: str | None = None, user: dict = Depends(me)) -> EvidenceFact:
-        r = ws.facts.get(key, project=project)
+    def fact(key: str, user: dict = Depends(me)) -> EvidenceFact:
+        r = ws.facts.get(key)
         if r is None:
             raise HTTPException(404, f"no fact {key}")
-        return {"key": key, "value": str(r.value), "unit": r.unit, "rule": r.rule, "project": r.project,
+        return {"key": key, "value": str(r.value), "unit": r.unit, "rule": r.rule,
                 "qualifiers": r.qualifiers.compact(), "evidence": [e.model_dump(mode="json") for e in r.evidence],
                 "alternatives": [a.model_dump(mode="json") for a in r.alternatives],
                 "conflicts": [{"value": f.value, "unit": f.unit, "source": f.doc_id} for f in r.conflicts]}
@@ -677,7 +675,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         deps = _dependents()
         reported = {r["trace_id"] for r in ws.traces.reported()}
         out = []
-        for r in issues_for(ws.catalog, entity=entity, status=status, type=type, project=project):
+        for r in issues_for(ws.catalog, entity=entity, status=status, type=type, project=project, profile=ws.profile):
             used = deps.get(r["fact_key"] or "", set())
             out.append({**dict(r), "impact": len(used & reported), "dependent_traces": len(used)})
         return out
@@ -713,20 +711,16 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
 
     @app.post("/api/facts/{key:path}/override")
     def fact_override(key: str, req: OverrideRequest, user: dict = Depends(me)) -> OverrideResult:
-        """A human decision on a value (plan 0 rule 3): a company-level override, or a project assumption."""
+        """A human decision on a value (plan 0 rule 3): a manual override."""
         from storyteller.facts.store import add_manual_fact
 
-        allow(user, "assumption" if req.project else "override")
+        allow(user, "override")
         from storyteller.facts.extract import Fact, entity_of
 
-        if req.project and not ws.catalog.execute("SELECT 1 FROM projects WHERE id=?", (req.project,)).fetchone():
-            raise HTTPException(404, f"unknown project {req.project}")
-        if req.project and not ws.facts._rule(key)[1].get("project_override"):
-            raise HTTPException(422, f"the profile does not allow project assumptions for {key} (project_override)")
         # an implausible manual value would rank below the sources and silently change nothing: refuse it instead
-        current = ws.facts.get(key, project=req.project)
+        current = ws.facts.get(key)
         probe = Fact(key, req.value, req.unit or (current.unit if current else None), False, "", None, req.reason,
-                     "manual", {}, entity_of(key), 1.0, req.project)
+                     "manual", {}, entity_of(key), 1.0)
         try:
             diag = ws.facts.plausibility(probe)
         except ArithmeticError:
@@ -735,20 +729,20 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             raise HTTPException(422, f"implausible value: {diag}")
         try:
             add_manual_fact(ws.catalog, key, req.value, req.unit or (current.unit if current else None), req.reason,
-                            user["id"], project=req.project)
+                            user["id"])
         except ValueError as e:
             raise HTTPException(422, str(e)) from None
         stale = _refresh_facts()
-        return {"fact": fact(key, project=req.project, user=user), "stale": stale}
+        return {"fact": fact(key, user=user), "stale": stale}
 
     @app.delete("/api/facts/{key:path}/override")
     def fact_override_remove(key: str, req: RemoveOverrideRequest, user: dict = Depends(me)) -> StaleResult:
         from storyteller.facts.store import remove_manual_fact
 
-        allow(user, "assumption" if req.project else "override")
+        allow(user, "override")
         if not req.reason.strip():
             raise HTTPException(422, "a reason is required")
-        if not remove_manual_fact(ws.catalog, key, req.reason, user["id"], project=req.project):
+        if not remove_manual_fact(ws.catalog, key, req.reason, user["id"]):
             raise HTTPException(404, f"no manual value for {key}")
         return {"stale": _refresh_facts()}
 
@@ -805,17 +799,14 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             unchanged += not changes
             for c in changes:
                 # one row per input and current value; the value used comes from any trace that recorded it
-                v = c["now"] or c["before"] or {}
                 g = groups.setdefault(
                     (c["fact_key"], json.dumps(c["now"])),
-                    {**{k: c[k] for k in ("fact_key", "label", "what", "before", "now")},
-                     "scope": "project" if v.get("project") else "company", "traces": 0, "used": 0})
+                    {**{k: c[k] for k in ("fact_key", "label", "what", "before", "now")}, "traces": 0, "used": 0})
                 if g["before"] is None and c["before"] is not None:
                     g["before"], g["what"] = c["before"], c["what"]
                 g["traces"] += 1
                 g["used"] += c["used"]
-                if g["scope"] == "company":
-                    company_keys.add(c["fact_key"])
+                company_keys.add(c["fact_key"])
         company_stale = 0
         if project and company_keys:
             company_stale = sum(1 for r in ws.traces.list(status="stale", project=None, superseded=False)
@@ -833,8 +824,8 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         t = _trace(trace_id)
         row = ws.traces.get_row(trace_id)
         return {**_row(row), "trace": json.loads(t.to_json()),
-                "inputs": [{k: r[k] for k in ("trace_id", "fact_key", "fact_project_id", "evidence_source",
-                                              "value_hash")} for r in ws.traces.inputs_of(trace_id)],
+                "inputs": [{k: r[k] for k in ("trace_id", "fact_key", "evidence_source", "value_hash")}
+                           for r in ws.traces.inputs_of(trace_id)],
                 "changed_inputs": _changed(trace_id) if row["status"] == "stale" else []}
 
     @app.get("/api/calcs/{trace_id}/explain")
@@ -885,7 +876,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             raise HTTPException(404, f"unknown module {req.module}")
         if req.project and not ws.catalog.execute("SELECT 1 FROM projects WHERE id=?", (req.project,)).fetchone():
             raise HTTPException(404, f"unknown project {req.project}")
-        params, error, rows = ws.runner.check(req.module, req.params, req.project)
+        params, error, rows = ws.runner.check(req.module, req.params)
         by_person = {u["person"]: u["id"] for u in users.values() if u.get("person")}
         docs: dict[str, Any] = {}
 
@@ -904,13 +895,12 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                 "name": r.name, "fact_key": r.binding, "label": label, "status": r.status, "optional": r.optional,
                 "value": (str(one.value) if one else (f"{len(r.values)} values" if r.values else None)),
                 "unit": (one.unit if one else (r.values[0].unit if r.values else None)), "count": len(r.values),
-                "project_value": any(s.project for s in r.values),
                 "sources": [source(d) for d in sorted({e.source for s in r.values for e in s.evidence if e.source})],
                 "requests": ws.requests.list(status="open", project=req.project, fact_key=r.binding)
                 if req.project else [q for q in ws.requests.list(status="open", fact_key=r.binding)
                                      if q["project_id"] is None]}
             if r.status != "found":
-                hints = suggest_sources(ws, r.binding, req.project)
+                hints = suggest_sources(ws, r.binding)
                 row["doc_types"] = [vars(h) for h in hints.doc_types]
                 row["recipients"] = [{**vars(h), **({"user": by_person[h.id]} if h.id in by_person else {})}
                                      for h in hints.recipients]
@@ -992,8 +982,8 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
                 ws.traces.supersede(d["old"], d["new"])       # no longer counted as needing a recompute
         with ws.store:
             for d in done:
-                if d["new"] == d["old"] and all(ws.runner.current_hash(i["fact_key"], ws.traces.get_row(d["old"])["project_id"])
-                                                == i["value_hash"] for i in ws.traces.inputs_of(d["old"])):
+                if d["new"] == d["old"] and all(ws.runner.current_hash(i["fact_key"]) == i["value_hash"]
+                                                for i in ws.traces.inputs_of(d["old"])):
                     ws.store.execute("UPDATE calc_results SET status='current' WHERE trace_id=?", (d["old"],))
         from storyteller.facts.store import audit
 
@@ -1060,8 +1050,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
             raise HTTPException(404, str(e).strip("'\"")) from None
         out: dict[str, Any] = {"kind": r.kind, **r.model_dump(mode="json")}
         if m["fact"]:
-            key = m["fact"].rpartition("/")[2]
-            out["fact"] = fact(key, project=m["fact"].rpartition("/")[0] or None, user=user)
+            out["fact"] = fact(m["fact"], user=user)
         elif not m["b"]:
             t = ws.traces.load(m["a"])
             sid = m["step"].strip()
@@ -1227,6 +1216,15 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
     def conversation(cid: str, user: dict = Depends(me)) -> ConversationDetail:
         return found(ws.chat.get, cid)
 
+    @app.patch("/api/conversations/{cid}")
+    def conversation_update(cid: str, req: ConversationUpdate, user: dict = Depends(me)) -> ConversationDetail:
+        """Change the conversation's project scope (the composer's project chip)."""
+        allow(user, "chat")
+        conv = found(ws.chat.get, cid)
+        if conv["user"] != user["id"]:
+            raise HTTPException(403, "this conversation belongs to another user")
+        return found(ws.chat.set_project, cid, req.project or None)
+
     @app.delete("/api/conversations/{cid}")
     def conversation_delete(cid: str, user: dict = Depends(me)) -> Ok:
         conv = found(ws.chat.get, cid)
@@ -1266,13 +1264,23 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         return {"models": names if default in names else [default, *names], "default": default}
 
     # -- claims -------------------------------------------------------------------------------------------------------
+    def _with_projects(claims: list[dict]) -> list[dict]:
+        from storyteller.projects.scope import claim_projects
+
+        ps = claim_projects(ws.catalog, claims)
+        return [{**c, "projects": ps.get(c["id"], [])} for c in claims]
+
     @app.get("/api/claims")
-    def claims(user: dict = Depends(me)) -> list[Claim]:
-        """The register document's claims plus claims the app added, with the latest decision applied."""
+    def claims(project: str | None = None, user: dict = Depends(me)) -> list[Claim]:
+        """The register document's claims plus claims the app added, with the latest decision applied; with a project,
+        only the claims from its documents (the register, a document Find claims found it in, a use)."""
         from storyteller.writer.claim_register import ClaimRegister
 
+        if project:
+            _project_exists(project)
         uses = ws.claim_finder.uses()
-        return [{**c, "documents": uses.get(c["id"], [])} for c in ClaimRegister.claims(ws.entity_index)]
+        out = _with_projects([{**c, "documents": uses.get(c["id"], [])} for c in ClaimRegister.claims(ws.entity_index)])
+        return [c for c in out if not project or project in c["projects"]]
 
     def _claim(cid: str) -> dict:
         from storyteller.writer.claim_register import ClaimRegister
@@ -1280,7 +1288,7 @@ def create_app(ws: Workspace | None = None, users: dict[str, dict] | None = None
         for name in ("entity_index", "retriever"):
             ws.__dict__.pop(name, None)
         c = next(c for c in ClaimRegister.claims(ws.entity_index) if c["id"] == cid)
-        return {**c, "documents": ws.claim_finder.uses().get(cid, [])}
+        return _with_projects([{**c, "documents": ws.claim_finder.uses().get(cid, [])}])[0]
 
     @app.post("/api/claims")
     def claim_propose(req: ClaimProposal, user: dict = Depends(me)) -> Claim:

@@ -73,7 +73,16 @@ def recompute_rule_members(con: sqlite3.Connection, profile: Profile, docs: list
                         (pid, kind, oid, "rule", reason, "profile", now))
 
 
+NOT_MEMBERS = ("fact", "issue", "claim")     # they come from the project's documents (projects.scope)
+
+
+def _member_kind(kind: str) -> None:
+    if kind in NOT_MEMBERS:
+        raise ValueError(f"a {kind} is not a project member: it comes from the project's documents")
+
+
 def add_member(con: sqlite3.Connection, project_id: str, kind: str, object_id: str, reason: str, user: str) -> None:
+    _member_kind(kind)
     if not reason.strip():
         raise ValueError("A manual membership needs a reason")
     con.execute("INSERT OR REPLACE INTO project_members VALUES (?,?,?,?,?,?,?)",
@@ -82,6 +91,7 @@ def add_member(con: sqlite3.Connection, project_id: str, kind: str, object_id: s
 
 def exclude_member(con: sqlite3.Connection, project_id: str, kind: str, object_id: str, reason: str, user: str) -> None:
     """Manual removal; stored as an exclusion so recomputation does not re-add it."""
+    _member_kind(kind)
     if not reason.strip():
         raise ValueError("Removing a member needs a reason")
     con.execute("INSERT OR REPLACE INTO project_members VALUES (?,?,?,?,?,?,?)",

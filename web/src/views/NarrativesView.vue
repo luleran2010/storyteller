@@ -238,7 +238,7 @@ const NEXT = [
               <span v-if="template?.scope === 'company'" class="helper">The “{{ template.name }}” template is always company level.</span>
               <span v-else-if="audience === 'report'" class="helper">Annual report texts are always company level.</span>
               <span v-else-if="needsProject" class="helper err-text" data-testid="needs-project">The “{{ template?.name }}” template needs a project.</span>
-              <span v-else class="helper">Company-level texts use none. Values in a project are taken in its scope, including its project assumptions.</span>
+              <span v-else class="helper">Company-level texts use none. Values in a project are taken in its scope.</span>
             </div>
           </div>
           <div class="frow">

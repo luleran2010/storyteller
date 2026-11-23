@@ -73,8 +73,6 @@ class Profile(BaseModel):
     calc_modules: dict[str, CalcModule]
     project_kinds: list[str]
     doc_types: list[DocTypeRef] = Field(default=[], description="the profile's document types (id and label)")
-    assumption_keys: list[str] = Field(description="facts whose attribute allows a project assumption "
-                                                   "(source rule project_override)")
 
 
 class HeadlineValue(BaseModel):
@@ -121,8 +119,8 @@ class ProjectPreview(BaseModel):
 class ProjectDetail(Project):
     updated_at: str | None
     definition: dict[str, Any]
-    counts: dict[str, int]
-    assumptions: list[str]
+    counts: dict[str, int] = Field(description="members per kind, plus 'fact' (facts read from its documents) and "
+                                              "'issue' (open issues its documents induce)")
 
 
 class Member(BaseModel):
@@ -224,6 +222,7 @@ class Claim(BaseModel):
     decided_at: str | None = None
     documents: list[ClaimDocumentUse] = Field(default=[], description="outgoing material where a person proposed or "
                                                                       "confirmed the claim (Find claims)")
+    projects: list[str] = Field(default=[], description="projects with a document the claim comes from or is used in")
 
 
 class ClaimDocumentUse(BaseModel):
@@ -260,8 +259,7 @@ class FactConflict(BaseModel):
 
 
 class FactRow(BaseModel):
-    """One fact in the facts list: the value in use for its key (in a project: with the project's assumptions), where
-    it comes from, and what speaks against it."""
+    """One fact in the facts list: the value in use for its key, where it comes from, and what speaks against it."""
 
     key: str
     label: str
@@ -281,8 +279,7 @@ class FactRow(BaseModel):
     alternatives: int                # values that lost, each with its reason
     conflicts: int                   # current sources that disagree (each is a data issue)
     implausible: str | None          # why the value in use fails a plausibility check, if it does
-    project: str | None              # set when the value is that project's assumption
-    projects: list[str]              # projects the fact belongs to
+    projects: list[str]              # projects with a document the fact is read from
     issues: list[str]                # open data issues on this fact
 
 
@@ -293,7 +290,6 @@ class EvidenceFact(BaseModel):
     value: str
     unit: str | None
     rule: str
-    project: str | None
     qualifiers: dict[str, str]
     evidence: list[Evidence]
     alternatives: list[Alternative]
@@ -316,7 +312,6 @@ class IssueRow(BaseModel):
     severity: str
     fact_key: str | None
     entity_id: str | None
-    project_id: str | None
     summary: str
     details_json: str
     fingerprint: str
@@ -352,7 +347,6 @@ class TraceRow(BaseModel):
 class CalcInput(BaseModel):
     trace_id: str
     fact_key: str
-    fact_project_id: str | None
     evidence_source: str | None
     value_hash: str | None
 
@@ -360,7 +354,6 @@ class CalcInput(BaseModel):
 class InputValue(BaseModel):
     value: str
     unit: str | None
-    project: str | None = Field(description="the project whose assumption it was; None = company level")
     sources: list[str]
 
 
@@ -392,7 +385,6 @@ class StaleChange(BaseModel):
     what: str
     before: InputValue | None
     now: InputValue | None
-    scope: Literal["project", "company"] = Field(description="whether the changed value is a project assumption")
     traces: int = Field(description="stale traces that use this input")
     used: int = Field(description="of those, traces whose steps actually use it")
 
@@ -466,7 +458,6 @@ class InputCheck(BaseModel):
     value: str | None = Field(description="the value in use; for a glob binding (a curve) the number of values")
     unit: str | None
     count: int = Field(description="values found (several for a glob binding)")
-    project_value: bool = Field(description="a project assumption replaces the company-level value")
     sources: list[InputSource]
     doc_types: list[DocTypeHint] = Field(default=[], description="missing inputs: document types that would state it")
     recipients: list[RecipientSuggestion] = Field(default=[], description="missing inputs: who could be asked")

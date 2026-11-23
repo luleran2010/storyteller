@@ -1,5 +1,5 @@
 """PDF export of narratives (plan 5.7): the text with numbered citations, plus an optional appendix of
-sources, calculation steps, project assumptions and overridden sentence flags.
+sources, calculation steps and overridden sentence flags.
 
 WeasyPrint is the planned renderer (it needs the Pango libraries, present in the Linux container). Where it
 cannot load, as on a Windows developer laptop without GTK, the pure-Python xhtml2pdf renders the same HTML.
@@ -54,7 +54,7 @@ def narrative_html(ws: Workspace, n: dict, appendix: bool = True) -> str:
              f"{' · project ' + html.escape(n['project_id']) if n.get('project_id') else ''}"
              f"{' · approved by ' + html.escape(n['approved_by']) if n.get('approved_by') else ''}</div>"), paras]
     if appendix:
-        rows, steps, assumptions = [], [], []
+        rows, steps = [], []
         for marker, i in refs.items():
             try:
                 r = resolver.resolve(marker)
@@ -66,9 +66,6 @@ def narrative_html(ws: Workspace, n: dict, appendix: bool = True) -> str:
             rows.append(f"<tr><td width='6%'>[{i}]</td><td width='28%'>{html.escape(r.label)}</td>"
                         f"<td width='26%'>{r.value.normalize():f} {html.escape(r.unit)}<br/><i>{html.escape(frame)}</i>"
                         f"</td><td width='40%' class='src'>{srcs}</td></tr>")
-            if r.qualifiers.get("basis") == "project_assumption":
-                assumptions.append(f"<li>[{i}] {html.escape(r.label)} = {r.value.normalize():f} {html.escape(r.unit)} "
-                                   f"(project {html.escape(r.qualifiers.get('project', ''))})</li>")
             m = MARKER.fullmatch(marker)
             if m and m["a"] and not m["b"]:
                 try:
@@ -87,8 +84,6 @@ def narrative_html(ws: Workspace, n: dict, appendix: bool = True) -> str:
                 f"{html.escape(basis or 'not stated')})</li>" for cid, text, basis in quoted) + "</ul>")
         if steps:
             parts.append("<h2>Calculation steps</h2>" + "".join(steps))
-        if assumptions:
-            parts.append("<h2>Project assumptions</h2><ul>" + "".join(assumptions) + "</ul>")
         overrides = n.get("overrides") or []
         if overrides:
             parts.append("<h2>Sentence flags approved with an override</h2><ul>" + "".join(

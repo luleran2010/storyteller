@@ -23,7 +23,7 @@ const to = ref('')
 const users = useQuery({ queryKey: ['demo-users'], queryFn: () => get<User[]>('/auth/users'), staleTime: Infinity })
 const query = computed(() => ({ actor: actor.value, type: type.value, project: projectId.value ?? '', from: from.value, to: to.value ? `${to.value}T23:59:59` : '' }))
 const q = useQuery({ queryKey: computed(() => ['audit', query.value]), queryFn: () => get<Entry[]>('/audit', query.value) })
-const TYPES = [['fact.', 'Fact overrides'], ['project_assumption.', 'Project assumptions'], ['issue.', 'Issue resolutions'],
+const TYPES = [['fact.', 'Fact overrides'], ['issue.', 'Issue resolutions'],
   ['calc.', 'Recomputes'], ['narrative.', 'Narratives'], ['project.', 'Project memberships'], ['claim.', 'Claims']]
 function reason(e: Entry) { return String(e.details.reason ?? e.details.resolution ?? '') }
 function extra(e: Entry) {

@@ -5,7 +5,6 @@
  "severity": "medium",
  "fact_key": "supplier.S02.pcf",
  "entity_id": "S02",
- "project_id": null,
  "summary": "supplier.S02.pcf: supplier_email [procurement/email_S02_footprint.eml] says 1.61 tCO2e/t; epd [procurement/EPD_summary_S02.md] says 1.44 tCO2e/t. Used: 1.44 tCO2e/t (source rule supplier.pcf).",
  "details_json": "{\"winner\": {\"value\": \"1.44\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/EPD_summary_S02.md\"}, \"competing\": [{\"value\": \"1.61\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/email_S02_footprint.eml\", \"quote\": \"I would like to confirm that we have received the cradle-to-gate carbon footprint figure of 1.61 tCO2e/t for the castings.\"}], \"rule\": \"supplier.pcf\"}",
  "fingerprint": "487c160c43936181",

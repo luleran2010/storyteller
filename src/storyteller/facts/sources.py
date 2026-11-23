@@ -3,11 +3,10 @@ document of that type if there is one, and the people or organisations to ask. I
 catalog only; nothing here is configured per company yet, so a suggestion says why it is made.
 
 - document types: a type whose ``fields`` list the attribute type, or whose extraction rules (``extract``,
-  ``aggregates``, ``llm_extract``) write keys of that shape; ordered by the source rule's precedence, and in a
-  project scope the project's ``assumption_sources`` first (where the rule allows a project assumption)
+  ``aggregates``, ``llm_extract``) write keys of that shape; ordered by the source rule's precedence
 - recipients: the author of the entity's document of that type (it exists but does not state the value), else the
-  people who write that type for other entities; a supplier or customer the key is about; in a project scope, the
-  project's customers. Authors become ``person:`` entities the same way entity discovery makes them.
+  people who write that type for other entities; a supplier or customer the key is about. Authors become
+  ``person:`` entities the same way entity discovery makes them.
 """
 
 from __future__ import annotations
@@ -22,7 +21,7 @@ from storyteller.facts.extract import entity_of
 from storyteller.facts.store import attribute_type
 
 if TYPE_CHECKING:
-    from storyteller.profile import DocType, ProjectDef
+    from storyteller.profile import DocType
     from storyteller.workspace import Workspace
 
 PARTY_TYPES = {"supplier", "customer"}      # entities that are themselves someone to ask
@@ -93,41 +92,22 @@ def person_id(author: str | None) -> tuple[str, str] | None:
     return "person:" + slug(m.group(1)), m.group(1)
 
 
-def suggest_sources(ws: Workspace, fact_key: str, project: str | None = None) -> Sources:
+def suggest_sources(ws: Workspace, fact_key: str) -> Sources:
     profile, idx = ws.profile, ws.entity_index
     key = fact_key.partition("|")[0]
     entity = entity_of(key.replace("*", "x"))
-    rule = ws.facts._rule(key)[1]
-    proj: ProjectDef | None = None
-    if project:
-        try:
-            proj = profile.project(project)
-        except KeyError:
-            proj = None
-    in_project = bool(proj and rule.get("project_override"))
 
     rule_name, rule = ws.facts._rule(key)
     precedence = list(rule.get("precedence") or [])
     types = [t for t in profile.doc_types if _states(t, key)]
     if rule_name != "default" and precedence:      # an attribute's own rule names the sources it accepts
         types = [t for t in types if t.id in precedence]
-    if in_project:
-        precedence = [*proj.assumption_sources, *(p for p in precedence if p not in proj.assumption_sources)]
-        types += [t for t in profile.doc_types if t.id in proj.assumption_sources and t not in types]
-    elif proj is None:      # a project's own sources (tender requests) are no source for a company-level value
-        project_only = {s for p in profile.projects for s in p.assumption_sources}
-        types = [t for t in types if t.id not in project_only] or types
     types.sort(key=lambda t: precedence.index(t.id) if t.id in precedence else len(precedence))
 
     plain = key.split("@")[0]
     attr = attribute_type(plain)
     stating = {f.doc_id for k, fs in ws.facts.facts.items()     # documents stating it for other entities
                if fnmatch.fnmatchcase(attribute_type(k.split("@")[0]), attr) for f in fs}
-    members: set[str] = set()
-    if in_project:
-        members = {r[0] for r in ws.catalog.execute(
-            "SELECT object_id FROM project_members WHERE project_id=? AND object_kind='document' "
-            "AND origin NOT IN ('excluded','suggested')", (project,))}
 
     out = Sources()
     seen: set[str] = set()
@@ -144,9 +124,7 @@ def suggest_sources(ws: Workspace, fact_key: str, project: str | None = None) ->
             "SELECT id, title, author, main_entity, status FROM documents WHERE doc_type=? "
             "ORDER BY status != 'current', doc_date DESC, id", (t.id,))]
         current = [r for r in rows if r["status"] == "current"]
-        if in_project and t.id in proj.assumption_sources:     # the project's own document of that type
-            own = next((r for r in current if r["id"] in members), None)
-        elif t.main_entity:                                  # one document per entity (an EPD, a FAT report)
+        if t.main_entity:                                  # one document per entity (an EPD, a FAT report)
             own = next((r for r in current if entity and r["main_entity"] == entity), None)
         else:                                                # shared documents: the one that states the attribute
             own = next((r for r in current if r["id"] in stating), None)
@@ -166,10 +144,4 @@ def suggest_sources(ws: Workspace, fact_key: str, project: str | None = None) ->
     if entity and entity in idx.entities and idx.entities[entity].type in PARTY_TYPES:
         e = idx.entities[entity]
         add(e.id, e.name or e.id, f"the {e.type} the value is about")
-    if in_project:
-        for ref in proj.rules.entities:
-            e = idx.entities.get(ref.id)
-            if e is not None and e.type == "customer":
-                src = ", ".join(proj.assumption_sources) or "its documents"
-                add(e.id, e.name or e.id, f"customer of {proj.name}; project assumptions come from {src}")
     return out

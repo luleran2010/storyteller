@@ -19,7 +19,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDoc))
       <div class="label">Reading Storyteller</div>
       <ul>
         <li>Every number is a chip: click it to see where it comes from. Grey numbers are not verified against a source.</li>
-        <li>Status is shown with an icon and a word (current, superseded, stale, what-if, project assumption), never by colour alone.</li>
+        <li>Status is shown with an icon and a word (current, superseded, stale, what-if, assumption), never by colour alone.</li>
         <li>A dotted underline with a flag marks a sentence that failed a consistency check; hover the flag for the reason.</li>
         <li>The project switcher sets the scope of every list. Project figures are kept apart from company-level figures.</li>
         <li>Every decision (override, approval, member change) needs a reason and is written to the audit log.</li>

@@ -5,7 +5,6 @@
  "severity": "medium",
  "fact_key": null,
  "entity_id": "W-31",
- "project_id": null,
  "summary": "[rnd/testbed_W-31_FAT.csv] lacks Fuel, Std, which 8 of 10 testbed_data files state; its values cannot be interpreted without them.",
  "details_json": "{\"doc\": \"rnd/testbed_W-31_FAT.csv\", \"missing_columns\": [\"fuel\", \"std\"], \"table\": \"testbed_data\"}",
  "fingerprint": "4c8e94fe67b82d68",

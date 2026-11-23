@@ -15,8 +15,8 @@ import pytest
 from storyteller.facts.issues import issues_for
 from storyteller.facts.store import add_manual_fact
 from storyteller.llm import FakeLLM
-from storyteller.projects.assumptions import derive_memberships
-from storyteller.projects.index import exclude_member, projects_of
+from storyteller.projects.index import exclude_member
+from storyteller.projects.scope import project_facts
 from storyteller.settings import load_settings
 from storyteller.workspace import Workspace
 
@@ -87,45 +87,48 @@ def test_email_conflicts_from_llm_extraction(ws) -> None:
     assert not [i for i in ids(ws) if "power_plant" in i or "cruise" in i]   # no false segment conflicts
 
 
-def test_rule6_project_assumption_never_leaks(ws) -> None:
-    """Rule 6: a T1 assumption changes T1 results only; company-level figures are untouched."""
+def test_rule6_project_traces_stay_out_of_company_figures(ws) -> None:
+    """Rule 6: a run in a project's scope uses the company values but is kept apart from company-level figures."""
     params = {"product": "W-32DF", "segment": "container"}
-    before = ws.runner.run("cat11_use_phase", params)
-    add_manual_fact(ws.catalog, "assumption.container.hours", "5200", "h/yr",
-                    "Customer operating profile in the T1 tender (test value)", "test", project="T1")
-    ws.__dict__.pop("facts", None)
-    ws.__dict__.pop("runner", None)
-    stale = ws.traces.mark_stale(ws.runner.current_hash)
-    assert before.trace_id not in stale                      # company result unaffected
-
     company = ws.runner.run("cat11_use_phase", params)
     t1 = ws.runner.run("cat11_use_phase", params, project="T1")
-    assert company.trace_id == before.trace_id and company.reused
-    assert t1.trace_id != company.trace_id
-    assert t1.trace["hours"].value == D(5200) and company.trace["hours"].value == D(6000)
-    assert t1.trace.effective_qualifiers("hours").basis == "project_assumption"
-    assert t1.trace.qualifiers.project == "T1"
-    assert t1.headline["co2e_total"].value < company.headline["co2e_total"].value
+    assert t1.trace_id != company.trace_id and t1.trace.qualifiers.project == "T1"
+    assert t1.trace["hours"].value == company.trace["hours"].value == D(6000)
+    assert t1.headline["co2e_total"].value == company.headline["co2e_total"].value
 
     reported = ws.traces.reported()
     assert reported and all(r["project_id"] is None for r in reported)
     assert t1.trace_id not in {r["trace_id"] for r in reported}
-    for r in reported:                                       # no project fact feeds any company-level trace
-        assert all(i["fact_project_id"] is None for i in ws.traces.inputs_of(r["trace_id"]))
 
-    add_manual_fact(ws.catalog, "assumption.container.hours", "5000", "h/yr", "revised profile", "test", project="T1")
+    # a changed value reaches both
+    add_manual_fact(ws.catalog, "assumption.container.hours", "5000", "h/yr", "revised profile (test value)", "test")
     ws.__dict__.pop("facts", None)
     ws.__dict__.pop("runner", None)
     stale = ws.traces.mark_stale(ws.runner.current_hash)
-    assert t1.trace_id in stale and company.trace_id not in stale
+    assert t1.trace_id in stale and company.trace_id in stale
 
 
-def test_derived_membership_and_exclusion_survive_recomputation(ws) -> None:
-    key = "assumption.container.load"
-    assert "AR2025" in projects_of(ws.catalog, "fact", key)
-    exclude_member(ws.catalog, "AR2025", "fact", key, "not needed in the report", "test")
-    derive_memberships(ws.catalog, ws.facts, [])
-    assert "AR2025" not in projects_of(ws.catalog, "fact", key)
+def test_project_facts_and_issues_come_from_its_documents(ws) -> None:
+    key, note = "assumption.container.load", "sustainability/methodology_note_cat11_v3.md"
+    assert note in project_facts(ws.facts, ws.catalog, "AR2025")[key]
+    assert not ws.catalog.execute("SELECT 1 FROM project_members WHERE object_kind IN ('fact', 'issue')").fetchone()
+    with pytest.raises(ValueError):          # a fact is not a member: it comes and goes with its document
+        exclude_member(ws.catalog, "AR2025", "fact", key, "not needed in the report", "test")
+    # the load conflict is between the methodology note and customer emails: only one side is an AR2025 document
+    assert f"conflict:{key}" in {r["id"] for r in issues_for(ws.catalog)}
+    assert f"conflict:{key}" not in {r["id"] for r in issues_for(ws.catalog, project="AR2025", profile=ws.profile)}
+    # T1's documents use an unapproved claim: that issue is T1's
+    assert any(r["type"] == "unsupported_claim" for r in issues_for(ws.catalog, project="T1", profile=ws.profile))
+
+    # excluding the document takes its facts out of the project
+    row = ws.catalog.execute("SELECT * FROM project_members WHERE project_id='AR2025' AND object_kind='document' "
+                             "AND object_id=?", (note,)).fetchone()
+    exclude_member(ws.catalog, "AR2025", "document", note, "not in the report", "test")
+    try:
+        assert note not in project_facts(ws.facts, ws.catalog, "AR2025").get(key, [])
+    finally:
+        with ws.catalog:
+            ws.catalog.execute("INSERT OR REPLACE INTO project_members VALUES (?,?,?,?,?,?,?)", tuple(row))
 
 
 @pytest.mark.skipif(not DEFECTS.exists(), reason="defects.json not found")

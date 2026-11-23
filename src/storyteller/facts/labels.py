@@ -12,8 +12,7 @@ from storyteller.facts.extract import entity_of
 from storyteller.facts.store import attribute_type
 
 _BASIS = {"reported": "reported in a document", "calculated": "calculated", "assumption": "methodology assumption",
-          "project_assumption": "project assumption (applies to this project only)", "default_factor": "standard factor",
-          "what_if": "what-if scenario value"}
+          "default_factor": "standard factor", "what_if": "what-if scenario value"}
 _SCOPE = {"cat11": "Scope 3 Category 11", "cat1": "Scope 3 Category 1", "scope1": "Scope 1", "scope2": "Scope 2",
           "scope12": "Scope 1 and 2", "fueleu": "FuelEU Maritime"}
 _UPPER = {"mgo": "MGO", "lng": "LNG"}

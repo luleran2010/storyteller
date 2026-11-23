@@ -108,7 +108,7 @@ class DataRequests:
             recipient_id = None
         from storyteller.calc.runner import ABSENT
 
-        if self.ws.runner.current_hash(fact_key, project) != ABSENT:
+        if self.ws.runner.current_hash(fact_key) != ABSENT:
             raise RequestError(f"{fact_key} already has a value", 409)
         dup = self.con.execute(
             "SELECT id FROM data_requests WHERE status='open' AND fact_key=? AND project_id IS ? AND recipient_kind=? "
@@ -153,9 +153,9 @@ class DataRequests:
         with self.con:
             for r in rows:
                 key, project = r["fact_key"], r["project_id"]
-                if runner.current_hash(key, project) == ABSENT:
+                if runner.current_hash(key) == ABSENT:
                     continue
-                source = self._source(key, project, facts)
+                source = self._source(key, facts)
                 self.con.execute("UPDATE data_requests SET status='answered', closed_at=?, closed_by='system', "
                                  "answer_source=? WHERE id=?", (now(), source, r["id"]))
                 audit(self.con, "system", "request.answered", "request", str(r["id"]), project, fact_key=key,
@@ -163,18 +163,18 @@ class DataRequests:
                 closed.append(r["id"])
         return closed
 
-    def _source(self, binding: str, project: str | None, facts) -> str | None:
+    def _source(self, binding: str, facts) -> str | None:
         key, _, filt = binding.partition("|")
         where = dict(kv.split("=", 1) for kv in filt.split(",") if kv) if filt else {}
         keys = facts.find_keys(key) if "*" in key else [key]
         for k in keys:
-            r = facts.get(k, where, project)
+            r = facts.get(k, where)
             if r is None:
                 continue
             w = r.winner
             if w.extracted_by == "manual":
-                row = self.con.execute("SELECT added_by FROM facts WHERE key=? AND extracted_by='manual' AND "
-                                       "project_id IS ?", (k, w.project_id)).fetchone()
+                row = self.con.execute("SELECT added_by FROM facts WHERE key=? AND extracted_by='manual'",
+                                       (k,)).fetchone()
                 return f"manual:{row['added_by'] if row else '?'}"
             return w.doc_id or (r.evidence[0].source if r.evidence else None)
         return None

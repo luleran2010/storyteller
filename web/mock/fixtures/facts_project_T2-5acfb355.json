@@ -23,9 +23,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -56,9 +56,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -89,9 +89,9 @@
   "alternatives": 3,
   "conflicts": 2,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -124,9 +124,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -157,9 +157,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -190,9 +190,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -223,9 +223,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -256,9 +256,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -289,12 +289,13 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
-   "T3"
+   "T3",
+   "T4"
   ],
   "issues": []
  },
@@ -322,12 +323,13 @@
   "alternatives": 1,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
-   "T3"
+   "T3",
+   "T4"
   ],
   "issues": []
  },
@@ -355,12 +357,13 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
-   "T3"
+   "T3",
+   "T4"
   ],
   "issues": []
  },
@@ -386,7 +389,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -414,7 +416,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -444,7 +445,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
    "T1",
@@ -477,7 +477,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
    "T1",
@@ -510,7 +509,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
    "T1",
@@ -543,7 +541,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
    "T1",
@@ -576,9 +573,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -609,9 +606,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -642,7 +639,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
    "T1",
@@ -675,9 +671,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -708,9 +704,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -741,9 +737,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -774,9 +770,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -807,9 +803,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -840,9 +836,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -873,9 +869,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -906,9 +902,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -939,9 +935,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -972,9 +968,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1005,9 +1001,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1038,9 +1034,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1071,9 +1067,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1104,9 +1100,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1137,9 +1133,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1170,9 +1166,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1203,9 +1199,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1236,12 +1232,13 @@
   "alternatives": 1,
   "conflicts": 1,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
-   "T3"
+   "T3",
+   "T4"
   ],
   "issues": []
  },
@@ -1269,9 +1266,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1302,9 +1299,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1333,7 +1330,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -1363,9 +1359,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1394,7 +1390,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -1422,7 +1417,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -1450,9 +1444,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T2"
+   "T2",
+   "T4"
   ],
   "issues": []
  },
@@ -1480,9 +1474,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1511,7 +1505,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -1539,9 +1532,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T2"
+   "T2",
+   "T4"
   ],
   "issues": []
  },
@@ -1567,9 +1560,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T2"
+   "T2",
+   "T4"
   ],
   "issues": []
  },
@@ -1595,9 +1588,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T2"
+   "T2",
+   "T4"
   ],
   "issues": []
  },
@@ -1623,9 +1616,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T2"
+   "T2",
+   "T4"
   ],
   "issues": []
  },
@@ -1653,9 +1646,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1686,9 +1679,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1719,9 +1712,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1752,9 +1745,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1785,9 +1778,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1818,9 +1811,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1851,9 +1844,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1884,9 +1877,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1917,9 +1910,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1950,12 +1943,39 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V15.avg_load",
+  "label": "Lofoten Mist average engine load",
+  "category": "vessel",
+  "entity_id": "V15",
+  "value": "59.8",
+  "unit": "%",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "vessel.avg_load",
+  "source": "fleet/telemetry/V15_Lofoten_Mist_2025.csv",
+  "locator": "column AvgLoad_%",
+  "extracted_by": "store:aggregate",
+  "sources": 2,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
+  "projects": [
+   "T2"
   ],
   "issues": []
  },
@@ -1981,7 +2001,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -2009,7 +2028,33 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
+  "projects": [
+   "T2"
+  ],
+  "issues": []
+ },
+ {
+  "key": "vessel.V19.avg_load",
+  "label": "Kattegat Spirit average engine load",
+  "category": "vessel",
+  "entity_id": "V19",
+  "value": "61.3",
+  "unit": "%",
+  "is_text": false,
+  "basis": "calculated",
+  "period": "2025",
+  "qualifiers": {
+   "period": "2025",
+   "basis": "calculated"
+  },
+  "rule": "vessel.avg_load",
+  "source": "fleet/telemetry/V19_Kattegat_Spirit_2025.csv",
+  "locator": "column AvgLoad_%",
+  "extracted_by": "store:aggregate",
+  "sources": 2,
+  "alternatives": 0,
+  "conflicts": 0,
+  "implausible": null,
   "projects": [
    "T2"
   ],

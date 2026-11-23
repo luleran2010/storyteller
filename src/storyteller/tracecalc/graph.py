@@ -163,22 +163,20 @@ def to_mermaid(trace: Trace, root: str | None = None, max_depth: int | None = No
         if tag:
             label += f"<br/><i>{tag}</i>"
         label = label.replace('"', "#quot;")
-        cls = "project" if tag == "project assumption" else s.kind
-        lines.append(f'  {_node_id(s.id)}["{label}"]:::{cls}')
+        lines.append(f'  {_node_id(s.id)}["{label}"]:::{s.kind}')
     for s in steps:
         for d in s.depends_on:
             if d in ids:
                 lines.append(f"  {_node_id(d)} --> {_node_id(s.id)}")
     for kind, (fill, stroke) in _KIND_STYLE.items():
         lines.append(f"  classDef {kind} fill:{fill},stroke:{stroke},color:#14212b")
-    lines.append("  classDef project fill:#dbe8ff,stroke:#1f5fcc,stroke-dasharray:4 3,color:#14212b")
     return "\n".join(lines) + "\n"
 
 
 def _basis_tag(trace: Trace, step: CalcStep) -> str | None:
     """Short label for bases a reader must not miss in a static graph."""
     basis = trace.effective_qualifiers(step).basis
-    return {"project_assumption": "project assumption", "what_if": "what-if"}.get(basis)
+    return "what-if" if basis == "what_if" else None
 
 
 def to_dot(trace: Trace, root: str | None = None, max_depth: int | None = None) -> str:
@@ -194,8 +192,7 @@ def to_dot(trace: Trace, root: str | None = None, max_depth: int | None = None) 
         tag = _basis_tag(trace, s)
         parts = [s.label, _fmt(s.value, s.unit)] + ([f"[{s.legal_ref}]"] if s.legal_ref else []) + ([tag] if tag else [])
         label = '"' + "\\n".join(x.replace("\\", "\\\\").replace('"', '\\"') for x in parts) + '"'
-        style = ', style="rounded,filled,dashed"' if tag == "project assumption" else ""
-        lines.append(f"  {q(s.id)} [label={label}, fillcolor={q(fill)}, color={q(stroke)}{style}];")
+        lines.append(f"  {q(s.id)} [label={label}, fillcolor={q(fill)}, color={q(stroke)}];")
     for s in steps:
         for d in s.depends_on:
             if d in ids:

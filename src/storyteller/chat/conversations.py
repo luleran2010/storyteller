@@ -93,6 +93,20 @@ class ChatService:
                                     (project, "conversation", cid, "derived", "conversation in this project scope",
                                      "system", now()))
 
+    def set_project(self, cid: str, project: str | None) -> dict:
+        """Change the conversation's scope (the composer's project chip): the next message is answered in it."""
+        self.get(cid)
+        if project:
+            self._check_project(project)
+        with self.con:
+            self.con.execute("UPDATE conversations SET project_id=?, updated_at=? WHERE id=?", (project, now(), cid))
+        with self.ws.catalog:
+            self.ws.catalog.execute("DELETE FROM project_members WHERE object_kind='conversation' AND object_id=? "
+                                    "AND origin='derived'", (cid,))
+        if project:
+            self._member(project, cid)
+        return self.get(cid)
+
     def list(self, user: str | None = None, project: str | None = None) -> list[dict]:
         q, args = "SELECT * FROM conversations WHERE 1=1", []
         if user:

@@ -3,7 +3,6 @@
  "value": "1.76",
  "unit": "tCO2e/t",
  "rule": "supplier.pcf",
- "project": null,
  "qualifiers": {
   "period": "2025",
   "scope": "cat1",

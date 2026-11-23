@@ -2710,147 +2710,126 @@
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "product.W-50DF.methane_slip",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-50DF.md",
    "value_hash": "8f0164256a6a24fb"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "product.W-50DF.sfoc@100",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-50DF.md",
    "value_hash": "55ee5a62002a5c16"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "product.W-50DF.sfoc@25",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-50DF.md",
    "value_hash": "c6d94f87513cbca2"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "product.W-50DF.sfoc@50",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-50DF.md",
    "value_hash": "2bb45279d7f8a067"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "product.W-50DF.sfoc@75",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-50DF.md",
    "value_hash": "77c913673fbbfae1"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.avg_load",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
    "value_hash": "060d9b0b209bfba9"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.telemetry_lng_t",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
    "value_hash": "1181e9ae4044cc87"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.telemetry_mgo_t",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
    "value_hash": "365130a1d9d10cd6"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.telemetry_months",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V13_Elbe_Carrier_2025.csv",
    "value_hash": "c1c9cecc7e45e628"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyage_lng_t@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "aa64eb24a2171099"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyage_lng_t@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "fe0c2fa5e9e39d1c"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyage_lng_t@non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "e8c9a38fc8306ea3"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyage_lng_t@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "47e6ecda0d223eab"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyage_mgo_t@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "a6517cca239c10d9"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyage_mgo_t@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "d168b6d1dcadca53"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyage_mgo_t@non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "e69d2b81d8d5f9ee"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyage_mgo_t@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "5f8e4d3af68b74fa"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyages@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "9e86b60e89bff258"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyages@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "b4e0d76b9e7d28f8"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyages@non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "10fb572de2393b52"
   },
   {
    "trace_id": "fueleu_vessel:6f47a5b3ee55",
    "fact_key": "vessel.V13.voyages@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V13_Elbe_Carrier_voyages_2025.csv",
    "value_hash": "9e86b60e89bff258"
   }

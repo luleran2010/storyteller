@@ -5,8 +5,7 @@ Marker grammar, written right after the number it backs:
     {{trace_id::step_id}}           the value of one step of a stored trace (trace ids look like module:hash)
     {{trace_a>trace_b::step_id}}    the change b - a of the same step between two traces
     {{trace_a>trace_b::step_id%}}   the relative change (b - a) / |a| x 100
-    {{fact:key}}                    a resolved fact (company level)
-    {{fact:project/key}}            a resolved fact in project scope (a project assumption if one exists)
+    {{fact:key}}                    a resolved fact
     {{fact:key~2}}                  the 2nd rejected alternative of a fact (superseded, expired, overruled values)
 
 Document quotes are cited as ``[path#locator]`` (handled by the writer's citation parsing).
@@ -89,8 +88,8 @@ class WorkspaceResolver:
         return self._step(marker, m["a"], m["b"], m["step"].strip())
 
     def _fact(self, marker: str, spec: str, alt: int | None) -> Resolved:
-        project, _, key = spec.rpartition("/") if "/" in spec else ("", "", spec)
-        r = self.facts.get(key, project=project or None)
+        key = spec
+        r = self.facts.get(key)
         if r is None:
             raise MarkerError(f"unknown fact {key}")
         if alt is not None:

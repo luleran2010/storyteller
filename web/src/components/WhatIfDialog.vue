@@ -128,7 +128,7 @@ async function run() {
         <p class="kind" :class="isWhatIf ? 'k-whatif' : 'k-reported'" role="status" data-testid="run-kind">
           <strong>{{ isWhatIf ? 'What-if' : 'Reported' }}</strong>:
           <template v-if="isWhatIf">{{ whatIfText }} is declared hypothetical. Every value is labelled what-if and stays out of reported totals.</template>
-          <template v-else-if="scope">a reported result in the scope of {{ scopeName }}, with its project assumptions. Kept apart from company-level figures.</template>
+          <template v-else-if="scope">a reported result in the scope of {{ scopeName }}. Kept apart from company-level figures.</template>
           <template v-else>a company-level reported result. Reported figures and totals can use it.</template>
         </p>
         <section class="inputs" aria-label="Inputs" data-testid="input-check" :aria-busy="checking">
@@ -149,7 +149,7 @@ async function run() {
                 <div class="in-line"><span class="label">{{ i.label }}</span>
                   <span class="caption" :class="STATUS[i.status].tone">{{ STATUS[i.status].text }}</span></div>
                 <div v-if="i.status === 'found'" class="caption">
-                  {{ i.count > 1 ? `${i.count} values` : formatValue(i.value, i.unit) }}<template v-if="i.project_value"> · project assumption</template>
+                  {{ i.count > 1 ? `${i.count} values` : formatValue(i.value, i.unit) }}
                   <template v-for="s in i.sources.slice(0, 2)" :key="s.doc_id"> · <RouterLink :to="{ name: 'document', params: { id: s.doc_id } }" @click="emit('close')">{{ s.title || s.doc_id }}</RouterLink><template v-if="author(s.author)"> ({{ author(s.author) }})</template></template>
                 </div>
                 <template v-else>

@@ -19,8 +19,7 @@ pytestmark = [pytest.mark.corpus,
 T4 = {"id": "T4", "name": "Tender T4: BalticGrid power plant", "kind": "tender", "aliases": ["BalticGrid tender"],
       "period": {"from": "2026-02-01", "to": "2026-04-30"},
       "rules": {"paths": ["sales/*power_plant*"], "entities": [{"id": "K2"}, {"id": "W-46F", "link": "main"}],
-                "doc_types": ["methodology_note"]},
-      "assumption_sources": ["tender_request"]}
+                "doc_types": ["methodology_note"]}}
 
 
 @pytest.fixture(scope="module")
@@ -65,7 +64,7 @@ def test_definitions_are_checked(client) -> None:
     bad = client.post("/api/projects", json={**T4, "rules": {"entities": [{"id": "NOPE"}]}})
     assert bad.status_code == 422 and "NOPE" in bad.json()["detail"]
     assert client.post("/api/projects", json={**T4, "period": {"from": "2026-05-01", "to": "2026-04-01"}}).status_code == 422
-    assert client.post("/api/projects", json={**T4, "assumption_sources": ["memo"]}).status_code == 422
+    assert client.post("/api/projects", json={**T4, "rules": {"doc_types": ["memo"]}}).status_code == 422
     login(client, "aud")
     assert client.post("/api/projects", json=T4).status_code == 403
 
@@ -78,7 +77,7 @@ def test_create_saves_the_project_with_its_members(client) -> None:
     p = r.json()
     assert p["id"] == "T4" and p["kind"] == "tender" and p["period_from"] == "2026-02-01"
     assert p["counts"]["document"] >= 3 and p["counts"]["entity"] == 2
-    assert p["definition"]["assumption_sources"] == ["tender_request"]
+    assert "assumption_sources" not in p["definition"]
     assert "T4" in [x["id"] for x in client.get("/api/projects").json()]
     # in the profile, after the existing projects and their comments
     text = (ws.ws.profile / "projects.yaml").read_text(encoding="utf-8")

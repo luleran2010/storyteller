@@ -23,9 +23,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -56,9 +56,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -89,9 +89,9 @@
   "alternatives": 3,
   "conflicts": 2,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -124,9 +124,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -157,9 +157,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -190,9 +190,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -223,9 +223,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -256,9 +256,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -289,12 +289,13 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
-   "T3"
+   "T3",
+   "T4"
   ],
   "issues": []
  },
@@ -322,12 +323,13 @@
   "alternatives": 1,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
-   "T3"
+   "T3",
+   "T4"
   ],
   "issues": []
  },
@@ -355,12 +357,13 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
-   "T3"
+   "T3",
+   "T4"
   ],
   "issues": []
  },
@@ -386,7 +389,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T1"
   ],
@@ -414,7 +416,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -442,7 +443,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -472,7 +472,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
    "T1",
@@ -505,7 +504,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
    "T1",
@@ -538,7 +536,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
    "T1",
@@ -571,7 +568,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
    "T1",
@@ -604,9 +600,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -637,9 +633,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -670,7 +666,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
    "T1",
@@ -702,7 +697,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -731,7 +725,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -760,7 +753,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -789,7 +781,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -818,7 +809,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -847,7 +837,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -876,7 +865,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -905,7 +893,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -934,7 +921,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -963,7 +949,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -992,7 +977,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1021,7 +1005,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1050,7 +1033,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1079,7 +1061,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1108,7 +1089,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1137,7 +1117,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1166,7 +1145,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1195,7 +1173,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1224,7 +1201,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1253,7 +1229,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1282,7 +1257,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1311,7 +1285,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1340,7 +1313,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1369,7 +1341,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1398,7 +1369,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1427,7 +1397,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1456,7 +1425,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1485,7 +1453,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1514,7 +1481,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1543,7 +1509,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025"
   ],
@@ -1573,9 +1538,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1606,9 +1571,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1639,9 +1604,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1670,7 +1635,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -1696,7 +1660,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -1722,7 +1685,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -1748,7 +1710,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -1776,9 +1737,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1809,9 +1770,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1842,9 +1803,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -1873,7 +1834,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -1899,7 +1859,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -1925,7 +1884,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -1951,7 +1909,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -1979,9 +1936,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2012,9 +1969,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2043,7 +2000,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -2071,9 +2027,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2102,7 +2058,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -2128,7 +2083,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -2154,7 +2108,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -2180,7 +2133,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -2208,9 +2160,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2241,9 +2193,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2274,9 +2226,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2305,7 +2257,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -2331,7 +2282,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -2357,7 +2307,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -2383,7 +2332,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -2411,9 +2359,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2444,9 +2392,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2477,9 +2425,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2508,7 +2456,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T3"
   ],
@@ -2536,7 +2483,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T3"
   ],
@@ -2564,7 +2510,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T3"
   ],
@@ -2592,7 +2537,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T3"
   ],
@@ -2622,9 +2566,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2653,7 +2597,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T1"
   ],
@@ -2683,9 +2626,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2714,7 +2657,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T1"
   ],
@@ -2742,7 +2684,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T1"
   ],
@@ -2772,12 +2713,13 @@
   "alternatives": 1,
   "conflicts": 1,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
-   "T3"
+   "T3",
+   "T4"
   ],
   "issues": []
  },
@@ -2805,9 +2747,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2836,9 +2778,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T1"
+   "T1",
+   "T4"
   ],
   "issues": []
  },
@@ -2864,9 +2806,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T1"
+   "T1",
+   "T4"
   ],
   "issues": []
  },
@@ -2892,9 +2834,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T1"
+   "T1",
+   "T4"
   ],
   "issues": []
  },
@@ -2920,9 +2862,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T1"
+   "T1",
+   "T4"
   ],
   "issues": []
  },
@@ -2950,9 +2892,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -2981,7 +2923,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -3011,9 +2952,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3042,7 +2983,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -3070,7 +3010,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -3098,9 +3037,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T2"
+   "T2",
+   "T4"
   ],
   "issues": []
  },
@@ -3128,9 +3067,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3159,7 +3098,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -3187,9 +3125,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T2"
+   "T2",
+   "T4"
   ],
   "issues": []
  },
@@ -3215,9 +3153,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T2"
+   "T2",
+   "T4"
   ],
   "issues": []
  },
@@ -3243,9 +3181,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T2"
+   "T2",
+   "T4"
   ],
   "issues": []
  },
@@ -3271,9 +3209,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "T2"
+   "T2",
+   "T4"
   ],
   "issues": []
  },
@@ -3301,9 +3239,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3334,9 +3272,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3367,9 +3305,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3398,8 +3336,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -3424,8 +3363,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -3450,8 +3390,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -3476,8 +3417,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -3504,9 +3446,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3537,9 +3479,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3570,9 +3512,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3601,7 +3543,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -3627,7 +3568,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -3653,7 +3593,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -3679,7 +3618,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -3707,9 +3645,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3740,9 +3678,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3771,7 +3709,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -3799,9 +3736,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3830,7 +3767,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -3856,7 +3792,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -3882,7 +3817,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -3908,7 +3842,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -3936,9 +3869,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "AR2025",
+   "BBB",
    "T1",
    "T2",
    "T3"
@@ -3968,7 +3901,6 @@
   "alternatives": 1,
   "conflicts": 1,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": [
    "conflict:supplier.S01.pcf"
@@ -3997,7 +3929,6 @@
   "alternatives": 1,
   "conflicts": 1,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": [
    "conflict:supplier.S02.pcf"
@@ -4026,7 +3957,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4053,7 +3983,6 @@
   "alternatives": 1,
   "conflicts": 1,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": [
    "conflict:supplier.S03.pcf"
@@ -4082,7 +4011,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4109,7 +4037,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4136,7 +4063,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4163,7 +4089,6 @@
   "alternatives": 1,
   "conflicts": 1,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": [
    "conflict:supplier.S06.pcf"
@@ -4192,7 +4117,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4219,8 +4143,9 @@
   "alternatives": 1,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": [
    "plausibility:supplier.S12.pcf:procurement/questionnaires/S12_carbon_questionnaire.xlsx"
   ]
@@ -4248,8 +4173,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -4275,7 +4201,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4302,7 +4227,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4329,7 +4253,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4356,7 +4279,6 @@
   "alternatives": 1,
   "conflicts": 1,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": [
    "conflict:supplier.S21.pcf"
@@ -4385,7 +4307,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4412,7 +4333,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4439,7 +4359,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4466,7 +4385,6 @@
   "alternatives": 1,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": [
    "plausibility:supplier.S25.pcf:procurement/questionnaires/S25_carbon_questionnaire.xlsx"
@@ -4495,7 +4413,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4522,7 +4439,6 @@
   "alternatives": 1,
   "conflicts": 1,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": [
    "conflict:supplier.S30.pcf"
@@ -4551,7 +4467,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4578,7 +4493,6 @@
   "alternatives": 1,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4605,7 +4519,6 @@
   "alternatives": 1,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4632,7 +4545,6 @@
   "alternatives": 1,
   "conflicts": 1,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": [
    "conflict:supplier.S37.pcf"
@@ -4661,7 +4573,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -4687,7 +4598,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -4715,7 +4625,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -4743,7 +4652,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -4771,7 +4679,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -4799,7 +4706,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -4827,7 +4733,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -4855,7 +4760,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -4883,7 +4787,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -4911,7 +4814,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -4939,7 +4841,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -4967,7 +4868,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -4995,7 +4895,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5023,7 +4922,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5051,7 +4949,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5079,7 +4976,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5107,7 +5003,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5135,9 +5030,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5163,9 +5058,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5191,9 +5086,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5219,9 +5114,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5247,9 +5142,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5275,9 +5170,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5303,9 +5198,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5331,9 +5226,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5359,9 +5254,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5387,9 +5282,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5415,9 +5310,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5443,9 +5338,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5471,9 +5366,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5499,9 +5394,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5527,9 +5422,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5555,9 +5450,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
-   "FUELEU"
+   "FUELEU",
+   "T4"
   ],
   "issues": []
  },
@@ -5583,7 +5478,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -5609,7 +5503,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -5635,7 +5528,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -5661,7 +5553,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -5687,7 +5578,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5715,7 +5605,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5743,7 +5632,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5771,7 +5659,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5799,7 +5686,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5827,7 +5713,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5855,7 +5740,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5883,7 +5767,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5911,7 +5794,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5939,7 +5821,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5967,7 +5848,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -5995,7 +5875,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6023,7 +5902,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6051,7 +5929,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6077,7 +5954,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6103,7 +5979,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6129,7 +6004,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6155,7 +6029,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6181,7 +6054,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6207,7 +6079,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6233,7 +6104,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6259,7 +6129,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6285,7 +6154,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6311,7 +6179,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6337,7 +6204,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6363,7 +6229,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6389,7 +6254,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6415,7 +6279,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6441,7 +6304,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -6467,7 +6329,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6495,7 +6356,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6523,7 +6383,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6551,7 +6410,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6579,7 +6437,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6607,7 +6464,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6635,7 +6491,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6663,7 +6518,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6691,7 +6545,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6719,7 +6572,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6747,7 +6599,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6775,7 +6626,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6803,7 +6653,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6831,7 +6680,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6859,7 +6707,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6887,7 +6734,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6915,7 +6761,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6943,7 +6788,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6971,7 +6815,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -6999,7 +6842,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7027,7 +6869,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7055,7 +6896,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7083,7 +6923,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7111,7 +6950,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7139,7 +6977,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7167,7 +7004,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7195,7 +7031,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7223,7 +7058,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7251,7 +7085,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7279,8 +7112,9 @@
   "alternatives": 1,
   "conflicts": 1,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "T1"
+  ],
   "issues": [
    "conflict:vessel.V11.avg_load"
   ]
@@ -7307,7 +7141,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -7333,7 +7166,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -7359,7 +7191,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -7385,8 +7216,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -7411,8 +7243,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -7437,8 +7270,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -7463,8 +7297,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -7489,7 +7324,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7517,7 +7351,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7545,7 +7378,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7573,7 +7405,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7601,7 +7432,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7629,7 +7459,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7657,7 +7486,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7685,7 +7513,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7713,7 +7540,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7741,7 +7567,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7769,7 +7594,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7797,7 +7621,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7825,7 +7648,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7853,7 +7675,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7881,7 +7702,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7909,7 +7729,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "FUELEU"
   ],
@@ -7937,7 +7756,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -7963,7 +7781,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -7989,7 +7806,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8015,7 +7831,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8041,8 +7856,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "T2"
+  ],
   "issues": []
  },
  {
@@ -8067,7 +7883,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -8095,7 +7910,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8121,7 +7935,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8147,7 +7960,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8173,7 +7985,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [
    "T2"
   ],
@@ -8201,7 +8012,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8227,7 +8037,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8253,7 +8062,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8279,7 +8087,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8305,7 +8112,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8331,7 +8137,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8357,7 +8162,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8383,7 +8187,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8409,8 +8212,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "T3"
+  ],
   "issues": []
  },
  {
@@ -8435,7 +8239,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8461,7 +8264,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8487,7 +8289,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8513,8 +8314,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "T2"
+  ],
   "issues": []
  },
  {
@@ -8539,7 +8341,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8565,7 +8366,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8591,7 +8391,6 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
   "projects": [],
   "issues": []
  },
@@ -8617,8 +8416,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -8643,8 +8443,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -8669,8 +8470,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  },
  {
@@ -8695,8 +8497,9 @@
   "alternatives": 0,
   "conflicts": 0,
   "implausible": null,
-  "project": null,
-  "projects": [],
+  "projects": [
+   "BBB"
+  ],
   "issues": []
  }
 ]

@@ -283,6 +283,18 @@ def test_api_chat_flow(ws) -> None:
     assert client.get(f"/api/calcs/{ws.w38.trace_id}").json()["trace_id"] == ws.w38.trace_id
     assert client.get("/api/documents", params={"status": "expired"}).json()
     assert client.post("/api/narratives/x/approve", json={}).status_code == 403    # analysts cannot approve
+    # the project chip: a conversation's scope can be changed, or cleared to company level
+    c2 = client.post("/api/conversations", json={"project": "T1"}).json()["id"]
+    r = client.patch(f"/api/conversations/{c2}", json={"project": "T2"})
+    assert r.status_code == 200 and r.json()["project_id"] == "T2"
+    in_project = lambda pid: {row[0] for row in ws.catalog.execute(
+        "SELECT object_id FROM project_members WHERE project_id=? AND object_kind='conversation'", (pid,))}
+    assert c2 in in_project("T2") and c2 not in in_project("T1")
+    assert client.patch(f"/api/conversations/{c2}", json={"project": None}).json()["project_id"] is None
+    assert c2 not in in_project("T2")
+    assert client.patch(f"/api/conversations/{c2}", json={"project": "NOPE"}).status_code == 404
+    client.post("/api/auth/login", json={"user": "henrik", "password": "demo"})
+    assert client.patch(f"/api/conversations/{c2}", json={"project": "T1"}).status_code == 403   # not the owner
     client.post("/api/auth/login", json={"user": "admin", "password": "demo"})
     assert client.post("/api/conversations", json={}).status_code == 403            # admins do not chat
 

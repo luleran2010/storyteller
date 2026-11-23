@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS calc_results (
   superseded_by   TEXT                -- a stale trace a recompute replaced: the new trace (the old one stays stored)
 );
 CREATE TABLE IF NOT EXISTS calc_inputs (
-  trace_id TEXT, fact_key TEXT, fact_project_id TEXT, evidence_source TEXT, value_hash TEXT,
+  trace_id TEXT, fact_key TEXT, evidence_source TEXT, value_hash TEXT,
   value TEXT, unit TEXT, sources_json TEXT,   -- what the input was when the trace ran (shown when it goes stale)
   PRIMARY KEY (trace_id, fact_key)
 );
@@ -67,7 +67,7 @@ class TraceStore:
     def save(self, trace: Trace, *, module: str, module_version: str, inputs_hash: str, headline: dict,
              params: dict, scenario: str, project: str | None, run: str,
              inputs: list[tuple]) -> None:
-        """``inputs``: (fact_key, fact project, first evidence source, value hash[, value, unit, sources])."""
+        """``inputs``: (fact_key, first evidence source, value hash[, value, unit, sources])."""
         assert trace.id
         self.dir.mkdir(parents=True, exist_ok=True)
         trace_file(self.dir, trace.id).write_text(trace.to_json(), encoding="utf-8")
@@ -85,10 +85,10 @@ class TraceStore:
             )
             self.con.execute("DELETE FROM calc_inputs WHERE trace_id=?", (trace.id,))
             self.con.executemany(
-                "INSERT OR REPLACE INTO calc_inputs(trace_id, fact_key, fact_project_id, evidence_source, value_hash, "
-                "value, unit, sources_json) VALUES (?,?,?,?,?,?,?,?)",
-                [(trace.id, *i[:4], *(i[4:6] if len(i) > 4 else (None, None)),
-                  json.dumps(i[6]) if len(i) > 6 and i[6] is not None else None) for i in inputs])
+                "INSERT OR REPLACE INTO calc_inputs(trace_id, fact_key, evidence_source, value_hash, "
+                "value, unit, sources_json) VALUES (?,?,?,?,?,?,?)",
+                [(trace.id, *i[:3], *(i[3:5] if len(i) > 3 else (None, None)),
+                  json.dumps(i[5]) if len(i) > 5 and i[5] is not None else None) for i in inputs])
 
     def list(self, *, module: str | None = None, status: str | None = None, scenario: str | None = None,
              project: str | None | bool = False, superseded: bool = True) -> list[sqlite3.Row]:
@@ -122,11 +122,11 @@ class TraceStore:
             self.con.execute("UPDATE calc_results SET superseded_by=NULL WHERE trace_id=?", (new,))
 
     def mark_stale(self, current_hash) -> list[str]:
-        """``current_hash(fact_key, project) -> value hash | None``; results with a changed input become stale."""
+        """``current_hash(fact_key) -> value hash | None``; results with a changed input become stale."""
         stale = []
         for r in self.list(status="current"):
             for i in self.inputs_of(r["trace_id"]):
-                if current_hash(i["fact_key"], r["project_id"]) != i["value_hash"]:
+                if current_hash(i["fact_key"]) != i["value_hash"]:
                     stale.append(r["trace_id"])
                     break
         with self.con:

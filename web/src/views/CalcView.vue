@@ -44,19 +44,9 @@ const changed = computed(() => (stale.value ? row.value?.changed_inputs : undefi
 const changedStep = computed(() => new Map((changed.value ?? []).filter(c => c.step).map(c => [c.step!, c])))
 const showChanges = ref(true)
 
-// inputs (plan 3.4 Inputs tab): every input step with its evidence; inputs from project assumptions are badged
+// inputs (plan 3.4 Inputs tab): every input step with its evidence
 const inputs = computed(() => Object.values(steps.value).filter(s => ['input', 'factor', 'constant'].includes(s.kind)))
 const factOf = (s: Step) => (s.notes ?? []).map(n => /^fact (.+)$/.exec(n)?.[1]).find(Boolean) ?? null
-const projectFacts = computed(() => new Map((row.value?.inputs ?? [])
-  .filter(i => i.fact_project_id).map(i => [String(i.fact_key), String(i.fact_project_id)])))
-const projectKeys = computed(() => new Set(projectFacts.value.keys()))
-const companyValues = useQuery({
-  queryKey: computed(() => ['company-facts', [...projectKeys.value]]),
-  enabled: computed(() => tab.value === 'inputs' && projectKeys.value.size > 0),
-  queryFn: async () => Object.fromEntries(await Promise.all([...projectKeys.value].map(async k => {
-    try { return [k, await get<{ value: string; unit: string | null }>(`/facts/${k}`)] } catch { return [k, null] }
-  }))),
-})
 
 // compare (plan 3.4 Compare tab): another trace of the same module; changes come from the API
 const others = useQuery({
@@ -176,13 +166,12 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
             from="trace headline" :status="stale ? 'stale' : null" :title="humanize(h.key)" />
           <span class="meta-text">{{ metaLine }}</span>
           <span class="spacer" />
-          <StatusBadge :status="projectKeys.size ? 'project_assumption' : 'company'" />
+          <StatusBadge v-if="!row.project" status="company" />
           <ProjectChip v-if="row.project" :id="row.project" link />
         </div>
 
         <Banner v-if="row.project" type="project-scope" action="Open company-level trace" :action-disabled="!companyTwin.data.value" @action="openCompany">
-          Project scope: {{ projectName }} · uses {{ projectKeys.size }} project assumption{{ projectKeys.size === 1 ? '' : 's' }}.
-          Company-level figures are kept apart; open the company-level trace to compare.
+          Project scope: {{ projectName }}. Company-level figures are kept apart; open the company-level trace to compare.
         </Banner>
         <Banner v-if="stale && row.superseded_by" type="stale" action="Open the new trace" data-testid="trace-replaced"
           @action="router.push({ name: 'calc', params: { id: row.superseded_by }, query: route.query })">
@@ -211,10 +200,10 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
         </div>
 
         <TraceTable v-if="tab === 'explanation'" :trace-id="row.trace_id" :steps="steps" :roots="headlines.map(h => h.id)" :frame="frame"
-          :project-keys="projectKeys" :stale="stale" />
+          :stale="stale" />
 
         <TraceGraph v-else-if="tab === 'graph'" :trace-id="row.trace_id" :steps="steps" :headline-ids="headlines.map(h => h.id)" :frame="frame"
-          :project-keys="projectKeys" :stale="stale" :focus="typeof route.query.step === 'string' ? route.query.step : null" />
+          :stale="stale" :focus="typeof route.query.step === 'string' ? route.query.step : null" />
 
         <!-- inputs (S4b): Input · Value · Basis · Evidence · Rejected alternatives -->
         <div v-else-if="tab === 'inputs'" class="table-wrap">
@@ -228,17 +217,12 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
                 <td>{{ s.label }}</td>
                 <td>
                   <ValueCell :value="s.value" :unit="s.unit" :marker="`{{${row.trace_id}::${s.id}}}`" from="trace inputs"
-                    :status="factOf(s) && projectFacts.has(factOf(s)!) ? 'project_assumption' : ['assumption', 'estimated'].includes(s.qualifiers?.basis ?? '') ? 'assumption' : null" />
+                    :status="['assumption', 'estimated'].includes(s.qualifiers?.basis ?? '') ? 'assumption' : null" />
                   <div v-if="changedStep.get(s.id)" class="changed-now" data-testid="input-changed">
                     changed: now {{ changedStep.get(s.id)!.now ? formatValue(changedStep.get(s.id)!.now!.value, changedStep.get(s.id)!.now!.unit) : 'no value' }}
                   </div>
-                  <div v-if="factOf(s) && projectFacts.has(factOf(s)!) && companyValues.data.value?.[factOf(s)!]" class="replaces">
-                    replaces <ValueCell :value="companyValues.data.value[factOf(s)!]!.value" :unit="companyValues.data.value[factOf(s)!]!.unit"
-                      :marker="`{{fact:${factOf(s)}}}`" status="assumption" />
-                    <span class="caption">company level</span>
-                  </div>
                 </td>
-                <td class="secondary">{{ factOf(s) && projectFacts.has(factOf(s)!) ? 'project assumption' : s.qualifiers?.basis ?? s.kind }}</td>
+                <td class="secondary">{{ s.qualifiers?.basis ?? s.kind }}</td>
                 <td>
                   <div v-for="(e, i) in s.evidence ?? []" :key="i" class="ev-row">
                     <button class="btn link sm" @click="ev.open(`[${e.source}${e.locator ? `#${e.locator}` : ''}]`, 'trace inputs')">{{ basename(e.source) }}{{ e.locator ? `, ${e.locator}` : '' }}</button>
@@ -306,7 +290,6 @@ useCrumbs(() => [{ label: t.nav.calcs, to: { name: 'calcs' } }, { label: title.v
 }
 .menu button, .menu a { font: inherit; text-align: left; padding: 0 var(--space-2); height: 32px; line-height: 32px; color: var(--text-primary); background: none; border: 0; border-radius: var(--radius-sm); cursor: pointer; text-decoration: none; }
 .menu button:hover, .menu a:hover { background: var(--bg-muted); }
-.replaces { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--text-secondary); flex-wrap: wrap; }
 .ev-row { display: flex; align-items: center; gap: 4px; }
 .ev-row .btn { height: auto; padding: 0; }
 .alt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }

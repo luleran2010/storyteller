@@ -64,20 +64,9 @@ const trace = useQuery({
 })
 
 const projectId = computed(() => {
-  const m = parsed.value
-  if (m?.kind === 'fact' && m.project) return m.project
   return res.value?.qualifiers?.project ?? trace.data.value?.project ?? null
 })
 const projectName = computed(() => projects.data.value?.find(p => p.id === projectId.value)?.name ?? projectId.value)
-const isProjectAssumption = computed(() => parsed.value?.kind === 'fact' && !!parsed.value.project)
-
-// project assumption: the company-level value it replaces (plan 4.1)
-const companyFact = useQuery({
-  queryKey: computed(() => ['fact', parsed.value?.kind === 'fact' ? parsed.value.key : '', null]),
-  queryFn: () => get<EvidenceResolved['fact']>(`/facts/${(parsed.value as { key: string }).key}`),
-  enabled: isProjectAssumption,
-  retry: false,
-})
 
 const status = computed(() => {
   if (!res.value) return null
@@ -96,7 +85,7 @@ const subtitle = computed(() => {
   if (flag.value) return `Consistency check  ·  ${flag.value.override ? 'overridden' : 'open'}`
   if (m?.kind === 'step') return `Trace step · ${res.value?.step_kind ?? res.value?.step?.kind ?? ''}  ·  ${m.trace}`
   if (m?.kind === 'change') return `Change between traces  ·  ${m.a} to ${m.b}`
-  if (m?.kind === 'fact') return isProjectAssumption.value ? `Project assumption  ·  ${projectName.value}` : `${m.alt ? 'Rejected alternative' : 'Resolved fact'}  ·  ${m.key}`
+  if (m?.kind === 'fact') return `${m.alt ? 'Rejected alternative' : 'Resolved fact'}  ·  ${m.key}`
   return ''
 })
 
@@ -223,26 +212,16 @@ async function flagWrong(reason: string) {
         <div class="caption mono">{{ marker }}</div>
       </div>
 
-      <!-- resolved value: trace step, change, fact, project assumption -->
+      <!-- resolved value: trace step, change, fact -->
       <template v-else-if="res">
         <section>
-          <div class="section-label">{{ isProjectAssumption ? 'Project value' : t.evidence.value }}</div>
+          <div class="section-label">{{ t.evidence.value }}</div>
           <div class="value-row">
             <span class="value-headline" :title="fullValue(res.value, res.unit)">{{ formatValue(res.value, res.unit) }}</span>
             <StatusBadge v-if="status" :status="status" />
             <StatusBadge v-if="trace.data.value?.scenario === 'what_if' && status !== 'what_if'" status="what_if" />
           </div>
           <div v-if="res.mode === 'pct' || res.mode === 'delta'" class="caption">{{ res.mode === 'pct' ? 'Relative change' : 'Absolute change' }} of the same step between two traces</div>
-        </section>
-
-        <section v-if="isProjectAssumption">
-          <div class="section-label">Replaces company-level value</div>
-          <div class="value-row">
-            <span v-if="companyFact.data.value" class="cite st-assumption">{{ formatValue(companyFact.data.value.value, companyFact.data.value.unit) }}<span class="cite-label">· assumption</span></span>
-            <span v-else class="muted">—</span>
-            <StatusBadge status="company" />
-          </div>
-          <div class="caption">Company-level figures keep the company-level value. Only traces in the {{ projectName }} scope use the project value.</div>
         </section>
 
         <section>
@@ -262,7 +241,7 @@ async function flagWrong(reason: string) {
         </section>
 
         <section v-if="evidenceList.length || alternatives.length || sourceOnly.length || res.fact?.rule">
-          <div class="section-label">{{ isProjectAssumption ? 'Source and reason' : t.evidence.evidence }}</div>
+          <div class="section-label">{{ t.evidence.evidence }}</div>
           <EvidenceItem v-for="(e, i) in evidenceList" :key="'e' + i" :evidence="e" @open="m => ev.open(m)" />
           <EvidenceItem v-for="(e, i) in sourceOnly" :key="'s' + i" :evidence="e" @open="m => ev.open(m)" />
           <EvidenceItem v-for="(a, i) in alternatives" :key="'a' + i" :evidence="a.evidence" :value="a.value" :unit="a.unit"

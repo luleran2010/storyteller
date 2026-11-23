@@ -19,7 +19,7 @@ import { basename, formatNumber } from './format'
 const md = new MarkdownIt({ html: false, linkify: false, breaks: false })
 
 export type ChipStatus =
-  | 'current' | 'assumption' | 'project_assumption' | 'what_if' | 'stale' | 'superseded' | 'expired'
+  | 'current' | 'assumption' | 'what_if' | 'stale' | 'superseded' | 'expired'
   | 'unverified' | 'mismatch' | 'document' | 'pending'
 
 export interface Chip {
@@ -55,9 +55,9 @@ const FLAG_CLOSE = ''
 
 interface Edit { start: number; end: number; insert: string; order: number }
 
-/** Inline labels for chips whose status is not colour alone (plan 4.2: what-if and project assumption). */
+/** Inline labels for chips whose status is not colour alone (plan 4.2: what-if, assumption). */
 export const CHIP_LABEL: Partial<Record<ChipStatus, string>> = {
-  project_assumption: 'project assumption', what_if: 'what-if', assumption: 'assumption', stale: 'stale',
+  what_if: 'what-if', assumption: 'assumption', stale: 'stale',
   superseded: 'superseded', expired: 'expired', mismatch: 'mismatch',
 }
 
@@ -71,7 +71,6 @@ export function chipStatus(c: Citation, stale?: Set<string>): ChipStatus {
 export function resolvedStatus(marker: string, qualifiers: Record<string, string> | undefined, status: string | undefined,
   stale?: Set<string>): ChipStatus {
   const m = parseMarker(marker)
-  if (m?.kind === 'fact' && m.project) return 'project_assumption'
   const basis = qualifiers?.basis ?? ''
   if (basis.includes('what_if')) return 'what_if'
   if (status === 'superseded' || status === 'expired') return status

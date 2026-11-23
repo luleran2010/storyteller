@@ -2,7 +2,7 @@
 // ST / StatusBadge. Status is always visible and never colour alone (plan 0 rule 2, plan 7): icon + text + tone.
 // Icons follow the design (Remix names in brackets): current (checkbox-circle), superseded (archive),
 // expired (hourglass), stale (history), conflict (error-warning), what-if (loop-right),
-// project assumption (briefcase), company level (building-2), unverified (question).
+// project (briefcase), company level (building-2), unverified (question).
 import { computed } from 'vue'
 import {
   AlertCircle, Archive, Briefcase, Building2, CheckCircle2, CircleHelp, Clock, Repeat, Hourglass, History,
@@ -30,7 +30,6 @@ const MAP: Record<string, { tone: string; icon: unknown }> = {
   flagged: { tone: 'warning', icon: Flag },
   what_if: { tone: 'purple', icon: Repeat },
   'what-if': { tone: 'purple', icon: Repeat },
-  project_assumption: { tone: 'info', icon: Briefcase },
   project: { tone: 'info', icon: Briefcase },
   company: { tone: 'company', icon: Building2 },
   assumption: { tone: 'neutral', icon: Lightbulb },

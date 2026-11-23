@@ -61,7 +61,7 @@ def test_inputs_keep_their_value_and_a_stale_trace_says_what_changed(client) -> 
 
     s = client.get("/api/calcs/stale-summary").json()
     [g] = [g for g in s["changes"] if g["fact_key"] == KEY]
-    assert (g["scope"], g["traces"], g["used"]) == ("company", 1, 1)
+    assert (g["traces"], g["used"]) == (1, 1)
 
     # undoing the change: the trace is still stale but no input differs; recompute marks it current
     client.request("DELETE", f"/api/facts/{KEY}/override", json={"reason": "back"})
@@ -72,24 +72,18 @@ def test_inputs_keep_their_value_and_a_stale_trace_says_what_changed(client) -> 
     assert client.get(f"/api/calcs/{tid}").json()["status"] == "current"
 
 
-def test_a_project_summary_tells_project_assumptions_from_company_values(client) -> None:
+def test_a_project_summary_counts_the_company_traces_a_change_reaches(client) -> None:
     company, project = run(client), run(client, "T1")
     before = client.get(f"/api/facts/{KEY}").json()
-    client.post(f"/api/facts/{KEY}/override", json={"value": "5000", "reason": "tender value", "project": "T1"})
+    # a value change reaches the project's traces and the company's: the summary counts both
+    new = str(int(before["value"]) + 50)
+    client.post(f"/api/facts/{KEY}/override", json={"value": new, "unit": before["unit"], "reason": "corrected"})
     s = client.get("/api/calcs/stale-summary", params={"project": "T1"}).json()
     [g] = [g for g in s["changes"] if g["fact_key"] == KEY]
-    assert (g["scope"], g["now"]["project"], g["now"]["value"]) == ("project", "T1", "5000")
-    assert s["company_stale"] == 0 and client.get(f"/api/calcs/{company}").json()["status"] == "current"
-    client.request("DELETE", f"/api/facts/{KEY}/override", json={"reason": "done", "project": "T1"})
-    client.post("/api/calcs/recompute", json={"trace_ids": [project]})
-
-    # a company value change reaches the project's traces and the company's: the summary counts both
-    client.post(f"/api/facts/{KEY}/override", json={"value": str(int(before["value"]) + 50), "unit": before["unit"],
-                                                    "reason": "corrected"})
-    s = client.get("/api/calcs/stale-summary", params={"project": "T1"}).json()
-    [g] = [g for g in s["changes"] if g["fact_key"] == KEY]
-    assert g["scope"] == "company" and s["company_stale"] >= 1
+    assert g["now"]["value"] == new and "project" not in g["now"] and "scope" not in g
+    assert s["company_stale"] >= 1 and client.get(f"/api/calcs/{company}").json()["status"] == "stale"
     client.request("DELETE", f"/api/facts/{KEY}/override", json={"reason": "back"})
+    client.post("/api/calcs/recompute", json={"trace_ids": [company, project]})
 
 
 def test_a_trace_stored_before_inputs_kept_their_value_reads_it_from_its_step(client) -> None:
@@ -116,7 +110,7 @@ def test_a_recomputed_trace_is_replaced_and_no_longer_counted_as_stale(client) -
     ws = client.ws
     tid = run(client, "T1")
     before = client.get(f"/api/facts/{KEY}").json()
-    client.post(f"/api/facts/{KEY}/override", json={"value": "5100", "reason": "tender value", "project": "T1"})
+    client.post(f"/api/facts/{KEY}/override", json={"value": "5100", "unit": before["unit"], "reason": "corrected"})
     assert tid in [r["trace_id"] for r in ws.traces.list(status="stale", project="T1", superseded=False)]
     rec = client.post("/api/calcs/recompute", json={"project": "T1"}).json()
     new = next(d["new"] for d in rec["recomputed"] if d["old"] == tid)
@@ -126,8 +120,8 @@ def test_a_recomputed_trace_is_replaced_and_no_longer_counted_as_stale(client) -
     assert client.get("/api/calcs/stale-summary", params={"project": "T1"}).json()["stale"] == 0
     assert client.post("/api/calcs/recompute", json={"project": "T1"}).json()["recomputed"] == []
 
-    # back to the company value: the new trace goes stale and recomputing returns to the original, current again
-    client.request("DELETE", f"/api/facts/{KEY}/override", json={"reason": "done", "project": "T1"})
+    # back to the source value: the new trace goes stale and recomputing returns to the original, current again
+    client.request("DELETE", f"/api/facts/{KEY}/override", json={"reason": "done"})
     rec = client.post("/api/calcs/recompute", json={"project": "T1"}).json()
     assert {"old": new, "new": tid} in rec["recomputed"]
     o, n = client.get(f"/api/calcs/{tid}").json(), client.get(f"/api/calcs/{new}").json()

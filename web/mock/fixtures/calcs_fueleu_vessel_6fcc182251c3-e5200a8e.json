@@ -2522,119 +2522,102 @@
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "product.W-32DF.methane_slip",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_cat11_v3.md",
    "value_hash": "36bb0c9b40acce1b"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "product.W-32DF.sfoc@100",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "c83ae203735d432c"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "product.W-32DF.sfoc@25",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "639c2e02735799d1"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "product.W-32DF.sfoc@50",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "2e0d3982f0af36bd"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "product.W-32DF.sfoc@75",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "29905234be40688e"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.avg_load",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
    "value_hash": "c50c6d243541df4e"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.telemetry_lng_t",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
    "value_hash": "01d895b0c9ad1211"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.telemetry_mgo_t",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
    "value_hash": "cb6e24d5dcc1bf87"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.telemetry_months",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V02_Baltic_Swift_2025.csv",
    "value_hash": "8e0e43578f26e2c5"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.voyage_lng_t@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
    "value_hash": "2eaad535cd035be6"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.voyage_lng_t@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
    "value_hash": "b05e17ea66756045"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.voyage_lng_t@non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
    "value_hash": "11e929ac11c9565a"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.voyage_lng_t@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
    "value_hash": "962d1be672aeb27a"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.voyage_mgo_t@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
    "value_hash": "70c3d188b5e5ca5e"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.voyage_mgo_t@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
    "value_hash": "6fa45d2377585c1e"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.voyage_mgo_t@non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
    "value_hash": "d0f40f6c21ebd6ae"
   },
   {
    "trace_id": "fueleu_vessel:6fcc182251c3",
    "fact_key": "vessel.V02.voyage_mgo_t@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V02_Baltic_Swift_voyages_2025.csv",
    "value_hash": "41815cc929ebf44a"
   }

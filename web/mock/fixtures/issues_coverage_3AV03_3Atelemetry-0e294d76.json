@@ -5,7 +5,6 @@
  "severity": "medium",
  "fact_key": null,
  "entity_id": "V03",
- "project_id": null,
  "summary": "telemetry for V03 [fleet/telemetry/V03_Aurora_Spirit_2025.csv]: 9 of 12 months in 2025; missing 2025-04, 2025-05, 2025-06.",
  "details_json": "{\"present\": 9, \"expected\": 12, \"missing\": [\"2025-04\", \"2025-05\", \"2025-06\"], \"doc\": \"fleet/telemetry/V03_Aurora_Spirit_2025.csv\"}",
  "fingerprint": "0a54db44aa3c5743",

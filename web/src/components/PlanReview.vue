@@ -7,12 +7,11 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQueries } from '@tanstack/vue-query'
-import { ArrowUp, ArrowDown, Trash2, Plus, Flag, Ban, GripVertical, CheckCircle2, Briefcase } from 'lucide-vue-next'
+import { ArrowUp, ArrowDown, Trash2, Plus, Flag, Ban, GripVertical, CheckCircle2 } from 'lucide-vue-next'
 import { get, put } from '@/api/client'
 import type { EvidenceResolved, Narrative, PlannedStatement } from '@/api/types'
 import { useUi } from '@/stores/ui'
 import { resolvedStatus } from '@/lib/citedText'
-import { parseMarker } from '@/lib/markers'
 import ValueCell from './ValueCell.vue'
 import ProjectChip from './ProjectChip.vue'
 import StatusBadge from './StatusBadge.vue'
@@ -62,7 +61,6 @@ const blocked = computed(() => (props.narrative.plan_flags ?? []).some(f => f.ch
 const planFlags = computed(() => (props.narrative.plan_flags ?? []).filter(f => f.check !== 'claim'))
 const blockedStatements = computed(() => statements.value.filter(c => isBlocked(c.id)))
 const readyStatements = computed(() => statements.value.filter(c => !flagsFor(c.id).length))
-const projectBound = computed(() => book.value.filter(m => { const p = parseMarker(m); return p?.kind === 'fact' && !!p.project }).length)
 
 function move(i: number, d: number) {
   const c = [...statements.value]
@@ -183,7 +181,6 @@ const CHECK_HELP: Record<string, string> = {
         <div class="check"><Flag class="ico" />{{ planFlags.length }} plan flag{{ planFlags.length === 1 ? '' : 's' }} open<template v-if="planFlags.length"> ({{ [...new Set(planFlags.map(f => f.check))].join(', ') }})</template></div>
         <div class="check"><Ban class="ico" />{{ blockedStatements.length }} statement{{ blockedStatements.length === 1 ? '' : 's' }} blocked</div>
         <div class="check"><CheckCircle2 class="ico" />{{ readyStatements.length }} statement{{ readyStatements.length === 1 ? '' : 's' }} ready</div>
-        <div v-if="projectBound" class="check"><Briefcase class="ico" />{{ projectBound }} project assumption{{ projectBound === 1 ? '' : 's' }} used</div>
         <p class="caption">A statement kept with a flag must disclose the difference in the text. Blocked statements are left out of the draft.</p>
         <div v-if="dirty" class="caption">Save the plan before writing.</div>
         <div v-else-if="blocked" class="caption err-text">An unapproved claim blocks the draft.</div>

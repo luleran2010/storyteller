@@ -5,7 +5,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { SendHorizontal, X, Trash2, Filter, Crosshair, Calculator, FileText, Briefcase, Layers, FilePenLine, Search, ChevronDown, CircleHelp, BotMessageSquare } from 'lucide-vue-next'
-import { ApiError, del, get, post, stream } from '@/api/client'
+import { ApiError, del, get, patch, post, stream } from '@/api/client'
 import type { ChatEvent, Conversation, ConversationDetail, DoneEvent, FactRef, TraceRow, Document } from '@/api/types'
 import { useScope, useProjects } from '@/composables/useScope'
 import { useCrumbs } from '@/composables/useCrumbs'
@@ -62,6 +62,32 @@ async function remove(id: string) {
 }
 function keepQuery() { return scopeProject.value ? { project: scopeProject.value } : {} }
 
+// -- project chip: the project the conversation is answered in. Before the first message it follows the top bar's
+// project (none for "All projects") until changed here; in a conversation it is the conversation's scope, and changing
+// it rescopes the conversation for the next message.
+const draftProject = ref<string | null>(scopeProject.value)
+watch(scopeProject, p => { if (!convId.value) draftProject.value = p })
+watch(convId, id => { if (!id) draftProject.value = scopeProject.value })
+const savingProject = ref(false)
+const chatProject = computed<string>({
+  // a project focus sets the scope when the message is sent
+  get: () => (focusKind.value === 'project' ? focusId.value : conversation.value ? conversation.value.project_id : draftProject.value) ?? '',
+  set: async v => {
+    const project = v || null
+    if (!conversation.value) { draftProject.value = project; return }
+    savingProject.value = true
+    try {
+      const c = await patch<ConversationDetail>(`/conversations/${conversation.value.id}`, { project })
+      qc.setQueryData(['conversation', c.id], c)
+      qc.invalidateQueries({ queryKey: ['conversations'] })
+    } catch (e) { ui.fail(e) } finally { savingProject.value = false }
+  },
+})
+const chatProjectName = computed(() => {
+  const p = projects.data.value?.find(x => x.id === chatProject.value)
+  return p ? (p.name.split(': ')[0].trim() || p.name) : chatProject.value ? chatProject.value : 'No project'
+})
+
 // -- focus (plan 3.6) ---------------------------------------------------------------------------------------------
 const focus = computed(() => (typeof route.query.focus === 'string' ? route.query.focus : null))
 const focusKind = computed(() => focus.value?.split(':')[0] ?? null)
@@ -74,12 +100,13 @@ function setFocus(f: string | null) {
   pickerOpen.value = false
 }
 const pickerOpen = ref(false)
-// no Project kind: the conversation's project is its scope (the chip beside the picker); a project link still focuses one
+// no Project kind: the conversation's project is its scope (the project chip beside the picker); a project link still
+// focuses one
 const pickKind = ref<'trace' | 'document' | 'entity' | 'narrative'>('trace')
 const pickId = ref('')
 // in a project conversation (or, before the first message, with a project selected) the calculations offered are the
 // project's own; traces a recompute replaced are left out
-const pickProject = computed(() => (conversation.value ? conversation.value.project_id : scopeProject.value) ?? null)
+const pickProject = computed(() => chatProject.value || null)
 const traces = useQuery({
   queryKey: computed(() => ['calcs', pickProject.value ? { project: pickProject.value } : {}]),
   queryFn: () => get<TraceRow[]>('/calcs', pickProject.value ? { project: pickProject.value } : {}),
@@ -168,7 +195,7 @@ async function send(text = input.value) {
   let cid = convId.value
   try {
     if (!cid) {
-      const project = focusKind.value === 'project' ? focusId.value : scopeProject.value
+      const project = focusKind.value === 'project' ? focusId.value : draftProject.value
       const conv = await post<Conversation>('/conversations', { project })
       cid = conv.id
       await router.replace({ name: 'chat', params: { id: cid }, query: route.query })
@@ -290,7 +317,14 @@ function onKey(e: KeyboardEvent) {
         <div class="context">
           <span v-if="focus" class="focus-chip" data-testid="focus-chip"><component :is="focusIcon" aria-hidden="true" />About: {{ focusLabel }}
             <button class="x" aria-label="Clear focus" @click="setFocus(null)"><X /></button></span>
-          <ProjectChip v-if="conversation?.project_id" :id="conversation.project_id" :title="`Conversation scope`" />
+          <label class="focus-chip project-chip" :class="{ none: !chatProject }" data-testid="chat-project"
+            :title="chatProject ? 'Answered in this project\'s scope' : 'Company level: no project scope'">
+            <Briefcase aria-hidden="true" /><span class="pc-text">{{ chatProjectName }}</span><ChevronDown aria-hidden="true" />
+            <select v-model="chatProject" class="pc-select" aria-label="Project" :disabled="running || savingProject || focusKind === 'project'">
+              <option value="">No project</option>
+              <option v-for="p in projects.data.value ?? []" :key="p.id" :value="p.id">{{ p.name }}</option>
+            </select>
+          </label>
           <div v-if="!focus" class="picker-wrap">
             <button type="button" class="focus-chip picker-btn" :aria-expanded="pickerOpen" @click="pickerOpen = !pickerOpen">
               <Search aria-hidden="true" />Ask about… (calculation, document, entity, narrative)<ChevronDown aria-hidden="true" /></button>
@@ -381,6 +415,13 @@ li:hover .del, .del:focus-visible { opacity: 1; }
 }
 .focus-chip svg { width: 14px; height: 14px; flex: none; }
 .picker-btn { cursor: pointer; font-weight: var(--font-weight-regular); color: var(--text-secondary); }
+/* project chip: a focus chip over a transparent native select (keyboard and screen readers get the select) */
+.project-chip { position: relative; cursor: pointer; }
+.project-chip.none { font-weight: var(--font-weight-regular); color: var(--text-secondary); }
+.project-chip:focus-within { outline: var(--border-width-focus) solid var(--focus-ring); outline-offset: 1px; }
+.pc-text { overflow: hidden; text-overflow: ellipsis; }
+.pc-select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font: inherit; }
+.pc-select:disabled { cursor: not-allowed; }
 .x { display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 2px; }
 .x:hover { background: var(--bg-surface); }
 .picker-wrap { position: relative; }

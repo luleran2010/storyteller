@@ -369,6 +369,7 @@
   }
  ],
  "open_issues": {
+  "unsupported_claim": 1,
   "conflict": 1
  },
  "stale_traces": 0

@@ -5,7 +5,6 @@
  "severity": "high",
  "fact_key": "supplier.S25.pcf",
  "entity_id": "S25",
- "project_id": null,
  "summary": "supplier.S25.pcf in questionnaire [procurement/questionnaires/S25_carbon_questionnaire.xlsx]: 1200 tCO2e/t is outside the plausible range 0.1-20 tCO2e/t; probably kg/t labelled as t/t (would be 1.2 tCO2e/t). Used instead: 1.2 tCO2e/t from epd [procurement/EPD_summary_S25.md].",
  "details_json": "{\"value\": \"1200\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/questionnaires/S25_carbon_questionnaire.xlsx\", \"diagnosis\": \"1200 tCO2e/t is outside the plausible range 0.1-20 tCO2e/t; probably kg/t labelled as t/t (would be 1.2 tCO2e/t)\", \"used\": {\"value\": \"1.2\", \"doc\": \"procurement/EPD_summary_S25.md\"}}",
  "fingerprint": "b4d853e880bc1af0",

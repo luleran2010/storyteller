@@ -5,7 +5,6 @@
  "severity": "medium",
  "fact_key": "supplier.S30.pcf",
  "entity_id": "S30",
- "project_id": null,
  "summary": "supplier.S30.pcf: questionnaire [procurement/questionnaires/S30_carbon_questionnaire.xlsx] says 1.63 tCO2e/t; epd [procurement/EPD_summary_S30.md] says 1.44 tCO2e/t. Used: 1.44 tCO2e/t (source rule supplier.pcf).",
  "details_json": "{\"winner\": {\"value\": \"1.44\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/EPD_summary_S30.md\"}, \"competing\": [{\"value\": \"1.63\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/questionnaires/S30_carbon_questionnaire.xlsx\", \"quote\": \"Carbon footprint, cradle-to-gate: 1.63; Unit: tCO2e/t\"}], \"rule\": \"supplier.pcf\"}",
  "fingerprint": "26d58d15d1cd9141",

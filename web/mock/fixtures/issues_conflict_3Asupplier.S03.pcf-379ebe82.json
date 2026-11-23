@@ -5,7 +5,6 @@
  "severity": "medium",
  "fact_key": "supplier.S03.pcf",
  "entity_id": "S03",
- "project_id": null,
  "summary": "supplier.S03.pcf: supplier_email [procurement/email_S03_footprint.eml] says 6.41 tCO2e/t; epd [procurement/EPD_summary_S03.md] says 5.24 tCO2e/t. Used: 5.24 tCO2e/t (source rule supplier.pcf).",
  "details_json": "{\"winner\": {\"value\": \"5.24\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/EPD_summary_S03.md\"}, \"competing\": [{\"value\": \"6.41\", \"unit\": \"tCO2e/t\", \"doc\": \"procurement/email_S03_footprint.eml\", \"quote\": \"From our latest internal calculation, the cradle-to-gate carbon footprint for the units supplied to Wartsilli Oyj is 6.41 tCO2e/t.\"}], \"rule\": \"supplier.pcf\"}",
  "fingerprint": "c991694e78aa6a33",

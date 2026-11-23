@@ -89,8 +89,7 @@ def parse_binding(template: str, values: dict[str, Any]) -> tuple[str, dict[str,
 def sourced(r: ResolvedFact, binding: str) -> Sourced:
     q = r.qualifiers
     return Sourced(key=binding, value=r.value, unit=r.unit, evidence=r.evidence, alternatives=r.alternatives,
-                   basis=q.basis if "basis" in q.model_fields_set else "reported", method=q.method,
-                   project=r.project)
+                   basis=q.basis if "basis" in q.model_fields_set else "reported", method=q.method)
 
 
 class CalcRunner:
@@ -130,18 +129,18 @@ class CalcRunner:
         return eid
 
     # -- binding --------------------------------------------------------------------------------------
-    def bind(self, module_id: str, params: dict[str, Any], project: str | None = None
+    def bind(self, module_id: str, params: dict[str, Any]
              ) -> tuple[dict[str, Any], list[tuple[str, Sourced]], list[str]]:
         """The module's inputs from the facts; raises CalcError naming every required input without a value. Also
         returns the inputs used and the optional inputs that had no value (recorded so a later fact makes the result
         stale)."""
-        inputs, used, rows = self._resolve_inputs(module_id, params, project)
+        inputs, used, rows = self._resolve_inputs(module_id, params)
         missing = [r.binding for r in rows if r.status == "missing"]
         if missing:
             raise CalcError(f"{module_id}: no value found for {', '.join(missing)}")
         return inputs, used, [r.binding for r in rows if r.status == "optional_missing"]
 
-    def check(self, module_id: str, params: dict[str, Any], project: str | None = None
+    def check(self, module_id: str, params: dict[str, Any]
               ) -> tuple[dict[str, Any], str | None, list[InputRow]]:
         """Which inputs a run would use and which have no value, without running: (normalised parameters, the
         parameter error if the parameters are not complete or valid yet, one row per input)."""
@@ -149,9 +148,9 @@ class CalcRunner:
             params = self.normalise_params(module_id, params)
         except (CalcError, ArithmeticError, ValueError) as e:
             return params, str(e), []
-        return params, None, self._resolve_inputs(module_id, params, project)[2]
+        return params, None, self._resolve_inputs(module_id, params)[2]
 
-    def _resolve_inputs(self, module_id: str, params: dict[str, Any], project: str | None
+    def _resolve_inputs(self, module_id: str, params: dict[str, Any]
                         ) -> tuple[dict[str, Any], list[tuple[str, Sourced]], list[InputRow]]:
         cfg = self.profile.calc_modules[module_id]
         values = {**{k: (str(v) if not isinstance(v, list) else v) for k, v in params.items()},
@@ -160,8 +159,8 @@ class CalcRunner:
 
         def get(key: str, where: dict[str, str]):
             """With a fact filter (e.g. another methodology version), prefer facts that match it."""
-            found = self.facts.get(key, {**where, **prefer}, project) if prefer else None
-            return found or self.facts.get(key, where, project)
+            found = self.facts.get(key, {**where, **prefer}) if prefer else None
+            return found or self.facts.get(key, where)
         used: list[tuple[str, Sourced]] = []
         rows: list[InputRow] = []
 
@@ -220,7 +219,7 @@ class CalcRunner:
         wi = self.profile.calc_modules[module_id].get("what_if")
         if wi and all(str(params.get(k)) == str(v) for k, v in wi.items()):
             scenario = "what_if"     # the binding declares these parameter values hypothetical
-        inputs, used, absent = self.bind(module_id, params, project)
+        inputs, used, absent = self.bind(module_id, params)
         module_version = f"{spec.version}/{spec.reference_version}"
         inputs_hash = hashlib.sha256(json.dumps(
             [module_version, {k: str(v) for k, v in params.items()},
@@ -258,23 +257,23 @@ class CalcRunner:
         self.traces.save(
             trace, module=module_id, module_version=module_version, inputs_hash=inputs_hash, headline=headline,
             params=params, scenario=scenario, project=project, run=run,
-            inputs=[(k, s.project, s.evidence[0].source if s.evidence else "",
+            inputs=[(k, s.evidence[0].source if s.evidence else "",
                      value_hash(s.value, s.unit, [e.source for e in s.evidence]), _plain(s.value), s.unit,
                      sorted({e.source for e in s.evidence})) for k, s in used]
-                   + [(b, None, "", ABSENT) for b in absent],
+                   + [(b, "", ABSENT) for b in absent],
         )
         self._derive_membership(trace, project)
         return CalcRun(trace_id, module_id, params, trace, headline, False, project, scenario)
 
     def changed_inputs(self, trace_id: str, label=None) -> list[dict]:
         """The inputs of a stored trace that resolve differently now: what the trace used, what the facts give now,
-        and what differs (value, unit, sources, project; added: an optional input that had no value now has one;
+        and what differs (value, unit, sources; added: an optional input that had no value now has one;
         removed: no value any more; changed: the previous value was not recorded, for traces stored before inputs
         kept their value). ``label(fact_key) -> str`` names the input."""
         row = self.traces.get_row(trace_id)
         if row is None:
             raise KeyError(trace_id)
-        project, out = row["project_id"], []
+        out = []
         steps = json.loads(self.traces.load(trace_id).to_json()).get("steps", {})
 
         def step_for(key: str, name: str, evidence: set[tuple[str, str]], sources: set[str], value: str | None
@@ -311,24 +310,24 @@ class CalcRunner:
             return None, None
 
         for i in self.traces.inputs_of(trace_id):
-            if self.current_hash(i["fact_key"], project) == i["value_hash"]:
+            if self.current_hash(i["fact_key"]) == i["value_hash"]:
                 continue
             key, _, filt = i["fact_key"].partition("|")
             where = dict(kv.split("=", 1) for kv in filt.split(",") if kv) if filt else {}
-            r = None if "*" in key else self.facts.get(key, where, project)
-            now = None if r is None else {"value": _plain(r.value), "unit": r.unit, "project": r.project,
+            r = None if "*" in key else self.facts.get(key, where)
+            now = None if r is None else {"value": _plain(r.value), "unit": r.unit,
                                           "sources": sorted({e.source for e in r.evidence})}
             was_absent = i["value_hash"] == ABSENT
             sid, st = step_for(i["fact_key"], label(key) if label else key,
                                {(e.source, e.locator) for e in r.evidence} if r is not None else set(),
                                set(json.loads(i["sources_json"] or "[]")) | ({i["evidence_source"]} - {""}), i["value"])
             before = None if was_absent or i["value"] is None else {
-                "value": i["value"], "unit": i["unit"], "project": i["fact_project_id"],
+                "value": i["value"], "unit": i["unit"],
                 "sources": json.loads(i["sources_json"] or "[]")}
             recorded = was_absent or i["value"] is not None
             if before is None and not was_absent and st is not None:
                 # stored before inputs kept their value: the step that used it still shows what it was
-                before = {"value": str(st.get("value")), "unit": st.get("unit"), "project": i["fact_project_id"],
+                before = {"value": str(st.get("value")), "unit": st.get("unit"),
                           "sources": sorted({e.get("source") for e in st.get("evidence") or []})}
                 recorded = True
             if was_absent:
@@ -338,7 +337,7 @@ class CalcRunner:
             elif before is None or now is None:
                 what = "changed"
             else:
-                what = next((k for k in ("value", "unit", "project", "sources") if before[k] != now[k]), "changed")
+                what = next((k for k in ("value", "unit", "sources") if before[k] != now[k]), "changed")
                 if what == "value" and _same_number(before["value"], now["value"]):
                     what = "precision"      # the same number, stored with a different number of decimals
             out.append({"fact_key": i["fact_key"], "label": label(key) if label else key, "what": what,
@@ -346,13 +345,13 @@ class CalcRunner:
                         "used": sid is not None})
         return out
 
-    def current_hash(self, fact_key: str, project: str | None) -> str:
+    def current_hash(self, fact_key: str) -> str:
         """Hash of the value a binding resolves to now; ABSENT when there is none."""
         key, _, filt = fact_key.partition("|")
         where = dict(kv.split("=", 1) for kv in filt.split(",") if kv) if filt else {}
         if "*" in key:
-            return ABSENT if not any(self.facts.get(k, where, project) for k in self.facts.find_keys(key)) else "present"
-        r = self.facts.get(key, where, project)
+            return ABSENT if not any(self.facts.get(k, where) for k in self.facts.find_keys(key)) else "present"
+        r = self.facts.get(key, where)
         return value_hash(r.value, r.unit, [e.source for e in r.evidence]) if r else ABSENT
 
     def _derive_membership(self, trace: Trace, project: str | None) -> None:

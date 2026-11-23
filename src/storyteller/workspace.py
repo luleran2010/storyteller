@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import cached_property
 
 from storyteller.calc.runner import CalcRunner
-from storyteller.db import CATALOG_SCHEMA, connect, ensure_columns
+from storyteller.db import CATALOG_SCHEMA, connect, drop_columns, ensure_columns
 from storyteller.entities.index import EntityIndex
 from storyteller.facts.extract import extract_facts
 from storyteller.facts.issues import (
@@ -22,7 +22,6 @@ from storyteller.ingest.pipeline import IngestStats, build_catalog
 from storyteller.llm import LLM, FakeLLM, OllamaClient
 from storyteller.orchestrator.retrieval import Retriever
 from storyteller.profile import Profile, load_profile
-from storyteller.projects.assumptions import derive_memberships, split_project_facts
 from storyteller.settings import Settings, WorkspaceSettings, get_settings
 from storyteller.store.structured import STORE_SCHEMA, build_store
 from storyteller.store.traces import CALC_INPUTS_COLUMNS, CALC_RESULTS_COLUMNS, TRACES_SCHEMA, TraceStore
@@ -47,6 +46,15 @@ class Workspace:
         con = connect(self.ws.catalog_db)
         ensure_columns(con, "facts", {"added_by": "TEXT", "added_at": "TEXT"})   # pre-phase-4 workspaces
         con.executescript(CATALOG_SCHEMA + FACTS_SCHEMA + ISSUES_SCHEMA)
+        # project assumptions were removed: their facts go, the rest stay company level
+        if "project_id" in {r[1] for r in con.execute('PRAGMA table_info("facts")')}:
+            with con:
+                con.execute("DELETE FROM facts WHERE project_id IS NOT NULL")
+        drop_columns(con, "facts", ["project_id"])
+        drop_columns(con, "issues", ["project_id"])
+        # facts, issues and claims are not project members: a project's come from its documents
+        with con:
+            con.execute("DELETE FROM project_members WHERE object_kind IN ('fact', 'issue', 'claim')")
         return con
 
     @cached_property
@@ -54,6 +62,7 @@ class Workspace:
         con = connect(self.ws.store_db, STORE_SCHEMA + TRACES_SCHEMA)
         ensure_columns(con, "calc_inputs", CALC_INPUTS_COLUMNS)     # traces stored before inputs kept their value
         ensure_columns(con, "calc_results", CALC_RESULTS_COLUMNS)
+        drop_columns(con, "calc_inputs", ["fact_project_id"])     # project assumptions were removed
         return con
 
     @cached_property
@@ -79,16 +88,14 @@ class Workspace:
         return FactSuggester(self)
 
     def refresh_issues(self) -> dict[str, int]:
-        """Detect every data issue from the current facts (as at ingest), sync them and their project memberships.
+        """Detect every data issue from the current facts (as at ingest) and sync them.
         Run at ingest and right after a person adds facts (an accepted suggestion, a new rule)."""
         for name in _DERIVED:
             self.__dict__.pop(name, None)
         issues = compute_issues(self.facts, list(self.store.execute("SELECT * FROM completeness")))
         issues += missing_context_issues(self.store) + claim_usage_issues(self.catalog, self.profile,
                                                                            self.entity_index)
-        counts = sync_issues(self.catalog, issues)
-        derive_memberships(self.catalog, self.facts, issues)
-        return counts
+        return sync_issues(self.catalog, issues)
 
     def refresh_claim_issues(self) -> dict[str, int]:
         """Re-run the claim-usage check now (after a claim decision or a confirmed use), not only at ingest."""
@@ -149,12 +156,6 @@ class Workspace:
                 facts += ex.extract(d)
             ex.save()
             stats.llm_rejected = len(ex.rejected)
-        doc_projects: dict[str, set[str]] = {}
-        for pid, oid in self.catalog.execute("SELECT project_id, object_id FROM project_members WHERE "
-                                             "object_kind='document' AND origin NOT IN ('excluded','suggested')"):
-            doc_projects.setdefault(oid, set()).add(pid)
-        facts = split_project_facts(self.profile, facts, {d.id: d.doc_type for d in docs}, doc_projects,
-                                    FactStore(self.catalog, self.profile))
         with self.catalog:
             save_facts(self.catalog, facts)
             revalidate_confirmed(self.catalog, {d.id: d.text for d in docs})

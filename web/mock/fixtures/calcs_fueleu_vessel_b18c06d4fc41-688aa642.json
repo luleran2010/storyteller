@@ -2710,147 +2710,126 @@
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "product.W-34DF.methane_slip",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-34DF.md",
    "value_hash": "e86e8197f3f6915c"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "product.W-34DF.sfoc@100",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-34DF.md",
    "value_hash": "ecb3d0b3333013b9"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "product.W-34DF.sfoc@25",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-34DF.md",
    "value_hash": "b24ed225e3ef4640"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "product.W-34DF.sfoc@50",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-34DF.md",
    "value_hash": "2f6699045b4df943"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "product.W-34DF.sfoc@75",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-34DF.md",
    "value_hash": "3390d9db8eb8d5a3"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.avg_load",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
    "value_hash": "176d0c640959d136"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.telemetry_lng_t",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
    "value_hash": "07daa824a454a005"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.telemetry_mgo_t",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
    "value_hash": "66568669de78f63a"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.telemetry_months",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V10_Oresund_Pearl_2025.csv",
    "value_hash": "b0639360e97617b8"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyage_lng_t@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "01706e3015c5f294"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyage_lng_t@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "24dff5d49aeb55b4"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyage_lng_t@non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "cee2509927fb3194"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyage_lng_t@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "13ae9e1a96072da1"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyage_mgo_t@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "0238989e468caeac"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyage_mgo_t@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "d4a21cebd9df8646"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyage_mgo_t@non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "1012485c2dc323ad"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyage_mgo_t@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "96bff4a8ceb88101"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyages@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "12961312fe4a5aa9"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyages@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "e603d691867fbd8a"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyages@non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "2f56c4ce9f9a21f8"
   },
   {
    "trace_id": "fueleu_vessel:b18c06d4fc41",
    "fact_key": "vessel.V10.voyages@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V10_Oresund_Pearl_voyages_2025.csv",
    "value_hash": "8c477e118d9f52ab"
   }

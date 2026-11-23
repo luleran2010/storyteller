@@ -5,7 +5,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Loader2, FileText, Flag, MessageSquare, Briefcase, CircleHelp, Repeat, History, Ban, Send, RotateCcw, CheckCircle2 } from 'lucide-vue-next'
+import { Loader2, FileText, Flag, MessageSquare, CircleHelp, Repeat, History, Ban, Send, RotateCcw, CheckCircle2 } from 'lucide-vue-next'
 import { get, post, stream } from '@/api/client'
 import type { ConsistencyReport, Document, Narrative, NarrativeDraftEvent } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
@@ -14,7 +14,6 @@ import { useSession } from '@/stores/session'
 import { useUi } from '@/stores/ui'
 import { basename, formatDate } from '@/lib/format'
 import { narrativeReport } from '@/lib/narrativeCitations'
-import { parseMarker } from '@/lib/markers'
 import CitedText from '@/components/CitedText.vue'
 import PlanReview from '@/components/PlanReview.vue'
 import ApproveDialog from '@/components/ApproveDialog.vue'
@@ -90,8 +89,7 @@ const consistency = computed<ConsistencyReport | null>(() => {
 })
 const openFlags = computed(() => (consistency.value?.flags ?? []).filter(f => !f.override))
 const sources = computed(() => [...new Set((n.value?.citations ?? []).flatMap(c => c.sources ?? []))].sort())
-// warnings card (S6a): values bound to project assumptions, assumptions or estimates, what-if values
-const projectValues = computed(() => (n.value?.citations ?? []).filter(c => { const m = parseMarker(c.marker); return m?.kind === 'fact' && !!(m as { project: string | null }).project }))
+// warnings card (S6a): values bound to assumptions or estimates, what-if values
 const assumedValues = computed(() => (n.value?.citations ?? []).filter(c => ['assumption', 'estimated'].includes(c.qualifiers?.basis ?? '')))
 const whatIfValues = computed(() => (n.value?.citations ?? []).filter(c => (c.qualifiers?.basis ?? '').includes('what_if')))
 
@@ -230,7 +228,7 @@ const flagNote = (check: string) => (t.checks[check] ?? 'sentence check').toLowe
             <div class="draft-foot">
               <template v-if="n.status === 'approved'">
                 <label class="appendix" title="Not available yet: the PDF export has no appendix option">
-                  <input type="checkbox" checked disabled>Include source appendix (sources, calculation steps, project assumptions)</label>
+                  <input type="checkbox" checked disabled>Include source appendix (sources, calculation steps)</label>
                 <span class="spacer" />
                 <a class="btn primary" :href="exportUrl" data-testid="export-pdf">Export PDF</a>
               </template>
@@ -267,7 +265,6 @@ const flagNote = (check: string) => (t.checks[check] ?? 'sentence check').toLowe
             <section class="card side-card">
               <div class="card-title">Warnings</div>
               <div class="w"><Flag class="ico" />Sentence flags: {{ openFlags.length ? `${openFlags.length} open (${[...new Set(openFlags.map(f => f.check))].join(', ')})` : overrides.length ? `${overrides.length} overridden (${overrides.map(f => f.check).join(', ')})` : 'none' }}</div>
-              <div class="w"><Briefcase class="ico" />Project assumptions: {{ projectValues.length ? `${projectValues.length} value${projectValues.length === 1 ? '' : 's'} (${n.project_id})` : 'none' }}</div>
               <div class="w"><CircleHelp class="ico" />Assumptions: {{ assumedValues.length ? `${assumedValues.length} value${assumedValues.length === 1 ? '' : 's'} rest on assumptions or estimates` : 'none' }}</div>
               <div v-if="whatIfValues.length" class="w"><Repeat class="ico" />What-if values: {{ whatIfValues.length }}, not reported figures</div>
               <div class="w"><History class="ico" />Stale inputs: {{ outdatedReasons.length ? outdatedReasons.join('; ') : 'none' }}</div>

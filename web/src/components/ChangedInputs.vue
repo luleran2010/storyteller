@@ -9,12 +9,12 @@ defineProps<{ changes: (ChangedInput | StaleChange)[]; summary?: boolean }>()
 
 const WHAT: Record<string, string> = {
   value: 'value changed', precision: 'same number, stored with other decimals', unit: 'unit changed',
-  project: 'project assumption added or removed', sources: 'sources changed', added: 'now has a value',
+  sources: 'sources changed', added: 'now has a value',
   removed: 'no value any more', changed: 'changed',
 }
-type V = { value: string; unit?: string | null; project?: string | null; sources: string[] } | null | undefined
+type V = { value: string; unit?: string | null; sources: string[] } | null | undefined
 const show = (v: V) => (v ? formatValue(v.value, v.unit) : '')
-const where = (v: V) => (v ? [v.project ? `project ${v.project}` : 'company level', ...v.sources.map(basename)].join(' · ') : '')
+const where = (v: V) => (v ? v.sources.map(basename).join(' · ') : '')
 function note(c: ChangedInput | StaleChange, summary: boolean): string {
   if (c.what === 'added') return 'An optional input that had no value has one now: recomputing may use it.'
   if (c.what === 'removed') return 'It has no value any more: recomputing may leave it out or fail.'

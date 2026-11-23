@@ -48,14 +48,12 @@
    ],
    "doc_types": []
   },
-  "assumption_sources": [],
   "assumptions": []
  },
  "counts": {
   "document": 13,
   "entity": 6,
-  "fact": 90,
-  "trace": 77
- },
- "assumptions": []
+  "trace": 77,
+  "fact": 90
+ }
 }

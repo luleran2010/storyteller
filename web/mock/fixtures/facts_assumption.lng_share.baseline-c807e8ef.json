@@ -3,7 +3,6 @@
  "value": "40",
  "unit": "%",
  "rule": "assumption.*",
- "project": null,
  "qualifiers": {
   "period": "2025",
   "method": "cat11 v3",

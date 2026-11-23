@@ -15,7 +15,7 @@ export interface Step {
   alternatives?: unknown[]; qualifiers?: Record<string, string>
 }
 
-const props = defineProps<{ traceId: string; steps: Record<string, Step>; roots: string[]; frame: Record<string, string>; projectKeys?: Set<string>; stale?: boolean }>()
+const props = defineProps<{ traceId: string; steps: Record<string, Step>; roots: string[]; frame: Record<string, string>; stale?: boolean }>()
 const ev = useEvidence()
 const closed = reactive(new Set<string>())
 
@@ -43,8 +43,6 @@ function toggle(r: Row) {
 
 function status(s: Step): string | null {
   if (props.stale) return 'stale'
-  const key = (s.notes ?? []).map(n => /^fact (.+)$/.exec(n)?.[1]).find(Boolean)
-  if (key && props.projectKeys?.has(key)) return 'project_assumption'
   const basis = s.qualifiers?.basis
   if (basis === 'what_if') return 'what_if'
   if (basis === 'assumption' || basis === 'estimated') return 'assumption'

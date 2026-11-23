@@ -38,17 +38,13 @@
     "methodology_note"
    ]
   },
-  "assumption_sources": [
-   "tender_request"
-  ],
   "assumptions": []
  },
  "counts": {
   "document": 9,
   "entity": 2,
-  "fact": 54,
-  "issue": 1,
-  "trace": 61
- },
- "assumptions": []
+  "trace": 61,
+  "fact": 59,
+  "issue": 2
+ }
 }

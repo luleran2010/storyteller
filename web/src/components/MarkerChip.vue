@@ -18,7 +18,7 @@ const q = useQuery({
 })
 const res = computed(() => (q.data.value && q.data.value.kind !== 'document' && q.data.value.kind !== 'flag' ? q.data.value as EvidenceResolved : null))
 const st = computed(() => props.status ?? (res.value ? resolvedStatus(props.marker, res.value.qualifiers, res.value.status) : 'pending'))
-const LABEL: Record<string, string> = { what_if: 'what-if', project_assumption: 'project', assumption: 'assumption' }
+const LABEL: Record<string, string> = { what_if: 'what-if', assumption: 'assumption' }
 </script>
 
 <template>

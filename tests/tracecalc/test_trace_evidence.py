@@ -61,9 +61,9 @@ def test_step_override_changes_only_its_fields() -> None:
     t = cat11_trace(project="T1")
     t.record("hours_t1", "Customer running hours", D(4800), "h/yr", kind="input",
              evidence=[Evidence(source="sales/tenders/T1/request.md", status="current")],
-             qualifiers=Qualifiers(basis="project_assumption"))
+             qualifiers=Qualifiers(basis="assumption"))
     q = t.effective_qualifiers("hours_t1")
-    assert q.basis == "project_assumption" and q.project == "T1" and q.period == "2025"
+    assert q.basis == "assumption" and q.project == "T1" and q.period == "2025"
 
 
 def test_what_if_trace_marks_every_step() -> None:
@@ -82,7 +82,7 @@ def test_citations_follow_lineage_and_skip_alternatives() -> None:
 def test_json_round_trip_is_exact() -> None:
     t = cat11_trace(project="T1")
     t.id = "cat11_use_phase:3f9a1c0b7d2e"
-    t.record("hours_t1", "h", D("4800.000"), "h/yr", kind="input", qualifiers=Qualifiers(basis="project_assumption"))
+    t.record("hours_t1", "h", D("4800.000"), "h/yr", kind="input", qualifiers=Qualifiers(basis="assumption"))
     back = Trace.from_json(t.to_json())
     assert back == t
     assert back["co2"].value == t["co2"].value and str(back["hours_t1"].value) == "4800.000"
@@ -90,7 +90,7 @@ def test_json_round_trip_is_exact() -> None:
     assert back["rated_mw"].evidence[0].doc_date == date(2025, 3, 4)
     # inheritance survives: the step override did not turn unset fields into explicit Nones
     assert back.effective_qualifiers("hours_t1").period == "2025"
-    assert back.effective_qualifiers("hours_t1").basis == "project_assumption"
+    assert back.effective_qualifiers("hours_t1").basis == "assumption"
 
 
 def test_fueleu_trace_round_trips() -> None:
@@ -143,15 +143,15 @@ def test_explain_shows_status_frame_and_rejected_values() -> None:
     assert "rejected: 6000 h/yr from sustainability/archive/methodology_note_cat11_v2.md (superseded)" in text
 
 
-def test_graph_carries_evidence_qualifiers_and_project_marks() -> None:
+def test_graph_carries_evidence_qualifiers_and_basis_marks() -> None:
     t = cat11_trace(project="T1")
     t.record("hours_t1", "Customer running hours", D(4800), "h/yr", kind="input",
-             qualifiers=Qualifiers(basis="project_assumption"))
+             qualifiers=Qualifiers(basis="what_if"))
     page = to_html(t)
-    assert '"status": "superseded"' in page and '"basis": "project_assumption"' in page
+    assert '"status": "superseded"' in page and '"basis": "what_if"' in page
     assert '"project": "T1"' in page and "Rejected alternatives" in page
     mm = to_mermaid(t)
-    assert "project assumption" in mm and ":::project" in mm
+    assert "what-if" in mm and "project assumption" not in mm
 
 
 @pytest.mark.parametrize("bad", [{"basis": "guess"}])

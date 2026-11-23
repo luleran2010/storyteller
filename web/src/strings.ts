@@ -16,7 +16,7 @@ export const t = {
   },
   status: {
     current: 'current', superseded: 'superseded', expired: 'expired', stale: 'stale', conflict: 'conflict',
-    what_if: 'what-if', project_assumption: 'project assumption', company: 'company level', synthetic: 'synthetic',
+    what_if: 'what-if', company: 'company level', synthetic: 'synthetic',
     assumption: 'assumption', unverified: 'unverified', untraced: 'untraced', reported: 'reported',
     approved: 'approved', pending: 'pending', rejected: 'rejected', draft: 'draft', drafted: 'drafted',
     planned: 'planned', in_review: 'in review', changes_requested: 'changes requested', outdated: 'outdated', open: 'open', resolved: 'resolved',

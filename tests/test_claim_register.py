@@ -132,3 +132,20 @@ def test_a_failed_claim_check_is_reported_not_silent(client) -> None:
     ws._llm = FakeLLM(["The W-32DF reaches {{F1}} on the test bed."])   # no reply left for the claim check
     n = ws.narratives.draft(n["id"])
     assert n["claim_check_error"].startswith("the claim check could not run")
+
+
+def test_a_project_has_the_claims_of_its_documents(client) -> None:
+    login(client, "anna")
+    by_id = {c["id"]: c for c in client.get("/api/claims").json()}
+    # the register document is one of AR2025's documents: the register's claims are AR2025's
+    assert "AR2025" in by_id["C01"]["projects"]
+    assert {"C01", "C03", "C04"} <= {c["id"] for c in client.get("/api/claims", params={"project": "AR2025"}).json()}
+    # C02 is used in an email that belongs to T1 (a claim-usage issue): it is also T1's
+    t1 = client.get("/api/claims", params={"project": "T1"}).json()
+    assert "C02" in {c["id"] for c in t1} and all("T1" in c["projects"] for c in t1)
+    # a claim proposed in the app comes from no document: no project
+    assert all(c["projects"] == [] for c in by_id.values() if c["source"] == "manual" and not c["documents"])
+    assert client.get("/api/claims", params={"project": "NOPE"}).status_code == 404
+    # a claim is not a project member
+    r = client.post("/api/projects/T1/members", json={"kind": "claim", "object_id": "C02", "reason": "x"})
+    assert r.status_code == 422 and "not a project member" in r.json()["detail"]

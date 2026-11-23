@@ -17,7 +17,6 @@ import EvidenceItem from './EvidenceItem.vue'
 import Banner from './Banner.vue'
 import StatusBadge from './StatusBadge.vue'
 import ValueCell from './ValueCell.vue'
-import ProjectChip from './ProjectChip.vue'
 import QueryState from './QueryState.vue'
 import { t } from '@/strings'
 
@@ -32,9 +31,9 @@ const q = useQuery({ queryKey: computed(() => ['issue', props.id]), queryFn: () 
 const issue = computed(() => q.data.value)
 const details = computed<Record<string, unknown>>(() => { try { return JSON.parse(issue.value?.details_json ?? '{}') } catch { return {} } })
 const fact = useQuery({
-  queryKey: computed(() => ['fact', issue.value?.fact_key, issue.value?.project_id ?? null]),
+  queryKey: computed(() => ['fact', issue.value?.fact_key]),
   enabled: computed(() => !!issue.value?.fact_key && !issue.value.fact_key.startsWith('claim.')),
-  queryFn: () => get<EvidenceFact>(`/facts/${issue.value!.fact_key}`, issue.value!.project_id ? { project: issue.value!.project_id } : {}),
+  queryFn: () => get<EvidenceFact>(`/facts/${issue.value!.fact_key}`),
   retry: false,
 })
 
@@ -73,7 +72,7 @@ async function resolve(resolution: string) {
 }
 async function override(value: string, unit: string | null, reason: string, label: string) {
   const key = issue.value!.fact_key!
-  const r = await post<{ stale: string[] }>(`/facts/${key}/override`, { value, unit, reason, project: issue.value!.project_id })
+  const r = await post<{ stale: string[] }>(`/facts/${key}/override`, { value, unit, reason })
   justStale.value = r.stale
   await post(`/issues/${encodeURIComponent(props.id)}/resolve`, { resolution: `${label}: ${formatValue(value, unit)}. ${reason}` })
   refresh()
@@ -111,9 +110,9 @@ const heading = computed(() => {
 const metaLine = computed(() => {
   const i = issue.value
   if (!i) return ''
-  return [i.fact_key, i.project_id ? `project ${i.project_id}` : 'company level', i.status === 'open' ? `open since ${formatDate(i.created_at)}` : null].filter(Boolean).join('  ·  ')
+  return [i.fact_key, i.status === 'open' ? `open since ${formatDate(i.created_at)}` : null].filter(Boolean).join('  ·  ')
 })
-const factMarker = computed(() => (issue.value?.fact_key ? `{{fact:${issue.value.project_id ? `${issue.value.project_id}/` : ''}${issue.value.fact_key}}}` : null))
+const factMarker = computed(() => (issue.value?.fact_key ? `{{fact:${issue.value.fact_key}}}` : null))
 /** marker of a competing value: the matching rejected alternative of the fact ({{fact:key~N}}, 1-based) */
 function altMarker(c: Candidate) {
   const i = fact.data.value?.alternatives?.findIndex(a => a.evidence?.source === c.doc) ?? -1
@@ -176,7 +175,6 @@ const decisionNote = computed(() => {
       <div class="d-head">
         <span class="status-text" :class="`fg-${typeInfo.tone}`"><component :is="typeInfo.icon" aria-hidden="true" />{{ typeInfo.label }}</span>
         <h2 class="d-title">{{ heading }}</h2>
-        <ProjectChip v-if="issue.project_id" :id="issue.project_id" />
       </div>
       <div class="caption meta">{{ metaLine }}</div>
       <p class="summary">{{ issue.summary }}</p>

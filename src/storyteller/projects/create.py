@@ -3,11 +3,8 @@ preview of the members the rules give before saving.
 
 A project is part of the company profile: it is appended to ``projects.yaml`` (the file keeps its comments; the
 entry says who created it), so a re-ingest keeps it. It is also written to the catalog at once, with its rule
-members (documents by path, by listed entity and by shared document type, as at ingest) and the memberships derived
-from them (facts and issues of its documents and entities, calculations whose evidence is one of its documents).
-
-Assumption sources (documents whose assumptions become project assumptions) are kept in the definition but only take
-effect at the next ingest, when facts are split between company level and projects.
+members (documents by path, by listed entity and by shared document type, as at ingest) and the calculations whose
+evidence is one of its documents. Its facts and data issues follow from its documents (projects.scope).
 """
 
 from __future__ import annotations
@@ -43,8 +40,7 @@ class ProjectError(ValueError):
 
 
 def definition(raw: dict[str, Any], ws: Workspace, *, new: bool = True) -> ProjectDef:
-    """A checked project definition from the request fields (id, name, kind, aliases, period, rules,
-    assumption_sources)."""
+    """A checked project definition from the request fields (id, name, kind, aliases, period, rules)."""
     pid = str(raw.get("id") or "").strip()
     name = str(raw.get("name") or "").strip()
     if not ID.match(pid):
@@ -57,7 +53,7 @@ def definition(raw: dict[str, Any], ws: Workspace, *, new: bool = True) -> Proje
     rules = dict(raw.get("rules") or {})
     paths = [p.strip() for p in rules.get("paths") or [] if str(p).strip()]
     types = {t.id for t in ws.profile.doc_types}
-    unknown = [t for t in [*(rules.get("doc_types") or []), *(raw.get("assumption_sources") or [])] if t not in types]
+    unknown = [t for t in rules.get("doc_types") or [] if t not in types]
     if unknown:
         raise ProjectError(f"unknown document types: {', '.join(unknown)}")
     entities = []
@@ -70,8 +66,7 @@ def definition(raw: dict[str, Any], ws: Workspace, *, new: bool = True) -> Proje
     payload = {"id": pid, "name": name, "kind": (str(raw.get("kind") or "").strip() or None),
                "aliases": [a.strip() for a in raw.get("aliases") or [] if str(a).strip()],
                "period": period or None, "status": "active",
-               "rules": {"paths": paths, "entities": entities, "doc_types": list(rules.get("doc_types") or [])},
-               "assumption_sources": list(raw.get("assumption_sources") or [])}
+               "rules": {"paths": paths, "entities": entities, "doc_types": list(rules.get("doc_types") or [])}}
     try:
         p = ProjectDef.model_validate(payload)
     except ValidationError as e:
@@ -113,7 +108,6 @@ def _yaml_entry(p: ProjectDef, user: str) -> str:
         rules["doc_types"] = p.rules.doc_types
     if rules:
         d["rules"] = rules
-    d["assumption_sources"] = p.assumption_sources
     body = yaml.safe_dump([d], sort_keys=False, allow_unicode=True, default_flow_style=None, width=110)
     return f"# created in the app by {user} on {date.today().isoformat()}\n{body}"
 
@@ -145,8 +139,7 @@ def create(ws: Workspace, p: ProjectDef, user: str) -> dict[tuple[str, str], str
             con.execute("INSERT OR IGNORE INTO project_members VALUES (?,?,?,?,?,?,?)",
                         (p.id, "trace", tid, "derived", "evidence in a project document", "system", t))
         audit(con, user, "project.create", "project", p.id, p.id, name=p.name, project_kind=p.kind,
-              rules=json.loads(p.rules.model_dump_json()), assumption_sources=p.assumption_sources,
-              members=len(members))
+              rules=json.loads(p.rules.model_dump_json()), members=len(members))
         append_to_profile(profile_dir, p, user)
     for name in ("profile", *_DERIVED):          # the profile now lists the project
         ws.__dict__.pop(name, None)

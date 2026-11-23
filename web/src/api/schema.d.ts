@@ -421,8 +421,7 @@ export interface paths {
         };
         /**
          * Facts
-         * @description Every fact key with its value in use. With a project: the project's facts (members and project assumptions),
-         *     resolved with its assumptions; without: the company-level facts.
+         * @description Every fact key with its value in use; with a project, only the project's facts (read from its documents).
          */
         get: operations["facts_api_facts_get"];
         put?: never;
@@ -512,7 +511,7 @@ export interface paths {
         put?: never;
         /**
          * Fact Override
-         * @description A human decision on a value (plan 0 rule 3): a company-level override, or a project assumption.
+         * @description A human decision on a value (plan 0 rule 3): a manual override.
          */
         post: operations["fact_override_api_facts__key__override_post"];
         /** Fact Override Remove */
@@ -995,7 +994,11 @@ export interface paths {
         delete: operations["conversation_delete_api_conversations__cid__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Conversation Update
+         * @description Change the conversation's project scope (the composer's project chip).
+         */
+        patch: operations["conversation_update_api_conversations__cid__patch"];
         trace?: never;
     };
     "/api/chat": {
@@ -1058,7 +1061,8 @@ export interface paths {
         };
         /**
          * Claims
-         * @description The register document's claims plus claims the app added, with the latest decision applied.
+         * @description The register document's claims plus claims the app added, with the latest decision applied; with a project,
+         *     only the claims from its documents (the register, a document Find claims found it in, a use).
          */
         get: operations["claims_api_claims_get"];
         put?: never;
@@ -1170,8 +1174,6 @@ export interface components {
             trace_id: string;
             /** Fact Key */
             fact_key: string;
-            /** Fact Project Id */
-            fact_project_id: string | null;
             /** Evidence Source */
             evidence_source: string | null;
             /** Value Hash */
@@ -1396,6 +1398,12 @@ export interface components {
              * @default []
              */
             documents: components["schemas"]["ClaimDocumentUse"][];
+            /**
+             * Projects
+             * @description projects with a document the claim comes from or is used in
+             * @default []
+             */
+            projects: string[];
         } & {
             [key: string]: unknown;
         };
@@ -1570,6 +1578,14 @@ export interface components {
             updated_at: string;
             /** Turns */
             turns: components["schemas"]["Turn"][];
+        };
+        /** ConversationUpdate */
+        ConversationUpdate: {
+            /**
+             * Project
+             * @description the project the conversation is answered in; empty for company level
+             */
+            project: string | null;
         };
         /** DataRequest */
         DataRequest: {
@@ -1973,8 +1989,6 @@ export interface components {
             unit: string | null;
             /** Rule */
             rule: string;
-            /** Project */
-            project: string | null;
             /** Qualifiers */
             qualifiers: {
                 [key: string]: string;
@@ -2127,8 +2141,7 @@ export interface components {
         };
         /**
          * FactRow
-         * @description One fact in the facts list: the value in use for its key (in a project: with the project's assumptions), where
-         *     it comes from, and what speaks against it.
+         * @description One fact in the facts list: the value in use for its key, where it comes from, and what speaks against it.
          */
         FactRow: {
             /** Key */
@@ -2169,8 +2182,6 @@ export interface components {
             conflicts: number;
             /** Implausible */
             implausible: string | null;
-            /** Project */
-            project: string | null;
             /** Projects */
             projects: string[];
             /** Issues */
@@ -2338,11 +2349,6 @@ export interface components {
              * @description values found (several for a glob binding)
              */
             count: number;
-            /**
-             * Project Value
-             * @description a project assumption replaces the company-level value
-             */
-            project_value: boolean;
             /** Sources */
             sources: components["schemas"]["InputSource"][];
             /**
@@ -2379,11 +2385,6 @@ export interface components {
             value: string;
             /** Unit */
             unit: string | null;
-            /**
-             * Project
-             * @description the project whose assumption it was; None = company level
-             */
-            project: string | null;
             /** Sources */
             sources: string[];
         };
@@ -2401,8 +2402,6 @@ export interface components {
             fact_key: string | null;
             /** Entity Id */
             entity_id: string | null;
-            /** Project Id */
-            project_id: string | null;
             /** Summary */
             summary: string;
             /** Details Json */
@@ -2444,8 +2443,6 @@ export interface components {
             fact_key: string | null;
             /** Entity Id */
             entity_id: string | null;
-            /** Project Id */
-            project_id: string | null;
             /** Summary */
             summary: string;
             /** Details Json */
@@ -2479,8 +2476,6 @@ export interface components {
             fact_key: string | null;
             /** Entity Id */
             entity_id: string | null;
-            /** Project Id */
-            project_id: string | null;
             /** Summary */
             summary: string;
             /** Details Json */
@@ -2793,11 +2788,6 @@ export interface components {
             unit?: string | null;
             /** Reason */
             reason: string;
-            /**
-             * Project
-             * @description set for a project assumption, empty for a company override
-             */
-            project?: string | null;
         };
         /** OverrideResult */
         OverrideResult: {
@@ -2902,11 +2892,6 @@ export interface components {
              * @default []
              */
             doc_types: components["schemas"]["DocTypeRef"][];
-            /**
-             * Assumption Keys
-             * @description facts whose attribute allows a project assumption (source rule project_override)
-             */
-            assumption_keys: string[];
         };
         /** ProgressEvent */
         ProgressEvent: {
@@ -2974,12 +2959,6 @@ export interface components {
              *     }
              */
             rules: components["schemas"]["ProjectRulesIn"];
-            /**
-             * Assumption Sources
-             * @description document types whose assumptions become project assumptions (from the next ingest)
-             * @default []
-             */
-            assumption_sources: string[];
         };
         /** ProjectDetail */
         ProjectDetail: {
@@ -3001,12 +2980,13 @@ export interface components {
             definition: {
                 [key: string]: unknown;
             };
-            /** Counts */
+            /**
+             * Counts
+             * @description members per kind, plus 'fact' (facts read from its documents) and 'issue' (open issues its documents induce)
+             */
             counts: {
                 [key: string]: number;
             };
-            /** Assumptions */
-            assumptions: string[];
         };
         /** ProjectPreview */
         ProjectPreview: {
@@ -3104,8 +3084,6 @@ export interface components {
         RemoveOverrideRequest: {
             /** Reason */
             reason: string;
-            /** Project */
-            project?: string | null;
         };
         /** RemovedClaim */
         RemovedClaim: {
@@ -3199,12 +3177,6 @@ export interface components {
             what: string;
             before: components["schemas"]["InputValue"] | null;
             now: components["schemas"]["InputValue"] | null;
-            /**
-             * Scope
-             * @description whether the changed value is a project assumption
-             * @enum {string}
-             */
-            scope: "project" | "company";
             /**
              * Traces
              * @description stale traces that use this input
@@ -4331,9 +4303,7 @@ export interface operations {
     };
     fact_api_facts__key__get: {
         parameters: {
-            query?: {
-                project?: string | null;
-            };
+            query?: never;
             header?: never;
             path: {
                 key: string;
@@ -5585,6 +5555,41 @@ export interface operations {
             };
         };
     };
+    conversation_update_api_conversations__cid__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     chat_api_chat_post: {
         parameters: {
             query?: never;
@@ -5673,7 +5678,9 @@ export interface operations {
     };
     claims_api_claims_get: {
         parameters: {
-            query?: never;
+            query?: {
+                project?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5687,6 +5694,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Claim"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

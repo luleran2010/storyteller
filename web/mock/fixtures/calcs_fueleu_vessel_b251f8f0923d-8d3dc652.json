@@ -2932,126 +2932,108 @@
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "product.W-32DF.methane_slip",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_cat11_v3.md",
    "value_hash": "36bb0c9b40acce1b"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "product.W-32DF.sfoc@100",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "c83ae203735d432c"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "product.W-32DF.sfoc@25",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "639c2e02735799d1"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "product.W-32DF.sfoc@50",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "2e0d3982f0af36bd"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "product.W-32DF.sfoc@75",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "29905234be40688e"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.avg_load",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
    "value_hash": "a4d0709a0b3b634d"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.telemetry_lng_t",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
    "value_hash": "9c6573a8790c9d95"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.telemetry_mgo_t",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
    "value_hash": "ed1ef77d0f797008"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.telemetry_months",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V04_Kvarken_Star_2025.csv",
    "value_hash": "49da2c5c94f38aff"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.voyage_lng_t@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
    "value_hash": "258582b27c57aa76"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.voyage_lng_t@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
    "value_hash": "d10243135bc17055"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.voyage_lng_t@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
    "value_hash": "5ce32efce3f68e65"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.voyage_mgo_t@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
    "value_hash": "c8e5980aba0e54e9"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.voyage_mgo_t@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
    "value_hash": "35c9a7e78fc94745"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.voyage_mgo_t@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
    "value_hash": "c2172f53e1dc4332"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.voyages@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
    "value_hash": "4524caab07d51b6d"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.voyages@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
    "value_hash": "0e8995818fc21c66"
   },
   {
    "trace_id": "fueleu_vessel:b251f8f0923d",
    "fact_key": "vessel.V04.voyages@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V04_Kvarken_Star_voyages_2025.csv",
    "value_hash": "4524caab07d51b6d"
   }

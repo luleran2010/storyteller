@@ -4,7 +4,7 @@
            -> [edit plan] -> draft (LLM writes with {{Fn}} references; citation check, sentence checks,
               claim guard; one repair round; remaining unapproved claims are removed)
            -> approve (soft gate: every remaining sentence flag needs an override with a reason)
-           -> export (PDF with an appendix of sources, calculation steps, project assumptions, overrides)
+           -> export (PDF with an appendix of sources, calculation steps, overrides)
 """
 
 from __future__ import annotations
@@ -247,7 +247,7 @@ class NarrativeService:
         n = self.get(nid)
         g = gather(self.ws, n["request"], project=n["project_id"], detect_project=n["project_id"] is None,
                    run=f"narrative:{nid}", entities=n["entities"] or None, narrative=self._planner_context(n))
-        book, resolver = build_book(self.ws, g.result.entities, g.result.project, g.runs)
+        book, resolver = build_book(self.ws, g.result.entities, g.runs)
         # a calculation the planner asked for but that could not run is shown, not silently left out
         calc_flags = [{"id": f"p0-calc{i}", "check": "calc", "message": self._calc_message(t.text)}
                       for i, t in enumerate((t for t in g.tools if t.tool == "run_calc" and not t.ok), 1)]

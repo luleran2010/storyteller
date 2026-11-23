@@ -32,7 +32,7 @@ def resolver_for(ws: Workspace) -> WorkspaceResolver:
                              documents=document)
 
 
-def build_book(ws: Workspace, entities: list[str], project: str | None, runs: list[CalcRun],
+def build_book(ws: Workspace, entities: list[str], runs: list[CalcRun],
                resolver: WorkspaceResolver | None = None) -> tuple[FactBook, WorkspaceResolver]:
     resolver = resolver or resolver_for(ws)
     book = FactBook()
@@ -47,19 +47,16 @@ def build_book(ws: Workspace, entities: list[str], project: str | None, runs: li
                 book.add_marker(resolver, f"{{{{{run.trace_id}::{s.id}}}}}")
     facts = ws.facts
     keys = [k for k in facts.find_keys() if entity_of(k) in entities]
-    if project:
-        keys += [k for k in facts.project_keys(project) if entity_of(k) in entities and k not in keys]
     for key in keys:
         if len(book) >= MAX_FACTS:
             break
-        r = facts.get(key, project=project)
+        r = facts.get(key)
         if r is None or r.is_text:
             continue
-        spec = f"{project}/{key}" if project and r.project else key
         try:
-            book.add_marker(resolver, f"{{{{fact:{spec}}}}}")
+            book.add_marker(resolver, f"{{{{fact:{key}}}}}")
             for i, _ in enumerate(r.alternatives[:2], 1):
-                book.add_marker(resolver, f"{{{{fact:{spec}~{i}}}}}")
+                book.add_marker(resolver, f"{{{{fact:{key}~{i}}}}}")
         except MarkerError:
             continue
     return book, resolver

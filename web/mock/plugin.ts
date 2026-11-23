@@ -26,7 +26,6 @@ const PERMS: Record<string, string[]> = {
   override: ['analyst', 'head'],
   project: ['analyst', 'head', 'engineer', 'sales', 'admin'],
   calc: ['analyst', 'head', 'engineer', 'sales'],
-  assumption: ['analyst', 'head', 'sales'],
   profile: ['head', 'admin'],
   request: ['analyst', 'head', 'engineer', 'sales'],
 }
@@ -53,11 +52,10 @@ export function createMockState() {
     nextClaimSuggestion: 1,
     claimDecisions: new Map<string, Json>(),
     fresh: new Set<string>(),
-    assumptions: new Map<string, Map<string, Json>>(),   // project -> key -> manual project value
     /** data requests made in this mock session, and the values entered manually (they answer requests) */
     requests: [] as Json[],
     nextRequest: 1,
-    manualFacts: new Set<string>(),                      // "project|key" ('' for company level)
+    manualFacts: new Set<string>(),                      // fact keys
     projectsAdded: new Map<string, Json>(),              // projects created in this mock session (detail)
     members: new Map<string, Json>(),                    // "project|kind|id" -> manual or excluded membership     // recomputed in this mock session: current even if recorded as stale
   }
@@ -175,7 +173,7 @@ export function mockHandler(state = createMockState()) {
       if (path === '/api/__mock/state' && method === 'POST') {   // test hook
         const b = await body(req)
         if (typeof b.delay === 'number') state.delay = b.delay
-        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.changes.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.claimsAdded.length = 0; state.claimDecisions.clear(); state.claimSuggestions.clear(); state.nextClaimSuggestion = 1; state.fresh.clear(); state.assumptions.clear(); state.members.clear(); state.requests.length = 0; state.nextRequest = 1; state.manualFacts.clear(); state.projectsAdded.clear() }
+        if (b.reset) { state.conversations.clear(); state.stale.clear(); state.changes.clear(); state.resolved.clear(); state.audit.length = 0; state.narratives.clear(); state.removedNarratives.clear(); state.suggestions.clear(); state.docFacts.clear(); state.nextSuggestion = 1; state.claimsAdded.length = 0; state.claimDecisions.clear(); state.claimSuggestions.clear(); state.nextClaimSuggestion = 1; state.fresh.clear(); state.members.clear(); state.requests.length = 0; state.nextRequest = 1; state.manualFacts.clear(); state.projectsAdded.clear() }
         return send(res, 200, { ok: true })
       }
       if (!user) return problem(res, 401, 'Not signed in', 'sign in first')
@@ -203,6 +201,7 @@ export function mockHandler(state = createMockState()) {
         const c = state.conversations.get(conv[1])
         if (!c) return problem(res, 404, 'Not found', `unknown conversation ${conv[1]}`)
         if (method === 'DELETE') { state.conversations.delete(c.id); return send(res, 200, { ok: true }) }
+        if (method === 'PATCH') { c.project_id = ((await body(req)).project as string) || null; c.updated_at = now(); return send(res, 200, c) }
         return send(res, 200, c)
       }
       if (path === '/api/chat' && method === 'POST') {
@@ -402,7 +401,7 @@ export function mockHandler(state = createMockState()) {
             param_error: 'the mock API has no recorded input check for these parameters' })
         }
         const inputs = (hit.response.inputs as Json[]).map(i => {
-          const manual = state.manualFacts.has(`${project ?? ''}|${i.fact_key}`)
+          const manual = state.manualFacts.has(String(i.fact_key))
           const open = state.requests.filter(r => r.status === 'open' && r.fact_key === i.fact_key && r.project_id === project)
           return (manual ? { ...i, status: 'found', value: 'manual', count: 1, requests: [] } : { ...i, requests: open }) as Json
         })
@@ -465,41 +464,29 @@ export function mockHandler(state = createMockState()) {
       const ov = /^\/api\/facts\/(.+)\/override$/.exec(path)
       if (ov && (method === 'POST' || method === 'DELETE')) {
         const b = await body(req)
-        const project = (b.project as string) ?? null
-        if (!allow(project ? 'assumption' : 'override')) return
+        if (!allow('override')) return
         if (!String(b.reason ?? '').trim()) return problem(res, 422, 'Error', 'A manual value needs a reason')
         const key = decodeURIComponent(ov[1])
-        let stale: string[]
-        if (project) {
-          // a project assumption affects project-scope traces only (rule 6); the mock marks all of the project's
-          const pa = state.assumptions.get(project) ?? new Map<string, Json>()
-          if (method === 'POST') pa.set(key, { value: b.value, unit: b.unit, reason: b.reason, user: user.id, at: now() })
-          else if (!pa.delete(key)) return problem(res, 404, 'Not found', `no manual value for ${key}`)
-          state.assumptions.set(project, pa)
-          stale = ((fixture(`/api/calcs?project=${encodeURIComponent(project)}`) as Json[] | undefined) ?? []).map(t => String(t.trace_id))
-        } else {
-          stale = issueDetails().filter(d => d.fact_key === key).flatMap(d => (d.affected_traces as Json[]).map(t => String(t.trace_id)))
-        }
+        const stale = issueDetails().filter(d => d.fact_key === key).flatMap(d => (d.affected_traces as Json[]).map(t => String(t.trace_id)))
         const fact = fixture(`/api/facts/${key}`) as Json | undefined
         const sources = ((fact?.evidence as Json[] | undefined) ?? []).map(e => String(e.source))
-        const was = { value: String(fact?.value ?? ''), unit: (fact?.unit as string) ?? null, project: null, sources }
+        const was = { value: String(fact?.value ?? ''), unit: (fact?.unit as string) ?? null, sources }
         const change = method === 'POST'
-          ? { fact_key: key, label: key, what: project ? 'project' : 'value', before: was, before_recorded: true,
-              now: { value: String(b.value), unit: (b.unit as string) ?? was.unit, project, sources: ['manual value'] }, step: null, used: true }
-          : { fact_key: key, label: key, what: project ? 'project' : 'value', before: null, before_recorded: false, now: was, step: null, used: true }
+          ? { fact_key: key, label: key, what: 'value', before: was, before_recorded: true,
+              now: { value: String(b.value), unit: (b.unit as string) ?? was.unit, sources: ['manual value'] }, step: null, used: true }
+          : { fact_key: key, label: key, what: 'value', before: null, before_recorded: false, now: was, step: null, used: true }
         for (const s of stale) {
           state.stale.add(s); state.fresh.delete(s)
           state.changes.set(s, [...(state.changes.get(s) ?? []).filter(c => c.fact_key !== key), change])
         }
-        audit(method === 'POST' ? (project ? 'project_assumption.set' : 'fact.override') : (project ? 'project_assumption.delete' : 'fact.override_removed'),
-          'fact', key, project, { value: b.value, unit: b.unit, reason: b.reason })
+        audit(method === 'POST' ? 'fact.override' : 'fact.override_removed', 'fact', key, null, { value: b.value, unit: b.unit, reason: b.reason })
         if (method === 'POST') {      // a value for a requested input answers the request (the API's DataRequests.sync)
-          state.manualFacts.add(`${project ?? ''}|${key}`)
-          for (const r of state.requests.filter(x => x.status === 'open' && x.fact_key === key && x.project_id === project)) {
+          state.manualFacts.add(key)
+          for (const r of state.requests.filter(x => x.status === 'open' && x.fact_key === key)) {
             Object.assign(r, { status: 'answered', closed_at: now(), closed_by: 'system', answer_source: `manual:${user.id}` })
-            audit('request.answered', 'request', String(r.id), project, { fact_key: key, source: `manual:${user.id}` })
+            audit('request.answered', 'request', String(r.id), r.project_id, { fact_key: key, source: `manual:${user.id}` })
           }
-        } else state.manualFacts.delete(`${project ?? ''}|${key}`)
+        } else state.manualFacts.delete(key)
         return send(res, 200, { fact: fact ? { ...fact, value: b.value ?? fact.value, rule: 'manual' } : null, stale: [...new Set(stale)] })
       }
       const rs = /^\/api\/issues\/(.+)\/resolve$/.exec(path)
@@ -519,11 +506,11 @@ export function mockHandler(state = createMockState()) {
         const groups = new Map<string, Json>()
         for (const t of all) for (const c of state.changes.get(String(t.trace_id)) ?? []) {
           const k = `${c.fact_key}|${JSON.stringify(c.now)}`
-          const g = groups.get(k) ?? { ...c, scope: (c.now as Json | null)?.project ? 'project' : 'company', traces: 0, used: 0 }
+          const g = groups.get(k) ?? { ...c, traces: 0, used: 0 }
           g.traces = Number(g.traces) + 1; g.used = Number(g.used) + 1
           groups.set(k, g)
         }
-        const companyKeys = new Set([...groups.values()].filter(g => g.scope === 'company').map(g => g.fact_key))
+        const companyKeys = new Set([...groups.values()].map(g => g.fact_key))
         const companyStale = project && companyKeys.size ? [...state.changes.entries()]
           .filter(([id, cs]) => !all.some(t => t.trace_id === id) && cs.some(c => companyKeys.has(c.fact_key))).length : 0
         // recorded stale traces carry no explanation in the mock: they are left out of the counts
@@ -562,20 +549,7 @@ export function mockHandler(state = createMockState()) {
         return send(res, 200, patch(list, state))
       }
 
-      // -- projects (F5): assumptions and membership changes on top of the recordings ----------------------------
-      const factM = /^\/api\/facts\/(.+)$/.exec(path)
-      if (factM && method === 'GET' && url.searchParams.get('project')) {
-        const pid = url.searchParams.get('project')!
-        const key = decodeURIComponent(factM[1])
-        const company = fixture(`/api/facts/${key}`) as Json | undefined
-        const pa = state.assumptions.get(pid)?.get(key)
-        if (!pa) return company ? send(res, 200, company) : problem(res, 404, 'Not found', `no fact ${key}`)
-        return send(res, 200, { key, value: pa.value, unit: pa.unit ?? company?.unit ?? null, rule: 'manual', project: pid,
-          qualifiers: { ...((company?.qualifiers as Json) ?? {}), basis: 'project_assumption', project: pid },
-          evidence: [{ source: '', locator: null, quote: pa.reason, status: 'current' }],
-          alternatives: company ? [{ value: company.value, unit: company.unit, reason: `overridden for project ${pid}: manual entry`,
-            evidence: (company.evidence as Json[])[0] }] : [], conflicts: [] })
-      }
+      // -- projects (F5): membership changes on top of the recordings --------------------------------------------
       // create project: the rules' members from the recorded documents (paths, shared types, main entity; the
       // backend also links documents that mention an entity), the project kept in memory
       const rulesPreview = (b: Json) => {
@@ -611,7 +585,7 @@ export function mockHandler(state = createMockState()) {
         const period = (b.period as Json | undefined) ?? {}
         const detail: Json = { id, name, kind: b.kind || null, status: 'active', period_from: period.from || null, period_to: period.to || null,
           updated_at: now(), counts: { ...(pv.documents.length ? { document: pv.documents.length } : {}), ...(pv.entities.length ? { entity: pv.entities.length } : {}) },
-          assumptions: [], definition: { id, name, kind: b.kind || null, aliases: b.aliases ?? [], status: 'active', rules: b.rules ?? {}, assumption_sources: b.assumption_sources ?? [] } }
+          definition: { id, name, kind: b.kind || null, aliases: b.aliases ?? [], status: 'active', rules: b.rules ?? {} } }
         state.projectsAdded.set(id, detail)
         for (const m of [...pv.documents, ...pv.entities]) {
           state.members.set(`${id}|${m.kind}|${m.id}`, { project_id: id, object_kind: m.kind, object_id: m.id, origin: 'rule', reason: m.reason, added_by: 'profile', added_at: now() })
@@ -628,8 +602,7 @@ export function mockHandler(state = createMockState()) {
       if (projM && method === 'GET') {
         const data = fixture(pq) as Json | undefined
         if (!data) return problem(res, 404, 'Not found', projM[1])
-        const keys = [...new Set([...(data.assumptions as string[]), ...(state.assumptions.get(projM[1])?.keys() ?? [])])].sort()
-        return send(res, 200, { ...data, assumptions: keys })
+        return send(res, 200, data)
       }
       const memAdd = /^\/api\/projects\/([^/]+)\/members$/.exec(path)
       if (memAdd && method === 'POST') {
@@ -703,8 +676,23 @@ export function mockHandler(state = createMockState()) {
         const recorded: Json[] = ((fixture('/api/claims') as Json[] | undefined) ?? []).map(c => ({ source: 'register', ...c }))
         const all = [...recorded, ...state.claimsAdded]
         const uses = [...state.claimSuggestions.values()].flat().filter(s => s.status === 'proposed' || s.status === 'linked')
-        return send(res, 200, all.map(c => ({ ...c, ...(state.claimDecisions.get(String(c.id)) ?? {}),
-          documents: uses.filter(s => s.claim_id === c.id).map(s => ({ doc_id: s.doc_id, quote: s.quote, locator: s.locator })) })))
+        // a claim's projects: those with a document it comes from (the register, the document Find claims found it in)
+        // or is used in (a confirmed use, a claim-usage issue) - the API's projects.scope
+        const docs = (fixture('/api/documents') as Json[] | undefined) ?? []
+        const register = docs.filter(d => d.doc_type === 'claim_register').map(d => String(d.id))
+        const matched = [...((fixture('/api/issues') as Json[] | undefined) ?? []), ...((fixture('/api/issues?status=resolved') as Json[] | undefined) ?? [])]
+          .filter(i => i.type === 'unsupported_claim').map(i => JSON.parse(String(i.details_json ?? '{}')) as Json)
+        const projectDocs = ((fixture('/api/projects') as Json[] | undefined) ?? []).map(p => [String(p.id),
+          new Set(((fixture(`/api/documents?project=${p.id}`) as Json[] | undefined) ?? []).map(d => String(d.id)))] as const)
+        const scope = url.searchParams.get('project')
+        const out = all.map(c => {
+          const documents = uses.filter(s => s.claim_id === c.id).map(s => ({ doc_id: s.doc_id, quote: s.quote, locator: s.locator }))
+          const own = c.source === 'register' ? register : c.source === 'document' && c.source_id ? [String(c.source_id)] : []
+          const from = new Set([...own, ...documents.map(d => String(d.doc_id)), ...matched.filter(d => d.claim === c.id).map(d => String(d.doc))])
+          const projects = projectDocs.filter(([, ds]) => [...from].some(d => ds.has(d))).map(([pid]) => pid)
+          return { ...c, ...(state.claimDecisions.get(String(c.id)) ?? {}), documents, projects }
+        })
+        return send(res, 200, out.filter(c => !scope || c.projects.includes(scope)))
       }
       if (path === '/api/claims' && method === 'POST') {
         if (!allow('narrative')) return

@@ -266,8 +266,8 @@ class FactSuggester:
         with self.con:
             self.con.execute(
                 "INSERT INTO facts(key, entity_id, value, unit, is_text, doc_id, locator, quote, extracted_by, "
-                "confidence, qualifiers_json, project_id, added_by, added_at) VALUES (?,?,?,?,0,?,?,?,'confirmed',1.0,"
-                "?,NULL,?,?)", (s["key"], s["entity_id"], s["value"], s["unit"], s["doc_id"], s["locator"], s["quote"],
+                "confidence, qualifiers_json, added_by, added_at) VALUES (?,?,?,?,0,?,?,?,'confirmed',1.0,"
+                "?,?,?)", (s["key"], s["entity_id"], s["value"], s["unit"], s["doc_id"], s["locator"], s["quote"],
                                 json.dumps({"basis": "reported", "period": period}), user, now()))
             self._decide(s, "accepted", reason, user)
             audit(self.con, user, "fact.suggestion_accepted", "fact", s["key"], value=s["value"], unit=s["unit"],
@@ -322,7 +322,7 @@ class FactSuggester:
         with self.con:
             self.con.executemany(
                 "INSERT INTO facts(key, entity_id, value, unit, is_text, doc_id, locator, quote, extracted_by, "
-                "confidence, qualifiers_json, project_id) VALUES (?,?,?,?,0,?,?,?,?,?,?,NULL)",
+                "confidence, qualifiers_json) VALUES (?,?,?,?,0,?,?,?,?,?,?)",
                 [(f.key, f.entity_id, f.value, f.unit, f.doc_id, f.locator, f.quote, f.extracted_by, f.confidence,
                   json.dumps(f.qualifiers)) for f in facts])
         return facts

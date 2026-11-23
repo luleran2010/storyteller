@@ -308,7 +308,7 @@ class ConsistencyChecker:
     def c4(self, s: _Sentence):
         for c in s.cits:
             basis = c.resolved.qualifiers.get("basis")
-            if basis not in ("what_if", "assumption", "project_assumption"):
+            if basis not in ("what_if", "assumption"):
                 continue
             labels = self.lx.labels.get(basis)
             labelled = bool(labels and labels.search(s.plain))

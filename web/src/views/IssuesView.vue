@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Data issues review queue (plan 3.3, S8a): title row with the inline description and "Audit log", tabs Open ·
 // Resolved · All, ST / FilterBar, then the issue list (470 px, grouped by entity, sorted by impact on headline
-// figures) beside the issue detail (?issue=).
+// figures) beside the issue detail (?issue=). In a project: the issues its documents induce (a conflict between two of
+// its documents, or an issue found in one of them).
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
@@ -14,12 +15,13 @@ import { useCrumbs } from '@/composables/useCrumbs'
 import { basename, formatDate, formatValue, humanize } from '@/lib/format'
 import IssueDetail from '@/components/IssueDetail.vue'
 import QueryState from '@/components/QueryState.vue'
+import Banner from '@/components/Banner.vue'
 import { t } from '@/strings'
 
 useCrumbs([{ label: t.nav.issues }])
 const route = useRoute()
 const router = useRouter()
-const { projectId } = useScope()
+const { projectId, project } = useScope()
 const ev = useEvidence()
 const type = ref(typeof route.query.type === 'string' ? route.query.type : '')
 const status = ref<'open' | 'resolved' | 'all'>('open')
@@ -77,7 +79,7 @@ function values(i: Row): { winner?: Val; others: Val[] } {
   if (i.type === 'plausibility' && d.value) return { others: [{ value: d.value, unit: d.unit }] }
   return { others: [] }
 }
-function factMarker(i: Row) { return i.fact_key ? `{{fact:${i.project_id ? `${i.project_id}/` : ''}${i.fact_key}}}` : null }
+function factMarker(i: Row) { return i.fact_key ? `{{fact:${i.fact_key}}}` : null }
 function line3(i: Row): string {
   const d = details(i) as { winner?: Val; diagnosis?: string; missing?: string[]; quote?: string; present?: number; expected?: number }
   if (i.type === 'conflict') return [d.winner?.doc ? `rule winner: ${basename(d.winner.doc)}` : null, `open since ${formatDate(i.created_at)}`].filter(Boolean).join('  ·  ')
@@ -95,6 +97,9 @@ function line3(i: Row): string {
       <span class="count">review queue  ·  grouped by entity  ·  sorted by impact on headline figures</span>
       <div class="actions"><RouterLink class="btn ghost" :to="{ name: 'audit' }">Audit log</RouterLink></div>
     </div>
+    <Banner v-if="projectId" type="project-scope" data-testid="issues-scope">
+      Project scope: {{ project?.name ?? projectId }} · issues its documents induce: conflicts between two of its documents, and issues found in one of them.
+    </Banner>
     <div class="tabs" role="tablist" aria-label="Issue status">
       <button role="tab" :aria-selected="status === 'open'" data-testid="tab-open" @click="status = 'open'">Open · {{ counts.open }}</button>
       <button role="tab" :aria-selected="status === 'resolved'" data-testid="tab-resolved" @click="status = 'resolved'">Resolved · {{ counts.resolved }}</button>

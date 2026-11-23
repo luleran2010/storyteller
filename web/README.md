@@ -37,7 +37,6 @@ shown disabled, read-only or derived from other endpoints, because the API has n
   project), claim owners and attached evidence, document upload with job progress,
   users management
 - chat: creating an issue from an answer, model selection, starter questions from the profile
-- evidence panel: which project traces use a project assumption and who set it
 - documents: project memberships are read per project (one members request per active project)
 - data issues: keeping an issue open with a status such as "needs supplier contact"
 - narratives: languages other than the profile's (requests are English only), regenerate with instructions, version counter and

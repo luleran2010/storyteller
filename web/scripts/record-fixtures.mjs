@@ -120,14 +120,13 @@ for (const s of ['open', 'resolved']) {
     await record(`/api/issues/${encodeURIComponent(i.id)}`)
     if (i.fact_key && !i.fact_key.startsWith('claim.')) {
       await record(`/api/facts/${i.fact_key}`)
-      if (i.project_id) await record(`/api/facts/${i.fact_key}?project=${i.project_id}`)
     }
   }
 }
 for (const p of projects ?? []) for (const s of ['open']) await record(`/api/issues?status=${s}&project=${p.id}`)
 await record('/api/audit')
-// F5: company values of every attribute that allows a project assumption (the Assumptions tab)
-for (const k of profile.assumption_keys ?? []) await record(`/api/facts/${k}`)
+// the methodology assumptions (cat11 inputs), opened from traces and data issues
+for (const f of ((await call('GET', '/api/facts')).body ?? []).filter(f => f.category === 'assumption')) await record(`/api/facts/${f.key}`)
 
 const calcs = (await call('GET', '/api/calcs')).body
 const overview = (await call('GET', '/api/overview')).body

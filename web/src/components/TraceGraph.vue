@@ -17,7 +17,7 @@ import { useEvidence } from '@/composables/useEvidence'
 import type { Evidence } from '@/api/types'
 
 const props = defineProps<{
-  traceId: string; steps: Record<string, Step>; headlineIds: string[]; frame: Record<string, string>; projectKeys?: Set<string>; stale?: boolean
+  traceId: string; steps: Record<string, Step>; headlineIds: string[]; frame: Record<string, string>; stale?: boolean
   /** step to select on open (?step=, e.g. from the evidence panel's "Open graph") */
   focus?: string | null
 }>()
@@ -100,14 +100,9 @@ const layout = computed(() => {
 })
 
 // ---- presentation ------------------------------------------------------------------------------------------------------
-function isProject(s: Step) {
-  const key = (s.notes ?? []).map(n => /^fact (.+)$/.exec(n)?.[1]).find(Boolean)
-  return !!key && !!props.projectKeys?.has(key)
-}
 function basis(s: Step) { return s.qualifiers?.basis ?? props.frame.basis }
 function status(s: Step): string | null {
   if (props.stale) return 'stale'
-  if (isProject(s)) return 'project_assumption'
   const b = basis(s)
   if (b === 'what_if') return 'what_if'
   if (b === 'assumption' || b === 'estimated') return 'assumption'
@@ -215,7 +210,6 @@ const alternatives = computed(() => (sel.value?.alternatives ?? []) as { value: 
       </div>
       <div class="legend" aria-label="Legend">
         <span v-for="k in KINDS" :key="k"><i :class="kindClass(k)" />{{ k }}</span>
-        <span><i class="proj-swatch" />project assumption</span>
         <span><i class="whatif-swatch" />what-if</span>
       </div>
       <div class="stage">
@@ -224,7 +218,7 @@ const alternatives = computed(() => (sel.value?.alternatives ?? []) as { value: 
           <svg :width="layout.width" :height="layout.height" :viewBox="`0 0 ${layout.width} ${layout.height}`" role="group" :aria-label="`${state.dir === 'up' ? 'Inputs to' : 'Effects of'} ${steps[state.root]?.label}`">
             <path v-for="e in layout.edges" :key="`${e.from}>${e.to}`" class="edge" :class="{ hot: e.from === state.sel || e.to === state.sel }" :d="e.d" />
             <g v-for="id in layout.nodes" :key="id" class="node" tabindex="0" role="button"
-              :class="{ root: id === state.root, sel: id === state.sel, dim: state.sel !== state.root && !near.has(id), proj: isProject(steps[id]), whatif: basis(steps[id]) === 'what_if', stale }"
+              :class="{ root: id === state.root, sel: id === state.sel, dim: state.sel !== state.root && !near.has(id), whatif: basis(steps[id]) === 'what_if', stale }"
               :transform="`translate(${layout.xy.get(id)!.x},${layout.xy.get(id)!.y})`"
               :aria-label="`${steps[id].label}: ${formatValue(steps[id].value, unitOf(steps[id].unit))}`" :data-id="id"
               @click="select(id)" @dblclick="setRoot(id)" @keydown="onNodeKey($event, id)">
@@ -233,7 +227,7 @@ const alternatives = computed(() => (sel.value?.alternatives ?? []) as { value: 
               <rect :class="kindClass(steps[id].kind)" x="10" y="9" width="7" height="7" rx="1.5" />
               <text class="kind" :class="kindClass(steps[id].kind)" x="22" y="16">{{ steps[id].kind }}</text>
               <text v-if="layout.hidden(id)" class="more" :x="W - 10" y="16" text-anchor="end">+{{ layout.hidden(id) }} {{ state.dir === 'up' ? (layout.hidden(id) > 1 ? 'inputs' : 'input') : (layout.hidden(id) > 1 ? 'uses' : 'use') }}</text>
-              <text v-else-if="isProject(steps[id]) || basis(steps[id]) === 'what_if'" class="tag" :x="W - 10" y="16" text-anchor="end">{{ isProject(steps[id]) ? 'project assumption' : 'what-if' }}</text>
+              <text v-else-if="basis(steps[id]) === 'what_if'" class="tag" :x="W - 10" y="16" text-anchor="end">what-if</text>
               <text class="lab" x="10" y="34">{{ trunc(steps[id].label, 33) }}</text>
               <text class="num" x="10" y="51">{{ formatValue(steps[id].value, null) }}<tspan class="unit" dx="5">{{ unitOf(steps[id].unit) }}</tspan></text>
             </g>
@@ -345,7 +339,6 @@ const alternatives = computed(() => (sel.value?.alternatives ?? []) as { value: 
 .legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
 .legend i.k-input { background: var(--status-info-fg); } .legend i.k-factor { background: var(--status-warning-fg); }
 .legend i.k-constant { background: var(--status-neutral-fg); } .legend i.k-calculated { background: var(--status-success-fg); }
-.proj-swatch { border: 1.5px dashed var(--status-info-fg); }
 .whatif-swatch { border: 1.5px dotted var(--status-purple-fg); }
 /* the canvas and the drawers over it */
 .stage { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
@@ -376,7 +369,6 @@ svg { display: block; }
 .node.sel .box { stroke: var(--action-primary); stroke-width: 2; }
 .node:focus-visible .box { stroke: var(--focus-ring); stroke-width: 2.5; }
 .node.dim { opacity: 0.4; }
-.node.proj .box { stroke: var(--status-info-fg); stroke-dasharray: 5 3; stroke-width: 1.4; }
 .node.whatif .box { stroke: var(--status-purple-fg); stroke-dasharray: 2 3; }
 rect.k-input, text.k-input { fill: var(--status-info-fg); }
 rect.k-factor, text.k-factor { fill: var(--status-warning-fg); }

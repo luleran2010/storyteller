@@ -67,7 +67,8 @@ CREATE TABLE IF NOT EXISTS projects (
 );
 CREATE TABLE IF NOT EXISTS project_members (
   project_id  TEXT NOT NULL,
-  object_kind TEXT NOT NULL,           -- document | entity | fact | trace | narrative | conversation | issue | claim
+  object_kind TEXT NOT NULL,           -- document | entity | trace | narrative | conversation (facts, issues and
+                                       -- claims come from the project's documents: projects.scope)
   object_id   TEXT NOT NULL,
   origin      TEXT NOT NULL,           -- rule | derived | manual | suggested | excluded
   reason      TEXT,
@@ -83,6 +84,14 @@ def ensure_columns(con: sqlite3.Connection, table: str, columns: dict[str, str])
     for name, decl in columns.items():
         if have and name not in have:
             con.execute(f'ALTER TABLE "{table}" ADD COLUMN "{name}" {decl}')
+
+
+def drop_columns(con: sqlite3.Connection, table: str, columns: list[str]) -> None:
+    """Drop columns an older database still has."""
+    have = {r[1] for r in con.execute(f'PRAGMA table_info("{table}")')}
+    for name in columns:
+        if name in have:
+            con.execute(f'ALTER TABLE "{table}" DROP COLUMN "{name}"')
 
 
 def connect(path: Path, schema: str | None = None) -> sqlite3.Connection:

@@ -36,7 +36,6 @@ class Sourced(BaseModel):
     alternatives: tuple[Alternative, ...] = ()
     basis: Basis = "reported"
     method: str | None = None
-    project: str | None = None        # set when the value is a project assumption (phase 4)
 
     @property
     def d(self) -> Decimal:
@@ -70,10 +69,8 @@ def record_input(trace: Trace, id: str, label: str, src: Sourced, *, kind: StepK
                  legal_ref: str | None = None, notes: tuple[str, ...] = ()) -> CalcStep:
     """Record a bound input; the step carries its evidence, rejected alternatives and basis."""
     q = None
-    if src.basis != _KIND_BASIS.get(kind) or src.project or src.method:
+    if src.basis != _KIND_BASIS.get(kind) or src.method:
         fields: dict[str, Any] = {"basis": src.basis}
-        if src.project:
-            fields["project"] = src.project
         if src.method:
             fields["method"] = src.method
         q = Qualifiers(**fields)

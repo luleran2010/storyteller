@@ -61,3 +61,14 @@ test('resolving moves an issue to the resolved list; sales cannot act', async ({
   await expect(page.getByRole('radio', { name: /Accept rule winner/ })).toBeDisabled()
   await expect(page.getByTestId('audit-confirm')).toBeDisabled()
 })
+
+test('in a project the queue lists the issues its documents induce', async ({ page }) => {
+  await login(page, 'anna', '/issues?project=T3')
+  await expect(page.getByTestId('issues-scope')).toContainText('issues its documents induce')
+  const api = await (await page.context().request.get('/api/issues?status=open&project=T3')).json()
+  expect(api.length).toBeGreaterThan(0)
+  await expect(page.getByTestId('issue-row')).toHaveCount(api.length)
+  // the methodology-note conflict has only one side in AR2025's documents: not AR2025's issue
+  await page.goto('/issues?project=AR2025')
+  await expect(page.getByTestId('issue-row')).toHaveCount(0)
+})

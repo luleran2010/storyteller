@@ -49,7 +49,6 @@ class CompletenessArgs(BaseModel):
 
 class GetFactArgs(BaseModel):
     key: str = Field(description="Fact key, e.g. assumption.container.load or product.W-38.rated_mw")
-    project: str | None = None
 
 
 class RunCalcArgs(BaseModel):
@@ -128,7 +127,7 @@ def completeness(ws: Workspace, args: CompletenessArgs) -> ToolResult:
 
 
 def get_fact(ws: Workspace, args: GetFactArgs) -> ToolResult:
-    r = ws.facts.get(args.key, project=args.project)
+    r = ws.facts.get(args.key)
     if r is None:
         return ToolResult("get_fact", f"No fact {args.key}.", ok=False)
     lines = [f"{r.short()} (rule {r.rule}; frame: {r.qualifiers.describe()})"]
@@ -156,6 +155,12 @@ def run_calc(ws: Workspace, args: RunCalcArgs, run: str = "interactive") -> Tool
 
 
 def list_project(ws: Workspace, args: ListProjectArgs) -> ToolResult:
+    from storyteller.projects.scope import derived_members
+
+    if args.kind in ("fact", "issue", "claim"):
+        found = derived_members(ws, args.project_id, args.kind)
+        text = "\n".join(f"{args.kind} {m['id']} ({m['reason']})" for m in found)
+        return ToolResult("list_project", text or f"Project {args.project_id} has no {args.kind}s.")
     rows = members(ws.catalog, args.project_id, args.kind)
     text = "\n".join(f"{r['object_kind']} {r['object_id']} ({r['origin']}: {r['reason']})" for r in rows)
     return ToolResult("list_project", text or f"Project {args.project_id} has no members.")

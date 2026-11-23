@@ -140,3 +140,20 @@ test('in a project the focus picker offers only the project calculations, entiti
   await page.getByRole('combobox', { name: 'Kind' }).selectOption('document')
   await expect.poll(async () => page.getByTestId('focus-item').locator('option').count()).toBeGreaterThan(docs)
 })
+
+test('the project chip follows the top bar before the first message and rescopes the conversation', async ({ page }) => {
+  await login(page, 'sara', '/chat?scope=all')
+  const chip = page.getByTestId('chat-project')
+  await expect(chip).toContainText('No project')                       // All projects: no project
+  await page.goto('/chat?project=T1')
+  await expect(chip).toContainText('Tender T1')                        // a project in the top bar: that project
+  await chip.locator('select').selectOption('T2')                      // changed here, it wins over the top bar
+  await ask(page, 'What is the Scope 1 total?')
+  await expect(page.getByTestId('answer').last()).toBeVisible()
+  const cid = page.url().split('/chat/')[1].split('?')[0]
+  const conv = async () => (await (await page.context().request.get(`/api/conversations/${cid}`)).json()).project_id
+  expect(await conv()).toBe('T2')
+  await chip.locator('select').selectOption('')                        // in a conversation: rescoped for the next message
+  await expect(chip).toContainText('No project')
+  await expect.poll(conv).toBeNull()
+})

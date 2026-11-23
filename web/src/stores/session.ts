@@ -8,7 +8,6 @@ const PERMISSIONS: Record<string, Role[]> = {
   upload: ['analyst', 'head', 'engineer', 'admin'],
   override: ['analyst', 'head'],
   project: ['analyst', 'head', 'engineer', 'sales', 'admin'],
-  assumption: ['analyst', 'head', 'sales'],
   narrative: ['analyst', 'head', 'engineer', 'sales'],
   chat: ['analyst', 'head', 'engineer', 'sales', 'auditor'],
   calc: ['analyst', 'head', 'engineer', 'sales'],

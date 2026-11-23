@@ -1242,252 +1242,216 @@
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "emission_factor.grid_FI|scope=scope12",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_scope12_operations.md",
    "value_hash": "18b439e3ed74ff4b"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "emission_factor.grid_IT|scope=scope12",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_scope12_operations.md",
    "value_hash": "0c519151e517d8e9"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "emission_factor.grid_NL|scope=scope12",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_scope12_operations.md",
    "value_hash": "8450036905d0b166"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "emission_factor.grid_PL|scope=scope12",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_scope12_operations.md",
    "value_hash": "a4e77811de4dc299"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "emission_factor.mgo|scope=scope12",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_scope12_operations.md",
    "value_hash": "9f96ec031ae14059"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "emission_factor.natural_gas|scope=scope12",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_scope12_operations.md",
    "value_hash": "9d17425eb25af2fc"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F1.country",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
    "value_hash": "56c1b090ce8ea8be"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F1.electricity_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
    "value_hash": "463c116d2df408d6"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F1.natural_gas_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
    "value_hash": "5f3777d27171ef57"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F1.renewable_pct",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
    "value_hash": "97932e71ca9274d4"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F1.testbed_mgo_t",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F1_Ostrobothnia_Engine_Works_2025.xlsx",
    "value_hash": "f103b0b45f7719d9"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F2.country",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
    "value_hash": "b06af4752c0fa008"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F2.electricity_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
    "value_hash": "47738865107f918f"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F2.natural_gas_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
    "value_hash": "c97ad32c52cc9ef2"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F2.renewable_pct",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
    "value_hash": "1f56b67ef6e0dfe0"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F2.testbed_mgo_t",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F2_Saimaa_Components_2025.xlsx",
    "value_hash": "7618cf6243697ee2"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F3.country",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
    "value_hash": "972ec351a39fe1ef"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F3.electricity_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
    "value_hash": "aa332979ab9a8896"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F3.natural_gas_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
    "value_hash": "7b5e4ade56086ec1"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F3.renewable_pct",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
    "value_hash": "5f08d0a9dd0695b0"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F3.testbed_mgo_t",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F3_Gdansk_Assembly_2025.xlsx",
    "value_hash": "ad272500bda52cec"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F4.country",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
    "value_hash": "0cab31eeee6a298d"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F4.electricity_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
    "value_hash": "ffee73b7a4c711c4"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F4.natural_gas_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
    "value_hash": "0e03dd72351fc330"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F4.renewable_pct",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
    "value_hash": "674a6be02912d59e"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F4.testbed_mgo_t",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F4_Trieste_Service_Centre_2025.xlsx",
    "value_hash": "5dac83a92b7a234b"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F5.country",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
    "value_hash": "45f7d594c16a0e22"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F5.electricity_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
    "value_hash": "4b02f82b635d29e1"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F5.natural_gas_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
    "value_hash": "6885036586955df7"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F5.renewable_pct",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
    "value_hash": "a16ed5eefa4fb7d1"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F5.testbed_mgo_t",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F5_Turku_Propulsion_2025.xlsx",
    "value_hash": "ca34d753504c4267"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F6.country",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
    "value_hash": "baaf0be253a213ad"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F6.electricity_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
    "value_hash": "abaaff710e215b3a"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F6.natural_gas_mwh",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
    "value_hash": "87ab132bc7352711"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F6.renewable_pct",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
    "value_hash": "95c337a14a03dbff"
   },
   {
    "trace_id": "scope12_operations:181af69ef1dc",
    "fact_key": "facility.F6.testbed_mgo_t",
-   "fact_project_id": null,
    "evidence_source": "facilities/energy_F6_Rotterdam_Parts_Hub_2025.xlsx",
    "value_hash": "1001deb801ae3243"
   }

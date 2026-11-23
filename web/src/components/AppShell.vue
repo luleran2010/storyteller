@@ -35,7 +35,10 @@ onMounted(() => document.addEventListener('click', onDocumentClick))
 onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
 
 // no "Projects" item: the all-projects overview lists every project and a selected project's overview is its
-// page; "Manage projects…" in the switcher opens the All-projects overview
+// page; "Manage projects…" in the switcher opens the All-projects overview. The items follow the workflow: the
+// documents, the facts read from them and their data issues; the calculations on those facts and the requests for
+// their missing inputs; the claims, then the narratives that use the figures and approved claims; chat last, for
+// questions at any step
 const nav = [
   { name: 'overview', label: t.nav.overview, icon: LayoutDashboard },
   { name: 'documents', label: t.nav.documents, icon: FileText },
@@ -43,9 +46,9 @@ const nav = [
   { name: 'issues', label: t.nav.issues, icon: AlertCircle },
   { name: 'calcs', label: t.nav.calcs, icon: Calculator },
   { name: 'requests', label: t.nav.requests, icon: Inbox },
+  { name: 'claims', label: t.nav.claims, icon: ShieldCheck },
   { name: 'narratives', label: t.nav.narratives, icon: FilePenLine },
   { name: 'chat', label: t.nav.chat, icon: MessageSquare },
-  { name: 'claims', label: t.nav.claims, icon: ShieldCheck },
 ]
 const sections: Record<string, string> = {
   overview: 'overview', project: 'overview', documents: 'documents', document: 'documents', facts: 'facts',

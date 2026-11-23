@@ -1,11 +1,10 @@
 <script setup lang="ts">
 // Project page (plan 3.8): summary with project-scope figures (stale traces, what changed, "recompute now"), members
-// (the project's entities: add, remove as exclusion, confirm or reject suggestions), rules, activity. The board's Assumptions tab is left out
-// on purpose: project assumptions are set by resolving a data issue in the project, and the summary counts them.
+// (the project's entities: add, remove as exclusion, confirm or reject suggestions), rules, activity.
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { FilePenLine, Briefcase, Layers, Calculator, Trash2, ShieldCheck, Plus, XCircle, Link2 } from 'lucide-vue-next'
+import { FilePenLine, Layers, Calculator, Trash2, ShieldCheck, Plus, XCircle, Link2 } from 'lucide-vue-next'
 import { api, get, post } from '@/api/client'
 import type { Document, Entity, Member, NarrativeRow, ProjectDetail, StaleSummary, TraceRow } from '@/api/types'
 import { useCrumbs } from '@/composables/useCrumbs'
@@ -30,7 +29,7 @@ const ui = useUi()
 // the project comes from the overview (a project selected) or, for old links, the route
 const props = defineProps<{ projectId?: string }>()
 const id = computed(() => props.projectId ?? String(route.params.id))
-// tabs (S7); the board's Assumptions tab is left out: project assumptions are set from a data issue in the project
+// tabs (S7)
 const TABS = ['summary', 'members', 'rules', 'activity']
 const tab = computed(() => (typeof route.query.tab === 'string' && TABS.includes(route.query.tab) ? route.query.tab : 'summary'))
 function setTab(name: string) { router.replace({ query: { ...route.query, tab: name } }) }
@@ -39,7 +38,7 @@ const q = useQuery({ queryKey: computed(() => ['project', id.value]), queryFn: (
 const p = computed(() => q.data.value)
 // the Overview crumb leads to this project's overview (its Summary), the project stays selected
 useCrumbs(() => [{ label: t.nav.overview, to: { name: 'overview', query: { project: id.value } } }, { label: p.value?.name ?? id.value }])
-const def = computed(() => (p.value?.definition ?? {}) as { description?: string; rules?: { paths?: string[]; entities?: { id: string; link?: string }[]; doc_types?: string[] }; assumption_sources?: string[]; aliases?: string[] })
+const def = computed(() => (p.value?.definition ?? {}) as { description?: string; rules?: { paths?: string[]; entities?: { id: string; link?: string }[]; doc_types?: string[] }; aliases?: string[] })
 
 // -- summary ------------------------------------------------------------------------------------------------------
 const traces = useQuery({ queryKey: computed(() => ['calcs', { project: id.value }]), queryFn: () => get<TraceRow[]>('/calcs', { project: id.value }) })
@@ -54,8 +53,9 @@ const staleSummary = useQuery({
 const staleChanges = computed(() => staleSummary.data.value?.changes ?? [])
 const showStale = ref(false)
 
-// -- members (S7c): the project's entities. Its documents, calculations, facts, data issues, narratives and chats are
-// listed on their own pages while the project is selected, so this tab keeps only what has no page of its own.
+// -- members (S7c): the project's entities. Its documents, calculations, narratives and chats are listed on their own
+// pages while the project is selected, and so are the facts read from its documents and the issues they induce; this
+// tab keeps only what has no page of its own.
 const members = useQuery({ queryKey: computed(() => ['members', id.value, 'all']), queryFn: () => get<Member[]>(`/projects/${id.value}/members`), enabled: computed(() => tab.value === 'members' || tab.value === 'rules') })
 const docs = useQuery({ queryKey: ['documents', {}], queryFn: () => get<Document[]>('/documents'), enabled: computed(() => tab.value === 'rules') })
 const entities = useQuery({ queryKey: ['entities'], queryFn: () => get<Entity[]>('/entities'), staleTime: 300_000, enabled: computed(() => tab.value === 'members' || tab.value === 'rules') })
@@ -138,12 +138,11 @@ const activity = useQuery({
 })
 const ACTION_TEXT: Record<string, string> = {
   'project.create': 'created the project', 'project.member_added': 'added member', 'project.member_removed': 'removed member', 'project.member_confirmed': 'confirmed member',
-  'project.member_rejected': 'rejected suggested member', 'project_assumption.set': 'set project assumption',
-  'project_assumption.removed': 'removed project assumption', 'narrative.create': 'created narrative', 'narrative.approve': 'approved narrative',
+  'project.member_rejected': 'rejected suggested member',
+  'narrative.create': 'created narrative', 'narrative.approve': 'approved narrative',
   'calc.recompute': 'recomputed calculations', 'calc.run': 'ran a calculation',
 }
 function activityIcon(a: string) {
-  if (a.startsWith('project_assumption')) return Briefcase
   if (a.includes('removed') || a.includes('rejected')) return XCircle
   if (a.startsWith('narrative')) return FilePenLine
   if (a.startsWith('calc')) return Calculator
@@ -207,8 +206,7 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
           :action="recomputing ? 'Recomputing…' : 'Recompute now'" :action-disabled="recomputing || !session.can('calc')" @action="recompute">
           {{ staleTraces.length }} project trace{{ staleTraces.length === 1 ? ' is' : 's are' }} stale<template v-if="staleChanges.length">
             since {{ staleChanges.length === 1 ? 'an input' : 'inputs' }} changed: {{ staleChanges.slice(0, 2).map(c => c.label).join(', ') }}{{ staleChanges.length > 2 ? ` and ${staleChanges.length - 2} more` : '' }}.
-            <template v-if="staleChanges.every(c => c.scope === 'project')">Company-level calculations are not affected.</template>
-            <template v-else>{{ staleChanges.every(c => c.scope === 'company') ? 'These are' : 'Some are' }} company-level values<template v-if="staleSummary.data.value?.company_stale">, so {{ staleSummary.data.value.company_stale }} company-level trace{{ staleSummary.data.value.company_stale === 1 ? ' is' : 's are' }} stale too</template>.</template>
+            These are company-level values<template v-if="staleSummary.data.value?.company_stale">, so {{ staleSummary.data.value.company_stale }} company-level trace{{ staleSummary.data.value.company_stale === 1 ? ' is' : 's are' }} stale too</template>.
             <button type="button" class="link-btn" :aria-expanded="showStale" data-testid="toggle-stale-changes" @click="showStale = !showStale">{{ showStale ? 'Hide' : 'Show' }} what changed</button>
           </template><template v-else-if="staleSummary.data.value && staleSummary.data.value.unchanged === staleTraces.length">: their inputs match the values they used again (a change was undone). Recompute to mark them current.</template><template v-else> since an input changed.</template>
           <template v-if="staleChanges.length && staleSummary.data.value?.unchanged"> {{ staleSummary.data.value.unchanged }} of them use the same values as now again; recomputing marks them current.</template>
@@ -219,7 +217,7 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
 
         <!-- summary (S7a) -->
         <div v-if="tab === 'summary'" class="summary">
-          <!-- <p v-if="def.aliases?.length" class="desc">Also known as {{ def.aliases.join(', ') }}. Project figures use the project's assumptions; company-level figures are shown next to them.</p> -->
+          <!-- <p v-if="def.aliases?.length" class="desc">Also known as {{ def.aliases.join(', ') }}.</p> -->
           <div class="figures">
             <div v-for="f in figures" :key="f.key" class="card figure">
               <div class="fig-top"><span class="fig-name">{{ f.name }}</span><StatusBadge status="project" label="project scope" plain class="ps" /></div>
@@ -238,7 +236,6 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
             <!-- <RouterLink class="card cnt" :to="{ name: 'issues', query: { project: id } }"><div class="cnt-label">Open issues</div><div class="cnt-n">{{ p.counts.issue ?? 0 }}</div><div class="cnt-sub">within the project</div></RouterLink> -->
             <!-- <div class="card cnt"><div class="cnt-label">Stale traces</div><div class="cnt-n">{{ staleTraces.length }}</div><div class="cnt-sub">{{ staleTraces.length ? 'recompute to refresh' : 'all project traces current' }}</div></div> -->
             <!-- <div class="card cnt"><div class="cnt-label">Narratives in review</div><div class="cnt-n">{{ inReview.length }}</div><div class="cnt-sub">{{ inReview[0]?.request.slice(0, 60) ?? 'none' }}</div></div> -->
-            <!-- <div class="card cnt"><div class="cnt-label">Project assumptions</div><div class="cnt-n">{{ p.assumptions.length }}</div><div class="cnt-sub">{{ p.assumptions.map(k => humanize(k.split('.').pop()!)).join(', ') || 'company-level values' }}</div></div> -->
           <!-- </div> -->
           <div class="summary-two">
           <!-- the project's data health, first, as on the all-projects overview -->
@@ -317,7 +314,6 @@ const ruleMembers = computed(() => (members.data.value ?? []).filter(m => m.orig
             <div class="rule"><span class="rule-kind">Paths</span><span class="rule-vals"><code v-for="g in def.rules?.paths ?? []" :key="g" class="pill">{{ g }}</code><span v-if="!def.rules?.paths?.length" class="muted">—</span></span></div>
             <div class="rule"><span class="rule-kind">Entities</span><span class="rule-vals"><EntityChip v-for="e in def.rules?.entities ?? []" :key="e.id" :id="e.id" /><span v-if="!def.rules?.entities?.length" class="muted">—</span></span></div>
             <div class="rule"><span class="rule-kind">Document types</span><span class="rule-vals"><span v-for="d in def.rules?.doc_types ?? []" :key="d" class="pill">{{ humanize(d) }}</span><span v-if="!def.rules?.doc_types?.length" class="muted">—</span></span></div>
-            <div class="rule"><span class="rule-kind">Assumption sources</span><span class="rule-vals"><code v-for="s in def.assumption_sources ?? []" :key="s" class="pill">{{ s }}</code><span v-if="!def.assumption_sources?.length" class="muted">—</span></span></div>
             <div class="card-foot" title="Not available yet: rules are part of the company profile and the API has no write path for them">
               <button class="add-link" disabled><Plus class="ico" aria-hidden="true" />Add rule</button>
               <span class="spacer" />

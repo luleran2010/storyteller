@@ -2,23 +2,19 @@
 # supplier.S05.pcf -> supplier.pcf) or glob patterns. A current losing value that differs from the winner by
 # more than the tolerance is a conflict (a data issue); outdated sources only become labelled alternatives.
 #   tolerance: {abs: x} and/or {rel: 0.02}: values within either bound agree
-#   project_override: whether a project may declare its own value (plan 5.9); decision 9.2-8: assumptions only
 supplier.pcf:
   precedence: [epd, questionnaire, supplier_email]
   require_status: current           # expired/superseded sources lose regardless of type
   tolerance: {rel: 0.01}
   note: "Agreed in supplier data review 2025-10-15: EPD preferred, questionnaire only where no EPD exists"
-  project_override: false
 vessel.avg_load:
   precedence: [telemetry, service_report]
   tolerance: {abs: 2}
   note: "Measured telemetry over the whole year wins over a value read at a service visit"
-  project_override: false
 assumption.*:
   precedence: [methodology_note]
   prefer: highest_version
   tolerance: {rel: 0.001}
-  project_override: true
 claim.*:
   authority: claim_register         # only claims with status approved may be used in output
   usage_doc_types: [customer_email, tender_answer, marketing]   # outgoing material: a rejected/pending claim here is an
@@ -27,4 +23,3 @@ default:
   precedence: [methodology_note, epd, fat_report, testbed_data, telemetry, management_update, meeting_notes,
                questionnaire, service_report, supplier_email, customer_email]
   tolerance: {rel: 0.005}
-  project_override: false

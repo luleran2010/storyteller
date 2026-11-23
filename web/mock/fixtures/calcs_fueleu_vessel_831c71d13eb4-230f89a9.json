@@ -2710,147 +2710,126 @@
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "product.W-32DF.methane_slip",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_cat11_v3.md",
    "value_hash": "36bb0c9b40acce1b"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "product.W-32DF.sfoc@100",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "c83ae203735d432c"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "product.W-32DF.sfoc@25",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "639c2e02735799d1"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "product.W-32DF.sfoc@50",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "2e0d3982f0af36bd"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "product.W-32DF.sfoc@75",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "29905234be40688e"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.avg_load",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
    "value_hash": "1f733ee10c5260fc"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.telemetry_lng_t",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
    "value_hash": "96465c5739f7f56a"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.telemetry_mgo_t",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
    "value_hash": "47c0538e546fa5c5"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.telemetry_months",
-   "fact_project_id": null,
    "evidence_source": "fleet/telemetry/V01_Nordic_Tern_2025.csv",
    "value_hash": "dffd97d922eb20fe"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyage_lng_t@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "8aa9d30eabbb2b03"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyage_lng_t@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "6758aae9e9ed7497"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyage_lng_t@non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "535fa596d864f6c7"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyage_lng_t@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "e7c86ebb95c39393"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyage_mgo_t@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "7e5f4ce9211d88de"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyage_mgo_t@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "7f6198f8a109d5ac"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyage_mgo_t@non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "dfb4fc426e8f6197"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyage_mgo_t@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "331c4d4957bd2889"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyages@EU-to-non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "501386257ca66841"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyages@intra-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "b5d58d1e69dcd065"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyages@non-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "62a75ce1efd574b3"
   },
   {
    "trace_id": "fueleu_vessel:831c71d13eb4",
    "fact_key": "vessel.V01.voyages@non-EU-to-EU",
-   "fact_project_id": null,
    "evidence_source": "fleet/voyage_reports/V01_Nordic_Tern_voyages_2025.csv",
    "value_hash": "501386257ca66841"
   }

@@ -4,12 +4,8 @@ Ranking: manual overrides first, then plausible before implausible, current befo
 source-rule precedence of the document type, version and date. Agreeing current sources (within the
 rule's tolerance) become extra evidence; competing values become ``Alternative``s with the reason they
 lost. A *current* plausible source that disagrees with the winner is a conflict (a data issue);
-outdated sources only become labelled alternatives.
-
-Projects (plan 5.9): for attributes with ``project_override: true`` a project may hold its own value.
-``get(key, project=P)`` returns P's value if there is one (basis ``project_assumption``, the company
-winner as its alternative), else the company value. Without a project, always the company value: project
-facts never enter company-level resolution (rule 6).
+outdated sources only become labelled alternatives. Facts are company level: a project selects facts
+(its members) but never holds values of its own.
 """
 
 from __future__ import annotations
@@ -39,7 +35,6 @@ CREATE TABLE IF NOT EXISTS facts (
   extracted_by TEXT NOT NULL,          -- rule:* | store:* | llm | profile | manual | confirmed (fact suggestion)
   confidence   REAL NOT NULL DEFAULT 1.0,
   qualifiers_json TEXT NOT NULL DEFAULT '{}',
-  project_id   TEXT,                   -- NULL = company level; set only for project assumptions
   added_by     TEXT, added_at TEXT
 );
 CREATE INDEX IF NOT EXISTS facts_key ON facts(key);
@@ -67,7 +62,6 @@ class ResolvedFact:
     candidates: list[Fact]
     conflicts: list[Fact] = field(default_factory=list)          # current, plausible, disagreeing
     implausible: list[tuple[Fact, str]] = field(default_factory=list)
-    project: str | None = None
 
     def short(self) -> str:
         v = self.value if self.is_text else f"{self.value.normalize():f}"  # type: ignore[union-attr]
@@ -92,9 +86,9 @@ def save_facts(con: sqlite3.Connection, facts: list[Fact]) -> None:
     con.execute("DELETE FROM facts WHERE extracted_by NOT IN ('manual', 'confirmed')")
     con.executemany(
         "INSERT INTO facts(key, entity_id, value, unit, is_text, doc_id, locator, quote, extracted_by, confidence, "
-        "qualifiers_json, project_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        "qualifiers_json) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
         [(f.key, f.entity_id, f.value, f.unit, int(f.is_text), f.doc_id, f.locator, f.quote, f.extracted_by,
-          f.confidence, json.dumps(f.qualifiers), f.project_id) for f in facts],
+          f.confidence, json.dumps(f.qualifiers)) for f in facts],
     )
 
 
@@ -106,8 +100,8 @@ def audit(con: sqlite3.Connection, actor: str, action: str, kind: str, object_id
 
 
 def add_manual_fact(con: sqlite3.Connection, key: str, value: str, unit: str | None, reason: str, user: str,
-                    project: str | None = None, basis: str | None = None) -> None:
-    """A manual override (company level) or project assumption (with project); always with a reason, audited."""
+                    basis: str | None = None) -> None:
+    """A manual override; always with a reason, audited."""
     if not reason.strip():
         raise ValueError("A manual value needs a reason")
     is_text = False
@@ -115,24 +109,21 @@ def add_manual_fact(con: sqlite3.Connection, key: str, value: str, unit: str | N
         value = str(Decimal(str(value)))
     except ArithmeticError:
         is_text = True
-    q = {"basis": basis or ("project_assumption" if project else "reported")}
+    q = {"basis": basis or "reported"}
     with con:
-        con.execute("DELETE FROM facts WHERE key=? AND extracted_by='manual' AND project_id IS ?", (key, project))
+        con.execute("DELETE FROM facts WHERE key=? AND extracted_by='manual'", (key,))
         con.execute("INSERT INTO facts(key, entity_id, value, unit, is_text, doc_id, locator, quote, extracted_by, "
-                    "confidence, qualifiers_json, project_id, added_by, added_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "confidence, qualifiers_json, added_by, added_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (key, entity_of(key), value, unit, int(is_text), "", None, reason, "manual", 1.0, json.dumps(q),
-                     project, user, now()))
-        audit(con, user, "project_assumption.set" if project else "fact.override", "fact", key, project,
-              value=value, unit=unit, reason=reason)
+                     user, now()))
+        audit(con, user, "fact.override", "fact", key, value=value, unit=unit, reason=reason)
 
 
-def remove_manual_fact(con: sqlite3.Connection, key: str, reason: str, user: str, project: str | None = None) -> bool:
+def remove_manual_fact(con: sqlite3.Connection, key: str, reason: str, user: str) -> bool:
     with con:
-        n = con.execute("DELETE FROM facts WHERE key=? AND extracted_by='manual' AND project_id IS ?",
-                        (key, project)).rowcount
+        n = con.execute("DELETE FROM facts WHERE key=? AND extracted_by='manual'", (key,)).rowcount
         if n:
-            audit(con, user, "project_assumption.delete" if project else "fact.override_removed", "fact", key,
-                  project, reason=reason)
+            audit(con, user, "fact.override_removed", "fact", key, reason=reason)
     return bool(n)
 
 
@@ -142,22 +133,14 @@ class FactStore:
         self.docs = {r["id"]: dict(r) for r in con.execute(
             "SELECT id, doc_type, status, status_reason, doc_date, version FROM documents")}
         self.facts: dict[str, list[Fact]] = {}
-        self.project_facts: dict[tuple[str, str], list[Fact]] = {}
         for r in con.execute("SELECT * FROM facts ORDER BY id"):
             f = Fact(r["key"], r["value"], r["unit"], bool(r["is_text"]), r["doc_id"], r["locator"], r["quote"],
-                     r["extracted_by"], json.loads(r["qualifiers_json"]), r["entity_id"], r["confidence"],
-                     r["project_id"])
-            if f.project_id:
-                self.project_facts.setdefault((f.project_id, f.key), []).append(f)
-            else:
-                self.facts.setdefault(f.key, []).append(f)
+                     r["extracted_by"], json.loads(r["qualifiers_json"]), r["entity_id"], r["confidence"])
+            self.facts.setdefault(f.key, []).append(f)
 
     # -- lookup -------------------------------------------------------------------------------------
     def find_keys(self, pattern: str = "*") -> list[str]:
         return sorted(k for k in self.facts if fnmatch.fnmatchcase(k, pattern))
-
-    def project_keys(self, project: str) -> list[str]:
-        return sorted(k for p, k in self.project_facts if p == project)
 
     def candidates(self, key: str, where: dict[str, str] | None = None) -> list[Fact]:
         out = self.facts.get(key, [])
@@ -165,24 +148,8 @@ class FactStore:
             out = [f for f in out if all(f.qualifiers.get(k) == v for k, v in where.items())]
         return out
 
-    def get(self, key: str, where: dict[str, str] | None = None, project: str | None = None) -> ResolvedFact | None:
-        company = self._resolve(self.candidates(key, where), key)
-        if not project:
-            return company
-        _, rule = self._rule(key)
-        pcands = self.project_facts.get((project, key), [])
-        if not pcands or not rule.get("project_override"):
-            return company
-        pr = self._resolve(pcands, key)
-        assert pr is not None
-        alts = list(pr.alternatives)
-        if company is not None and not company.is_text and not pr.is_text:
-            src = pr.winner.doc_id or f"{pr.winner.extracted_by} entry"
-            alts.append(Alternative(value=company.value, unit=company.unit or "", evidence=company.evidence[0],
-                                    reason=f"overridden for project {project}: {src}"))
-        q = {**pr.qualifiers.explicit(), "basis": "project_assumption", "project": project}
-        pr.alternatives, pr.qualifiers, pr.project = tuple(alts), Qualifiers(**q), project
-        return pr
+    def get(self, key: str, where: dict[str, str] | None = None) -> ResolvedFact | None:
+        return self._resolve(self.candidates(key, where), key)
 
     def tolerance(self, key: str) -> dict:
         """The source rule's tolerance for a key: values within it agree (no conflict)."""
@@ -286,8 +253,7 @@ class FactStore:
     def _evidence(self, f: Fact) -> Evidence:
         if f.extracted_by in MANUAL:
             who = "manual entry" if f.extracted_by == "manual" else "company profile"
-            return Evidence(source=f"{who}" + (f" ({f.project_id})" if f.project_id else ""), status="current",
-                            quote=f.quote[:240])
+            return Evidence(source=who, status="current", quote=f.quote[:240])
         d = self.docs.get(f.doc_id, {})
         return Evidence(source=f.doc_id, locator=f.locator, status=_STATUS.get(d.get("status", ""), "unknown"),
                         doc_date=date.fromisoformat(d["doc_date"]) if d.get("doc_date") else None,

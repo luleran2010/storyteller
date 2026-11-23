@@ -23,18 +23,16 @@ def _fmt(v, unit) -> str:
     return f"{s} {unit or ''}".strip()
 
 
-def resolved_facts(ws: Workspace, entities: list[str], project: str | None = None) -> ToolResult | None:
+def resolved_facts(ws: Workspace, entities: list[str]) -> ToolResult | None:
     """Resolved facts and open data issues for the entities a question names (plan 5.6 step 4)."""
     if not entities:
         return None
     facts = ws.facts
     keys = [k for k in facts.find_keys() if entity_of(k) in entities]
-    if project:
-        keys += [k for k in facts.project_keys(project) if entity_of(k) in entities and k not in keys]
     lines: list[str] = []
     sources: list[str] = []
     for key in keys[:MAX_FACT_LINES]:
-        r = facts.get(key, project=project)
+        r = facts.get(key)
         if r is None:
             continue
         srcs = ", ".join(f"[{e.source}]" for e in r.evidence)
@@ -53,8 +51,6 @@ def resolved_facts(ws: Workspace, entities: list[str], project: str | None = Non
     if not lines:
         return None
     head = "Resolved facts (one value per attribute, chosen by the company source rules; rejected values listed)"
-    if project:
-        head += f"; project scope {project}: project assumptions apply"
     return ToolResult("resolved_facts", head + ":\n" + "\n".join(lines), list(dict.fromkeys(sources)))
 
 
@@ -90,7 +86,7 @@ def gather(ws: Workspace, text: str, *, project: str | None = None, detect_proje
                                  extra_entities=extra or None)
     plan = make_plan(ws, text, result.entities, narrative=narrative)
     tools: list[ToolResult] = []
-    rf = resolved_facts(ws, result.entities, result.project)
+    rf = resolved_facts(ws, result.entities)
     if rf:
         tools.append(rf)
     for c in plan.calculations:
@@ -120,7 +116,7 @@ def answer_question(ws: Workspace, question: str, *, project: str | None = None,
     from storyteller.writer.claims import ClaimGuard
 
     g = gather(ws, question, project=project, detect_project=detect_project, top_k=top_k, run=run)
-    book, resolver = build_book(ws, g.result.entities, g.result.project, g.runs)
+    book, resolver = build_book(ws, g.result.entities, g.runs)
     guard = ClaimGuard(ws.entity_index)
     ans = write_answer(ws.llm, question, g.result, ws.entity_index, ws.profile, ws.retriever.docs,
                        tool_results=g.tools, book=book, resolver=resolver,

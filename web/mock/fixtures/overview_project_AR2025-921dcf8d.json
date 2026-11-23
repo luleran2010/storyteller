@@ -368,8 +368,6 @@
    }
   }
  ],
- "open_issues": {
-  "conflict": 1
- },
+ "open_issues": {},
  "stale_traces": 1
 }

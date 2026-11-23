@@ -36,7 +36,6 @@ class Fact:
     qualifiers: dict[str, Any] = field(default_factory=dict)
     entity_id: str | None = None
     confidence: float = 1.0
-    project_id: str | None = None
 
     @property
     def decimal(self) -> Decimal:

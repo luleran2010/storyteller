@@ -2,7 +2,7 @@
 // Create project (plan 3.8): name, id, kind (the profile's kinds or a new one), period, aliases and the initial
 // membership rules (paths, entities, shared document types), with a live preview of the members the rules give
 // (POST /api/projects/preview, nothing stored). Saving (POST /api/projects) adds the project to the company profile
-// (projects.yaml) and the catalog with its members; assumption sources take effect at the next ingest.
+// (projects.yaml) and the catalog with its members.
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { get, post } from '@/api/client'
@@ -22,7 +22,6 @@ const form = reactive({ name: '', id: '', kind: '', from: '', to: '', aliases: '
 const idEdited = ref(false)
 const picked = ref<{ id: string; link: 'any' | 'main' }[]>([])
 const docTypes = ref<string[]>([])
-const sources = ref<string[]>([])
 const entityFilter = ref('')
 const error = ref('')
 const busy = ref(false)
@@ -56,7 +55,6 @@ const body = computed(() => ({
   aliases: form.aliases.split(',').map(s => s.trim()).filter(Boolean),
   period: { from: form.from || null, to: form.to || null },
   rules: { paths: form.paths.split('\n').map(s => s.trim()).filter(Boolean), entities: picked.value, doc_types: docTypes.value },
-  assumption_sources: sources.value,
 }))
 
 // live preview of the rule members
@@ -143,17 +141,10 @@ async function save() {
         <!-- hidden: path globs (optional; the API still accepts them, the dialog sends none)
         <label class="field"><span>Paths: corpus folders or files, one glob per line ('*' within a folder, '**' any depth)</span>
           <textarea v-model="form.paths" class="textarea mono" rows="2" placeholder="sales/*BalticGrid*&#10;meetings/*BalticGrid*" data-testid="np-paths" /></label> -->
-        <!-- hidden: shared document types and assumption sources (the API still accepts both; the dialog sends none)
+        <!-- hidden: shared document types (the API still accepts them; the dialog sends none)
         <fieldset class="types"><legend class="field-label">Shared document types: every current document of the type</legend>
           <label v-for="d in types" :key="d.id" class="check"><input v-model="docTypes" type="checkbox" :value="d.id">{{ d.label }}</label>
-        </fieldset>
-        <details class="more" :open="sources.length > 0">
-          <summary class="field-label">Assumption sources{{ sources.length ? ` · ${sources.length}` : '' }}: documents whose assumptions become project assumptions</summary>
-          <fieldset class="types"><legend class="sr-only">Assumption sources</legend>
-            <label v-for="d in types" :key="d.id" class="check"><input v-model="sources" type="checkbox" :value="d.id">{{ d.label }}</label>
-          </fieldset>
-          <p class="caption">Takes effect at the next ingest, when facts are split between company level and projects.</p>
-        </details> -->
+        </fieldset> -->
 
         <!-- hidden: the members preview (POST /api/projects/preview still works)
         <section class="preview" aria-label="Preview" data-testid="np-preview">

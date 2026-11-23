@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // Facts (plan 5.4), laid out like the document catalog: title row with count, project-scope banner, ST / FilterBar,
 // table Fact · Value · Entity · Basis · Source · Status · Projects · actions. One row per fact key with the value in
-// use; with a project selected, the project's facts with its project assumptions in place of the company values. A
-// value is a citation chip that opens its evidence: the sources, and the values that lost with the reason.
+// use; with a project selected, only the facts read from its documents. A value is a citation chip that opens its evidence: the sources, and the values that lost with the reason.
 import { docPath } from '@/router'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -54,19 +53,14 @@ const bases = computed(() => options(f => basisOf(f)))
 const STATUSES: Record<string, { label: string; test: (f: FactRow) => boolean }> = {
   conflict: { label: 'sources disagree', test: f => f.conflicts > 0 },
   issue: { label: 'open data issue', test: f => f.issues.length > 0 },
-  project_assumption: { label: 'project assumption', test: f => !!f.project },
   manual: { label: 'set by a person', test: f => ['manual', 'confirmed'].includes(f.extracted_by) },
   implausible: { label: 'implausible', test: f => !!f.implausible },
 }
 
-/** basis shown and filtered on: a project assumption reads as such, whatever basis its source had */
-const basisOf = (f: FactRow) => (f.project ? 'project_assumption' : f.basis ?? '')
+/** basis shown and filtered on */
+const basisOf = (f: FactRow) => f.basis ?? ''
 const sourceText = (f: FactRow) => (f.source ? docTitle.value.get(f.source) ?? basename(f.source) : f.extracted_by === 'profile' ? 'company profile' : 'manual entry')
-// {{fact:project/key}} is a project assumption's marker (the panel shows it against the company value it replaces);
-// any other fact in a project has the company value, so its plain marker
-const marker = (f: FactRow) => `{{fact:${f.project ? `${f.project}/` : ''}${f.key}}}`
-// the Basis column names the basis; the chip marks only a project assumption (its value differs from the company's)
-const chipStatus = (f: FactRow) => (f.project ? 'project_assumption' : null)
+const marker = (f: FactRow) => `{{fact:${f.key}}}`
 const num = (v: string) => (/^-?\d+(\.\d+)?$/.test(v) ? Number(v) : null)
 
 const rows = computed(() => {
@@ -120,7 +114,7 @@ function pickProject(e: Event) { const v = (e.target as HTMLSelectElement).value
     </div>
 
     <Banner v-if="projectId" type="project-scope">
-      Project scope: {{ project?.name ?? projectId }} · only the project's facts are listed; its project assumptions replace the company values.
+      Project scope: {{ project?.name ?? projectId }} · only facts read from its documents are listed (with the value in use).
     </Banner>
 
     <div class="filterbar">
@@ -162,7 +156,7 @@ function pickProject(e: Event) { const v = (e.target as HTMLSelectElement).value
           <tbody>
             <tr v-for="f in rows" :key="f.key" :data-fact="f.key">
               <td class="fact-cell"><div class="fact-label" :title="f.label">{{ f.label }}</div><div class="fact-key mono" :title="f.key">{{ f.key }}</div></td>
-              <td><ValueCell :value="f.value" :unit="f.unit" :marker="marker(f)" from="facts" :status="chipStatus(f)" /></td>
+              <td><ValueCell :value="f.value" :unit="f.unit" :marker="marker(f)" from="facts" /></td>
               <td><EntityChip v-if="f.entity_id" :id="f.entity_id" /><span v-else class="secondary">—</span></td>
               <td class="secondary basis-cell">{{ t.status[basisOf(f)] ?? humanize(basisOf(f)) }}<template v-if="f.period"> · {{ f.period }}</template></td>
               <td class="src-cell">
@@ -173,11 +167,10 @@ function pickProject(e: Event) { const v = (e.target as HTMLSelectElement).value
               <td>
                 <span class="chips">
                   <StatusBadge v-if="f.conflicts" status="conflict" :title="`${f.conflicts} current source${f.conflicts === 1 ? '' : 's'} disagree${f.conflicts === 1 ? 's' : ''}`" />
-                  <StatusBadge v-if="f.project" status="project_assumption" />
                   <StatusBadge v-if="f.implausible" status="unverified" :title="`implausible: ${f.implausible}`" />
                   <RouterLink v-if="f.issues.length" class="issue-link" :to="{ name: 'issues', query: { issue: f.issues[0] } }" data-testid="fact-issue">
                     {{ f.issues.length }} open issue{{ f.issues.length === 1 ? '' : 's' }}</RouterLink>
-                  <span v-if="!f.conflicts && !f.project && !f.implausible && !f.issues.length" class="secondary">—</span>
+                  <span v-if="!f.conflicts && !f.implausible && !f.issues.length" class="secondary">—</span>
                 </span>
               </td>
               <td v-if="!projectId">

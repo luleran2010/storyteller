@@ -5,7 +5,6 @@
  "severity": "medium",
  "fact_key": null,
  "entity_id": "V14",
- "project_id": null,
  "summary": "telemetry for V14 [fleet/telemetry/V14_Archipelago_Dawn_2025.csv]: 9 of 12 months in 2025; missing 2025-02, 2025-03, 2025-04.",
  "details_json": "{\"present\": 9, \"expected\": 12, \"missing\": [\"2025-02\", \"2025-03\", \"2025-04\"], \"doc\": \"fleet/telemetry/V14_Archipelago_Dawn_2025.csv\"}",
  "fingerprint": "c7de30c8d709ef0f",

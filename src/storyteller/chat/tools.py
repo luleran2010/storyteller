@@ -49,8 +49,6 @@ def origin(trace: Trace, s: CalcStep) -> str:
     q = trace.effective_qualifiers(s)
     if q.basis == "what_if":
         return "what-if"
-    if q.project:
-        return "project assumption"
     if s.kind == "constant":
         return "constant (regulation or methodology)"
     if s.kind == "factor":
@@ -183,7 +181,8 @@ class ClaimArgs(_Args):
 
 class ListProjectArgs(_Args):
     project_id: str | None = Field(default=None, description="Project id; empty = list the projects")
-    kind: str | None = Field(default=None, description="Member kind: document, entity, trace, fact, issue, narrative")
+    kind: str | None = Field(default=None, description="Member kind: document, entity, trace, narrative; or fact, "
+                                                       "issue or claim for those of its documents")
 
 
 # --- tools ---------------------------------------------------------------------------------------------------------
@@ -348,7 +347,7 @@ def read_document(ctx: ToolContext, a: ReadDocumentArgs) -> dict[str, Any]:
 def _fact_entry(ctx: ToolContext, key: str) -> dict[str, Any] | None:
     from storyteller.facts.labels import fact_label
 
-    r = ctx.ws.facts.get(key, project=ctx.project)
+    r = ctx.ws.facts.get(key)
     if r is None:
         return None
     name = (lambda e: ctx.ws.entity_index.entities[e].name if e in ctx.ws.entity_index.entities else e)
@@ -361,13 +360,10 @@ def _fact_entry(ctx: ToolContext, key: str) -> dict[str, Any] | None:
     if r.is_text:
         entry["text"] = r.value
     else:
-        spec = f"{ctx.project}/{key}" if ctx.project and r.project else key
-        entry["ref"] = _ref(ctx, f"{{{{fact:{spec}}}}}")
+        entry["ref"] = _ref(ctx, f"{{{{fact:{key}}}}}")
         entry["value"], entry["unit"] = plain(r.value), r.unit  # type: ignore[arg-type]
-        if r.project:
-            entry["project_assumption"] = r.project
         entry["rejected_alternatives"] = [
-            {"ref": _ref(ctx, f"{{{{fact:{spec}~{i}}}}}"), "value": plain(alt.value), "unit": alt.unit,
+            {"ref": _ref(ctx, f"{{{{fact:{key}~{i}}}}}"), "value": plain(alt.value), "unit": alt.unit,
              "source": alt.evidence.label(), "status": alt.evidence.status, "reason": alt.reason}
             for i, alt in enumerate(r.alternatives[:4], 1)]
     entry["sources"] = [f"{e.label()} ({e.status})" for e in r.evidence[:3]]
@@ -394,8 +390,6 @@ def get_fact(ctx: ToolContext, a: GetFactArgs) -> dict[str, Any]:
     if not eid:
         raise ValueError(f"Unknown entity {a.entity!r}.")
     keys = [k for k in ctx.ws.facts.find_keys() if entity_of(k) == eid]
-    if ctx.project:
-        keys += [k for k in ctx.ws.facts.project_keys(ctx.project) if entity_of(k) == eid and k not in keys]
     if a.query:
         words = _tokens(a.query)
         keys = [k for k in keys if any(w in k.lower() for w in words)] or keys
@@ -497,10 +491,13 @@ def claim_status(ctx: ToolContext, a: ClaimArgs) -> dict[str, Any]:
 
 def list_project(ctx: ToolContext, a: ListProjectArgs) -> dict[str, Any]:
     from storyteller.projects.index import members
+    from storyteller.projects.scope import derived_members
 
     if not a.project_id:
         rows = ctx.ws.catalog.execute("SELECT id, name, kind, status FROM projects ORDER BY id").fetchall()
         return {"projects": [dict(r) for r in rows]}
+    if a.kind in ("fact", "issue", "claim"):
+        return {"project_id": a.project_id, a.kind + "s": derived_members(ctx.ws, a.project_id, a.kind)[:60]}
     rows = members(ctx.ws.catalog, a.project_id, a.kind)
     return {"project_id": a.project_id,
             "members": [{"kind": r["object_kind"], "id": r["object_id"], "origin": r["origin"], "reason": r["reason"]}

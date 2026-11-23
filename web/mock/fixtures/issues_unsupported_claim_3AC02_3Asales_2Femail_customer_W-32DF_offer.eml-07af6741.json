@@ -5,7 +5,6 @@
  "severity": "high",
  "fact_key": "claim.C02",
  "entity_id": "C02",
- "project_id": null,
  "summary": "customer_email [sales/email_customer_W-32DF_offer.eml] uses claim C02 ('W-32DF is a zero-emission ready engine.'), which the claim register marks rejected.",
  "details_json": "{\"doc\": \"sales/email_customer_W-32DF_offer.eml\", \"claim\": \"C02\", \"status\": \"rejected\", \"quote\": \"Regarding the \\\"zero-emission ready\\\" designation, this is a strategic positioning used to highlight the engine's inherent architecture.\"}",
  "fingerprint": "a859604f72ff5c8e",

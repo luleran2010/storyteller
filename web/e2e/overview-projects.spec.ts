@@ -57,29 +57,29 @@ test('the overview lists the projects for all projects and is the project page w
   await expect(page.locator('select[aria-label="Type"]')).toHaveValue('conflict')
 })
 
-test('a project assumption marks project traces stale', async ({ page }) => {
-  await login(page, 'anna', '/projects/FUELEU?project=FUELEU')
-  // the project page has no Assumptions tab: a project assumption comes from a data issue in the project (same call)
+test('a company-level override marks the project traces that use it stale', async ({ page, request }) => {
+  await request.post('/api/__mock/state', { data: { reset: true } })
+  await login(page, 'anna', '/projects/AR2025?project=AR2025')
+  // the project page has no Assumptions tab: projects hold no values of their own
   await expect(page.getByRole('tab', { name: 'Assumptions' })).toHaveCount(0)
-  const r = await page.request.post('/api/facts/assumption.container.hours/override',
-    { data: { value: '7200', reason: 'Customer duty cycle from the tender Q&A', project: 'FUELEU' } })
+  const r = await page.request.post('/api/facts/assumption.container.load/override',
+    { data: { value: '68', reason: 'Fleet telemetry review 2025' } })
   expect(r.ok()).toBeTruthy()
-  await page.goto('/projects/FUELEU?project=FUELEU&tab=assumptions')       // an old link opens the summary
+  await page.goto('/projects/AR2025?project=AR2025&tab=assumptions')       // an old link opens the summary
   await expect(page.getByRole('tab', { name: 'Summary' })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.getByTestId('project-stale')).toContainText('Company-level calculations are not affected')
+  await expect(page.getByTestId('project-stale')).toContainText('These are company-level values')
   // the banner says which input changed, from what to what
-  await expect(page.getByTestId('project-stale')).toContainText('since an input changed: assumption.container.hours')
+  await expect(page.getByTestId('project-stale')).toContainText('since an input changed: assumption.container.load')
   await page.getByTestId('toggle-stale-changes').click()
   const change = page.getByTestId('changed-input').first()
-  await expect(change).toContainText('assumption.container.hours')
-  await expect(change).toContainText('7,200')
-  await expect(change).toContainText('project FUELEU')
+  await expect(change).toContainText('assumption.container.load')
+  await expect(change).toContainText('68')
   // recomputing replaces the stale traces: the banner and the count clear without a reload
   await page.getByTestId('project-stale').getByRole('button', { name: 'Recompute now' }).click()
   await expect(page.getByTestId('project-stale')).toHaveCount(0)
 
   await page.goto('/audit')
-  await expect(page.getByTestId('audit-table')).toContainText('project_assumption.set')
+  await expect(page.getByTestId('audit-table')).toContainText('fact.override')
 })
 
 test('members are the project entities: removing one is stored as an exclusion; adding one needs a reason', async ({ page, request }) => {
@@ -139,12 +139,12 @@ test('the facts page lists the facts with their values; a project shows its fact
   await expect(table.locator('tbody tr td.fact-cell .fact-key').first()).toHaveText(/^vessel\./)
   await page.getByTestId('clear-filters').click()
   await expect(table.locator('tbody tr')).toHaveCount(total)
-  // in a project: only its facts, and the value opens the evidence in its scope
+  // in a project: only the facts read from its documents, and the value opens the evidence
   await page.goto('/facts?project=T1')
-  await expect(page.getByText("only the project's facts are listed")).toBeVisible()
+  await expect(page.getByText('only facts read from its documents are listed')).toBeVisible()
   await expect(table.locator('tbody tr').first()).toBeVisible()
   expect(await table.locator('tbody tr').count()).toBeLessThan(total)
-  // a company value opens as a resolved fact; only a project assumption opens in the project's scope
+  // a value opens as the resolved fact
   const first = table.locator('tbody tr').first()
   const key = await first.getAttribute('data-fact')
   await first.getByTestId('value').click()
@@ -182,4 +182,28 @@ test('claims: a proposed claim is pending until the head of sustainability decid
   await expect(page.getByTestId('claim-decided')).toContainText('approved by henrik')
   await page.goto('/audit')
   await expect(page.getByText('validated by R&D')).toBeVisible()
+})
+
+test('in a project the claim register lists the claims of its documents', async ({ page }) => {
+  await login(page, 'sara', '/claims?project=AR2025')
+  await expect(page.getByTestId('claims-scope')).toContainText('claims from its documents')
+  const rows = page.getByTestId('claim-table').locator('tbody tr')
+  await expect(rows.first()).toBeVisible()
+  const api = await (await page.context().request.get('/api/claims?project=AR2025')).json()
+  expect(api.length).toBeGreaterThan(0)
+  expect(api.every((c: { projects: string[] }) => c.projects.includes('AR2025'))).toBeTruthy()
+  await page.goto('/claims?scope=all')
+  await expect(page.getByTestId('claims-scope')).toHaveCount(0)
+})
+
+test('a project card shows what needs attention, at most three, or good', async ({ page }) => {
+  await login(page, 'anna', '/?scope=all')
+  const card = (id: string) => page.getByTestId('project-card').filter({ hasText: id })
+  await expect(card('FUELEU').getByTestId('card-good')).toContainText('good')
+  const ar = card('AR2025').getByTestId('card-attention')
+  await expect(ar.locator('[data-kind="pending_claim"]')).toContainText('Pending claim')
+  await expect(page.getByTestId('card-attention').first().locator(':scope > div[data-kind]')).not.toHaveCount(4)
+  await ar.locator('[data-kind="pending_claim"] a').click()
+  await expect(page).toHaveURL(/\/claims\?project=AR2025&status=pending/)
+  await expect(page.locator('select[aria-label="Status"]')).toHaveValue('pending')
 })

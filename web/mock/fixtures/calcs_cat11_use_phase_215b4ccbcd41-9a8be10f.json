@@ -565,98 +565,84 @@
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "assumption.container.hours",
-   "fact_project_id": null,
    "evidence_source": "sustainability/archive/methodology_note_cat11_v2.md",
    "value_hash": "a568246e6bcffb85"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "assumption.container.lifetime",
-   "fact_project_id": null,
    "evidence_source": "sustainability/archive/methodology_note_cat11_v2.md",
    "value_hash": "acfb3fe32526e8a6"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "assumption.container.load",
-   "fact_project_id": null,
    "evidence_source": "sustainability/archive/methodology_note_cat11_v2.md",
    "value_hash": "8eed6bcec3614aa2"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "assumption.lng_share.baseline",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_cat11_v3.md",
    "value_hash": "792909135b6977ed"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "emission_factor.lng|scope=cat11",
-   "fact_project_id": null,
    "evidence_source": "sustainability/archive/methodology_note_cat11_v2.md",
    "value_hash": "447b746c2950097b"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "emission_factor.mgo|scope=cat11",
-   "fact_project_id": null,
    "evidence_source": "sustainability/archive/methodology_note_cat11_v2.md",
    "value_hash": "e536b8531ec81e87"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "gwp_ch4|scope=cat11",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_cat11_v3.md",
    "value_hash": "33d35de894e6cd09"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "product.W-32DF.fuel_type",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_cat11_v3.md",
    "value_hash": "4e82d2f9156d66c8"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "product.W-32DF.methane_slip",
-   "fact_project_id": null,
    "evidence_source": "sustainability/methodology_note_cat11_v3.md",
    "value_hash": "36bb0c9b40acce1b"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "product.W-32DF.rated_mw",
-   "fact_project_id": null,
    "evidence_source": "sustainability/archive/methodology_note_cat11_v2.md",
    "value_hash": "d0d12fe7d88030c2"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "product.W-32DF.sfoc@100",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "c83ae203735d432c"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "product.W-32DF.sfoc@25",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "639c2e02735799d1"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "product.W-32DF.sfoc@50",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "2e0d3982f0af36bd"
   },
   {
    "trace_id": "cat11_use_phase:215b4ccbcd41",
    "fact_key": "product.W-32DF.sfoc@75",
-   "fact_project_id": null,
    "evidence_source": "rnd/FAT_report_W-32DF.md",
    "value_hash": "29905234be40688e"
   }

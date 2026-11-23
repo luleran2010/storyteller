@@ -30,7 +30,6 @@
      "value": null,
      "unit": null,
      "count": 0,
-     "project_value": false,
      "sources": [],
      "doc_types": [
       {
@@ -52,7 +51,6 @@
      "value": null,
      "unit": null,
      "count": 0,
-     "project_value": false,
      "sources": [],
      "doc_types": [
       {
@@ -74,7 +72,6 @@
      "value": "9",
      "unit": "months",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "fleet/telemetry/V03_Aurora_Spirit_2025.csv",
@@ -93,7 +90,6 @@
      "value": "4370.3",
      "unit": "t",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "fleet/telemetry/V03_Aurora_Spirit_2025.csv",
@@ -112,7 +108,6 @@
      "value": "0",
      "unit": "t",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "fleet/telemetry/V03_Aurora_Spirit_2025.csv",
@@ -131,7 +126,6 @@
      "value": "68.2",
      "unit": "%",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "fleet/telemetry/V03_Aurora_Spirit_2025.csv",
@@ -150,7 +144,6 @@
      "value": "4 values",
      "unit": "g/kWh",
      "count": 4,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "rnd/FAT_report_W-26.md",
@@ -174,7 +167,6 @@
      "value": null,
      "unit": null,
      "count": 0,
-     "project_value": false,
      "sources": [],
      "doc_types": [
       {
@@ -221,7 +213,6 @@
      "value": null,
      "unit": null,
      "count": 0,
-     "project_value": false,
      "sources": [],
      "doc_types": [
       {
@@ -271,7 +262,6 @@
      "value": "14.3",
      "unit": "MW",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "sustainability/methodology_note_cat11_v3.md",
@@ -290,7 +280,6 @@
      "value": "MGO",
      "unit": null,
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "sustainability/methodology_note_cat11_v3.md",
@@ -309,7 +298,6 @@
      "value": "4 values",
      "unit": "g/kWh",
      "count": 4,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "rnd/FAT_report_W-46F.md",
@@ -333,7 +321,6 @@
      "value": "65",
      "unit": "%",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "sustainability/methodology_note_cat11_v3.md",
@@ -352,7 +339,6 @@
      "value": "6000",
      "unit": "h/yr",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "sustainability/methodology_note_cat11_v3.md",
@@ -371,7 +357,6 @@
      "value": "25",
      "unit": "yr",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "sustainability/methodology_note_cat11_v3.md",
@@ -390,7 +375,6 @@
      "value": "3.206",
      "unit": "tCO2/t",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "sustainability/methodology_note_cat11_v3.md",
@@ -409,7 +393,6 @@
      "value": "2.75",
      "unit": "tCO2/t",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "sustainability/methodology_note_cat11_v3.md",
@@ -428,7 +411,6 @@
      "value": "40",
      "unit": "%",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "sustainability/methodology_note_cat11_v3.md",
@@ -447,7 +429,6 @@
      "value": null,
      "unit": null,
      "count": 0,
-     "project_value": false,
      "sources": [],
      "doc_types": [
       {
@@ -494,7 +475,6 @@
      "value": "29.8",
      "unit": "-",
      "count": 1,
-     "project_value": false,
      "sources": [
       {
        "doc_id": "sustainability/methodology_note_cat11_v3.md",

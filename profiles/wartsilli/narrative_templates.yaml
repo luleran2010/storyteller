@@ -99,9 +99,7 @@ templates:
     scope: project
     length: short
     guidance: >-
-      Name where the tender's figures rest on project assumptions or open data issues, and how far they differ
-      from the company-level values.
+      Name where the tender's figures rest on methodology assumptions or open data issues.
     outline:
-      - The tender's key figure and the project assumptions behind it
-      - Differences from the company-level values
+      - The tender's key figure and the assumptions behind it
       - Open data issues that affect the bid

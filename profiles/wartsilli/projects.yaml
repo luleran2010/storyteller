@@ -15,7 +15,6 @@
     paths: ["sales/*NordShip*", "meetings/*NordShip*"]
     entities: [K1, {id: W-32DF, link: main}]
     doc_types: [methodology_note]
-  assumption_sources: [tender_request]
 
 - id: T2
   name: "Tender T2: Aurora cruise ship"
@@ -27,7 +26,6 @@
     paths: ["sales/*Aurora*", "meetings/*Aurora*"]
     entities: [K3, {id: W-34DF, link: main}]
     doc_types: [methodology_note]
-  assumption_sources: [tender_request]
 
 - id: T3
   name: "Tender T3: Kvarken ro-pax"
@@ -39,7 +37,6 @@
     paths: ["sales/*Kvarken*", "meetings/*Kvarken*"]
     entities: [K4, {id: W-31, link: main}]
     doc_types: [methodology_note]
-  assumption_sources: [tender_request]
 
 - id: AR2025
   name: "Annual report 2025"
@@ -49,7 +46,6 @@
   status: active
   rules:
     paths: ["sustainability/**", "facilities/**"]
-  assumption_sources: []          # reporting projects never override assumptions
 
 - id: FUELEU
   name: "Customer FuelEU story"
@@ -60,4 +56,3 @@
     paths: ["fleet/voyage_reports/**"]
     entities: [{id: V01, link: main}, {id: V02, link: main}, {id: V04, link: main},
                {id: V09, link: main}, {id: V10, link: main}, {id: V13, link: main}]
-  assumption_sources: []

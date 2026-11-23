@@ -84,13 +84,6 @@ class ProjectRules(BaseModel):
     doc_types: list[str] = []
 
 
-class ProjectAssumption(BaseModel):
-    key: str
-    value: Any
-    unit: str | None = None
-    reason: str
-
-
 class ProjectDef(BaseModel):
     id: str
     name: str
@@ -99,8 +92,6 @@ class ProjectDef(BaseModel):
     period: dict[str, date] | None = None
     status: Literal["active", "archived"] = "active"
     rules: ProjectRules = ProjectRules()
-    assumption_sources: list[str] = []
-    assumptions: list[ProjectAssumption] = []
 
     @classmethod
     def from_yaml(cls, raw: dict) -> ProjectDef:

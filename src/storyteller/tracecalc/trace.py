@@ -27,7 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_valid
 
 StepKind = Literal["input", "constant", "factor", "calculated"]
 EvidenceStatus = Literal["current", "superseded", "expired", "unknown"]
-Basis = Literal["reported", "calculated", "what_if", "assumption", "project_assumption", "default_factor"]
+Basis = Literal["reported", "calculated", "what_if", "assumption", "default_factor"]
 QUALIFIER_FIELDS = ("period", "method", "scope", "basis", "entity", "project")
 
 

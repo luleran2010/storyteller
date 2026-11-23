@@ -1,7 +1,6 @@
 """What the chat model is told about the conversation's scope and the user's focus, at the top of each message.
 
-The tools already work in the conversation's project (values with its project assumptions, its calculations, its
-documents first), but the model has to know that it is in a project, what the project covers, and what a focus id
+The tools already work in the conversation's project (its calculations, its documents first), but the model has to know that it is in a project, what the project covers, and what a focus id
 such as ``trace:fueleu_vessel:58340ed62e6e`` is, or it answers for the company and ignores the selection.
 """
 
@@ -55,7 +54,6 @@ def scope_context(ws: Workspace, project: str | None) -> str:
         "SELECT object_id FROM project_members WHERE project_id=? AND object_kind='document' "
         "AND origin NOT IN ('excluded', 'suggested') ORDER BY object_id", (project,))]
     traces = len(ws.traces.list(project=project, superseded=False))
-    assumptions = len(ws.facts.project_keys(project))
     lines = [(f"[Scope: this conversation is about project {project} ({row['name']}). Answer for this project unless "
               "the user asks about the company as a whole.")]
     if ent_text:
@@ -63,8 +61,7 @@ def scope_context(ws: Workspace, project: str | None) -> str:
     if docs:
         more = f" and {len(docs) - MAX_DOCUMENTS} more" if len(docs) > MAX_DOCUMENTS else ""
         lines.append(f"Its documents ({len(docs)}): {', '.join(docs[:MAX_DOCUMENTS])}{more}.")
-    lines.append(f"The tools work in this scope: get_fact gives the project's values ({assumptions} project "
-                 f"assumption{'s' if assumptions != 1 else ''} replace company values), list_traces lists its "
+    lines.append(f"The tools work in this scope: list_traces lists its "
                  f"{traces} calculation{'s' if traces != 1 else ''}, run_calc stores new ones in it, and "
                  "search_documents looks in its documents first. Use list_project for its full member list.]")
     return " ".join(lines)

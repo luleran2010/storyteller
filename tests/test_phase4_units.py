@@ -1,4 +1,4 @@
-"""Phase 4 unit tests: resolution with plausibility, tolerance, conflicts, project scope, overrides,
+"""Phase 4 unit tests: resolution with plausibility, tolerance, conflicts, overrides,
 LLM extraction validation and the issue lifecycle. A small in-memory catalog, the real profile rules."""
 
 from __future__ import annotations
@@ -17,7 +17,6 @@ from storyteller.facts.store import FACTS_SCHEMA, FactStore, add_manual_fact, re
 from storyteller.ingest.catalog import CatalogDoc
 from storyteller.llm import FakeLLM
 from storyteller.profile import load_profile
-from storyteller.projects.assumptions import split_project_facts
 from storyteller.settings import REPO_ROOT
 
 PROFILE = load_profile(REPO_ROOT / "profiles" / "wartsilli")
@@ -86,21 +85,6 @@ def test_tolerance_counts_close_values_as_agreeing(con) -> None:
     assert not r.conflicts and len(r.evidence) == 2
 
 
-def test_project_assumption_applies_only_in_its_project(con) -> None:
-    add_manual_fact(con, "assumption.container.hours", "5200", "h/yr", "Customer operating profile", "anna",
-                    project="T1")
-    store = FactStore(con, PROFILE)
-    company, t1, t2 = (store.get("assumption.container.hours", project=p) for p in (None, "T1", "T2"))
-    assert company.value == D(6000) and t2.value == D(6000) and company.qualifiers.project is None
-    assert t1.value == D(5200) and t1.qualifiers.basis == "project_assumption" and t1.qualifiers.project == "T1"
-    assert "overridden for project T1" in t1.alternatives[-1].reason
-    # attributes without project_override ignore project values (decision 9.2-8)
-    add_manual_fact(con, "supplier.S06.pcf", "9.9", "tCO2e/t", "should not apply", "anna", project="T1")
-    assert FactStore(con, PROFILE).get("supplier.S06.pcf", project="T1").value == D("1.76")
-    actions = [r["action"] for r in con.execute("SELECT action FROM audit ORDER BY id")]
-    assert actions == ["project_assumption.set", "project_assumption.set"]
-
-
 def test_manual_override_wins_needs_reason_and_is_audited(con) -> None:
     with pytest.raises(ValueError):
         add_manual_fact(con, "supplier.S06.pcf", "1.80", "tCO2e/t", " ", "heidi")
@@ -115,16 +99,25 @@ def test_manual_override_wins_needs_reason_and_is_audited(con) -> None:
     assert FactStore(con, PROFILE).get("supplier.S06.pcf").value == D("1.80")
 
 
-def test_tender_request_values_move_to_the_project(con) -> None:
-    store = FactStore(con, PROFILE)
-    tender = fact("assumption.container.hours", "5200", "h/yr", DOCS[7][0], basis="assumption")
-    other = fact("supplier.S06.pcf", "2.0", "tCO2e/t", DOCS[7][0])
-    out = split_project_facts(PROFILE, [tender, other], {DOCS[7][0]: "tender_request"},
-                              {DOCS[7][0]: {"T1"}}, store)
-    moved = [f for f in out if f.project_id]
-    assert [(f.key, f.project_id, f.qualifiers["basis"]) for f in moved] == [
-        ("assumption.container.hours", "T1", "project_assumption")]
-    assert any(f.key == "supplier.S06.pcf" and f.project_id is None for f in out)   # not overridable
+def test_a_project_has_the_issues_its_documents_induce() -> None:
+    from storyteller.projects.scope import issue_projects
+
+    docs = {"a.md": {"P"}, "b.md": {"P"}, "c.md": {"Q"}, "d.md": {"P", "Q"}}
+
+    def conflict(*vals):
+        win, *comp = vals
+        return {"winner": {"value": win[1], "unit": "t", "doc": win[0]},
+                "competing": [{"value": v, "unit": "t", "doc": d} for d, v in comp], "rule": "default"}
+
+    # two of P's documents disagree: P's issue; Q has one side only
+    assert issue_projects("conflict", conflict(("a.md", "1.0"), ("b.md", "2.0"), ("c.md", "3.0")), docs, PROFILE) == {
+        "P": ["a.md", "b.md"]}
+    # P's documents on the same side (within the rule's tolerance) do not conflict with each other
+    assert issue_projects("conflict", conflict(("c.md", "1.0"), ("a.md", "2.0"), ("b.md", "2.001")), docs, PROFILE) == {}
+    assert issue_projects("conflict", conflict(("c.md", "1.0"), ("d.md", "2.0")), docs, PROFILE) == {"Q": ["c.md", "d.md"]}
+    # any other issue: the projects of its document
+    assert issue_projects("plausibility", {"doc": "d.md"}, docs, PROFILE) == {"P": ["d.md"], "Q": ["d.md"]}
+    assert issue_projects("coverage", {"doc": "x.md"}, docs, PROFILE) == {}
 
 
 def test_issue_lifecycle(con) -> None:

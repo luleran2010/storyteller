@@ -233,8 +233,6 @@ button.chip { cursor: pointer; font-family: inherit; }
 }
 .cite.st-current { color: var(--status-success-fg); background: var(--status-success-bg); border-color: var(--status-success-border); }
 .cite.st-assumption { color: var(--status-neutral-fg); background: var(--status-neutral-bg); border-color: var(--status-neutral-border); border-style: dotted; }
-.cite.st-project_assumption { color: var(--status-info-fg); background: var(--status-info-bg); border-color: var(--status-info-border); }
-.cite.st-project_assumption::before { content: ''; --chip-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='2' y='7' width='20' height='14' rx='2'/%3E%3Cpath d='M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'/%3E%3C/svg%3E"); }
 .cite.st-what_if { color: var(--status-purple-fg); background: var(--status-purple-bg); border-color: var(--status-purple-border); }
 .cite.st-what_if::before { content: ''; --chip-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='m17 2 4 4-4 4'/%3E%3Cpath d='M3 11v-1a4 4 0 0 1 4-4h14'/%3E%3Cpath d='m7 22-4-4 4-4'/%3E%3Cpath d='M21 13v1a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E"); }
 .cite.st-stale, .cite.st-expired { color: var(--status-warning-fg); background: var(--status-warning-bg); border-color: var(--status-warning-border); }

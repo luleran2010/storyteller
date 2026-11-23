@@ -1,21 +1,20 @@
 [
  {
-  "id": "conflict:assumption.container.load",
-  "type": "conflict",
+  "id": "missing_context:rnd/testbed_W-31_FAT.csv",
+  "type": "missing_context",
   "status": "open",
   "severity": "medium",
-  "fact_key": "assumption.container.load",
-  "entity_id": "container",
-  "project_id": null,
-  "summary": "assumption.container.load: customer_email [sales/email_customer_K6_W-32DF.eml] says 70 %; customer_email [sales/email_customer_W-32DF_offer.eml] says 70 %; methodology_note [sustainability/methodology_note_cat11_v3.md] says 65 %. Used: 65 % (source rule assumption.*).",
-  "details_json": "{\"winner\": {\"value\": \"65\", \"unit\": \"%\", \"doc\": \"sustainability/methodology_note_cat11_v3.md\"}, \"competing\": [{\"value\": \"70\", \"unit\": \"%\", \"doc\": \"sales/email_customer_K6_W-32DF.eml\", \"quote\": \"These are based on a 6000 running hours per year, maintaining a 70% average load, over a projected 25 years of lifetime for the vessel.\"}, {\"value\": \"70\", \"unit\": \"%\", \"doc\": \"sales/email_customer_W-32DF_offer.eml\", \"quote\": \"For this specific vessel type, we have utilized a 70% average load as our baseline for calculating operational efficiency.\"}], \"rule\": \"assumption.*\"}",
-  "fingerprint": "693dcf21e6faf4f8",
-  "created_at": "2026-11-16T21:50:46+00:00",
+  "fact_key": null,
+  "entity_id": "W-31",
+  "summary": "[rnd/testbed_W-31_FAT.csv] lacks Fuel, Std, which 8 of 10 testbed_data files state; its values cannot be interpreted without them.",
+  "details_json": "{\"doc\": \"rnd/testbed_W-31_FAT.csv\", \"missing_columns\": [\"fuel\", \"std\"], \"table\": \"testbed_data\"}",
+  "fingerprint": "4c8e94fe67b82d68",
+  "created_at": "2026-11-16T21:58:04+00:00",
   "updated_at": "2026-11-17T07:30:20+00:00",
   "resolved_by": null,
   "resolved_at": null,
   "resolution": null,
-  "impact": 3,
-  "dependent_traces": 19
+  "impact": 0,
+  "dependent_traces": 0
  }
 ]

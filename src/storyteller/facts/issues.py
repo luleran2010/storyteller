@@ -22,7 +22,6 @@ CREATE TABLE IF NOT EXISTS issues (
   severity    TEXT NOT NULL,           -- high | medium | low
   fact_key    TEXT,
   entity_id   TEXT,
-  project_id  TEXT,
   summary     TEXT NOT NULL,
   details_json TEXT NOT NULL,
   fingerprint TEXT NOT NULL,
@@ -41,7 +40,6 @@ class Issue:
     summary: str
     fact_key: str | None = None
     entity_id: str | None = None
-    project_id: str | None = None
     details: dict = field(default_factory=dict)
 
     @property
@@ -59,7 +57,7 @@ def _src(store: FactStore, doc_id: str) -> str:
     return f"{dt} [{doc_id}]"
 
 
-def conflict_issue(store: FactStore, r: ResolvedFact, project: str | None = None) -> Issue:
+def conflict_issue(store: FactStore, r: ResolvedFact) -> Issue:
     w = r.winner
     losers = "; ".join(f"{_src(store, f.doc_id)} says {_fmt(f.decimal, f.unit)}" for f in r.conflicts)
     summary = (f"{r.key}: {losers}; {_src(store, w.doc_id)} says {_fmt(r.value, r.unit)}. "
@@ -67,8 +65,7 @@ def conflict_issue(store: FactStore, r: ResolvedFact, project: str | None = None
     details = {"winner": {"value": str(r.value), "unit": r.unit, "doc": w.doc_id},
                "competing": [{"value": f.value, "unit": f.unit, "doc": f.doc_id, "quote": f.quote} for f in r.conflicts],
                "rule": r.rule}
-    pid = f":{project}" if project else ""
-    return Issue(f"conflict:{r.key}{pid}", "conflict", "medium", summary, r.key, w.entity_id, project, details)
+    return Issue(f"conflict:{r.key}", "conflict", "medium", summary, r.key, w.entity_id, details)
 
 
 def compute_issues(store: FactStore, completeness: list[sqlite3.Row]) -> list[Issue]:
@@ -83,21 +80,16 @@ def compute_issues(store: FactStore, completeness: list[sqlite3.Row]) -> list[Is
             used = "" if f is r.winner else f" Used instead: {_fmt(r.value, r.unit)} from {_src(store, r.winner.doc_id)}."
             issues.append(Issue(
                 f"plausibility:{key}:{f.doc_id}", "plausibility", "high",
-                f"{key} in {_src(store, f.doc_id)}: {diag}.{used}", key, f.entity_id, None,
+                f"{key} in {_src(store, f.doc_id)}: {diag}.{used}", key, f.entity_id,
                 {"value": f.value, "unit": f.unit, "doc": f.doc_id, "diagnosis": diag,
                  "used": None if f is r.winner else {"value": str(r.value), "doc": r.winner.doc_id}}))
-    # conflicts inside a project (two project sources disagree) are data issues as usual
-    for (project, key) in sorted(store.project_facts):
-        r = store._resolve(store.project_facts[(project, key)], key)
-        if r and r.conflicts:
-            issues.append(conflict_issue(store, r, project))
     for c in completeness:
         missing = json.loads(c["missing_json"])
         if missing:
             issues.append(Issue(
                 f"coverage:{c['entity_id']}:{c['series']}", "coverage", "medium",
                 f"{c['series']} for {c['entity_id']} [{c['source_file']}]: {c['present']} of {c['expected']} months "
-                f"in {c['period']}; missing {', '.join(missing)}.", None, c["entity_id"], None,
+                f"in {c['period']}; missing {', '.join(missing)}.", None, c["entity_id"],
                 {"present": c["present"], "expected": c["expected"], "missing": missing, "doc": c["source_file"]}))
     return issues
 
@@ -125,7 +117,7 @@ def missing_context_issues(store_con: sqlite3.Connection) -> list[Issue]:
                 out.append(Issue(
                     f"missing_context:{f}", "missing_context", "medium",
                     f"[{f}] lacks {names}, which {len(filled[gaps[0]])} of {len(files)} {t['doc_type']} files state; "
-                    f"its values cannot be interpreted without them.", None, entity, None,
+                    f"its values cannot be interpreted without them.", None, entity,
                     {"doc": f, "missing_columns": gaps, "table": t["name"]}))
     return out
 
@@ -152,7 +144,7 @@ def claim_usage_issues(catalog: sqlite3.Connection, profile, index) -> list[Issu
             out.append(Issue(
                 f"unsupported_claim:{use.claim}:{r['id']}", "unsupported_claim", "high",
                 f"{r['doc_type']} [{r['id']}] uses claim {use.claim} ({use.text!r}), which the claim register "
-                f"marks {use.status}.", f"claim.{use.claim}", use.claim, None,
+                f"marks {use.status}.", f"claim.{use.claim}", use.claim,
                 {"doc": r["id"], "claim": use.claim, "status": use.status,
                  "quote": r["text"][use.start:use.end].strip()[:240]}))
     by_id = {i.id: i for i in out}
@@ -169,7 +161,7 @@ def claim_usage_issues(catalog: sqlite3.Connection, profile, index) -> list[Issu
         by_id[iid] = Issue(
             iid, "unsupported_claim", "high",
             f"{u['doc_type']} [{u['doc_id']}] uses claim {u['claim_id']} ({c.name!r}), which the claim register marks "
-            f"{status} ({who}).", f"claim.{u['claim_id']}", u["claim_id"], None,
+            f"{status} ({who}).", f"claim.{u['claim_id']}", u["claim_id"],
             {"doc": u["doc_id"], "claim": u["claim_id"], "status": status, "quote": u["quote"][:240],
              "confirmed_by": u["decided_by"]})
         out.append(by_id[iid])
@@ -199,8 +191,10 @@ def sync_issues(con: sqlite3.Connection, issues: list[Issue], types: set[str] | 
             seen.add(i.id)
             old = existing.get(i.id)
             if old is None:
-                con.execute("INSERT INTO issues VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                            (i.id, i.type, "open", i.severity, i.fact_key, i.entity_id, i.project_id, i.summary,
+                con.execute("INSERT INTO issues(id, type, status, severity, fact_key, entity_id, summary, details_json, "
+                            "fingerprint, created_at, updated_at, resolved_by, resolved_at, resolution) "
+                            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                            (i.id, i.type, "open", i.severity, i.fact_key, i.entity_id, i.summary,
                              json.dumps(i.details, default=str), i.fingerprint, t, t, None, None, None))
                 counts["new"] += 1
                 continue
@@ -232,13 +226,19 @@ def resolve_issue(con: sqlite3.Connection, issue_id: str, resolution: str, user:
 
 
 def issues_for(con: sqlite3.Connection, *, entity: str | None = None, status: str | None = "open",
-               type: str | None = None, project: str | None = None) -> list[sqlite3.Row]:
+               type: str | None = None, project: str | None = None, profile=None) -> list[sqlite3.Row]:
+    """Issues by entity, status and type; with a project (and the profile, for the source rules' tolerance), only the
+    issues its documents induce (projects.scope)."""
     q, args = "SELECT * FROM issues WHERE 1=1", []
     for col, v in (("entity_id", entity), ("status", status), ("type", type)):
         if v:
             q, args = q + f" AND {col}=?", [*args, v]
+    rows = list(con.execute(q + " ORDER BY severity, id", args))
     if project:
-        q += (" AND id IN (SELECT object_id FROM project_members WHERE project_id=? AND object_kind='issue' "
-              "AND origin NOT IN ('excluded','suggested'))")
-        args.append(project)
-    return list(con.execute(q + " ORDER BY severity, id", args))
+        from storyteller.projects.scope import doc_projects, row_projects
+
+        if profile is None:
+            raise ValueError("issues of a project need the profile (source rule tolerance)")
+        docs = doc_projects(con)
+        rows = [r for r in rows if project in row_projects(r, docs, profile)]
+    return rows
