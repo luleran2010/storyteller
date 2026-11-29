@@ -9,7 +9,7 @@ gaps and implausible values, and checks that each sentence states its numbers in
 scope, basis).
 
 The demo company is **Wartsilli Oyj**, a fictional marine engine maker. Its documents live in a separate synthetic
-corpus repository. This repository ships a ready-built workspace for it, so the app runs without the corpus.
+corpus repository (https://github.com/luleran2010/wartsilli-corpus). This repository ships a ready-built workspace for it, so the app runs without the corpus.
 
 ## What it does
 
