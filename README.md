@@ -43,7 +43,7 @@ corpus repository. This repository ships a ready-built workspace for it, so the 
 | `scripts/` | Evaluation harnesses (answers, chat, narratives) |
 | `tests/` | pytest suite, including the ported FuelEU tests and generated-module tests |
 | `runs/` | Run outputs (ignored); [runs/README.md](runs/README.md) keeps the results table |
-| `docs/` | Implementation plan, frontend plan, Penpot prototype plan and screen exports |
+| `docs/` | Implementation plan, frontend plan, Penpot prototype plan and screen exports, PDF export of the first Figma prototype |
 
 ## Requirements
 
@@ -138,6 +138,13 @@ uv run python scripts/run_narratives.py --name <run>
 
 [runs/README.md](runs/README.md) records every scored run with its results, the open failures and the validation of
 the calculation modules against the methodology notes.
+
+## Prototype
+
+The first version of the prototype was designed in Figma:
+
+- Figma design: [Sustainability Storyteller 1](https://www.figma.com/design/pXaL86C3hiV6YlKzOIzJwW/Sustainability-Storyteller-1?node-id=2-3933&t=RtguEPUZUn5nEPuA-1)
+- PDF export: [docs/design/figma-prototype-v1.pdf](docs/design/figma-prototype-v1.pdf)
 
 ## Further reading
 
